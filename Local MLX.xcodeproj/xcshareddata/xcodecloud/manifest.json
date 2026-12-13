@@ -1,0 +1,9 @@
+{
+  "id" : "4d7b0cb4-c6f3-4523-9bc9-f15dd73a990d",
+  "targets" : [
+    {
+      "id" : "b8e3466d-da02-4a4b-ad68-2c6cd1ee3469",
+      "name" : "Local MLX"
+    }
+  ]
+}

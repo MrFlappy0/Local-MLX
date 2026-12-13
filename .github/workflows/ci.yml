@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  macos-tests:
+    name: macOS Build & Swift Testing
+    runs-on: macos-latest
+    # Requires Xcode 27.2+ matching MACOSX_DEPLOYMENT_TARGET / IPHONEOS_DEPLOYMENT_TARGET = 27.2
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Run macOS unit tests
+        run: |
+          xcodebuild test \
+            -project "Local MLX.xcodeproj" \
+            -scheme "Local MLX" \
+            -destination "platform=macOS" \
+            CODE_SIGNING_ALLOWED=NO
+
+  ios-build:
+    name: iOS Simulator Build
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build for iOS Simulator
+        run: |
+          xcodebuild build \
+            -project "Local MLX.xcodeproj" \
+            -scheme "Local MLX" \
+            -destination "generic/platform=iOS Simulator" \
+            CODE_SIGNING_ALLOWED=NO

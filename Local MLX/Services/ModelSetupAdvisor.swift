@@ -1,0 +1,108 @@
+import Foundation
+
+nonisolated enum ModelSetupUseCase: String, CaseIterable, Identifiable, Sendable {
+    case quickChat
+    case coding
+    case documents
+    case vision
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .quickChat: String(localized: "Quick conversations")
+        case .coding: String(localized: "Coding help")
+        case .documents: String(localized: "Document analysis")
+        case .vision: String(localized: "Image understanding")
+        }
+    }
+
+    var detail: String {
+        switch self {
+        case .quickChat: String(localized: "Choose a smaller model for responsive everyday chats.")
+        case .coding: String(localized: "Look for an instruction model tuned for code.")
+        case .documents: String(localized: "Look for an instruction model that follows longer references well.")
+        case .vision: String(localized: "Choose a vision model to ask questions about images.")
+        }
+    }
+
+    var searchKeyword: String {
+        switch self {
+        case .quickChat, .documents: "instruct"
+        case .coding: "coder"
+        case .vision: "vision"
+        }
+    }
+
+    var modelKind: LocalModelKind {
+        self == .vision ? .vision : .text
+    }
+
+    var suggestedContextTokens: Int {
+        switch self {
+        case .quickChat: 4_096
+        case .coding: 8_192
+        case .documents: 16_384
+        case .vision: 4_096
+        }
+    }
+}
+
+nonisolated enum ModelSetupAdvisor {
+    static var physicalMemoryBytes: UInt64 {
+        ProcessInfo.processInfo.physicalMemory
+    }
+
+    static func conservativeWeightLimitBytes(physicalMemoryBytes: UInt64) -> Int64? {
+        guard physicalMemoryBytes > 0 else { return nil }
+        // Mirrors the catalog's rough 1.5x working-set estimate and leaves
+        // additional headroom for the operating system and other applications.
+        let estimate = Double(physicalMemoryBytes) * 0.55 * 0.70 / 1.5
+        guard estimate.isFinite, estimate > 0, estimate <= Double(Int64.max) else { return nil }
+        return Int64(estimate)
+    }
+
+    static func searchQuery(for useCase: ModelSetupUseCase, physicalMemoryBytes: UInt64) -> String {
+        let memoryGB = Double(physicalMemoryBytes) / 1_073_741_824
+        let sizeHint: String
+        switch memoryGB {
+        case ..<12: sizeHint = "1B"
+        case ..<24: sizeHint = "3B"
+        case ..<40: sizeHint = "7B"
+        default: sizeHint = "14B"
+        }
+        return "\(sizeHint) \(useCase.searchKeyword)"
+    }
+
+    static func estimatedUsableContextTokens(
+        maximumContextTokens: Int?,
+        weightBytes: Int64?,
+        kvCacheBytesPerToken: Int64?,
+        physicalMemoryBytes: UInt64
+    ) -> Int? {
+        guard let maximumContextTokens,
+              let weightBytes,
+              let kvCacheBytesPerToken,
+              maximumContextTokens > 0,
+              weightBytes > 0,
+              kvCacheBytesPerToken > 0,
+              physicalMemoryBytes > 0
+        else {
+            return nil
+        }
+
+        // This is a conservative planning estimate, not an MLX load guarantee.
+        // The catalog's working-set multiplier already accounts for conversion
+        // overhead; this budget reserves a portion for the KV cache.
+        let safeBudget = Double(physicalMemoryBytes) * 0.55
+        let estimatedWeightsResident = Double(weightBytes) * 1.20
+        let cacheBudget = safeBudget - estimatedWeightsResident
+        guard cacheBudget > 0 else { return nil }
+
+        let estimatedTokens = cacheBudget / Double(kvCacheBytesPerToken)
+        guard estimatedTokens.isFinite, estimatedTokens >= 1_024 else { return nil }
+        let bounded = min(Double(maximumContextTokens), estimatedTokens)
+        let roundedToThousand = Int(bounded / 1_024) * 1_024
+        return roundedToThousand >= 1_024 ? roundedToThousand : nil
+    }
+}

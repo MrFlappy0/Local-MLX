@@ -1,0 +1,70 @@
+import Foundation
+
+nonisolated struct LocalConversation: Codable, Equatable, Identifiable, Sendable {
+    static let untitledTitle = String(localized: "New Conversation")
+
+    let id: UUID
+    let createdAt: Date
+    var updatedAt: Date
+    var title: String
+    var modelID: UUID?
+    var modelName: String?
+    var systemInstruction: String?
+    var isPinned: Bool?
+    var projectName: String?
+    var messages: [ChatMessage]
+
+    var pinned: Bool {
+        isPinned == true
+    }
+
+    var normalizedProjectName: String? {
+        let trimmed = projectName?.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed?.isEmpty == false ? trimmed : nil
+    }
+
+    init(
+        id: UUID = UUID(),
+        title: String? = nil,
+        createdAt: Date = .now,
+        updatedAt: Date = .now,
+        modelID: UUID? = nil,
+        modelName: String? = nil,
+        systemInstruction: String? = nil,
+        isPinned: Bool? = nil,
+        projectName: String? = nil,
+        messages: [ChatMessage] = []
+    ) {
+        self.id = id
+        self.createdAt = createdAt
+        self.updatedAt = updatedAt
+        self.title = title ?? Self.suggestedTitle(from: messages)
+        self.modelID = modelID
+        self.modelName = modelName
+        self.systemInstruction = systemInstruction
+        self.isPinned = isPinned
+        let trimmedProject = projectName?.trimmingCharacters(in: .whitespacesAndNewlines)
+        self.projectName = trimmedProject?.isEmpty == false ? trimmedProject : nil
+        self.messages = messages
+    }
+
+    var preview: String {
+        messages.reversed().first(where: { !$0.content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty })?.content
+            ?? String(localized: "No messages yet")
+    }
+
+    static func suggestedTitle(from messages: [ChatMessage]) -> String {
+        guard let firstPrompt = messages.first(where: { $0.role == .user })?.content else {
+            return untitledTitle
+        }
+
+        let normalizedPrompt = firstPrompt
+            .split(whereSeparator: \.isWhitespace)
+            .joined(separator: " ")
+        guard !normalizedPrompt.isEmpty else { return untitledTitle }
+
+        let titleLimit = 64
+        guard normalizedPrompt.count > titleLimit else { return normalizedPrompt }
+        return String(normalizedPrompt.prefix(titleLimit)).trimmingCharacters(in: .whitespacesAndNewlines) + "…"
+    }
+}

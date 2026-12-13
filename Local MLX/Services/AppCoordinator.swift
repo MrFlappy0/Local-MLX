@@ -1,0 +1,226 @@
+import Foundation
+import Observation
+import SwiftUI
+
+enum LocalMLXHandoff {
+    static let conversationActivityType = "com.theonoel.LocalMLX.conversation"
+    static let conversationIDKey = "conversationID"
+    static let conversationTitleKey = "conversationTitle"
+}
+
+nonisolated struct HandoffConversationPayload: Equatable, Sendable {
+    let id: UUID
+    let title: String
+}
+
+enum AppSection: Hashable {
+    case chat
+    case discover
+    case compare
+    case documents
+    case history
+    case models
+    case settings
+    case settingsGeneration
+    case settingsLocalAPI
+}
+
+@MainActor
+@Observable
+final class AppCoordinator {
+    var selectedSection: AppSection? = .chat
+    let modelLibrary: LocalModelLibrary
+    let conversationStore: LocalConversationStore
+    let generationSettings: GenerationSettingsStore
+    let chatViewModel: LocalChatViewModel
+    let localAPIServer: LocalAPIServer
+    let speechInput: OnDeviceSpeechInput
+    let iCloudSyncService: iCloudConversationSyncService
+
+    var documentHandoff: ChatWorkspaceHandoff?
+    var pendingPromptDraft: String?
+    var isCommandPalettePresented = false
+    var isInspectorPresented = false
+    var isFirstLaunchPresentationPresented = false
+
+    private(set) var iCloudAvailability: iCloudSyncAvailability = .unavailable
+    private(set) var isSyncingICloud = false
+    private(set) var lastICloudSyncDate: Date?
+    private(set) var lastICloudSyncMessage: String?
+    private(set) var iCloudSyncError: String?
+
+    init() {
+        let modelLibrary = LocalModelLibrary()
+        let conversationStore = LocalConversationStore()
+        let generationSettings = GenerationSettingsStore()
+        let chatViewModel = LocalChatViewModel(conversationStore: conversationStore)
+        let localAPIServer = LocalAPIServer()
+        let speechInput = OnDeviceSpeechInput()
+        let iCloudSyncService = iCloudConversationSyncService()
+
+        localAPIServer.configure(
+            modelProvider: { [weak chatViewModel] in
+                guard let id = chatViewModel?.loadedModelID,
+                      let name = chatViewModel?.loadedModelName
+                else {
+                    return nil
+                }
+                return LocalAPIModel(id: id.uuidString, name: name)
+            },
+            completionProvider: { [weak chatViewModel] messages, settings in
+                guard let chatViewModel else {
+                    throw LocalAPIServerError.providerUnavailable
+                }
+                return try await chatViewModel.streamExternalCompletion(
+                    messages: messages,
+                    settings: settings
+                )
+            }
+        )
+
+        self.modelLibrary = modelLibrary
+        self.conversationStore = conversationStore
+        self.generationSettings = generationSettings
+        self.chatViewModel = chatViewModel
+        self.localAPIServer = localAPIServer
+        self.speechInput = speechInput
+        self.iCloudSyncService = iCloudSyncService
+
+        chatViewModel.onConversationSaved = { [weak self] conversation in
+            guard UserDefaults.standard.bool(forKey: "localMLX.iCloudSyncEnabled") else { return }
+            try? await self?.iCloudSyncService.pushConversation(conversation)
+        }
+    }
+
+    func startupSync() async {
+        iCloudAvailability = await iCloudSyncService.availability()
+        await chatViewModel.refreshRecentConversations()
+        await chatViewModel.refreshMemorySnapshot()
+
+        if UserDefaults.standard.bool(forKey: "localMLX.iCloudSyncEnabled"),
+           iCloudAvailability == .available {
+            await syncICloudNow()
+        }
+    }
+
+    func syncICloudNow() async {
+        guard !isSyncingICloud else { return }
+        isSyncingICloud = true
+        iCloudSyncError = nil
+        iCloudAvailability = await iCloudSyncService.availability()
+
+        do {
+            let summary = try await iCloudSyncService.sync(with: conversationStore)
+            lastICloudSyncDate = summary.syncedAt
+            lastICloudSyncMessage = String(
+                localized: "Imported \(summary.importedCount), uploaded \(summary.uploadedCount)"
+            )
+            await chatViewModel.refreshRecentConversations()
+        } catch {
+            iCloudSyncError = error.localizedDescription
+        }
+        isSyncingICloud = false
+    }
+
+    func openConversation(_ conversation: LocalConversation) {
+        guard let modelID = conversation.modelID,
+              let model = modelLibrary.models.first(where: { $0.id == modelID })
+        else {
+            chatViewModel.reportError(
+                String(localized: "The model used by this conversation is no longer available. Import it before reopening the chat.")
+            )
+            selectedSection = .chat
+            return
+        }
+
+        chatViewModel.queueRestore(conversation)
+        modelLibrary.selectModel(model)
+        selectedSection = .chat
+    }
+
+    func startNewConversation() async {
+        selectedSection = .chat
+        await chatViewModel.newConversation()
+    }
+
+    func sendQuickPromptFromMenuBar(_ prompt: String) async {
+        let trimmed = prompt.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        selectedSection = .chat
+
+        if chatViewModel.loadedModelID == nil, let model = modelLibrary.selectedModel {
+            do {
+                let directoryURL = try await modelLibrary.directoryURL(for: model)
+                await chatViewModel.load(
+                    modelID: model.id,
+                    name: model.name,
+                    directoryURL: directoryURL,
+                    kind: model.kind,
+                    performanceProfile: generationSettings.settings.performanceProfile
+                )
+            } catch {
+                modelLibrary.report(error)
+                return
+            }
+        }
+
+        await chatViewModel.send(trimmed, settings: generationSettings.settings)
+    }
+
+    func handleDeepLink(_ url: URL) {
+        guard url.scheme?.lowercased() == "localmlx" else { return }
+        let host = url.host?.lowercased() ?? ""
+        switch host {
+        case "new-chat":
+            Task { await startNewConversation() }
+        case "models":
+            selectedSection = .models
+        case "documents":
+            selectedSection = .documents
+        case "history":
+            selectedSection = .history
+        case "settings":
+            selectedSection = .settings
+        case "conversation":
+            if let idString = url.pathComponents.dropFirst().first,
+               let uuid = UUID(uuidString: idString) {
+                Task {
+                    if let conversation = try? await conversationStore.load().conversations.first(where: { $0.id == uuid }) {
+                        openConversation(conversation)
+                    } else {
+                        selectedSection = .history
+                    }
+                }
+            }
+        default:
+            selectedSection = .chat
+        }
+    }
+
+    func handleUserActivity(_ userActivity: NSUserActivity) {
+        guard userActivity.activityType == LocalMLXHandoff.conversationActivityType,
+              let idString = userActivity.userInfo?[LocalMLXHandoff.conversationIDKey] as? String,
+              let uuid = UUID(uuidString: idString)
+        else { return }
+
+        Task {
+            if let local = try? await conversationStore.readConversation(id: uuid) {
+                openConversation(local)
+                return
+            }
+
+            if UserDefaults.standard.bool(forKey: "localMLX.iCloudSyncEnabled") {
+                await syncICloudNow()
+                if let synced = try? await conversationStore.readConversation(id: uuid) {
+                    openConversation(synced)
+                    return
+                }
+            }
+
+            selectedSection = .history
+            chatViewModel.reportError(
+                String(localized: "This conversation is not yet available on this device. Enable iCloud sync in Settings to continue conversations across devices.")
+            )
+        }
+    }
+}

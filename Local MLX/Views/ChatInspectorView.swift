@@ -1,0 +1,547 @@
+import SwiftUI
+
+struct ChatInspectorView: View {
+    let selectedModel: LocalModel?
+    let viewModel: LocalChatViewModel
+    let generationSettings: GenerationSettingsStore
+    let onOpenModels: () -> Void
+
+    @Environment(\.locale) private var locale
+    @State private var draftInstructions = ""
+    @State private var didSyncInitialInstructions = false
+    @State private var availableWorkspaces: [DocumentWorkspace] = []
+    @State private var customPrompts: [CustomSystemPrompt] = []
+    @State private var isSavePromptSheetPresented = false
+    @State private var newPromptTitle = ""
+    @State private var showAdvancedSampling = false
+    @State private var stopSequencesDraft = ""
+    @State private var seedDraft = ""
+
+    private var isModelBusy: Bool { viewModel.isBusy }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                #if DEBUG
+                debugPerformanceBanner
+                #endif
+                modelSection
+                TelemetryChartView(
+                    throughputSamples: viewModel.liveThroughputSamples,
+                    currentTokensPerSecond: viewModel.liveTokensPerSecond,
+                    contextTokenCount: viewModel.contextTokenCount,
+                    maxContextTokens: generationSettings.settings.effectiveMaxKVSize ?? 32_768,
+                    memorySnapshot: viewModel.gpuMemorySnapshot,
+                    hardwareProfile: .current
+                )
+                thinkingAndSamplingSection
+                performanceSection
+                toolSection
+                instructionsSection
+            }
+            .padding(16)
+        }
+        .scrollIndicators(.hidden)
+        .task {
+            availableWorkspaces = (try? await LocalDocumentWorkspaceStore.shared.workspaces()) ?? []
+            customPrompts = (try? await CustomPromptLibraryStore.shared.prompts()) ?? []
+        }
+        .onAppear {
+            if !didSyncInitialInstructions {
+                draftInstructions = viewModel.currentSystemInstruction
+                didSyncInitialInstructions = true
+            }
+            stopSequencesDraft = generationSettings.settings.stopSequences.joined(separator: ", ")
+            seedDraft = generationSettings.settings.seed.map(String.init) ?? ""
+        }
+        .onChange(of: viewModel.currentSystemInstruction) { _, updated in
+            draftInstructions = updated
+        }
+        .sheet(isPresented: $isSavePromptSheetPresented) {
+            NavigationStack {
+                Form {
+                    TextField("Prompt title", text: $newPromptTitle)
+                        .textFieldStyle(.roundedBorder)
+                    Text(draftInstructions)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(5)
+                }
+                .navigationTitle("Save System Prompt")
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Cancel") { isSavePromptSheetPresented = false }
+                    }
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Save") {
+                            let title = newPromptTitle
+                            let content = draftInstructions
+                            isSavePromptSheetPresented = false
+                            Task {
+                                if let updated = try? await CustomPromptLibraryStore.shared.add(title: title, content: content) {
+                                    customPrompts = updated
+                                }
+                            }
+                        }
+                        .disabled(newPromptTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || draftInstructions.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    }
+                }
+            }
+            #if os(macOS)
+            .frame(minWidth: 340, minHeight: 190)
+            #endif
+            .presentationDetents([.height(250)])
+        }
+    }
+
+    #if DEBUG
+    private var debugPerformanceBanner: some View {
+        HStack(alignment: .top, spacing: 8) {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .foregroundStyle(.orange)
+                .font(.caption)
+                .padding(.top, 2)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Debug build active")
+                    .font(.caption.weight(.semibold))
+                Text("Switch to the Local MLX (Performance) scheme in Release for 3×–10× faster MLX token generation.")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.orange.opacity(0.10), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .strokeBorder(Color.orange.opacity(0.28), lineWidth: 1)
+        }
+    }
+    #endif
+
+    private var modelSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Label("Active Model", systemImage: "cpu.fill")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                Spacer()
+                if viewModel.loadedModelID != nil {
+                    LocalMLXStatusPill(title: "Loaded", symbol: "checkmark.circle.fill")
+                }
+            }
+
+            if let model = selectedModel {
+                Text(model.name)
+                    .font(.subheadline.weight(.semibold))
+                    .lineLimit(2)
+                    .truncationMode(.middle)
+
+                VStack(alignment: .leading, spacing: 6) {
+                    if let memoryBytes = viewModel.loadedModelMemoryBytes, memoryBytes > 0 {
+                        metricRow(
+                            "Tensor memory",
+                            value: ByteCountFormatter.string(fromByteCount: Int64(memoryBytes), countStyle: .memory)
+                        )
+                    }
+                    if let snapshot = viewModel.gpuMemorySnapshot {
+                        metricRow(
+                            "GPU active",
+                            value: ByteCountFormatter.string(fromByteCount: Int64(snapshot.activeBytes), countStyle: .memory)
+                        )
+                    }
+                    if let loadDuration = viewModel.lastModelLoadDuration {
+                        metricRow(
+                            "Load time",
+                            value: "\(loadDuration.formatted(.number.precision(.fractionLength(2)).locale(locale))) s"
+                        )
+                    }
+                }
+
+                if let bench = viewModel.lastBenchmarkResult {
+                    Divider()
+                    HStack(spacing: 10) {
+                        if let genTPS = bench.generationTokensPerSecond {
+                            Label("\(genTPS, format: .number.precision(.fractionLength(1))) tok/s", systemImage: "bolt.fill")
+                        }
+                        if let ttft = bench.timeToFirstToken {
+                            Label("TTFT \(ttft, format: .number.precision(.fractionLength(2))) s", systemImage: "clock")
+                        }
+                    }
+                    .font(.caption.monospacedDigit())
+                    .foregroundStyle(LocalMLXTheme.accent)
+                }
+
+                HStack(spacing: 8) {
+                    Button {
+                        Task { _ = await viewModel.runModelBenchmark(settings: generationSettings.settings) }
+                    } label: {
+                        Label(
+                            viewModel.isBenchmarking ? "Benchmarking…" : "Benchmark",
+                            systemImage: "gauge.with.dots.needle.67percent"
+                        )
+                        .frame(maxWidth: .infinity)
+                    }
+                    .localMLXGlassButton()
+                    .controlSize(.small)
+                    .disabled(viewModel.loadedModelID == nil || isModelBusy)
+
+                    if viewModel.loadedModelID != nil {
+                        Button {
+                            Task { _ = await viewModel.unloadModel() }
+                        } label: {
+                            Label("Unload", systemImage: "eject")
+                        }
+                        .localMLXGlassButton()
+                        .controlSize(.small)
+                        .disabled(isModelBusy)
+                    }
+                }
+            } else {
+                Text("No model selected")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                Button("Choose a Model", action: onOpenModels)
+                    .localMLXGlassButton(prominent: true)
+                    .controlSize(.small)
+            }
+        }
+        .padding(14)
+        .localMLXSurface(cornerRadius: 14)
+    }
+
+    private var thinkingAndSamplingSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Label("Sampling", systemImage: "slider.horizontal.3")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.secondary)
+
+            Toggle(isOn: Binding(
+                get: { generationSettings.settings.enableThinking },
+                set: generationSettings.setEnableThinking
+            )) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Thinking mode")
+                        .font(.subheadline.weight(.medium))
+                    Text("Disable for faster direct replies on reasoning models.")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+
+            Divider()
+
+            VStack(alignment: .leading, spacing: 4) {
+                HStack {
+                    Text("Temperature")
+                        .font(.caption.weight(.medium))
+                    Spacer()
+                    Text(generationSettings.settings.temperature, format: .number.precision(.fractionLength(2)))
+                        .font(.caption.monospacedDigit())
+                        .foregroundStyle(.secondary)
+                }
+                Slider(
+                    value: Binding(
+                        get: { generationSettings.settings.temperature },
+                        set: generationSettings.setTemperature
+                    ),
+                    in: GenerationSettings.temperatureRange,
+                    step: 0.05
+                )
+            }
+
+            Stepper(
+                value: Binding(
+                    get: { generationSettings.settings.maxOutputTokens },
+                    set: generationSettings.setMaxOutputTokens
+                ),
+                in: GenerationSettings.maxOutputTokensRange,
+                step: 128
+            ) {
+                HStack {
+                    Text("Max tokens")
+                        .font(.caption.weight(.medium))
+                    Spacer()
+                    Text(generationSettings.settings.maxOutputTokens.formatted())
+                        .font(.caption.monospacedDigit())
+                        .foregroundStyle(.secondary)
+                }
+            }
+
+            Divider()
+
+            DisclosureGroup("Advanced Sampling & JSON", isExpanded: $showAdvancedSampling) {
+                VStack(alignment: .leading, spacing: 10) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack {
+                            Text("Top-p")
+                                .font(.caption.weight(.medium))
+                            Spacer()
+                            Text(generationSettings.settings.topP, format: .number.precision(.fractionLength(2)))
+                                .font(.caption.monospacedDigit())
+                                .foregroundStyle(.secondary)
+                        }
+                        Slider(
+                            value: Binding(
+                                get: { generationSettings.settings.topP },
+                                set: generationSettings.setTopP
+                            ),
+                            in: GenerationSettings.topPRange,
+                            step: 0.05
+                        )
+                    }
+
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack {
+                            Text("Min-P")
+                                .font(.caption.weight(.medium))
+                            Spacer()
+                            Text(generationSettings.settings.minP ?? 0, format: .number.precision(.fractionLength(2)))
+                                .font(.caption.monospacedDigit())
+                                .foregroundStyle(.secondary)
+                        }
+                        Slider(
+                            value: Binding(
+                                get: { generationSettings.settings.minP ?? 0 },
+                                set: { generationSettings.setMinP($0 <= 0.001 ? nil : $0) }
+                            ),
+                            in: GenerationSettings.minPRange,
+                            step: 0.02
+                        )
+                    }
+
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack {
+                            Text("Repetition penalty")
+                                .font(.caption.weight(.medium))
+                            Spacer()
+                            Text(generationSettings.settings.repetitionPenalty ?? 1.0, format: .number.precision(.fractionLength(2)))
+                                .font(.caption.monospacedDigit())
+                                .foregroundStyle(.secondary)
+                        }
+                        Slider(
+                            value: Binding(
+                                get: { generationSettings.settings.repetitionPenalty ?? 1.0 },
+                                set: { generationSettings.setRepetitionPenalty($0 <= 1.01 ? nil : $0) }
+                            ),
+                            in: 1.0...2.0,
+                            step: 0.05
+                        )
+                    }
+
+                    HStack {
+                        Text("Seed")
+                            .font(.caption.weight(.medium))
+                        TextField("Random", text: $seedDraft)
+                            .textFieldStyle(.roundedBorder)
+                            .font(.caption.monospacedDigit())
+                            .onSubmit {
+                                let trimmed = seedDraft.trimmingCharacters(in: .whitespacesAndNewlines)
+                                generationSettings.setSeed(UInt64(trimmed))
+                            }
+                            .onChange(of: seedDraft) { _, updated in
+                                let trimmed = updated.trimmingCharacters(in: .whitespacesAndNewlines)
+                                generationSettings.setSeed(trimmed.isEmpty ? nil : UInt64(trimmed))
+                            }
+                    }
+
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Stop Sequences")
+                            .font(.caption.weight(.medium))
+                        TextField("e.g. END, </output>", text: $stopSequencesDraft)
+                            .textFieldStyle(.roundedBorder)
+                            .font(.caption)
+                            .onChange(of: stopSequencesDraft) { _, updated in
+                                let parts = updated.split(separator: ",").map(String.init)
+                                generationSettings.setStopSequences(parts)
+                            }
+                    }
+
+                    Toggle(isOn: Binding(
+                        get: { generationSettings.settings.jsonModeEnabled },
+                        set: generationSettings.setJSONModeEnabled
+                    )) {
+                        Text("Structured JSON Mode")
+                            .font(.caption.weight(.medium))
+                    }
+
+                    if generationSettings.settings.jsonModeEnabled {
+                        TextField(
+                            "Optional JSON Schema",
+                            text: Binding(
+                                get: { generationSettings.settings.jsonSchema },
+                                set: generationSettings.setJSONSchema
+                            ),
+                            axis: .vertical
+                        )
+                        .lineLimit(2...4)
+                        .textFieldStyle(.roundedBorder)
+                        .font(.caption.monospaced())
+                    }
+                }
+                .padding(.top, 8)
+            }
+            .font(.caption.weight(.semibold))
+        }
+        .padding(14)
+        .localMLXSurface(cornerRadius: 14)
+    }
+
+    private var performanceSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Label("MLX Engine", systemImage: "bolt.fill")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.secondary)
+
+            Picker("MLX Performance Profile", selection: Binding(
+                get: { generationSettings.settings.performanceProfile },
+                set: generationSettings.setPerformanceProfile
+            )) {
+                Text("Balanced").tag(MLXPerformanceProfile.balanced)
+                Text("Max Speed").tag(MLXPerformanceProfile.maxPerformance)
+                Text("Low Memory").tag(MLXPerformanceProfile.lowMemory)
+            }
+            .pickerStyle(.menu)
+
+            Picker("KV-Cache Quantization", selection: Binding(
+                get: { generationSettings.settings.kvCacheBits ?? 0 },
+                set: { generationSettings.setKVCacheBits($0 == 0 ? nil : $0) }
+            )) {
+                Text("Auto").tag(0)
+                Text("8-bit").tag(8)
+                Text("4-bit").tag(4)
+            }
+            .pickerStyle(.menu)
+
+            Picker("Keep-Alive", selection: Binding(
+                get: { viewModel.currentAutoUnloadIntervalSeconds },
+                set: { viewModel.setAutoUnloadInterval($0) }
+            )) {
+                Text("5 minutes").tag(300)
+                Text("15 minutes").tag(900)
+                Text("30 minutes").tag(1_800)
+                Text("1 hour").tag(3_600)
+                Text("Never unload").tag(0)
+            }
+            .pickerStyle(.menu)
+        }
+        .padding(14)
+        .localMLXSurface(cornerRadius: 14)
+    }
+
+    private var toolSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Label("Document Tool Calling", systemImage: "wrench.and.screwdriver")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.secondary)
+
+            Picker("Workspace Tool", selection: Binding<UUID?>(
+                get: { viewModel.activeToolWorkspaceID },
+                set: { newID in
+                    let match = availableWorkspaces.first(where: { $0.id == newID })
+                    viewModel.setActiveToolWorkspace(id: match?.id, name: match?.name)
+                }
+            )) {
+                Text("Off").tag(Optional<UUID>.none)
+                ForEach(availableWorkspaces) { workspace in
+                    Text(workspace.name).tag(Optional(workspace.id))
+                }
+            }
+            .pickerStyle(.menu)
+            .disabled(isModelBusy)
+
+            Text("Allows the model to search local documents automatically via <tool_call> before replying.")
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(14)
+        .localMLXSurface(cornerRadius: 14)
+    }
+
+    private var instructionsSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Label("System Prompt", systemImage: "text.badge.star")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                Spacer()
+                Menu {
+                    Section("Built-in Presets") {
+                        ForEach(ConversationInstructionPreset.allCases) { preset in
+                            Button(preset.title) {
+                                draftInstructions = preset.instructions
+                                Task { await viewModel.updateSystemInstruction(preset.instructions) }
+                            }
+                        }
+                    }
+                    if !customPrompts.isEmpty {
+                        Section("Custom Library") {
+                            ForEach(customPrompts) { item in
+                                Button(item.title) {
+                                    draftInstructions = item.content
+                                    Task { await viewModel.updateSystemInstruction(item.content) }
+                                }
+                            }
+                        }
+                    }
+                } label: {
+                    Text("Presets")
+                        .font(.caption2)
+                }
+                .menuStyle(.borderlessButton)
+                .disabled(isModelBusy)
+            }
+
+            TextEditor(text: $draftInstructions)
+                .font(.caption)
+                .frame(minHeight: 88, maxHeight: 160)
+                .padding(6)
+                .background(Color.primary.opacity(0.03), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        .strokeBorder(LocalMLXTheme.outline, lineWidth: 1)
+                }
+
+            HStack {
+                Text("\(draftInstructions.count)/8,000")
+                    .font(.caption2.monospacedDigit())
+                    .foregroundStyle(.tertiary)
+                Spacer()
+                Button("Save Prompt") {
+                    newPromptTitle = ""
+                    isSavePromptSheetPresented = true
+                }
+                .localMLXGlassButton()
+                .controlSize(.small)
+                .disabled(draftInstructions.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+
+                Button("Apply") {
+                    Task { await viewModel.updateSystemInstruction(draftInstructions) }
+                }
+                .localMLXGlassButton()
+                .controlSize(.small)
+                .disabled(
+                    isModelBusy
+                        || draftInstructions.trimmingCharacters(in: .whitespacesAndNewlines) == viewModel.currentSystemInstruction
+                        || draftInstructions.count > 8_000
+                )
+            }
+        }
+        .padding(14)
+        .localMLXSurface(cornerRadius: 14)
+    }
+
+    private func metricRow(_ label: LocalizedStringKey, value: String) -> some View {
+        HStack {
+            Text(label)
+                .foregroundStyle(.secondary)
+            Spacer()
+            Text(value)
+                .monospacedDigit()
+        }
+        .font(.caption)
+    }
+}

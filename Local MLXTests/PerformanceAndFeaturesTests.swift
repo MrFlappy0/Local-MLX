@@ -1,0 +1,190 @@
+import Foundation
+import Testing
+@testable import Local_MLX
+
+@Suite("Performance engine, hardware profiles, and leader features")
+struct PerformanceAndFeaturesTests {
+    @Test("detects M1 through M5 and iPhone A16 through A19 hardware bandwidth and adaptive limits")
+    func hardwareProfilesAndAdaptiveBudgets() {
+        #expect(AppleSiliconHardwareProfile.estimatedBandwidthGBPerSecond(forChipName: "Apple M5") == 153)
+        #expect(AppleSiliconHardwareProfile.estimatedBandwidthGBPerSecond(forChipName: "Apple M5 Pro") == 307)
+        #expect(AppleSiliconHardwareProfile.estimatedBandwidthGBPerSecond(forChipName: "Apple M5 Max") == 614)
+        #expect(AppleSiliconHardwareProfile.estimatedBandwidthGBPerSecond(forChipName: "Apple M5 Ultra") == 1_228)
+        #expect(AppleSiliconHardwareProfile.estimatedBandwidthGBPerSecond(forChipName: "Apple M4 Pro") == 273)
+
+        let a19Pro = AppleSiliconHardwareProfile.estimatedProfile(forMachineIdentifier: "iPhone18,3")
+        #expect(a19Pro.chipName == "Apple A19 Pro")
+        #expect(a19Pro.bandwidthGBPerSecond == 75)
+
+        let a18Pro = AppleSiliconHardwareProfile.estimatedProfile(forMachineIdentifier: "iPhone17,1")
+        #expect(a18Pro.chipName == "Apple A18 Pro")
+        #expect(a18Pro.bandwidthGBPerSecond == 60)
+
+        let a17Pro = AppleSiliconHardwareProfile.estimatedProfile(forMachineIdentifier: "iPhone16,1")
+        #expect(a17Pro.chipName == "Apple A17 Pro")
+        #expect(a17Pro.bandwidthGBPerSecond == 51.2)
+
+        let mac24GB = UInt64(24) * 1_024 * 1_024 * 1_024
+        #expect(AppleSiliconHardwareProfile.recommendedWiredFraction(for: .maxPerformance, isMobile: false, physicalMemoryBytes: mac24GB) == 0.85)
+        #expect(AppleSiliconHardwareProfile.recommendedWiredFraction(for: .balanced, isMobile: false, physicalMemoryBytes: mac24GB) == 0.75)
+        #expect(AppleSiliconHardwareProfile.recommendedPrefillStepSize(for: .maxPerformance, isMobile: false, physicalMemoryBytes: mac24GB) == 2_048)
+        #expect(AppleSiliconHardwareProfile.recommendedMaxKVSize(for: .balanced, isMobile: false, physicalMemoryBytes: mac24GB) == nil)
+
+        let iphone8GB = UInt64(8) * 1_024 * 1_024 * 1_024
+        let iphone6GB = UInt64(6) * 1_024 * 1_024 * 1_024
+        #expect(AppleSiliconHardwareProfile.recommendedWiredFraction(for: .maxPerformance, isMobile: true, physicalMemoryBytes: iphone8GB) == 0.62)
+        #expect(AppleSiliconHardwareProfile.recommendedWiredFraction(for: .maxPerformance, isMobile: true, physicalMemoryBytes: iphone6GB) == 0.50)
+        #expect(AppleSiliconHardwareProfile.recommendedPrefillStepSize(for: .balanced, isMobile: true, physicalMemoryBytes: iphone8GB) == 512)
+        #expect(AppleSiliconHardwareProfile.recommendedPrefillStepSize(for: .balanced, isMobile: true, physicalMemoryBytes: iphone6GB) == 256)
+    }
+
+    @Test("highlights 20k chars linearly in O(L) without dropping characters and parses headings, lists, quotes, and math")
+    func linearHighlighterAndRichMarkdownBlocks() {
+        let unit = "func step(_ value: Int) -> Int { return value + 42 } // comment\n"
+        let largeCode = String(repeating: unit, count: 320) // ~20k characters
+        let clock = ContinuousClock()
+        let startedAt = clock.now
+        let highlighted = MarkdownSyntaxHighlighter.highlight(largeCode, language: "swift")
+        let elapsed = startedAt.duration(to: clock.now)
+        #expect(String(highlighted.characters) == largeCode)
+        #expect(elapsed < .seconds(2))
+
+        let richMarkdown = """
+        # Titre principal
+
+        > Citation importante
+
+        - Premier point
+        - Deuxième point
+
+        ---
+
+        $$
+        E = mc^2
+        $$
+        """
+        let blocks = MarkdownBlockParser.parse(richMarkdown)
+        #expect(blocks.contains(.heading(id: 0, level: 1, content: "Titre principal")))
+        #expect(blocks.contains(.blockquote(id: 1, content: "Citation importante")))
+        #expect(blocks.contains(.bulletList(id: 2, ordered: false, items: ["Premier point", "Deuxième point"])))
+        #expect(blocks.contains(.divider(id: 3)))
+        #expect(blocks.contains(.mathBlock(id: 4, latex: "E = mc^2")))
+    }
+
+    @Test("decodes legacy GenerationSettings and distinguishes gemma text from vision models")
+    func generationSettingsAndGemmaClassification() throws {
+        let legacyJSON = Data(#"{"temperature":0.6,"maxOutputTokens":768}"#.utf8)
+        let decoded = try JSONDecoder().decode(GenerationSettings.self, from: legacyJSON)
+        #expect(decoded.stopSequences.isEmpty)
+        #expect(decoded.jsonModeEnabled == false)
+        #expect(decoded.jsonSchema == "")
+
+        let wired = LocalChatEngine.wiredLimitBytes(
+            for: .balanced,
+            recommendedMaxBytes: 16 * 1_024 * 1_024 * 1_024,
+            hardwareProfile: AppleSiliconHardwareProfile(
+                chipName: "Apple M5 Pro",
+                memoryBandwidthGBPerSecond: 307,
+                physicalMemoryBytes: 24 * 1_024 * 1_024 * 1_024,
+                isMobileDevice: false
+            )
+        )
+        #expect(wired == 12 * 1_024 * 1_024 * 1_024)
+
+        var buffer = ""
+        let firstStep = LocalChatEngine.applyStopSequences(chunk: "Hello </end", accumulated: &buffer, stopSequences: ["</end>"])
+        #expect(!firstStep.didHitStop)
+        let secondStep = LocalChatEngine.applyStopSequences(chunk: "> ignored", accumulated: &buffer, stopSequences: ["</end>"])
+        #expect(secondStep.didHitStop)
+        #expect(buffer == "Hello ")
+
+        #expect(ModelCenterCatalogPolicy.kind(from: ["model_type": "gemma3_text", "architectures": ["Gemma3ForCausalLM"]]) == .text)
+        #expect(ModelCenterCatalogPolicy.kind(from: ["model_type": "gemma4_text"]) == .text)
+        #expect(ModelCenterCatalogPolicy.kind(from: ["model_type": "gemma3", "vision_config": ["image_size": 896]]) == .vision)
+    }
+
+    @Test("parses OpenAI response_format and stop sequences and cleans JSON responses")
+    func apiStructuredOutputAndStopSequences() throws {
+        let payload = Data("""
+        {
+          "model": "qwen3-4b",
+          "messages": [{"role": "user", "content": "Give status"}],
+          "stop": ["END", "STOP"],
+          "response_format": {
+            "type": "json_schema",
+            "json_schema": {"name": "status", "schema": {"type": "object"}}
+          }
+        }
+        """.utf8)
+        let req = try JSONDecoder().decode(LocalAPIChatRequest.self, from: payload)
+        let prepared = LocalAPIServer.prepareRequest(req)
+        #expect(prepared.settings.jsonModeEnabled == true)
+        #expect(prepared.settings.stopSequences == ["END", "STOP"])
+        #expect(prepared.messages.first?.role == "system")
+        #expect(prepared.messages.first?.content.contains("JSON Schema") == true)
+
+        let fenced = "```json\n{\"ok\":true}\n```"
+        #expect(LocalAPIServer.cleanedJSONOutput(fenced) == "{\"ok\":true}")
+    }
+
+    @Test("persists CustomPromptLibraryStore CRUD operations in temporary directory")
+    func customPromptLibraryCRUD() async throws {
+        let tempDir = FileManager.default.temporaryDirectory.appendingPathComponent("PromptLib-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: tempDir) }
+
+        let store = CustomPromptLibraryStore(fileURL: tempDir.appendingPathComponent("prompts.json"))
+        let added = try await store.add(title: "Swift Review", content: "Focus on concurrency.", category: "Code")
+        #expect(added.count == 1)
+        let loaded = try await store.prompts()
+        #expect(loaded.first?.title == "Swift Review")
+
+        var edited = try #require(loaded.first)
+        edited.content = "Focus on Swift 6 isolation."
+        let updated = try await store.update(edited)
+        #expect(updated.first?.content == "Focus on Swift 6 isolation.")
+
+        let afterDelete = try await store.delete(id: edited.id)
+        #expect(afterDelete.isEmpty)
+    }
+
+    @Test("encodes and decodes LocalMCP JSON-RPC payloads and enforces localhost restriction")
+    func localMCPCodecAndValidation() async throws {
+        let requestData = try LocalMCPJSONRPCCodec.makeRequestData(id: 7, method: "tools/list")
+        let reqJSON = try #require(try JSONSerialization.jsonObject(with: requestData) as? [String: Any])
+        #expect(reqJSON["jsonrpc"] as? String == "2.0")
+        #expect(reqJSON["method"] as? String == "tools/list")
+
+        let serverID = UUID()
+        let toolsPayload = Data("""
+        {
+          "jsonrpc": "2.0",
+          "id": 7,
+          "result": {
+            "tools": [
+              {"name": "read_file", "description": "Reads local file", "annotations": {"readOnlyHint": true}},
+              {"name": "write_file", "description": "Writes file"}
+            ]
+          }
+        }
+        """.utf8)
+        let tools = try LocalMCPJSONRPCCodec.parseToolsListResponse(data: toolsPayload, serverID: serverID, serverName: "FS")
+        #expect(tools.count == 2)
+        #expect(tools[0].requiresExplicitConfirmation == false)
+        #expect(tools[1].requiresExplicitConfirmation == true)
+
+        #expect(LocalMCPJSONRPCCodec.isLoopbackURL("http://127.0.0.1:3000/mcp"))
+        #expect(LocalMCPJSONRPCCodec.isLoopbackURL("http://localhost:8080"))
+        #expect(!LocalMCPJSONRPCCodec.isLoopbackURL("https://example.com/mcp"))
+
+        let tempDir = FileManager.default.temporaryDirectory.appendingPathComponent("MCPStore-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: tempDir) }
+
+        let service = LocalMCPClientService(fileURL: tempDir.appendingPathComponent("mcp.json"))
+        let remoteServer = LocalMCPServerConfiguration(name: "Remote", transport: .httpLocalhost, commandOrURL: "https://remote.invalid")
+        await #expect(throws: LocalMCPError.nonLoopbackHostRejected) {
+            try await service.saveServer(remoteServer)
+        }
+    }
+}
