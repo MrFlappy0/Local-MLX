@@ -147,7 +147,7 @@ nonisolated struct LocalDocumentExtractor: Sendable {
         switch fileExtension.lowercased() {
         case "pdf": .pdf
         case "jpg", "jpeg", "png", "heic", "heif", "tif", "tiff", "bmp", "gif": .image
-        case "txt": .plainText
+        case "txt", "swift", "py", "ts", "tsx", "js", "jsx", "json", "rs", "go", "yaml", "yml", "toml", "sh": .plainText
         case "md", "markdown": .markdown
         case "csv": .csv
         default: nil
@@ -176,10 +176,12 @@ nonisolated struct LocalDocumentExtractor: Sendable {
                 isTruncated = true
                 break
             }
-            guard let page = document.page(at: pageIndex),
-                  let pageText = page.string?.trimmingCharacters(in: .whitespacesAndNewlines),
-                  !pageText.isEmpty
-            else {
+            guard let page = document.page(at: pageIndex) else {
+                continue
+            }
+            let directText = page.string?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            let pageText = directText.isEmpty ? (ocrText(for: page) ?? "") : directText
+            guard !pageText.isEmpty else {
                 continue
             }
 
@@ -221,6 +223,43 @@ nonisolated struct LocalDocumentExtractor: Sendable {
             segments: segments,
             isTruncated: isTruncated
         )
+    }
+
+    private static func ocrText(for page: PDFPage) -> String? {
+        let bounds = page.bounds(for: .mediaBox)
+        guard bounds.width > 0, bounds.height > 0 else { return nil }
+        let maxSide: CGFloat = 1600
+        let scale = min(maxSide / max(bounds.width, bounds.height), 2.0)
+        let width = max(Int(bounds.width * scale), 1)
+        let height = max(Int(bounds.height * scale), 1)
+
+        guard let colorSpace = CGColorSpace(name: CGColorSpace.sRGB),
+              let context = CGContext(
+                  data: nil,
+                  width: width,
+                  height: height,
+                  bitsPerComponent: 8,
+                  bytesPerRow: 0,
+                  space: colorSpace,
+                  bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+              )
+        else { return nil }
+
+        context.setFillColor(CGColor(red: 1, green: 1, blue: 1, alpha: 1))
+        context.fill(CGRect(x: 0, y: 0, width: width, height: height))
+        context.scaleBy(x: scale, y: scale)
+        context.translateBy(x: -bounds.origin.x, y: -bounds.origin.y)
+        page.draw(with: .mediaBox, to: context)
+
+        guard let cgImage = context.makeImage() else { return nil }
+        let request = VNRecognizeTextRequest()
+        request.recognitionLevel = .accurate
+        request.usesLanguageCorrection = true
+        let handler = VNImageRequestHandler(cgImage: cgImage, options: [:])
+        try? handler.perform([request])
+        let lines = (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }
+        let joined = lines.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
+        return joined.isEmpty ? nil : joined
     }
 
     private static func recognizeImage(

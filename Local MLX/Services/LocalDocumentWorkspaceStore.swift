@@ -27,6 +27,7 @@ actor LocalDocumentWorkspaceStore {
         let chunks: [Chunk]
         let tokenizedChunks: [[String]]
         let averageLength: Double
+        var chunkVectors: [String: [Double]] = [:]
     }
 
     private static let schemaVersion = 1
@@ -177,7 +178,7 @@ actor LocalDocumentWorkspaceStore {
         guard !terms.isEmpty, maximumResults > 0 else { return [] }
 
         let workspace = try readWorkspace(id: workspaceID)
-        return search(in: workspace, terms: terms, maximumResults: maximumResults)
+        return search(in: workspace, terms: terms, queryText: query, maximumResults: maximumResults)
     }
 
     private func search(
@@ -251,24 +252,33 @@ actor LocalDocumentWorkspaceStore {
         }
         .sorted { $0.relevanceScore > $1.relevanceScore }
 
-        // Hybrid re-ranking on top candidates using on-device Apple NaturalLanguage sentence embeddings when available.
+        // Hybrid re-ranking on top candidates using cached on-device Apple NaturalLanguage sentence embeddings when available.
         if let queryText,
            !queryText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-           !scoredHits.isEmpty,
-           let embedding = Self.sentenceEmbedding(for: queryText) {
+           let (language, embedding) = Self.sentenceEmbedding(for: queryText),
+           let queryVector = embedding.vector(for: queryText) {
+            var mutableIndex = index
             let candidateCount = min(scoredHits.count, 24)
+            var includedIDs = Set<String>()
             for idx in 0..<candidateCount {
-                let distance = embedding.distance(
-                    between: queryText,
-                    and: scoredHits[idx].segment.text,
-                    distanceType: .cosine
-                )
-                let similarity = distance.isFinite ? max(0, 1.0 - distance) : 0
+                let hit = scoredHits[idx]
+                includedIDs.insert(hit.id)
+                let vectorKey = "\(language.rawValue)|\(hit.id)"
+                let chunkVector: [Double]?
+                if let cachedVec = mutableIndex.chunkVectors[vectorKey] {
+                    chunkVector = cachedVec
+                } else if let computedVec = embedding.vector(for: hit.segment.text) {
+                    mutableIndex.chunkVectors[vectorKey] = computedVec
+                    chunkVector = computedVec
+                } else {
+                    chunkVector = nil
+                }
+
+                let similarity = chunkVector.map { Self.cosineSimilarity(queryVector, $0) } ?? 0
                 let boosted = Self.hybridScore(
-                    bm25Score: scoredHits[idx].relevanceScore,
+                    bm25Score: hit.relevanceScore,
                     semanticSimilarity: similarity
                 )
-                let hit = scoredHits[idx]
                 scoredHits[idx] = DocumentWorkspaceSearchHit(
                     workspaceID: hit.workspaceID,
                     documentID: hit.documentID,
@@ -279,6 +289,50 @@ actor LocalDocumentWorkspaceStore {
                     relevanceScore: boosted
                 )
             }
+
+            // Semantic fallback when lexical BM25 finds fewer than `maximumResults` hits.
+            if scoredHits.count < maximumResults {
+                var scanned = 0
+                for chunk in chunks where scanned < 64 {
+                    let candidate = DocumentWorkspaceSearchHit(
+                        workspaceID: workspace.id,
+                        documentID: chunk.document.id,
+                        fileName: chunk.document.fileName,
+                        format: chunk.document.format,
+                        segment: chunk.segment,
+                        isTruncated: chunk.document.isTruncated,
+                        relevanceScore: 0
+                    )
+                    guard !includedIDs.contains(candidate.id) else { continue }
+                    scanned += 1
+                    let vectorKey = "\(language.rawValue)|\(candidate.id)"
+                    let chunkVector: [Double]?
+                    if let cachedVec = mutableIndex.chunkVectors[vectorKey] {
+                        chunkVector = cachedVec
+                    } else if let computedVec = embedding.vector(for: chunk.segment.text) {
+                        mutableIndex.chunkVectors[vectorKey] = computedVec
+                        chunkVector = computedVec
+                    } else {
+                        chunkVector = nil
+                    }
+                    guard let chunkVector else { continue }
+                    let similarity = Self.cosineSimilarity(queryVector, chunkVector)
+                    guard similarity >= 0.35 else { continue }
+                    scoredHits.append(
+                        DocumentWorkspaceSearchHit(
+                            workspaceID: candidate.workspaceID,
+                            documentID: candidate.documentID,
+                            fileName: candidate.fileName,
+                            format: candidate.format,
+                            segment: candidate.segment,
+                            isTruncated: candidate.isTruncated,
+                            relevanceScore: Self.hybridScore(bm25Score: 0, semanticSimilarity: similarity)
+                        )
+                    )
+                }
+            }
+
+            searchIndexCache[workspace.id] = mutableIndex
             scoredHits.sort { $0.relevanceScore > $1.relevanceScore }
         }
 
@@ -290,12 +344,34 @@ actor LocalDocumentWorkspaceStore {
         return bm25Score + clampedSemantic * 2.5
     }
 
-    private static func sentenceEmbedding(for text: String) -> NLEmbedding? {
+    nonisolated static func cosineSimilarity(_ lhs: [Double], _ rhs: [Double]) -> Double {
+        guard lhs.count == rhs.count, !lhs.isEmpty else { return 0 }
+        var dot = 0.0
+        var normA = 0.0
+        var normB = 0.0
+        for i in 0..<lhs.count {
+            let a = lhs[i]
+            let b = rhs[i]
+            dot += a * b
+            normA += a * a
+            normB += b * b
+        }
+        let denom = sqrt(normA) * sqrt(normB)
+        guard denom > 0, denom.isFinite else { return 0 }
+        return max(0, min(dot / denom, 1))
+    }
+
+    private static func sentenceEmbedding(for text: String) -> (NLLanguage, NLEmbedding)? {
         let recognizer = NLLanguageRecognizer()
         recognizer.processString(text)
-        let language = recognizer.dominantLanguage ?? .french
-        return NLEmbedding.sentenceEmbedding(for: language)
-            ?? NLEmbedding.sentenceEmbedding(for: .english)
+        let preferred = recognizer.dominantLanguage ?? .french
+        if let embedding = NLEmbedding.sentenceEmbedding(for: preferred) {
+            return (preferred, embedding)
+        }
+        if let fallback = NLEmbedding.sentenceEmbedding(for: .english) {
+            return (.english, fallback)
+        }
+        return nil
     }
 
     /// Groups search hits into attachments accepted by DocumentPromptBuilder.

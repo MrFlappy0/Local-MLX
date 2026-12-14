@@ -62,8 +62,10 @@ actor LocalChatEngine {
     private var modelContainer: ModelContainer?
     private var modelKind: LocalModelKind = .text
     private var session: ChatSession?
+    private var currentSessionInstructions: String?
     private var speculativeConfig: SpeculativeDecodingConfig?
-    private var cachedExternalSession: CachedExternalSession?
+    private var externalSessions: [CachedExternalSession] = []
+    private static let maxCachedExternalSessions = 3
     private var lastProcessedPromptTokenCount: Int?
     private var lastModelLoadDuration: TimeInterval?
     private var loadedModelBytes: Int?
@@ -91,7 +93,10 @@ actor LocalChatEngine {
         for profile: MLXPerformanceProfile,
         _ body: () async throws -> R
     ) async rethrows -> R {
-        let wiredBytes = Self.wiredLimitBytes(for: profile)
+        var wiredBytes = Self.wiredLimitBytes(for: profile)
+        if PlatformRuntimeMonitor.isConstrainedThermalState(ProcessInfo.processInfo.thermalState) {
+            wiredBytes = max(wiredBytes / 2, 128 * 1_024 * 1_024)
+        }
         let ticket = WiredMemoryTicket(
             size: wiredBytes,
             policy: WiredFixedPolicy(limit: wiredBytes),
@@ -137,7 +142,8 @@ actor LocalChatEngine {
 
         // Release the previous session and clear MLX cache buffers before loading another large model.
         session = nil
-        cachedExternalSession = nil
+        currentSessionInstructions = nil
+        externalSessions.removeAll()
         modelContainer = nil
         speculativeConfig = nil
         lastProcessedPromptTokenCount = nil
@@ -169,8 +175,11 @@ actor LocalChatEngine {
         modelKind = kind
 
         if kind == .text, let draftModelURL {
+            let resolvedDraftBytes = draftModelEstimatedBytes > 0
+                ? draftModelEstimatedBytes
+                : Self.directoryModelWeightBytes(at: draftModelURL)
             speculativeConfig = SpeculativeDecodingConfig(
-                draftModelBytes: max(draftModelEstimatedBytes, 0),
+                draftModelBytes: max(resolvedDraftBytes, 0),
                 numDraftTokens: 5,
                 memoryPolicy: .recommendedWorkingSet
             ) {
@@ -234,7 +243,8 @@ actor LocalChatEngine {
     func unload() -> Bool {
         guard case .idle = operation else { return false }
         session = nil
-        cachedExternalSession = nil
+        currentSessionInstructions = nil
+        externalSessions.removeAll()
         modelContainer = nil
         speculativeConfig = nil
         lastProcessedPromptTokenCount = nil
@@ -247,7 +257,7 @@ actor LocalChatEngine {
 
     /// Trims cached Metal buffers and disposable external API sessions when entering background on iOS.
     func trimCacheForBackground() {
-        cachedExternalSession = nil
+        externalSessions.removeAll()
         if case .idle = operation {
             Memory.clearCache()
         }
@@ -255,7 +265,7 @@ actor LocalChatEngine {
 
     /// Responds to OS memory warnings by clearing Metal buffer caches and optionally unloading an idle model.
     func handleMemoryPressure(unloadIfIdle: Bool) -> Bool {
-        cachedExternalSession = nil
+        externalSessions.removeAll()
         Memory.clearCache()
         if unloadIfIdle, case .idle = operation {
             return unload()
@@ -292,12 +302,14 @@ actor LocalChatEngine {
         } else {
             session = nil
         }
+        currentSessionInstructions = nil
         lastProcessedPromptTokenCount = nil
         generationTask = nil
     }
 
-    /// Rehydrates a saved transcript without regenerating its existing replies.
-    func restore(history: [ChatMessage], instructions: String? = nil) throws {
+    /// Rehydrates a saved transcript without regenerating its existing replies,
+    /// reusing the live session's common-prefix KV cache whenever instructions match.
+    func restore(history: [ChatMessage], instructions: String? = nil) async throws {
         guard case .idle = operation else {
             throw LocalChatEngineError.operationInProgress
         }
@@ -315,20 +327,34 @@ actor LocalChatEngine {
                 images: images
             )
         }
-        let trimmedInstructions = instructions?.trimmingCharacters(in: .whitespacesAndNewlines)
-        session = ChatSession(
-            modelContainer,
-            instructions: trimmedInstructions?.isEmpty == false ? trimmedInstructions : nil,
-            history: restoredMessages,
-            speculativeDecoding: speculativeConfig,
-            generateParameters: parameters
-        )
+        let rawTrimmed = instructions?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let normalizedInstructions = (rawTrimmed?.isEmpty == false) ? rawTrimmed : nil
+
+        if let existingSession = session,
+           currentSessionInstructions == normalizedInstructions,
+           modelKind == .text {
+            let forked = await existingSession.fork(history: restoredMessages)
+            forked.generateParameters = parameters
+            session = forked
+        } else {
+            session = ChatSession(
+                modelContainer,
+                instructions: normalizedInstructions,
+                history: restoredMessages,
+                speculativeDecoding: speculativeConfig,
+                generateParameters: parameters
+            )
+            currentSessionInstructions = normalizedInstructions
+        }
         lastProcessedPromptTokenCount = nil
     }
 
     /// Silently pre-warms MLX computation graphs and Metal shaders with a 1-token disposable pass,
-    /// preserving the warmed Metal buffer cache afterward.
-    func warmUpLoadedModel(performanceProfile: MLXPerformanceProfile = .platformDefault) async {
+    /// using the active generation parameters so target KV-cache & speculative kernels compile eagerly.
+    func warmUpLoadedModel(
+        performanceProfile: MLXPerformanceProfile = .platformDefault,
+        settings: GenerationSettings? = nil
+    ) async {
         guard case .idle = operation, let modelContainer else { return }
         operation = .resetting
         defer {
@@ -337,12 +363,15 @@ actor LocalChatEngine {
             }
         }
 
-        var warmParams = modelContainer.defaultGenerateParameters
+        var warmParams = settings.map {
+            Self.makeGenerateParameters(base: modelContainer.defaultGenerateParameters, settings: $0.sanitized)
+        } ?? modelContainer.defaultGenerateParameters
         warmParams.maxTokens = 1
         warmParams.temperature = 0
 
         let warmSession = ChatSession(
             modelContainer,
+            speculativeDecoding: speculativeConfig,
             generateParameters: warmParams,
             additionalContext: ["enable_thinking": false]
         )
@@ -565,7 +594,7 @@ actor LocalChatEngine {
     func streamExternalCompletion(
         messages: [LocalAPIMessage],
         settings: GenerationSettings
-    ) throws -> AsyncThrowingStream<String, Error> {
+    ) async throws -> AsyncThrowingStream<String, Error> {
         guard case .idle = operation else {
             throw LocalChatEngineError.operationInProgress
         }
@@ -620,13 +649,22 @@ actor LocalChatEngine {
         let prefixConversation = Array(normalizedConversation.dropLast())
 
         let apiSession: ChatSession
-        if let cached = cachedExternalSession,
-           cached.modelContainerID == containerID,
-           cached.instructions == joinedInstructions,
-           cached.transcript == prefixConversation {
+        if let exactIndex = externalSessions.firstIndex(where: {
+            $0.modelContainerID == containerID
+                && $0.instructions == joinedInstructions
+                && $0.transcript == prefixConversation
+        }) {
+            let cached = externalSessions.remove(at: exactIndex)
             cached.session.generateParameters = generateParameters
             cached.session.additionalContext = ["enable_thinking": parameters.enableThinking]
             apiSession = cached.session
+        } else if let prefixMatch = externalSessions.last(where: {
+            $0.modelContainerID == containerID && $0.instructions == joinedInstructions
+        }) {
+            let forked = await prefixMatch.session.fork(history: Array(transcript.dropLast()))
+            forked.generateParameters = generateParameters
+            forked.additionalContext = ["enable_thinking": parameters.enableThinking]
+            apiSession = forked
         } else {
             apiSession = ChatSession(
                 modelContainer,
@@ -637,8 +675,6 @@ actor LocalChatEngine {
                 additionalContext: ["enable_thinking": parameters.enableThinking]
             )
         }
-        // Clear cached reference while in flight so cancellation or error cannot leave stale history.
-        cachedExternalSession = nil
 
         let (stream, continuation) = AsyncThrowingStream<String, Error>.makeStream()
         operation = .externalGenerating
@@ -676,12 +712,17 @@ actor LocalChatEngine {
                     }
                     if streamCompletedNaturally {
                         let assistantTurn = LocalAPIMessage(role: "assistant", content: replyBuffer)
-                        self.cachedExternalSession = CachedExternalSession(
-                            modelContainerID: containerID,
-                            instructions: joinedInstructions,
-                            transcript: normalizedConversation + [assistantTurn],
-                            session: apiSession
+                        self.externalSessions.append(
+                            CachedExternalSession(
+                                modelContainerID: containerID,
+                                instructions: joinedInstructions,
+                                transcript: normalizedConversation + [assistantTurn],
+                                session: apiSession
+                            )
                         )
+                        if self.externalSessions.count > Self.maxCachedExternalSessions {
+                            self.externalSessions.removeFirst(self.externalSessions.count - Self.maxCachedExternalSessions)
+                        }
                     }
                 }
                 continuation.finish()
@@ -742,8 +783,11 @@ actor LocalChatEngine {
         }
         if let seed = settings.seed { generateParameters.seed = seed }
 
-        // MLX prefill and KV-cache optimizations
-        generateParameters.prefill.stepSize = settings.effectivePrefillStepSize
+        // MLX prefill and KV-cache optimizations (step down prefill chunk under thermal pressure)
+        let isThermallyConstrained = PlatformRuntimeMonitor.isConstrainedThermalState(ProcessInfo.processInfo.thermalState)
+        generateParameters.prefill.stepSize = isThermallyConstrained
+            ? min(settings.effectivePrefillStepSize, 256)
+            : settings.effectivePrefillStepSize
         if let maxKVSize = settings.effectiveMaxKVSize {
             generateParameters.maxKVSize = maxKVSize
         }
@@ -824,6 +868,7 @@ actor LocalChatEngine {
             try await withWiredBudget(for: performanceProfile) {
                 var didHitStop = false
                 for try await generation in session.streamDetails(to: prompt, images: images) {
+                    try Task.checkCancellation()
                     switch generation {
                     case .chunk(let chunk):
                         if !chunk.isEmpty {
@@ -939,6 +984,22 @@ actor LocalChatEngine {
             tokenCountSource: .tokenizerEstimate,
             peakMemoryBytes: peakMemoryBytes
         )
+    }
+
+    private nonisolated static func directoryModelWeightBytes(at directoryURL: URL) -> Int {
+        guard let entries = try? FileManager.default.contentsOfDirectory(
+            at: directoryURL,
+            includingPropertiesForKeys: [.fileSizeKey],
+            options: [.skipsHiddenFiles]
+        ) else {
+            return 0
+        }
+        return entries.reduce(0) { total, url in
+            let ext = url.pathExtension.lowercased()
+            guard ext == "safetensors" || ext == "mlx" || ext == "npz" else { return total }
+            let size = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
+            return total + size
+        }
     }
 
     private nonisolated static func seconds(from duration: Duration) -> TimeInterval {

@@ -225,12 +225,18 @@ final class OnDeviceSpeechInput {
         }
     }
 
-    /// Stops recording and lets Speech deliver its final on-device transcription.
+    /// Stops recording and lets Speech deliver its final on-device transcription (with a 2s safety timeout).
     func stopListening() {
         guard state == .listening else { return }
         state = .finishing
         stopAudioCapture(endRequest: true)
         deactivateAudioSession()
+        let sessionSnapshot = activeSessionID
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(2))
+            guard let self, self.state == .finishing, self.activeSessionID == sessionSnapshot else { return }
+            self.cancelListening()
+        }
     }
 
     /// Cancels a dictation session and discards any further partial results.

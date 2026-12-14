@@ -461,7 +461,7 @@ struct ChatComposerView: View {
                     .frame(width: 22, height: 22)
                     .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
             } else {
-                Image(systemName: symbolName(for: attachment.format))
+                Image(systemName: attachment.format.symbolName)
                     .accessibilityHidden(true)
             }
             #else
@@ -472,12 +472,12 @@ struct ChatComposerView: View {
                     .frame(width: 22, height: 22)
                     .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
             } else {
-                Image(systemName: symbolName(for: attachment.format))
+                Image(systemName: attachment.format.symbolName)
                     .accessibilityHidden(true)
             }
             #endif
         } else {
-            Image(systemName: symbolName(for: attachment.format))
+            Image(systemName: attachment.format.symbolName)
                 .accessibilityHidden(true)
         }
     }
@@ -561,14 +561,6 @@ struct ChatComposerView: View {
             }
         }
         return handledAny
-    }
-
-    private func symbolName(for format: DocumentAttachmentFormat) -> String {
-        switch format {
-        case .pdf: "doc.text"
-        case .image: "photo"
-        case .plainText, .markdown, .csv: "doc.plaintext"
-        }
     }
 }
 

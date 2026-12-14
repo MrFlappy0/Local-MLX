@@ -1,134 +1,6 @@
 import Foundation
 import Network
 import Observation
-import Security
-
-nonisolated enum LocalAPIIntegrationPreset: String, CaseIterable, Identifiable, Sendable {
-    case continueDev
-    case cursor
-    case zed
-    case claudeCode
-
-    var id: String { rawValue }
-
-    var displayName: String {
-        switch self {
-        case .continueDev: "Continue"
-        case .cursor: "Cursor"
-        case .zed: "Zed"
-        case .claudeCode: "Claude Code"
-        }
-    }
-
-    var symbol: String {
-        switch self {
-        case .continueDev: "terminal"
-        case .cursor: "cursorarrow.rays"
-        case .zed: "bolt.horizontal"
-        case .claudeCode: "chevron.left.forwardslash.chevron.right"
-        }
-    }
-
-    func configurationSnippet(baseURL: String, modelID: String, token: String) -> String {
-        let safeModel = modelID.isEmpty ? "local-mlx-model" : modelID
-        let safeToken = token.isEmpty ? "YOUR_LOCAL_API_TOKEN" : token
-        switch self {
-        case .continueDev:
-            return """
-            {
-              "models": [
-                {
-                  "title": "Local MLX (\(safeModel))",
-                  "provider": "openai",
-                  "model": "\(safeModel)",
-                  "apiBase": "\(baseURL)",
-                  "apiKey": "\(safeToken)"
-                }
-              ]
-            }
-            """
-        case .cursor:
-            return """
-            OpenAI Base URL: \(baseURL)
-            API Key: \(safeToken)
-            Model Name: \(safeModel)
-            """
-        case .zed:
-            return """
-            {
-              "language_models": {
-                "openai_compatible": {
-                  "Local MLX": {
-                    "api_url": "\(baseURL)",
-                    "available_models": [
-                      { "name": "\(safeModel)", "display_name": "Local MLX", "max_tokens": 32768 }
-                    ]
-                  }
-                }
-              }
-            }
-            """
-        case .claudeCode:
-            return """
-            export OPENAI_BASE_URL="\(baseURL)"
-            export OPENAI_API_KEY="\(safeToken)"
-            export OPENAI_MODEL="\(safeModel)"
-            """
-        }
-    }
-}
-
-private nonisolated enum LocalAPIKeychainStore {
-    private static let service = "com.theonoel.LocalMLX.localAPI"
-    private static let account = "staticToken"
-
-    static func loadToken() -> String? {
-        let query: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: service,
-            kSecAttrAccount as String: account,
-            kSecReturnData as String: true,
-            kSecMatchLimit as String: kSecMatchLimitOne,
-        ]
-        var result: AnyObject?
-        let status = SecItemCopyMatching(query as CFDictionary, &result)
-        guard status == errSecSuccess,
-              let data = result as? Data,
-              let token = String(data: data, encoding: .utf8),
-              !token.isEmpty
-        else { return nil }
-        return token
-    }
-
-    static func saveToken(_ token: String) {
-        guard let data = token.data(using: .utf8) else { return }
-        let query: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: service,
-            kSecAttrAccount as String: account,
-        ]
-        let attributes: [String: Any] = [
-            kSecValueData as String: data,
-            kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlock,
-        ]
-        let updateStatus = SecItemUpdate(query as CFDictionary, attributes as CFDictionary)
-        if updateStatus == errSecItemNotFound {
-            var newItem = query
-            newItem.merge(attributes) { _, new in new }
-            _ = SecItemAdd(newItem as CFDictionary, nil)
-        }
-    }
-}
-
-nonisolated struct LocalAPIModel: Equatable, Sendable {
-    let id: String
-    let name: String
-}
-
-nonisolated struct LocalAPIMessage: Codable, Equatable, Sendable {
-    let role: String
-    let content: String
-}
 
 @MainActor
 @Observable
@@ -283,47 +155,56 @@ final class LocalAPIServer {
     }
 
     private func accept(_ connection: NWConnection) {
+        let token = accessToken
+        let modelProvider = self.modelProvider
+        let completionProvider = self.completionProvider
         connection.start(queue: queue)
-        Task { @MainActor [weak self] in
-            guard let self else {
-                connection.cancel()
-                return
-            }
-            await self.handle(connection)
+        Task.detached(priority: .userInitiated) {
+            await Self.handleConnection(
+                connection,
+                expectedToken: token,
+                modelProvider: modelProvider,
+                completionProvider: completionProvider
+            )
         }
     }
 
-    private func handle(_ connection: NWConnection) async {
+    private nonisolated static func handleConnection(
+        _ connection: NWConnection,
+        expectedToken: String?,
+        modelProvider: ModelProvider?,
+        completionProvider: CompletionProvider?
+    ) async {
         defer { connection.cancel() }
 
         do {
-            let request = try await Self.readRequest(from: connection)
-            guard let token = accessToken,
-                  request.headers["authorization"] == "Bearer \(token)"
+            let request = try await readRequest(from: connection)
+            guard let expectedToken,
+                  request.headers["authorization"] == "Bearer \(expectedToken)"
             else {
-                try await Self.send(
-                    Self.errorResponse(status: 401, message: "A valid local API token is required."),
+                try await send(
+                    errorResponse(status: 401, message: "A valid local API token is required."),
                     on: connection
                 )
                 return
             }
 
             if request.method == "GET", request.path == "/v1/models" {
-                try await sendModels(on: connection)
+                try await sendModels(on: connection, modelProvider: modelProvider)
                 return
             }
 
             guard request.method == "POST", request.path == "/v1/chat/completions" else {
-                try await Self.send(
-                    Self.errorResponse(status: 404, message: "The requested endpoint is not available."),
+                try await send(
+                    errorResponse(status: 404, message: "The requested endpoint is not available."),
                     on: connection
                 )
                 return
             }
 
             guard request.headers["content-type"]?.lowercased().contains("application/json") == true else {
-                try await Self.send(
-                    Self.errorResponse(status: 415, message: "Send a JSON request body."),
+                try await send(
+                    errorResponse(status: 415, message: "Send a JSON request body."),
                     on: connection
                 )
                 return
@@ -333,23 +214,23 @@ final class LocalAPIServer {
             do {
                 apiRequest = try JSONDecoder().decode(LocalAPIChatRequest.self, from: request.body)
             } catch {
-                try await Self.send(
-                    Self.errorResponse(status: 400, message: "The chat completion request is invalid."),
+                try await send(
+                    errorResponse(status: 400, message: "The chat completion request is invalid."),
                     on: connection
                 )
                 return
             }
 
-            guard let model = modelProvider?() else {
-                try await Self.send(
-                    Self.errorResponse(status: 503, message: "No local model is loaded."),
+            guard let model = await modelProvider?() else {
+                try await send(
+                    errorResponse(status: 503, message: "No local model is loaded."),
                     on: connection
                 )
                 return
             }
             guard apiRequest.model == model.id else {
-                try await Self.send(
-                    Self.errorResponse(status: 404, message: "The requested model is not loaded."),
+                try await send(
+                    errorResponse(status: 404, message: "The requested model is not loaded."),
                     on: connection
                 )
                 return
@@ -360,22 +241,22 @@ final class LocalAPIServer {
                       ["system", "developer", "user", "assistant"].contains($0.role.lowercased())
                   })
             else {
-                try await Self.send(
-                    Self.errorResponse(status: 400, message: "Messages must use system, developer, user, or assistant roles."),
+                try await send(
+                    errorResponse(status: 400, message: "Messages must use system, developer, user, or assistant roles."),
                     on: connection
                 )
                 return
             }
 
             guard let completionProvider else {
-                try await Self.send(
-                    Self.errorResponse(status: 503, message: "The local inference provider is unavailable."),
+                try await send(
+                    errorResponse(status: 503, message: "The local inference provider is unavailable."),
                     on: connection
                 )
                 return
             }
 
-            let prepared = Self.prepareRequest(apiRequest)
+            let prepared = prepareRequest(apiRequest)
             let stream = try await completionProvider(prepared.messages, prepared.settings)
             if apiRequest.stream ?? false {
                 try await sendStreaming(stream, model: model, on: connection)
@@ -388,17 +269,20 @@ final class LocalAPIServer {
                 )
             }
         } catch let error as LocalAPIHTTPError {
-            try? await Self.send(Self.errorResponse(status: error.status, message: error.message), on: connection)
+            try? await send(errorResponse(status: error.status, message: error.message), on: connection)
         } catch {
-            try? await Self.send(
-                Self.errorResponse(status: 500, message: error.localizedDescription),
+            try? await send(
+                errorResponse(status: 500, message: error.localizedDescription),
                 on: connection
             )
         }
     }
 
-    private func sendModels(on connection: NWConnection) async throws {
-        let currentModel = modelProvider?()
+    private nonisolated static func sendModels(
+        on connection: NWConnection,
+        modelProvider: ModelProvider?
+    ) async throws {
+        let currentModel = await modelProvider?()
         let models: [LocalAPIModelResponse]
         if let currentModel {
             models = [LocalAPIModelResponse(
@@ -412,10 +296,10 @@ final class LocalAPIServer {
         }
         let response = LocalAPIModelsResponse(object: "list", data: models)
         let data = try JSONEncoder().encode(response)
-        try await Self.send(Self.jsonResponse(status: 200, body: data), on: connection)
+        try await send(jsonResponse(status: 200, body: data), on: connection)
     }
 
-    private func sendCompletion(
+    private nonisolated static func sendCompletion(
         _ stream: AsyncThrowingStream<String, Error>,
         model: LocalAPIModel,
         jsonMode: Bool,
@@ -426,7 +310,7 @@ final class LocalAPIServer {
             content.append(contentsOf: chunk)
         }
         if jsonMode {
-            content = Self.cleanedJSONOutput(content)
+            content = cleanedJSONOutput(content)
         }
 
         let response = LocalAPICompletionResponse(
@@ -442,23 +326,24 @@ final class LocalAPIServer {
                 ),
             ]
         )
-        try await Self.send(
-            Self.jsonResponse(status: 200, body: try JSONEncoder().encode(response)),
+        try await send(
+            jsonResponse(status: 200, body: try JSONEncoder().encode(response)),
             on: connection
         )
     }
 
-    private func sendStreaming(
+    private nonisolated static func sendStreaming(
         _ stream: AsyncThrowingStream<String, Error>,
         model: LocalAPIModel,
         on connection: NWConnection
     ) async throws {
         let id = "chatcmpl-\(UUID().uuidString.lowercased())"
         let created = Int(Date.now.timeIntervalSince1970)
+        let encoder = JSONEncoder()
         let headers = Data(
             "HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nCache-Control: no-cache\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n".utf8
         )
-        try await Self.send(headers, on: connection, finishConnection: false)
+        try await send(headers, on: connection, finishConnection: false)
 
         for try await chunk in stream {
             let response = LocalAPIStreamChunk(
@@ -472,8 +357,9 @@ final class LocalAPIServer {
                     finishReason: nil
                 )]
             )
-            try await Self.sendChunk(
-                Data("data: \(String(decoding: try JSONEncoder().encode(response), as: UTF8.self))\n\n".utf8),
+            let encoded = try encoder.encode(response)
+            try await sendChunk(
+                Data("data: \(String(decoding: encoded, as: UTF8.self))\n\n".utf8),
                 on: connection
             )
         }
@@ -489,11 +375,12 @@ final class LocalAPIServer {
                 finishReason: "stop"
             )]
         )
-        try await Self.sendChunk(
-            Data("data: \(String(decoding: try JSONEncoder().encode(final), as: UTF8.self))\n\ndata: [DONE]\n\n".utf8),
+        let encodedFinal = try encoder.encode(final)
+        try await sendChunk(
+            Data("data: \(String(decoding: encodedFinal, as: UTF8.self))\n\ndata: [DONE]\n\n".utf8),
             on: connection
         )
-        try await Self.send(Data("0\r\n\r\n".utf8), on: connection, finishConnection: true)
+        try await send(Data("0\r\n\r\n".utf8), on: connection, finishConnection: true)
     }
 
     private nonisolated static func readRequest(from connection: NWConnection) async throws -> LocalAPIHTTPRequest {
@@ -679,161 +566,4 @@ final class LocalAPIServer {
         }
         return trimmed
     }
-}
-
-nonisolated struct LocalAPIStopParameter: Decodable, Equatable, Sendable {
-    let values: [String]
-
-    init(from decoder: Decoder) throws {
-        let container = try decoder.singleValueContainer()
-        if let single = try? container.decode(String.self) {
-            self.values = [single]
-        } else if let array = try? container.decode([String].self) {
-            self.values = array
-        } else {
-            self.values = []
-        }
-    }
-}
-
-nonisolated struct LocalAPIResponseFormat: Decodable, Sendable {
-    let type: String
-    let schemaSummary: String
-
-    private enum CodingKeys: String, CodingKey {
-        case type
-        case jsonSchema = "json_schema"
-    }
-
-    init(from decoder: Decoder) throws {
-        let container = try decoder.container(keyedBy: CodingKeys.self)
-        self.type = try container.decode(String.self, forKey: .type)
-        if let rawValue = try container.decodeIfPresent(AnyCodableJSON.self, forKey: .jsonSchema),
-           let data = try? JSONSerialization.data(withJSONObject: rawValue.value, options: [.sortedKeys]),
-           let text = String(data: data, encoding: .utf8) {
-            self.schemaSummary = text
-        } else {
-            self.schemaSummary = ""
-        }
-    }
-}
-
-private nonisolated struct AnyCodableJSON: @unchecked Sendable, Decodable {
-    let value: Any
-
-    init(from decoder: Decoder) throws {
-        let container = try decoder.singleValueContainer()
-        if let dict = try? container.decode([String: AnyCodableJSON].self) {
-            self.value = dict.mapValues(\.value)
-        } else if let arr = try? container.decode([AnyCodableJSON].self) {
-            self.value = arr.map(\.value)
-        } else if let str = try? container.decode(String.self) {
-            self.value = str
-        } else if let bool = try? container.decode(Bool.self) {
-            self.value = bool
-        } else if let num = try? container.decode(Double.self) {
-            self.value = num
-        } else {
-            self.value = NSNull()
-        }
-    }
-}
-
-nonisolated enum LocalAPIServerError: Error, Sendable {
-    case providerUnavailable
-}
-
-nonisolated struct LocalAPIHTTPRequest: Sendable {
-    let method: String
-    let path: String
-    let headers: [String: String]
-    let body: Data
-}
-
-nonisolated struct LocalAPIChatRequest: Decodable, Sendable {
-    let model: String
-    let messages: [LocalAPIMessage]
-    let stream: Bool?
-    let temperature: Double?
-    let topP: Double?
-    let maxTokens: Int?
-    let seed: UInt64?
-    let stop: LocalAPIStopParameter?
-    let responseFormat: LocalAPIResponseFormat?
-
-    private enum CodingKeys: String, CodingKey {
-        case model
-        case messages
-        case stream
-        case temperature
-        case topP = "top_p"
-        case maxTokens = "max_tokens"
-        case seed
-        case stop
-        case responseFormat = "response_format"
-    }
-}
-
-private nonisolated struct LocalAPIModelsResponse: Encodable, Sendable {
-    let object: String
-    let data: [LocalAPIModelResponse]
-}
-
-private nonisolated struct LocalAPIModelResponse: Encodable, Sendable {
-    let id: String
-    let object: String
-    let created: Int
-    let ownedBy: String
-
-    private enum CodingKeys: String, CodingKey {
-        case id
-        case object
-        case created
-        case ownedBy = "owned_by"
-    }
-}
-
-private nonisolated struct LocalAPICompletionResponse: Encodable, Sendable {
-    let id: String
-    let object: String
-    let created: Int
-    let model: String
-    let choices: [LocalAPICompletionChoice]
-}
-
-private nonisolated struct LocalAPICompletionChoice: Encodable, Sendable {
-    let index: Int
-    let message: LocalAPIMessage
-    let finishReason: String
-
-    private enum CodingKeys: String, CodingKey {
-        case index
-        case message
-        case finishReason = "finish_reason"
-    }
-}
-
-private nonisolated struct LocalAPIStreamChunk: Encodable, Sendable {
-    let id: String
-    let object: String
-    let created: Int
-    let model: String
-    let choices: [LocalAPIStreamChoice]
-}
-
-private nonisolated struct LocalAPIStreamChoice: Encodable, Sendable {
-    let index: Int
-    let delta: LocalAPIMessage
-    let finishReason: String?
-
-    private enum CodingKeys: String, CodingKey {
-        case index
-        case delta
-        case finishReason = "finish_reason"
-    }
-}
-
-nonisolated struct LocalAPIHTTPError: Error, Equatable, Sendable {
-    let status: Int
-    let message: String
 }

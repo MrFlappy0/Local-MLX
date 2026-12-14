@@ -39,6 +39,7 @@ nonisolated struct LocalMCPToolDescriptor: Codable, Equatable, Identifiable, Sen
     let name: String
     let description: String
     let requiresExplicitConfirmation: Bool
+    var inputSchemaSummary: String? = nil
 }
 
 nonisolated enum LocalMCPJSONRPCCodec {
@@ -81,12 +82,24 @@ nonisolated enum LocalMCPJSONRPCCodec {
             let isReadOnlyHint = ((item["annotations"] as? [String: Any])?["readOnlyHint"] as? Bool) == true
             let sideEffectKeywords = ["write", "delete", "remove", "exec", "run", "shell", "create", "post", "put", "update"]
             let needsConfirm = !isReadOnlyHint || sideEffectKeywords.contains(where: lower.contains)
+            var schemaSummary: String?
+            if let schema = item["inputSchema"] as? [String: Any],
+               let properties = schema["properties"] as? [String: Any],
+               !properties.isEmpty {
+                let requiredSet = Set((schema["required"] as? [String]) ?? [])
+                let fields = properties.keys.sorted().prefix(8).map { key -> String in
+                    let type = ((properties[key] as? [String: Any])?["type"] as? String) ?? "any"
+                    return requiredSet.contains(key) ? "\(key):\(type)*" : "\(key)?:\(type)"
+                }
+                schemaSummary = "{\(fields.joined(separator: ", "))}"
+            }
             return LocalMCPToolDescriptor(
                 serverID: serverID,
                 serverName: serverName,
                 name: name,
                 description: description,
-                requiresExplicitConfirmation: needsConfirm
+                requiresExplicitConfirmation: needsConfirm,
+                inputSchemaSummary: schemaSummary
             )
         }
     }
@@ -179,8 +192,8 @@ actor LocalMCPClientService {
     }
 
     func discoverTools(for server: LocalMCPServerConfiguration) async throws -> [LocalMCPToolDescriptor] {
-        let reqData = try LocalMCPJSONRPCCodec.makeRequestData(id: 1, method: "tools/list")
-        let responseData = try await sendRawJSONRPC(reqData, to: server)
+        let reqData = try LocalMCPJSONRPCCodec.makeRequestData(id: 2, method: "tools/list")
+        let responseData = try await sendJSONRPCWithHandshake(reqData, targetID: 2, to: server)
         return try LocalMCPJSONRPCCodec.parseToolsListResponse(
             data: responseData,
             serverID: server.id,
@@ -201,49 +214,79 @@ actor LocalMCPClientService {
             throw LocalMCPError.confirmationRequired
         }
         let reqData = try LocalMCPJSONRPCCodec.makeRequestData(
-            id: 2,
+            id: 3,
             method: "tools/call",
             params: ["name": name, "arguments": arguments]
         )
-        let responseData = try await sendRawJSONRPC(reqData, to: server)
+        let responseData = try await sendJSONRPCWithHandshake(reqData, targetID: 3, to: server)
         return try LocalMCPJSONRPCCodec.parseToolCallText(from: responseData)
     }
 
-    private func sendRawJSONRPC(
+    private func sendJSONRPCWithHandshake(
         _ payload: Data,
+        targetID: Int,
         to server: LocalMCPServerConfiguration
     ) async throws -> Data {
+        let initReq = try LocalMCPJSONRPCCodec.makeRequestData(
+            id: 1,
+            method: "initialize",
+            params: [
+                "protocolVersion": "2024-11-05",
+                "capabilities": [:],
+                "clientInfo": ["name": "Local MLX", "version": "1.2"]
+            ]
+        )
+        let initializedNote = try JSONSerialization.data(
+            withJSONObject: ["jsonrpc": "2.0", "method": "notifications/initialized"],
+            options: []
+        )
+
         switch server.transport {
         case .httpLocalhost:
-            guard LocalMCPJSONRPCCodec.isLoopbackURL(server.commandOrURL),
-                  let url = URL(string: server.commandOrURL)
-            else {
-                throw LocalMCPError.nonLoopbackHostRejected
-            }
-            var request = URLRequest(url: url)
-            request.httpMethod = "POST"
-            request.timeoutInterval = 10
-            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-            request.setValue("application/json", forHTTPHeaderField: "Accept")
-            request.httpBody = payload
-            let (data, response) = try await URLSession.shared.data(for: request)
-            if let http = response as? HTTPURLResponse, !(200...299).contains(http.statusCode) {
-                throw LocalMCPError.httpStatus(http.statusCode)
-            }
-            return data
+            // Best-effort initialize for HTTP MCP servers that require a handshake.
+            _ = try? await sendRawHTTPJSONRPC(initReq, to: server)
+            return try await sendRawHTTPJSONRPC(payload, to: server)
 
         case .stdio:
             #if os(macOS)
-            return try await runStdioJSONRPC(payload: payload, command: server.commandOrURL, arguments: server.arguments)
+            return try await runStdioJSONRPC(
+                messages: [initReq, initializedNote, payload],
+                targetID: targetID,
+                command: server.commandOrURL,
+                arguments: server.arguments
+            )
             #else
             throw LocalMCPError.stdioUnavailableOnMobile
             #endif
         }
     }
 
+    private func sendRawHTTPJSONRPC(
+        _ payload: Data,
+        to server: LocalMCPServerConfiguration
+    ) async throws -> Data {
+        guard LocalMCPJSONRPCCodec.isLoopbackURL(server.commandOrURL),
+              let url = URL(string: server.commandOrURL)
+        else {
+            throw LocalMCPError.nonLoopbackHostRejected
+        }
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.timeoutInterval = 10
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        request.httpBody = payload
+        let (data, response) = try await URLSession.shared.data(for: request)
+        if let http = response as? HTTPURLResponse, !(200...299).contains(http.statusCode) {
+            throw LocalMCPError.httpStatus(http.statusCode)
+        }
+        return data
+    }
+
     #if os(macOS)
     private func runStdioJSONRPC(
-        payload: Data,
+        messages: [Data],
+        targetID: Int,
         command: String,
         arguments: [String]
     ) async throws -> Data {
@@ -264,38 +307,53 @@ actor LocalMCPClientService {
             process.standardOutput = stdoutPipe
             process.standardError = stderrPipe
 
-            do {
-                try process.run()
-            } catch {
-                continuation.resume(throwing: error)
-                return
+            let lock = NSLock()
+            nonisolated(unsafe) var didResume = false
+            let finish: @Sendable (Result<Data, Error>) -> Void = { result in
+                lock.lock()
+                defer { lock.unlock() }
+                guard !didResume else { return }
+                didResume = true
+                continuation.resume(with: result)
             }
 
-            var linePayload = payload
-            linePayload.append(0x0A)
-            stdinPipe.fileHandleForWriting.write(linePayload)
-            try? stdinPipe.fileHandleForWriting.close()
-
-            DispatchQueue.global(qos: .userInitiated).async {
-                let deadline = Date().addingTimeInterval(8)
-                while process.isRunning && Date() < deadline {
-                    Thread.sleep(forTimeInterval: 0.05)
-                }
-                if process.isRunning {
-                    process.terminate()
-                }
+            process.terminationHandler = { _ in
                 let outData = stdoutPipe.fileHandleForReading.readDataToEndOfFile()
                 if outData.isEmpty {
                     let errData = stderrPipe.fileHandleForReading.readDataToEndOfFile()
                     let errMsg = String(data: errData, encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines)
-                    continuation.resume(throwing: LocalMCPError.serverError(errMsg?.isEmpty == false ? errMsg! : "Empty MCP response"))
+                    finish(.failure(LocalMCPError.serverError(errMsg?.isEmpty == false ? errMsg! : "Empty MCP response")))
                     return
                 }
-                let firstJSONLine = outData
-                    .split(separator: 0x0A)
-                    .map { Data($0) }
-                    .first(where: { (try? JSONSerialization.jsonObject(with: $0)) != nil }) ?? outData
-                continuation.resume(returning: firstJSONLine)
+                let lines = outData.split(separator: 0x0A).map { Data($0) }
+                let matched = lines.last(where: { line in
+                    guard let obj = try? JSONSerialization.jsonObject(with: line) as? [String: Any],
+                          let id = obj["id"] as? Int
+                    else { return false }
+                    return id == targetID
+                }) ?? lines.last(where: { (try? JSONSerialization.jsonObject(with: $0)) != nil }) ?? outData
+                finish(.success(matched))
+            }
+
+            do {
+                try process.run()
+            } catch {
+                finish(.failure(error))
+                return
+            }
+
+            var batchPayload = Data()
+            for msg in messages {
+                batchPayload.append(msg)
+                batchPayload.append(0x0A)
+            }
+            stdinPipe.fileHandleForWriting.write(batchPayload)
+            try? stdinPipe.fileHandleForWriting.close()
+
+            DispatchQueue.global(qos: .userInitiated).asyncAfter(deadline: .now() + 8) {
+                if process.isRunning {
+                    process.terminate()
+                }
             }
         }
     }

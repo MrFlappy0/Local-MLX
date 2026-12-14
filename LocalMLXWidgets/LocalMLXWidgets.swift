@@ -171,6 +171,7 @@ struct LocalMLXLiveActivityWidget: Widget {
             .padding()
             .activityBackgroundTint(.black.opacity(0.75))
             .activitySystemActionForegroundColor(.white)
+            .widgetURL(URL(string: "localmlx://chat"))
         } dynamicIsland: { context in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {

@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Politique de confidentialité — Local MLX</title>
   <meta name="description" content="Politique de confidentialité de Local MLX : inférence 100 % locale, zéro télémétrie, iCloud opt-in et API strictement loopback.">
+  <meta property="og:title" content="Politique de confidentialité — Local MLX">
+  <meta property="og:description" content="Politique de confidentialité de Local MLX : inférence 100 % locale, zéro télémétrie, iCloud opt-in et API strictement loopback.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="assets/app-icon.png">
   <link rel="icon" type="image/png" href="assets/app-icon.png">
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -20,12 +24,13 @@
       <span>Local MLX</span>
     </a>
     <div id="nav-links" class="nav-links">
-      <a href="index.html">Accueil</a>
-      <a href="docs.html">Documentation</a>
-      <a class="active" href="privacy.html">Confidentialité</a>
-      <a href="index.html#contact">Contact</a>
+      <a href="index.html" data-i18n="navHome">Accueil</a>
+      <a href="docs.html" data-i18n="navDocs">Documentation</a>
+      <a class="active" href="privacy.html" data-i18n="navPrivacy">Confidentialité</a>
+      <a href="index.html#contact" data-i18n="navContact">Contact</a>
     </div>
     <div class="nav-actions">
+      <button id="lang-toggle" class="btn btn-icon" type="button" aria-label="Changer de langue">EN</button>
       <button id="theme-toggle" class="btn btn-icon" type="button">Clair</button>
       <a class="btn btn-primary" href="https://github.com/MrFlappy0/Local-MLX" target="_blank" rel="noopener">GitHub</a>
       <button id="menu-toggle" class="btn btn-icon menu-toggle" type="button" aria-label="Menu">☰</button>

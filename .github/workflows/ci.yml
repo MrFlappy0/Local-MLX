@@ -40,3 +40,34 @@ jobs:
             -scheme "Local MLX" \
             -destination "generic/platform=iOS Simulator" \
             CODE_SIGNING_ALLOWED=NO
+
+  website-check:
+    name: Static Website Integrity
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify website files and local links
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, sys
+          root = pathlib.Path("website")
+          required = ["index.html", "docs.html", "privacy.html", "styles.css", "app.js", "assets/app-icon.png"]
+          for rel in required:
+              p = root / rel
+              if not p.is_file():
+                  print(f"Missing required website file: {p}")
+                  sys.exit(1)
+          for html in root.glob("*.html"):
+              text = html.read_text(encoding="utf-8")
+              for m in re.finditer(r'(?:href|src)="([^"]+)"', text):
+                  target = m.group(1)
+                  if target.startswith(("http://", "https://", "mailto:", "#")):
+                      continue
+                  target_path = target.split("#", 1)[0]
+                  if target_path and not (root / target_path).exists():
+                      print(f"Broken local link in {html}: {target}")
+                      sys.exit(1)
+          print("Website integrity check passed.")
+          PY

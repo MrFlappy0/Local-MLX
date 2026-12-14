@@ -1,0 +1,253 @@
+import Foundation
+import Observation
+
+@MainActor
+@Observable
+final class ModelCenterViewModel {
+    private(set) var models: [ModelCatalogEntry] = []
+    private(set) var isSearching = false
+    private(set) var isLoadingMore = false
+    private(set) var canLoadMore = false
+    private(set) var isHydratingSizes = false
+    private(set) var searchError: String?
+    private(set) var downloadingModelID: String?
+    private(set) var isFinalizingDownload = false
+    private(set) var downloadProgress: ModelCenterDownloadProgress?
+    private(set) var downloadMessage: String?
+    private(set) var wasLastDownloadCancelled = false
+    private(set) var downloadError: String?
+
+    var searchText = ""
+    var kind: LocalModelKind = .text
+    var selectedOrganization = ""
+
+    private let service = ModelCenterService()
+    private var currentLimit = 60
+    private var searchTask: Task<Void, Never>?
+    private var hydrationTask: Task<Void, Never>?
+    private var downloadTask: Task<Void, Never>?
+    private var activeSearchID: UUID?
+    private var failedDownloadModel: ModelCatalogEntry?
+
+    var canRetryDownload: Bool {
+        failedDownloadModel != nil && downloadTask == nil
+    }
+
+    init(searchText: String = "", kind: LocalModelKind = .text) {
+        self.searchText = searchText
+        self.kind = kind
+    }
+
+    func search() {
+        guard downloadTask == nil else { return }
+        searchTask?.cancel()
+        hydrationTask?.cancel()
+        hydrationTask = nil
+        isHydratingSizes = false
+        isLoadingMore = false
+        canLoadMore = false
+        currentLimit = 60
+        let requestID = UUID()
+        activeSearchID = requestID
+        isSearching = true
+        searchError = nil
+        models = []
+        let query = searchText
+        let requestedKind = kind
+        let requestedAuthor = selectedOrganization
+        let limit = currentLimit
+
+        searchTask = Task { @MainActor [weak self] in
+            guard let self else { return }
+            defer {
+                if self.activeSearchID == requestID {
+                    self.isSearching = false
+                }
+            }
+
+            do {
+                try await Task.sleep(for: .milliseconds(300))
+                let response = try await self.service.searchModels(
+                    query: query,
+                    kind: requestedKind,
+                    author: requestedAuthor,
+                    limit: limit
+                )
+                try Task.checkCancellation()
+                guard self.activeSearchID == requestID else { return }
+                self.models = response.entries
+                self.canLoadMore = response.hasMore
+                self.startMetadataHydration(for: response.entries, requestID: requestID)
+            } catch is CancellationError {
+                return
+            } catch {
+                guard self.activeSearchID == requestID else { return }
+                self.searchError = error.localizedDescription
+            }
+        }
+    }
+
+    func loadMore() {
+        guard downloadTask == nil,
+              !isSearching,
+              !isLoadingMore,
+              canLoadMore,
+              currentLimit < 240
+        else { return }
+
+        let nextLimit = min(currentLimit + 60, 240)
+        currentLimit = nextLimit
+        let requestID = UUID()
+        activeSearchID = requestID
+        isLoadingMore = true
+        let query = searchText
+        let requestedKind = kind
+        let requestedAuthor = selectedOrganization
+
+        searchTask = Task { @MainActor [weak self] in
+            guard let self else { return }
+            defer {
+                if self.activeSearchID == requestID {
+                    self.isLoadingMore = false
+                }
+            }
+
+            do {
+                let response = try await self.service.searchModels(
+                    query: query,
+                    kind: requestedKind,
+                    author: requestedAuthor,
+                    limit: nextLimit
+                )
+                try Task.checkCancellation()
+                guard self.activeSearchID == requestID else { return }
+                let existingByID = Dictionary(uniqueKeysWithValues: self.models.map { ($0.id, $0) })
+                let merged = response.entries.map { existingByID[$0.id] ?? $0 }
+                self.models = merged
+                self.canLoadMore = response.hasMore
+                self.startMetadataHydration(for: merged, requestID: requestID)
+            } catch is CancellationError {
+                return
+            } catch {
+                guard self.activeSearchID == requestID else { return }
+                self.searchError = error.localizedDescription
+            }
+        }
+    }
+
+    private func startMetadataHydration(for entries: [ModelCatalogEntry], requestID: UUID) {
+        let entriesNeedingHydration = entries.enumerated().filter { _, entry in
+            entry.estimatedSizeBytes == nil || entry.estimatedWeightBytes == nil || entry.parameterCount == nil || entry.license == nil
+        }
+        guard !entriesNeedingHydration.isEmpty else { return }
+
+        isHydratingSizes = true
+        let service = self.service
+
+        hydrationTask = Task { @MainActor [weak self] in
+            guard let self else { return }
+            defer {
+                if self.activeSearchID == requestID {
+                    self.isHydratingSizes = false
+                }
+            }
+
+            await withTaskGroup(of: (Int, ModelCatalogEntry).self) { group in
+                var iterator = entriesNeedingHydration.makeIterator()
+                let maxConcurrent = 6
+
+                for _ in 0..<maxConcurrent {
+                    guard let next = iterator.next() else { break }
+                    group.addTask {
+                        let hydrated = await service.hydrateMetadata(for: next.element)
+                        return (next.offset, hydrated)
+                    }
+                }
+
+                for await (index, hydrated) in group {
+                    if Task.isCancelled || self.activeSearchID != requestID {
+                        group.cancelAll()
+                        return
+                    }
+                    if self.models.indices.contains(index), self.models[index].id == hydrated.id {
+                        self.models[index] = hydrated
+                    }
+                    if let next = iterator.next() {
+                        group.addTask {
+                            let nextHydrated = await service.hydrateMetadata(for: next.element)
+                            return (next.offset, nextHydrated)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    func download(_ model: ModelCatalogEntry, into library: LocalModelLibrary) {
+        guard downloadTask == nil else { return }
+        searchTask?.cancel()
+        hydrationTask?.cancel()
+        isHydratingSizes = false
+        downloadingModelID = model.id
+        downloadProgress = nil
+        downloadMessage = nil
+        wasLastDownloadCancelled = false
+        downloadError = nil
+        failedDownloadModel = nil
+
+        downloadTask = Task { @MainActor [weak self] in
+            guard let self else { return }
+            var stagingURL: URL?
+
+            do {
+                let snapshotURL = try await self.service.downloadSnapshot(for: model) { [weak self] progress in
+                    self?.downloadProgress = progress
+                }
+                stagingURL = snapshotURL
+                try Task.checkCancellation()
+                self.isFinalizingDownload = true
+                try await library.registerDownloadedModel(from: snapshotURL, displayName: model.id)
+                self.downloadMessage = String(localized: "Downloaded \(model.id). It is now available in your local library.")
+            } catch {
+                if Task.isCancelled || error is CancellationError || (error as? URLError)?.code == .cancelled {
+                    self.wasLastDownloadCancelled = true
+                    self.downloadMessage = String(localized: "Download cancelled. Completed files remain in the Hugging Face cache and can be reused on retry.")
+                } else {
+                    self.failedDownloadModel = model
+                    self.downloadError = error.localizedDescription
+                }
+            }
+
+            if let stagingURL {
+                await self.service.removeStagingDirectory(at: stagingURL)
+            }
+            let updatedCacheBytes = await self.service.partialCacheBytes(forRepositoryID: model.id)
+            if let index = self.models.firstIndex(where: { $0.id == model.id }) {
+                self.models[index] = self.models[index].withHydratedMetadata(
+                    estimatedSizeBytes: nil,
+                    estimatedWeightBytes: nil,
+                    parameterCount: nil,
+                    cachedPartialBytes: updatedCacheBytes
+                )
+            }
+            self.downloadingModelID = nil
+            self.isFinalizingDownload = false
+            self.downloadProgress = nil
+            self.downloadTask = nil
+        }
+    }
+
+    func cancelDownload() {
+        guard !isFinalizingDownload else { return }
+        downloadTask?.cancel()
+    }
+
+    func retryDownload(into library: LocalModelLibrary) {
+        guard let failedDownloadModel else { return }
+        download(failedDownloadModel, into: library)
+    }
+
+    func dismissDownloadError() {
+        downloadError = nil
+    }
+}

@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Local MLX — LLM & Vision locaux haute performance sur Mac et iPhone</title>
   <meta name="description" content="Application open-source macOS et iOS en Swift 6 & MLX pour exécuter vos LLM et modèles Vision 100 % hors-ligne sur Apple Silicon.">
+  <meta property="og:title" content="Local MLX — LLM & Vision locaux haute performance sur Mac et iPhone">
+  <meta property="og:description" content="Application open-source macOS et iOS en Swift 6 & MLX pour exécuter vos LLM et modèles Vision 100 % hors-ligne sur Apple Silicon.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="assets/app-icon.png">
   <link rel="icon" type="image/png" href="assets/app-icon.png">
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -22,14 +26,15 @@
     </a>
 
     <div id="nav-links" class="nav-links">
-      <a href="#features">Fonctionnalités</a>
-      <a href="#architecture">Architecture</a>
-      <a href="docs.html">Documentation</a>
-      <a href="privacy.html">Confidentialité</a>
-      <a href="#contact">Contact</a>
+      <a href="#features" data-i18n="navFeatures">Fonctionnalités</a>
+      <a href="#architecture" data-i18n="navArchitecture">Architecture</a>
+      <a href="docs.html" data-i18n="navDocs">Documentation</a>
+      <a href="privacy.html" data-i18n="navPrivacy">Confidentialité</a>
+      <a href="#contact" data-i18n="navContact">Contact</a>
     </div>
 
     <div class="nav-actions">
+      <button id="lang-toggle" class="btn btn-icon" type="button" aria-label="Changer de langue">EN</button>
       <button id="theme-toggle" class="btn btn-icon" type="button">Clair</button>
       <a class="btn btn-primary" href="https://github.com/MrFlappy0/Local-MLX" target="_blank" rel="noopener">GitHub</a>
       <button id="menu-toggle" class="btn btn-icon menu-toggle" type="button" aria-label="Menu">☰</button>
@@ -43,13 +48,13 @@
           <span class="pulse-dot"></span>
           Open-Source · Swift 6 · Apple Silicon & iPhone
         </span>
-        <h1>Vos modèles IA locaux, à pleine vitesse Apple Silicon.</h1>
-        <p class="lead">
+        <h1 data-i18n="heroTitle">Vos modèles IA locaux, à pleine vitesse Apple Silicon.</h1>
+        <p class="lead" data-i18n="heroLead">
           Local MLX exécute vos LLM et modèles Vision (VLM) directement sur Mac (M1–M5) et iPhone (A16–A19 Pro) sans aucun cloud imposé. Design Liquid Glass, Wired Memory Metal, RAG hybride et API OpenAI locale.
         </p>
         <div class="hero-cta">
-          <a class="btn btn-primary" href="docs.html">Lire la documentation</a>
-          <a class="btn" href="https://github.com/MrFlappy0/Local-MLX/releases" target="_blank" rel="noopener">Télécharger v1.0</a>
+          <a class="btn btn-primary" href="docs.html" data-i18n="heroDocsCta">Lire la documentation</a>
+          <a class="btn" href="https://github.com/MrFlappy0/Local-MLX/releases" target="_blank" rel="noopener" data-i18n="heroDownloadCta">Télécharger v1.0</a>
         </div>
         <div class="hero-stats">
           <div class="stat-card">

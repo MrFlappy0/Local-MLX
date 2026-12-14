@@ -359,7 +359,7 @@ struct DocumentWorkspaceView: View {
 
     private func documentRow(_ document: DocumentWorkspaceDocument) -> some View {
         HStack(spacing: 12) {
-            Image(systemName: symbolName(for: document.format))
+            Image(systemName: document.format.symbolName)
                 .foregroundStyle(LocalMLXTheme.accent)
                 .frame(width: 38, height: 38)
                 .background(LocalMLXTheme.accentWash, in: RoundedRectangle(cornerRadius: 11, style: .continuous))
@@ -416,16 +416,6 @@ struct DocumentWorkspaceView: View {
         .overlay {
             RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .strokeBorder(LocalMLXTheme.outline, lineWidth: 1)
-        }
-    }
-
-    private func symbolName(for format: DocumentAttachmentFormat) -> String {
-        switch format {
-        case .pdf: "doc.richtext"
-        case .image: "photo"
-        case .plainText: "doc.plaintext"
-        case .markdown: "text.alignleft"
-        case .csv: "tablecells"
         }
     }
 

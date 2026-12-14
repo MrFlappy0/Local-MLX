@@ -1,7 +1,16 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "": {},
+    "": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ""
+          }
+        }
+      }
+    },
     " (extracted excerpt was truncated)": {
       "extractionState": "manual",
       "localizations": {
@@ -58,6 +67,12 @@
           "stringUnit": {
             "state": "new",
             "value": "%1$@ %2$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@"
           }
         }
       }
@@ -461,7 +476,16 @@
         }
       }
     },
-    "%lld tok": {},
+    "%lld tok": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld jet."
+          }
+        }
+      }
+    },
     "%lld tokens": {
       "extractionState": "manual",
       "localizations": {
@@ -495,13 +519,28 @@
         }
       }
     },
-    "%lld.": {},
+    "%lld.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld."
+          }
+        }
+      }
+    },
     "%lld/%lld": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "new",
             "value": "%1$lld/%2$lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld/%lld"
           }
         }
       }
@@ -635,10 +674,46 @@
         }
       }
     },
-    "≤ 4 GB": {},
-    "≤ 8 GB": {},
-    "≤ 16 GB": {},
-    "≤ 32 GB": {},
+    "≤ 4 GB": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "≤ 4 Go"
+          }
+        }
+      }
+    },
+    "≤ 8 GB": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "≤ 8 Go"
+          }
+        }
+      }
+    },
+    "≤ 16 GB": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "≤ 16 Go"
+          }
+        }
+      }
+    },
+    "≤ 32 GB": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "≤ 32 Go"
+          }
+        }
+      }
+    },
     "1 hour": {
       "localizations": {
         "en": {
@@ -932,7 +1007,16 @@
         }
       }
     },
-    "Add": {},
+    "Add": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter"
+          }
+        }
+      }
+    },
     "Add Files": {
       "localizations": {
         "en": {
@@ -10225,7 +10309,16 @@
         }
       }
     },
-    "Restore Backup": {},
+    "Restore Backup": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurer une sauvegarde"
+          }
+        }
+      }
+    },
     "Restore from Backup": {
       "localizations": {
         "en": {
@@ -13388,7 +13481,16 @@
         }
       }
     },
-    "tok/s": {},
+    "tok/s": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tok/s"
+          }
+        }
+      }
+    },
     "Token count estimated from the model tokenizer.": {
       "extractionState": "stale",
       "localizations": {

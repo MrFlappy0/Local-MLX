@@ -210,7 +210,61 @@ function initMobileMenu() {
   });
 }
 
+const WEB_TRANSLATIONS = {
+  fr: {
+    navHome: "Accueil",
+    navFeatures: "Fonctionnalités",
+    navArchitecture: "Architecture",
+    navDocs: "Documentation",
+    navPrivacy: "Confidentialité",
+    navContact: "Contact",
+    heroTitle: "Vos modèles IA locaux, à pleine vitesse Apple Silicon.",
+    heroLead: "Local MLX exécute vos LLM et modèles Vision (VLM) directement sur Mac (M1–M5) et iPhone (A16–A19 Pro) sans aucun cloud imposé. Design Liquid Glass, Wired Memory Metal, RAG hybride et API OpenAI locale.",
+    heroDocsCta: "Lire la documentation",
+    heroDownloadCta: "Télécharger v1.0"
+  },
+  en: {
+    navHome: "Home",
+    navFeatures: "Features",
+    navArchitecture: "Architecture",
+    navDocs: "Documentation",
+    navPrivacy: "Privacy",
+    navContact: "Contact",
+    heroTitle: "Your local AI models, at full Apple Silicon speed.",
+    heroLead: "Local MLX runs your LLMs and Vision models (VLMs) directly on Mac (M1–M5) and iPhone (A16–A19 Pro) with zero forced cloud. Liquid Glass UI, Metal Wired Memory, hybrid RAG, and local OpenAI API.",
+    heroDocsCta: "Read Documentation",
+    heroDownloadCta: "Download v1.0"
+  }
+};
+
+function initLanguageToggle() {
+  const toggle = document.getElementById("lang-toggle");
+  if (!toggle) return;
+
+  function applyLang(lang) {
+    const dict = WEB_TRANSLATIONS[lang] || WEB_TRANSLATIONS.fr;
+    document.documentElement.lang = lang;
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      const key = el.getAttribute("data-i18n");
+      if (key && dict[key]) el.textContent = dict[key];
+    });
+    toggle.textContent = lang === "fr" ? "EN" : "FR";
+    localStorage.setItem("localmlx-web-lang", lang);
+  }
+
+  const saved = localStorage.getItem("localmlx-web-lang");
+  if (saved === "en" || saved === "fr") {
+    applyLang(saved);
+  }
+
+  toggle.addEventListener("click", () => {
+    const next = document.documentElement.lang === "en" ? "fr" : "en";
+    applyLang(next);
+  });
+}
+
 document.addEventListener("DOMContentLoaded", () => {
+  initLanguageToggle();
   initTheme();
   initReveal();
   initSimulator();

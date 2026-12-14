@@ -98,8 +98,10 @@ actor iCloudConversationSyncService {
         }
         try fileManager.createDirectory(at: remoteDir, withIntermediateDirectories: true)
 
+        let deletedIDs = readDeletedIDs(in: remoteDir)
         let localConversations = try await localStore.load().conversations
         let remoteConversations = try readRemoteConversations(in: remoteDir)
+            .filter { !deletedIDs.contains($0.id) }
         let mergeResult = ConversationSyncMerger.merge(
             local: localConversations,
             remote: remoteConversations
@@ -125,6 +127,32 @@ actor iCloudConversationSyncService {
         try writeRemoteConversation(conversation, into: remoteDir)
     }
 
+    func deleteRemoteConversation(id: UUID) throws {
+        guard let remoteDir = resolvedRemoteDirectory() else { return }
+        try fileManager.createDirectory(at: remoteDir, withIntermediateDirectories: true)
+
+        var deletedIDs = readDeletedIDs(in: remoteDir)
+        if deletedIDs.insert(id).inserted {
+            let tombstonesURL = remoteDir.appendingPathComponent("deleted-ids.json")
+            if let data = try? JSONEncoder().encode(Array(deletedIDs)) {
+                try? coordinatedWrite(data, to: tombstonesURL)
+            }
+        }
+
+        let targetURL = remoteDir.appendingPathComponent("\(id.uuidString).json")
+        if fileManager.fileExists(atPath: targetURL.path) {
+            try? fileManager.removeItem(at: targetURL)
+        }
+    }
+
+    private func readDeletedIDs(in directory: URL) -> Set<UUID> {
+        let tombstonesURL = directory.appendingPathComponent("deleted-ids.json")
+        guard let data = coordinatedRead(at: tombstonesURL),
+              let ids = try? JSONDecoder().decode([UUID].self, from: data)
+        else { return [] }
+        return Set(ids)
+    }
+
     private func resolvedRemoteDirectory() -> URL? {
         if let injectedRemoteDirectory {
             return injectedRemoteDirectory
@@ -141,14 +169,20 @@ actor iCloudConversationSyncService {
         guard fileManager.fileExists(atPath: directory.path) else { return [] }
         let files = try fileManager.contentsOfDirectory(
             at: directory,
-            includingPropertiesForKeys: [.isRegularFileKey],
-            options: [.skipsHiddenFiles]
+            includingPropertiesForKeys: [.isRegularFileKey, .ubiquitousItemDownloadingStatusKey],
+            options: []
         )
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
 
         var results: [LocalConversation] = []
-        for fileURL in files where fileURL.pathExtension.lowercased() == "json" {
+        for fileURL in files {
+            let ext = fileURL.pathExtension.lowercased()
+            if ext == "icloud" {
+                try? fileManager.startDownloadingUbiquitousItem(at: fileURL)
+                continue
+            }
+            guard ext == "json", fileURL.lastPathComponent != "deleted-ids.json" else { continue }
             if let data = coordinatedRead(at: fileURL),
                let decoded = try? decoder.decode(LocalConversation.self, from: data) {
                 results.append(decoded)

@@ -63,7 +63,7 @@ struct DocumentAttachmentPicker: View {
 
     private func attachmentChip(for attachment: DocumentAttachment) -> some View {
         HStack(spacing: 6) {
-            Image(systemName: symbolName(for: attachment.format))
+            Image(systemName: attachment.format.symbolName)
                 .accessibilityHidden(true)
             Text(attachment.fileName)
                 .lineLimit(1)
@@ -91,14 +91,6 @@ struct DocumentAttachmentPicker: View {
         .background(LocalMLXTheme.surface, in: Capsule())
         .overlay {
             Capsule().strokeBorder(LocalMLXTheme.outline, lineWidth: 1)
-        }
-    }
-
-    private func symbolName(for format: DocumentAttachmentFormat) -> String {
-        switch format {
-        case .pdf: "doc.text"
-        case .image: "photo"
-        case .plainText, .markdown, .csv: "doc.plaintext"
         }
     }
 

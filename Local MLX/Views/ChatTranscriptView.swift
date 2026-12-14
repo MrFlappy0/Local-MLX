@@ -134,45 +134,6 @@ struct ChatTranscriptView: View {
     }
 }
 
-private nonisolated struct ToolEventCardItem: Identifiable, Equatable {
-    let id: Int
-    let kindTitle: String
-    let iconName: String
-    let payload: String
-}
-
-private nonisolated enum ToolEventCardExtractor {
-    static func extract(from text: String) -> (cleanedText: String, cards: [ToolEventCardItem]) {
-        guard text.contains("<tool_call>") || text.contains("<tool_result>") else {
-            return (text, [])
-        }
-        var cards: [ToolEventCardItem] = []
-        var working = text
-        var idx = 0
-
-        let patterns: [(pattern: String, title: String, icon: String)] = [
-            (#"<tool_call>\s*([\s\S]*?)\s*</tool_call>"#, String(localized: "Tool Call"), "wrench.and.screwdriver"),
-            (#"<tool_result>\s*([\s\S]*?)\s*</tool_result>"#, String(localized: "Tool Result"), "tray.full")
-        ]
-        for entry in patterns {
-            if let regex = try? NSRegularExpression(pattern: entry.pattern, options: [.caseInsensitive]) {
-                let nsRange = NSRange(working.startIndex..., in: working)
-                for match in regex.matches(in: working, range: nsRange) {
-                    if match.numberOfRanges > 1, let range = Range(match.range(at: 1), in: working) {
-                        let body = String(working[range]).trimmingCharacters(in: .whitespacesAndNewlines)
-                        if !body.isEmpty {
-                            cards.append(ToolEventCardItem(id: idx, kindTitle: entry.title, iconName: entry.icon, payload: body))
-                            idx += 1
-                        }
-                    }
-                }
-                working = regex.stringByReplacingMatches(in: working, range: nsRange, withTemplate: "")
-            }
-        }
-        return (working.trimmingCharacters(in: .whitespacesAndNewlines), cards)
-    }
-}
-
 private struct ChatMessageBubble: View {
     let message: ChatMessage
     let displayModelName: String

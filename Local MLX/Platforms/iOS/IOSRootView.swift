@@ -12,6 +12,7 @@ struct IOSRootView<DetailContent: View, SidebarContent: View>: View {
 
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.scenePhase) private var scenePhase
+    @State private var settingsPath: [AppSection] = []
 
     private var chatViewModel: LocalChatViewModel { coordinator.chatViewModel }
 
@@ -95,26 +96,12 @@ struct IOSRootView<DetailContent: View, SidebarContent: View>: View {
             }
 
             Tab("Settings", systemImage: "gearshape", value: AppSection.settings) {
-                NavigationStack {
-                    Group {
-                        if coordinator.selectedSection == .settingsGeneration
-                            || coordinator.selectedSection == .settingsLocalAPI
-                            || coordinator.selectedSection == .compare
-                            || coordinator.selectedSection == .history {
-                            detailContent(coordinator.selectedSection)
-                                .toolbar {
-                                    ToolbarItem(placement: .topBarLeading) {
-                                        Button("Settings") {
-                                            coordinator.selectedSection = .settings
-                                        }
-                                    }
-                                }
-                        } else {
-                            detailContent(.settings)
+                NavigationStack(path: $settingsPath) {
+                    detailContent(.settings)
+                        .navigationDestination(for: AppSection.self) { section in
+                            detailContent(section)
                         }
-                    }
-                    .toolbar {
-                        if coordinator.selectedSection == .settings {
+                        .toolbar {
                             ToolbarItem(placement: .topBarTrailing) {
                                 Button {
                                     coordinator.selectedSection = .compare
@@ -123,6 +110,26 @@ struct IOSRootView<DetailContent: View, SidebarContent: View>: View {
                                 }
                             }
                         }
+                }
+                .onChange(of: coordinator.selectedSection) { _, newValue in
+                    switch newValue {
+                    case .settingsGeneration, .settingsLocalAPI, .compare, .history:
+                        if let section = newValue, settingsPath.last != section {
+                            settingsPath = [section]
+                        }
+                    case .settings:
+                        if !settingsPath.isEmpty {
+                            settingsPath = []
+                        }
+                    default:
+                        break
+                    }
+                }
+                .onChange(of: settingsPath) { _, newPath in
+                    if newPath.isEmpty,
+                       let current = coordinator.selectedSection,
+                       [.settingsGeneration, .settingsLocalAPI, .compare, .history].contains(current) {
+                        coordinator.selectedSection = .settings
                     }
                 }
             }

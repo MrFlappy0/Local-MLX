@@ -5,124 +5,6 @@ import MLXLMCommon
 import MLXVLM
 import Observation
 
-nonisolated struct ModelCatalogEntry: Identifiable, Hashable, Sendable {
-    let id: String
-    let kind: LocalModelKind
-    let author: String?
-    let revision: String
-    let downloadFiles: [String]
-    let estimatedSizeBytes: Int64?
-    let estimatedWeightBytes: Int64?
-    let parameterCount: Int64?
-    let license: String?
-    let cachedPartialBytes: Int64
-    let maximumContextTokens: Int?
-    let estimatedKVCacheBytesPerToken: Int64?
-    let downloads: Int?
-    let likes: Int?
-
-    init(
-        id: String,
-        kind: LocalModelKind,
-        author: String?,
-        revision: String,
-        downloadFiles: [String],
-        estimatedSizeBytes: Int64?,
-        estimatedWeightBytes: Int64?,
-        parameterCount: Int64? = nil,
-        license: String? = nil,
-        cachedPartialBytes: Int64 = 0,
-        maximumContextTokens: Int?,
-        estimatedKVCacheBytesPerToken: Int64?,
-        downloads: Int?,
-        likes: Int?
-    ) {
-        self.id = id
-        self.kind = kind
-        self.author = author
-        self.revision = revision
-        self.downloadFiles = downloadFiles
-        self.estimatedSizeBytes = estimatedSizeBytes
-        self.estimatedWeightBytes = estimatedWeightBytes
-        self.parameterCount = parameterCount
-        self.license = license
-        self.cachedPartialBytes = cachedPartialBytes
-        self.maximumContextTokens = maximumContextTokens
-        self.estimatedKVCacheBytesPerToken = estimatedKVCacheBytesPerToken
-        self.downloads = downloads
-        self.likes = likes
-    }
-
-    func withHydratedMetadata(
-        estimatedSizeBytes: Int64?,
-        estimatedWeightBytes: Int64?,
-        parameterCount: Int64?,
-        license: String? = nil,
-        cachedPartialBytes: Int64? = nil
-    ) -> ModelCatalogEntry {
-        ModelCatalogEntry(
-            id: id,
-            kind: kind,
-            author: author,
-            revision: revision,
-            downloadFiles: downloadFiles,
-            estimatedSizeBytes: estimatedSizeBytes ?? self.estimatedSizeBytes,
-            estimatedWeightBytes: estimatedWeightBytes ?? self.estimatedWeightBytes,
-            parameterCount: parameterCount ?? self.parameterCount,
-            license: license ?? self.license,
-            cachedPartialBytes: cachedPartialBytes ?? self.cachedPartialBytes,
-            maximumContextTokens: maximumContextTokens,
-            estimatedKVCacheBytesPerToken: estimatedKVCacheBytesPerToken,
-            downloads: downloads,
-            likes: likes
-        )
-    }
-
-    var title: String {
-        id.split(separator: "/").last.map(String.init) ?? id
-    }
-
-    var hubURL: URL? {
-        URL(string: "https://huggingface.co/\(id)")
-    }
-}
-
-struct ModelCenterDownloadProgress: Sendable {
-    let completedBytes: Int64
-    let totalBytes: Int64
-    /// Measured from real increases in the SDK's completed byte counter.
-    /// This is a recent transfer rate, not a network-speed promise.
-    let transferRateBytesPerSecond: Double?
-    /// Time since the SDK last reported additional completed bytes.
-    let secondsSinceLastByteUpdate: TimeInterval?
-    /// Time since the current transfer (or a real SDK progress reset) began.
-    let secondsSinceTransferStarted: TimeInterval
-
-    init(
-        completedBytes: Int64,
-        totalBytes: Int64,
-        transferRateBytesPerSecond: Double? = nil,
-        secondsSinceLastByteUpdate: TimeInterval? = nil,
-        secondsSinceTransferStarted: TimeInterval = 0
-    ) {
-        self.completedBytes = completedBytes
-        self.totalBytes = totalBytes
-        self.transferRateBytesPerSecond = transferRateBytesPerSecond
-        self.secondsSinceLastByteUpdate = secondsSinceLastByteUpdate
-        self.secondsSinceTransferStarted = secondsSinceTransferStarted
-    }
-
-    var fractionCompleted: Double? {
-        guard totalBytes > 0 else { return nil }
-        return min(max(Double(completedBytes) / Double(totalBytes), 0), 1)
-    }
-
-    var estimatedRemainingTime: TimeInterval? {
-        guard let transferRateBytesPerSecond, transferRateBytesPerSecond > 0 else { return nil }
-        return Double(max(totalBytes - completedBytes, 0)) / transferRateBytesPerSecond
-    }
-}
-
 @MainActor
 private final class ModelCenterDownloadRateSampler {
     private struct Sample {
@@ -133,7 +15,26 @@ private final class ModelCenterDownloadRateSampler {
     private var samples: [Sample] = []
     private var lastCompletedBytes: Int64?
     private var lastByteUpdateDate: Date?
+    private var lastEmittedAt: Date?
     private var transferStartedAt = Date.now
+
+    func shouldEmit(for progress: Progress, now: Date = .now) -> Bool {
+        let completed = max(progress.completedUnitCount, 0)
+        let total = max(progress.totalUnitCount, 0)
+        if total > 0 && completed >= total {
+            lastEmittedAt = now
+            return true
+        }
+        guard let lastEmittedAt else {
+            self.lastEmittedAt = now
+            return true
+        }
+        if now.timeIntervalSince(lastEmittedAt) >= 0.08 {
+            self.lastEmittedAt = now
+            return true
+        }
+        return false
+    }
 
     func snapshot(from progress: Progress, now: Date = .now) -> ModelCenterDownloadProgress {
         let completedBytes = max(progress.completedUnitCount, 0)
@@ -189,42 +90,6 @@ private final class ModelCenterDownloadRateSampler {
     }
 }
 
-nonisolated struct ModelFileSize: Sendable {
-    let name: String
-    let sizeBytes: Int64?
-}
-
-nonisolated struct ModelFileSizeEstimate: Sendable {
-    let totalBytes: Int64?
-    let weightBytes: Int64?
-}
-
-nonisolated enum ModelMemoryFit: Hashable, Sendable {
-    case likelyFits
-    case tight
-    case mayExceed
-    case unknown
-
-    var titleKey: String {
-        switch self {
-        case .likelyFits: "Likely fits"
-        case .tight: "Tight memory fit"
-        case .mayExceed: "May exceed memory"
-        case .unknown: "Memory fit unknown"
-        }
-    }
-
-    var title: String {
-        switch self {
-        case .likelyFits: String(localized: "Likely fits")
-        case .tight: String(localized: "Tight memory fit")
-        case .mayExceed: String(localized: "May exceed memory")
-        case .unknown: String(localized: "Memory fit unknown")
-        }
-    }
-}
-
-/// Uses the Hugging Face SDK already pulled in by mlx-swift-lm.
 actor ModelCenterService {
     private struct CachedModelMetadata: Sendable {
         let estimatedSizeBytes: Int64?
@@ -385,7 +250,9 @@ actor ModelCenterService {
                 matching: files,
                 maxConcurrentDownloads: 3,
                 progressHandler: { progress in
-                    progressHandler(rateSampler.snapshot(from: progress))
+                    let now = Date.now
+                    guard rateSampler.shouldEmit(for: progress, now: now) else { return }
+                    progressHandler(rateSampler.snapshot(from: progress, now: now))
                 }
             )
             try Task.checkCancellation()
@@ -609,18 +476,21 @@ nonisolated enum ModelCenterCatalogPolicy {
         if let bitMatch = lowercased.firstMatch(of: /(?:^|[^a-z0-9])(2|3|4|5|6|8)-?bit(?:$|[^a-z0-9])/) {
             return "\(bitMatch.1)-bit"
         }
-        if lowercased.contains(regexForToken("mxfp4")) { return "MXFP4" }
-        if lowercased.contains(regexForToken("bf16")) { return "BF16" }
-        if lowercased.contains(regexForToken("fp16")) { return "FP16" }
-        if lowercased.contains(regexForToken("fp8")) { return "FP8" }
-        if lowercased.contains(regexForToken("int8")) { return "INT8" }
-        if lowercased.contains(regexForToken("int4")) { return "INT4" }
+        if containsToken("mxfp4", in: lowercased) { return "MXFP4" }
+        if containsToken("bf16", in: lowercased) { return "BF16" }
+        if containsToken("fp16", in: lowercased) { return "FP16" }
+        if containsToken("fp8", in: lowercased) { return "FP8" }
+        if containsToken("int8", in: lowercased) { return "INT8" }
+        if containsToken("int4", in: lowercased) { return "INT4" }
         return nil
     }
 
-    private static func regexForToken(_ token: String) -> Regex<AnyRegexOutput> {
-        // Safe fixed literal tokens only.
-        try! Regex("(?:^|[^a-z0-9])\(token)(?:$|[^a-z0-9])")
+    private static func containsToken(_ token: String, in text: String) -> Bool {
+        let escaped = NSRegularExpression.escapedPattern(for: token)
+        guard let regex = try? Regex("(?:^|[^a-z0-9])\(escaped)(?:$|[^a-z0-9])") else {
+            return text.contains(token)
+        }
+        return text.contains(regex)
     }
 
     static func formattedParameterCount(_ count: Int64) -> String {
@@ -885,256 +755,5 @@ private enum ModelCenterError: LocalizedError {
         case .invalidCatalogEntry:
             String(localized: "This Hugging Face entry contains an invalid repository ID or unsupported file set.")
         }
-    }
-}
-
-@MainActor
-@Observable
-final class ModelCenterViewModel {
-    private(set) var models: [ModelCatalogEntry] = []
-    private(set) var isSearching = false
-    private(set) var isLoadingMore = false
-    private(set) var canLoadMore = false
-    private(set) var isHydratingSizes = false
-    private(set) var searchError: String?
-    private(set) var downloadingModelID: String?
-    private(set) var isFinalizingDownload = false
-    private(set) var downloadProgress: ModelCenterDownloadProgress?
-    private(set) var downloadMessage: String?
-    private(set) var wasLastDownloadCancelled = false
-    private(set) var downloadError: String?
-
-    var searchText = ""
-    var kind: LocalModelKind = .text
-    var selectedOrganization = ""
-
-    private let service = ModelCenterService()
-    private var currentLimit = 60
-    private var searchTask: Task<Void, Never>?
-    private var hydrationTask: Task<Void, Never>?
-    private var downloadTask: Task<Void, Never>?
-    private var activeSearchID: UUID?
-    private var failedDownloadModel: ModelCatalogEntry?
-
-    var canRetryDownload: Bool {
-        failedDownloadModel != nil && downloadTask == nil
-    }
-
-    init(searchText: String = "", kind: LocalModelKind = .text) {
-        self.searchText = searchText
-        self.kind = kind
-    }
-
-    func search() {
-        guard downloadTask == nil else { return }
-        searchTask?.cancel()
-        hydrationTask?.cancel()
-        hydrationTask = nil
-        isHydratingSizes = false
-        isLoadingMore = false
-        canLoadMore = false
-        currentLimit = 60
-        let requestID = UUID()
-        activeSearchID = requestID
-        isSearching = true
-        searchError = nil
-        models = []
-        let query = searchText
-        let requestedKind = kind
-        let requestedAuthor = selectedOrganization
-        let limit = currentLimit
-
-        searchTask = Task { @MainActor [weak self] in
-            guard let self else { return }
-            defer {
-                if self.activeSearchID == requestID {
-                    self.isSearching = false
-                }
-            }
-
-            do {
-                try await Task.sleep(for: .milliseconds(300))
-                let response = try await self.service.searchModels(
-                    query: query,
-                    kind: requestedKind,
-                    author: requestedAuthor,
-                    limit: limit
-                )
-                try Task.checkCancellation()
-                guard self.activeSearchID == requestID else { return }
-                self.models = response.entries
-                self.canLoadMore = response.hasMore
-                self.startMetadataHydration(for: response.entries, requestID: requestID)
-            } catch is CancellationError {
-                return
-            } catch {
-                guard self.activeSearchID == requestID else { return }
-                self.searchError = error.localizedDescription
-            }
-        }
-    }
-
-    func loadMore() {
-        guard downloadTask == nil,
-              !isSearching,
-              !isLoadingMore,
-              canLoadMore,
-              currentLimit < 240
-        else { return }
-
-        let nextLimit = min(currentLimit + 60, 240)
-        currentLimit = nextLimit
-        let requestID = UUID()
-        activeSearchID = requestID
-        isLoadingMore = true
-        let query = searchText
-        let requestedKind = kind
-        let requestedAuthor = selectedOrganization
-
-        searchTask = Task { @MainActor [weak self] in
-            guard let self else { return }
-            defer {
-                if self.activeSearchID == requestID {
-                    self.isLoadingMore = false
-                }
-            }
-
-            do {
-                let response = try await self.service.searchModels(
-                    query: query,
-                    kind: requestedKind,
-                    author: requestedAuthor,
-                    limit: nextLimit
-                )
-                try Task.checkCancellation()
-                guard self.activeSearchID == requestID else { return }
-                let existingByID = Dictionary(uniqueKeysWithValues: self.models.map { ($0.id, $0) })
-                let merged = response.entries.map { existingByID[$0.id] ?? $0 }
-                self.models = merged
-                self.canLoadMore = response.hasMore
-                self.startMetadataHydration(for: merged, requestID: requestID)
-            } catch is CancellationError {
-                return
-            } catch {
-                guard self.activeSearchID == requestID else { return }
-                self.searchError = error.localizedDescription
-            }
-        }
-    }
-
-    private func startMetadataHydration(for entries: [ModelCatalogEntry], requestID: UUID) {
-        let entriesNeedingHydration = entries.enumerated().filter { _, entry in
-            entry.estimatedSizeBytes == nil || entry.estimatedWeightBytes == nil || entry.parameterCount == nil || entry.license == nil
-        }
-        guard !entriesNeedingHydration.isEmpty else { return }
-
-        isHydratingSizes = true
-        let service = self.service
-
-        hydrationTask = Task { @MainActor [weak self] in
-            guard let self else { return }
-            defer {
-                if self.activeSearchID == requestID {
-                    self.isHydratingSizes = false
-                }
-            }
-
-            await withTaskGroup(of: (Int, ModelCatalogEntry).self) { group in
-                var iterator = entriesNeedingHydration.makeIterator()
-                let maxConcurrent = 6
-
-                for _ in 0..<maxConcurrent {
-                    guard let next = iterator.next() else { break }
-                    group.addTask {
-                        let hydrated = await service.hydrateMetadata(for: next.element)
-                        return (next.offset, hydrated)
-                    }
-                }
-
-                for await (index, hydrated) in group {
-                    if Task.isCancelled || self.activeSearchID != requestID {
-                        group.cancelAll()
-                        return
-                    }
-                    if self.models.indices.contains(index), self.models[index].id == hydrated.id {
-                        self.models[index] = hydrated
-                    }
-                    if let next = iterator.next() {
-                        group.addTask {
-                            let nextHydrated = await service.hydrateMetadata(for: next.element)
-                            return (next.offset, nextHydrated)
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    func download(_ model: ModelCatalogEntry, into library: LocalModelLibrary) {
-        guard downloadTask == nil else { return }
-        searchTask?.cancel()
-        hydrationTask?.cancel()
-        isHydratingSizes = false
-        downloadingModelID = model.id
-        downloadProgress = nil
-        downloadMessage = nil
-        wasLastDownloadCancelled = false
-        downloadError = nil
-        failedDownloadModel = nil
-
-        downloadTask = Task { @MainActor [weak self] in
-            guard let self else { return }
-            var stagingURL: URL?
-
-            do {
-                let snapshotURL = try await self.service.downloadSnapshot(for: model) { [weak self] progress in
-                    self?.downloadProgress = progress
-                }
-                stagingURL = snapshotURL
-                try Task.checkCancellation()
-                self.isFinalizingDownload = true
-                try await library.registerDownloadedModel(from: snapshotURL, displayName: model.id)
-                self.downloadMessage = String(localized: "Downloaded \(model.id). It is now available in your local library.")
-            } catch {
-                if Task.isCancelled || error is CancellationError || (error as? URLError)?.code == .cancelled {
-                    self.wasLastDownloadCancelled = true
-                    self.downloadMessage = String(localized: "Download cancelled. Completed files remain in the Hugging Face cache and can be reused on retry.")
-                } else {
-                    self.failedDownloadModel = model
-                    self.downloadError = error.localizedDescription
-                }
-            }
-
-            if let stagingURL {
-                await self.service.removeStagingDirectory(at: stagingURL)
-            }
-            let updatedCacheBytes = await self.service.partialCacheBytes(forRepositoryID: model.id)
-            if let index = self.models.firstIndex(where: { $0.id == model.id }) {
-                self.models[index] = self.models[index].withHydratedMetadata(
-                    estimatedSizeBytes: nil,
-                    estimatedWeightBytes: nil,
-                    parameterCount: nil,
-                    cachedPartialBytes: updatedCacheBytes
-                )
-            }
-            self.downloadingModelID = nil
-            self.isFinalizingDownload = false
-            self.downloadProgress = nil
-            self.downloadTask = nil
-        }
-    }
-
-    func cancelDownload() {
-        guard !isFinalizingDownload else { return }
-        downloadTask?.cancel()
-    }
-
-    func retryDownload(into library: LocalModelLibrary) {
-        guard let failedDownloadModel else { return }
-        download(failedDownloadModel, into: library)
-    }
-
-    func dismissDownloadError() {
-        downloadError = nil
     }
 }

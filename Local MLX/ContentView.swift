@@ -239,24 +239,10 @@ struct ContentView: View {
                 }
 
                 #if os(macOS)
-                Section("Workspace") {
-                    sidebarLink("Chat", symbol: "bubble.left.and.bubble.right", section: .chat)
-                    sidebarLink("Discover", symbol: "globe", section: .discover)
-                    sidebarLink("Compare", symbol: "rectangle.split.2x1", section: .compare)
-                    sidebarLink("Models", symbol: "square.stack.3d.up", section: .models)
-                    sidebarLink("Documents", symbol: "doc.text.magnifyingglass", section: .documents)
-                    sidebarLink("Settings", symbol: "gearshape", section: .settings)
-                }
+                workspaceSidebarSection
                 #else
                 if horizontalSizeClass != .compact {
-                    Section("Workspace") {
-                        sidebarLink("Chat", symbol: "bubble.left.and.bubble.right", section: .chat)
-                        sidebarLink("Discover", symbol: "globe", section: .discover)
-                        sidebarLink("Compare", symbol: "rectangle.split.2x1", section: .compare)
-                        sidebarLink("Models", symbol: "square.stack.3d.up", section: .models)
-                        sidebarLink("Documents", symbol: "doc.text.magnifyingglass", section: .documents)
-                        sidebarLink("Settings", symbol: "gearshape", section: .settings)
-                    }
+                    workspaceSidebarSection
                 }
                 #endif
 
@@ -321,6 +307,18 @@ struct ContentView: View {
                 .padding(.bottom, 12)
         }
         .navigationSplitViewColumnWidth(min: 240, ideal: 264, max: 320)
+    }
+
+    @ViewBuilder
+    private var workspaceSidebarSection: some View {
+        Section("Workspace") {
+            sidebarLink("Chat", symbol: "bubble.left.and.bubble.right", section: .chat)
+            sidebarLink("Discover", symbol: "globe", section: .discover)
+            sidebarLink("Compare", symbol: "rectangle.split.2x1", section: .compare)
+            sidebarLink("Models", symbol: "square.stack.3d.up", section: .models)
+            sidebarLink("Documents", symbol: "doc.text.magnifyingglass", section: .documents)
+            sidebarLink("Settings", symbol: "gearshape", section: .settings)
+        }
     }
 
     private func sidebarLink(_ title: LocalizedStringKey, symbol: String, section: AppSection) -> some View {

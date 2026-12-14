@@ -113,6 +113,9 @@ final class LocalChatViewModel {
     @ObservationIgnored
     private var approximateTokenEvents = 0
 
+    @ObservationIgnored
+    private let widgetPublisher = WidgetSnapshotPublisher()
+
     #if os(iOS) && canImport(ActivityKit)
     @ObservationIgnored
     private let liveActivityManager = LocalMLXLiveActivityManager()
@@ -253,7 +256,8 @@ final class LocalChatViewModel {
         lastBenchmarkResult = nil
         publishWidgetSnapshot(statusOverride: String(localized: "Loading Model"))
 
-        #if os(iOS) && canImport(ActivityKit)
+
+    #if os(iOS) && canImport(ActivityKit)
         liveActivityManager.start(
             modelName: request.name,
             conversationTitle: currentConversationTitle,
@@ -270,7 +274,10 @@ final class LocalChatViewModel {
                 draftModelEstimatedBytes: request.draftModelEstimatedBytes,
                 initialSettings: request.initialSettings
             )
-            await engine.warmUpLoadedModel(performanceProfile: request.performanceProfile)
+            await engine.warmUpLoadedModel(
+                performanceProfile: request.performanceProfile,
+                settings: request.initialSettings
+            )
             if isRestoringUnloadedModel || (hasActiveTranscript && !messages.isEmpty) {
                 try await engine.restore(
                     history: messages,
@@ -295,7 +302,8 @@ final class LocalChatViewModel {
         }
 
         isLoadingModel = false
-        #if os(iOS) && canImport(ActivityKit)
+
+    #if os(iOS) && canImport(ActivityKit)
         liveActivityManager.endImmediately()
         #endif
         publishWidgetSnapshot()
@@ -498,6 +506,15 @@ final class LocalChatViewModel {
     }
 
     func rejectPendingMCPToolCall() {
+        if let approval = pendingMCPApproval,
+           let idx = messages.firstIndex(where: { $0.id == approval.assistantMessageID }) {
+            let cleaned = messages[idx].content
+                .replacingOccurrences(of: #"<tool_call>[\s\S]*?</tool_call>"#, with: "", options: .regularExpression)
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+            messages[idx].content = cleaned.isEmpty
+                ? String(localized: "Tool execution was declined.")
+                : cleaned
+        }
         pendingMCPApproval = nil
     }
 
@@ -546,33 +563,7 @@ final class LocalChatViewModel {
                 resultText: toolResultText
             )
             let stream = try await engine.streamResponse(to: followUpPrompt, settings: settings)
-            for try await update in stream {
-                try Task.checkCancellation()
-                switch update {
-                case .text(let chunk):
-                    pendingIsThinking = false
-                    prefillProgress = nil
-                    enqueueTextChunk(chunk, for: assistantMessageID)
-                case .reasoning(let thought):
-                    pendingIsThinking = true
-                    prefillProgress = nil
-                    enqueueReasoningChunk(thought, for: assistantMessageID)
-                case .prefillProgress(let processed, let total):
-                    if total > 0 {
-                        prefillProgress = min(max(Double(processed) / Double(total), 0), 1)
-                    }
-                case .metrics(let metrics):
-                    flushStreamBuffers(for: assistantMessageID)
-                    set(metrics, on: assistantMessageID)
-                    if let tps = metrics.tokensPerSecond {
-                        liveTokensPerSecond = tps
-                        recordThroughputSample(tps)
-                    }
-                case .contextTokens(let count):
-                    contextTokenCount = count
-                }
-            }
-            flushStreamBuffers(for: assistantMessageID)
+            try await consumeEngineStream(stream, for: assistantMessageID, expectedConversationID: nil)
             _ = await saveCurrentConversationIfNeeded()
         } catch is CancellationError {
             flushStreamBuffers(for: assistantMessageID)
@@ -643,6 +634,9 @@ final class LocalChatViewModel {
         do {
             let result = try await engine.runBenchmark(modelName: modelName, settings: settings)
             lastBenchmarkResult = result
+            Task {
+                _ = try? await BenchmarkHistoryStore.shared.append(BenchmarkHistoryEntry(result: result))
+            }
             await refreshMemorySnapshot()
             return result
         } catch {
@@ -678,6 +672,7 @@ final class LocalChatViewModel {
         do {
             let updatedSnapshot = try await conversationStore.delete(id: conversation.id)
             recentConversations = updatedSnapshot.conversations
+            try? await iCloudConversationSyncService().deleteRemoteConversation(id: conversation.id)
             if conversation.id == conversationID {
                 await newConversation()
             } else {
@@ -905,7 +900,8 @@ final class LocalChatViewModel {
         // Persist the user's prompt before potentially lengthy model generation.
         _ = await saveCurrentConversationIfNeeded()
 
-        #if os(iOS) && canImport(ActivityKit)
+
+    #if os(iOS) && canImport(ActivityKit)
         liveActivityManager.start(
             modelName: loadedModelName ?? "Local MLX",
             conversationTitle: currentConversationTitle,
@@ -950,36 +946,8 @@ final class LocalChatViewModel {
             if stopRequested || activeConversationID != conversationID {
                 await engine.stopGeneration()
             } else {
-                for try await update in stream {
-                    try Task.checkCancellation()
-                    if activeConversationID == conversationID {
-                        switch update {
-                        case .text(let chunk):
-                            pendingIsThinking = false
-                            prefillProgress = nil
-                            enqueueTextChunk(chunk, for: assistantMessageID)
-                        case .reasoning(let thought):
-                            pendingIsThinking = true
-                            prefillProgress = nil
-                            enqueueReasoningChunk(thought, for: assistantMessageID)
-                        case .prefillProgress(let processed, let total):
-                            if total > 0 {
-                                prefillProgress = min(max(Double(processed) / Double(total), 0), 1)
-                            }
-                        case .metrics(let metrics):
-                            flushStreamBuffers(for: assistantMessageID)
-                            set(metrics, on: assistantMessageID)
-                            if let tps = metrics.tokensPerSecond {
-                                liveTokensPerSecond = tps
-                                recordThroughputSample(tps)
-                            }
-                        case .contextTokens(let count):
-                            contextTokenCount = count
-                        }
-                    }
-                }
+                try await consumeEngineStream(stream, for: assistantMessageID, expectedConversationID: conversationID)
             }
-            flushStreamBuffers(for: assistantMessageID)
             try Task.checkCancellation()
 
             // Optional 1-round-trip structured local workspace search tool call.
@@ -1018,35 +986,7 @@ final class LocalChatViewModel {
                     attachments: retrieved
                 )
                 let toolStream = try await engine.streamResponse(to: followUpPrompt, settings: settings)
-                for try await update in toolStream {
-                    try Task.checkCancellation()
-                    if activeConversationID == conversationID {
-                        switch update {
-                        case .text(let chunk):
-                            pendingIsThinking = false
-                            prefillProgress = nil
-                            enqueueTextChunk(chunk, for: assistantMessageID)
-                        case .reasoning(let thought):
-                            pendingIsThinking = true
-                            prefillProgress = nil
-                            enqueueReasoningChunk(thought, for: assistantMessageID)
-                        case .prefillProgress(let processed, let total):
-                            if total > 0 {
-                                prefillProgress = min(max(Double(processed) / Double(total), 0), 1)
-                            }
-                        case .metrics(let metrics):
-                            flushStreamBuffers(for: assistantMessageID)
-                            set(metrics, on: assistantMessageID)
-                            if let tps = metrics.tokensPerSecond {
-                                liveTokensPerSecond = tps
-                                recordThroughputSample(tps)
-                            }
-                        case .contextTokens(let count):
-                            contextTokenCount = count
-                        }
-                    }
-                }
-                flushStreamBuffers(for: assistantMessageID)
+                try await consumeEngineStream(toolStream, for: assistantMessageID, expectedConversationID: conversationID)
                 try Task.checkCancellation()
             } else if isMCPToolsEnabled,
                       !availableMCPTools.isEmpty,
@@ -1057,13 +997,21 @@ final class LocalChatViewModel {
                       let descriptor = availableMCPTools.first(where: { $0.name == mcpRequest.toolName }),
                       let server = availableMCPServers.first(where: { $0.id == descriptor.serverID })
             {
-                pendingMCPApproval = PendingMCPToolApproval(
+                let approval = PendingMCPToolApproval(
                     assistantMessageID: assistantMessageID,
                     originalUserPrompt: userMessage.content,
                     request: mcpRequest,
                     server: server,
                     descriptor: descriptor
                 )
+                if !descriptor.requiresExplicitConfirmation {
+                    pendingMCPApproval = approval
+                    finishGeneration()
+                    await approvePendingMCPToolCall(settings: settings)
+                    return
+                } else {
+                    pendingMCPApproval = approval
+                }
             }
 
             if activeConversationID == conversationID,
@@ -1160,7 +1108,6 @@ final class LocalChatViewModel {
         var resetSucceeded = true
         do {
             try await engine.reset()
-            await waitForGenerationToFinish()
         } catch {
             await waitForGenerationToFinish()
             errorMessage = error.localizedDescription
@@ -1259,6 +1206,53 @@ final class LocalChatViewModel {
         errorMessage = nil
     }
 
+    private func consumeEngineStream(
+        _ stream: AsyncThrowingStream<LocalChatEngineUpdate, Error>,
+        for messageID: UUID,
+        expectedConversationID: UUID?
+    ) async throws {
+        try await ChatStreamCoalescer.consume(stream: stream) { [weak self] batch in
+            guard let self else { return }
+            if let expectedConversationID, self.activeConversationID != expectedConversationID {
+                return
+            }
+            self.applyStreamBatch(batch, for: messageID)
+        }
+        flushStreamBuffers(for: messageID)
+    }
+
+    private func applyStreamBatch(_ batch: ChatStreamBatch, for messageID: UUID) {
+        if let thinking = batch.isThinking {
+            pendingIsThinking = thinking
+        }
+        if batch.clearPrefillProgress {
+            prefillProgress = nil
+        } else if let progress = batch.prefillProgress {
+            prefillProgress = progress
+        }
+        if !batch.textDelta.isEmpty {
+            enqueueTextChunk(batch.textDelta, for: messageID)
+        }
+        if !batch.reasoningDelta.isEmpty {
+            enqueueReasoningChunk(batch.reasoningDelta, for: messageID)
+        }
+        if batch.tokenEventCount > 1 {
+            // Preserve approximate token cadence when coalesced off-actor.
+            approximateTokenEvents += batch.tokenEventCount - 1
+        }
+        if let metrics = batch.metrics {
+            flushStreamBuffers(for: messageID)
+            set(metrics, on: messageID)
+            if let tps = metrics.tokensPerSecond {
+                liveTokensPerSecond = tps
+                recordThroughputSample(tps)
+            }
+        }
+        if let count = batch.contextTokenCount {
+            contextTokenCount = count
+        }
+    }
+
     private func enqueueTextChunk(_ chunk: String, for messageID: UUID) {
         pendingTextBuffer.append(contentsOf: chunk)
         pendingCharCount += chunk.count
@@ -1328,7 +1322,8 @@ final class LocalChatViewModel {
             }
         }
 
-        #if os(iOS) && canImport(ActivityKit)
+
+    #if os(iOS) && canImport(ActivityKit)
         liveActivityManager.update(
             phase: isThinking ? .thinking : .generating,
             generatedCharacters: liveGeneratedCharacters,
@@ -1433,7 +1428,10 @@ final class LocalChatViewModel {
             recentConversations: recent,
             updatedAt: .now
         )
-        LocalMLXWidgetSnapshotStore.save(snapshot)
+        let publisher = widgetPublisher
+        Task {
+            await publisher.enqueue(snapshot)
+        }
     }
 
     private func message(withID id: UUID) -> ChatMessage? {

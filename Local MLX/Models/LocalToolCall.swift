@@ -160,7 +160,10 @@ nonisolated enum LocalToolCallParser {
 
     static func mcpToolSystemPrompt(tools: [LocalMCPToolDescriptor]) -> String {
         let toolList = tools.prefix(16).map { tool in
-            "- \(tool.name): \(tool.description)"
+            if let schema = tool.inputSchemaSummary, !schema.isEmpty {
+                return "- \(tool.name) \(schema): \(tool.description)"
+            }
+            return "- \(tool.name): \(tool.description)"
         }.joined(separator: "\n")
         return """
         You also have access to opt-in local MCP tools (executed only after explicit user confirmation):

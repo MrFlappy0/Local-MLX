@@ -137,27 +137,7 @@ struct ChatInspectorView: View {
 
     #if DEBUG
     private var debugPerformanceBanner: some View {
-        HStack(alignment: .top, spacing: 8) {
-            Image(systemName: "exclamationmark.triangle.fill")
-                .foregroundStyle(.orange)
-                .font(.caption)
-                .padding(.top, 2)
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Debug build active")
-                    .font(.caption.weight(.semibold))
-                Text("Switch to the Local MLX (Performance) scheme in Release for 3×–10× faster MLX token generation.")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        .padding(10)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.orange.opacity(0.10), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .strokeBorder(Color.orange.opacity(0.28), lineWidth: 1)
-        }
+        DebugPerformanceBanner(compact: true)
     }
     #endif
 

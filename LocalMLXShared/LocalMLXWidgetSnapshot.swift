@@ -23,7 +23,7 @@ nonisolated struct LocalMLXWidgetSnapshot: Codable, Equatable, Sendable {
     let updatedAt: Date
 }
 
-enum LocalMLXWidgetSnapshotStore {
+nonisolated enum LocalMLXWidgetSnapshotStore {
     static func sharedDefaults() -> UserDefaults {
         UserDefaults(suiteName: LocalMLXWidgetSnapshot.appGroupIdentifier) ?? .standard
     }

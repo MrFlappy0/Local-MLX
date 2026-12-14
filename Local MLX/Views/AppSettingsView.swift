@@ -51,25 +51,7 @@ struct AppSettingsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
                 #if DEBUG
-                HStack(alignment: .top, spacing: 10) {
-                    Image(systemName: "exclamationmark.triangle.fill")
-                        .foregroundStyle(.orange)
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text("Debug build active")
-                            .font(.subheadline.weight(.semibold))
-                        Text("Switch to the Local MLX (Performance) scheme in Release for 3×–10× faster MLX token generation.")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-                .padding(14)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Color.orange.opacity(0.10), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                .overlay {
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .strokeBorder(Color.orange.opacity(0.28), lineWidth: 1)
-                }
+                DebugPerformanceBanner()
                 #endif
 
                 Text("Choose how Local MLX looks and behaves. Your conversations and documents remain on this device unless you enable iCloud sync.")

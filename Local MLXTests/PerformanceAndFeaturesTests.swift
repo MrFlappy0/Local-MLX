@@ -234,4 +234,75 @@ struct PerformanceAndFeaturesTests {
         let unloaded = await engine.handleMemoryPressure(unloadIfIdle: true)
         #expect(unloaded == true)
     }
+
+    @Test("strips markdown for TTS, persists benchmark history, parses MCP schema, and honors iCloud tombstones")
+    func auditFixesAndNewStores() async throws {
+        // 1. TTS Markdown cleaning
+        let speech = ResponseSpeechCoordinator.plainSpeechText(
+            from: "## Title\nUse **bold** and `code` with [docs](https://example.com).\n```swift\nlet x = 1\n```"
+        )
+        #expect(speech == "Title Use bold and code with docs.")
+
+        // 2. BenchmarkHistoryStore persistence
+        let tempRoot = FileManager.default.temporaryDirectory
+            .appendingPathComponent("LocalMLXAuditTest-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: tempRoot, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: tempRoot) }
+
+        let benchStore = BenchmarkHistoryStore(
+            customFileURL: tempRoot.appendingPathComponent("bench.json")
+        )
+        let sampleResult = ModelBenchmarkResult(
+            modelName: "Qwen3-4B-4bit",
+            timeToFirstToken: 0.12,
+            prefillTokensPerSecond: 420,
+            generationTokensPerSecond: 112.5,
+            promptTokenCount: 32,
+            generatedTokenCount: 96,
+            modelMemoryBytes: 2_400_000_000,
+            peakMemoryBytes: 2_800_000_000,
+            speculativeAcceptanceRate: nil,
+            completedAt: .now
+        )
+        let entries = try await benchStore.append(BenchmarkHistoryEntry(result: sampleResult))
+        #expect(entries.count == 1)
+        #expect(entries.first?.modelName == "Qwen3-4B-4bit")
+        #expect(entries.first?.generationTokensPerSecond == 112.5)
+
+        // 3. MCP inputSchema extraction
+        let toolsPayload = """
+        {"jsonrpc":"2.0","id":2,"result":{"tools":[{"name":"search_files","description":"Search files","annotations":{"readOnlyHint":true},"inputSchema":{"type":"object","properties":{"query":{"type":"string"},"limit":{"type":"integer"}},"required":["query"]}}]}}
+        """.data(using: .utf8)!
+        let parsedTools = try LocalMCPJSONRPCCodec.parseToolsListResponse(
+            data: toolsPayload,
+            serverID: UUID(),
+            serverName: "TestMCP"
+        )
+        #expect(parsedTools.count == 1)
+        #expect(parsedTools[0].requiresExplicitConfirmation == false)
+        #expect(parsedTools[0].inputSchemaSummary?.contains("query:string*") == true)
+
+        // 4. iCloud deletion tombstone prevents resurrection
+        let remoteDir = tempRoot.appendingPathComponent("iCloudRemote", isDirectory: true)
+        let localDir = tempRoot.appendingPathComponent("LocalConv", isDirectory: true)
+        let syncService = iCloudConversationSyncService(remoteDirectory: remoteDir)
+        let convStore = LocalConversationStore(rootURL: localDir)
+
+        let conv = LocalConversation(
+            id: UUID(),
+            title: "Temp Chat",
+            createdAt: .now,
+            updatedAt: .now,
+            modelID: nil,
+            modelName: nil,
+            systemInstruction: nil,
+            messages: []
+        )
+        try await syncService.pushConversation(conv)
+        try await syncService.deleteRemoteConversation(id: conv.id)
+        let summary = try await syncService.sync(with: convStore)
+        #expect(summary.importedCount == 0)
+        let restoredLocal = try await convStore.load().conversations
+        #expect(restoredLocal.isEmpty)
+    }
 }

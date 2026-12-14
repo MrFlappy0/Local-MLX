@@ -1,5 +1,68 @@
 @preconcurrency import AVFoundation
+import Observation
 import SwiftUI
+
+@MainActor
+@Observable
+final class ResponseSpeechCoordinator {
+    static let shared = ResponseSpeechCoordinator()
+
+    private(set) var activeMessageID: String?
+    private let synthesizer = AVSpeechSynthesizer()
+    private let delegate = ResponseSpeechPlaybackDelegate()
+
+    private init() {
+        delegate.onFinish = { [weak self] in
+            self?.activeMessageID = nil
+        }
+        synthesizer.delegate = delegate
+    }
+
+    func toggleSpeaking(id: String, markdownText: String, locale: Locale) {
+        if activeMessageID == id {
+            stop(id: id)
+            return
+        }
+        startSpeaking(id: id, markdownText: markdownText, locale: locale)
+    }
+
+    func startSpeaking(id: String, markdownText: String, locale: Locale) {
+        let plainText = Self.plainSpeechText(from: markdownText)
+        guard !plainText.isEmpty else { return }
+
+        #if os(iOS)
+        let session = AVAudioSession.sharedInstance()
+        try? session.setCategory(.playback, mode: .spokenAudio, options: .duckOthers)
+        try? session.setActive(true)
+        #endif
+
+        synthesizer.stopSpeaking(at: .immediate)
+        let utterance = AVSpeechUtterance(string: plainText)
+        utterance.voice = AVSpeechSynthesisVoice(language: locale.identifier)
+        activeMessageID = id
+        synthesizer.speak(utterance)
+    }
+
+    func stop(id: String? = nil) {
+        if let id, activeMessageID != id { return }
+        synthesizer.stopSpeaking(at: .immediate)
+        activeMessageID = nil
+    }
+
+    nonisolated static func plainSpeechText(from markdown: String) -> String {
+        var text = markdown
+        text = text.replacingOccurrences(of: #"```[\s\S]*?```"#, with: " ", options: .regularExpression)
+        text = text.replacingOccurrences(of: #"`([^`]+)`"#, with: "$1", options: .regularExpression)
+        text = text.replacingOccurrences(of: #"!\[[^\]]*\]\([^)]+\)"#, with: "", options: .regularExpression)
+        text = text.replacingOccurrences(of: #"\[([^\]]+)\]\([^)]+\)"#, with: "$1", options: .regularExpression)
+        text = text.replacingOccurrences(of: #"(?m)^#{1,6}\s*"#, with: "", options: .regularExpression)
+        text = text.replacingOccurrences(of: #"[*_~]+"#, with: "", options: .regularExpression)
+        return text
+            .components(separatedBy: .whitespacesAndNewlines)
+            .filter { !$0.isEmpty }
+            .joined(separator: " ")
+    }
+}
 
 @MainActor
 private final class ResponseSpeechPlaybackDelegate: NSObject, AVSpeechSynthesizerDelegate {
@@ -14,52 +77,31 @@ private final class ResponseSpeechPlaybackDelegate: NSObject, AVSpeechSynthesize
     }
 }
 
-/// A small, reusable control for reading an assistant response aloud on device.
+/// A shared control for reading an assistant response aloud on device (stopping any prior utterance and stripping Markdown).
 struct ResponseSpeechPlaybackControls: View {
     let text: String
     var locale: Locale = .current
 
-    @State private var synthesizer = AVSpeechSynthesizer()
-    @State private var delegate = ResponseSpeechPlaybackDelegate()
-    @State private var isSpeaking = false
+    @State private var controlID = UUID().uuidString
+    private let coordinator = ResponseSpeechCoordinator.shared
+
+    private var isSpeaking: Bool {
+        coordinator.activeMessageID == controlID
+    }
 
     var body: some View {
         Button(
             isSpeaking ? "Stop Reading" : "Read Response",
             systemImage: isSpeaking ? "stop.fill" : "speaker.wave.2"
         ) {
-            if isSpeaking {
-                stopReading()
-            } else {
-                startReading()
-            }
+            coordinator.toggleSpeaking(id: controlID, markdownText: text, locale: locale)
         }
         .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !isSpeaking)
-        .onAppear {
-            delegate.onFinish = { isSpeaking = false }
-            synthesizer.delegate = delegate
-        }
         .onChange(of: text) {
-            stopReading()
+            coordinator.stop(id: controlID)
         }
         .onDisappear {
-            stopReading()
-            delegate.onFinish = nil
+            coordinator.stop(id: controlID)
         }
-    }
-
-    private func startReading() {
-        let trimmedText = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmedText.isEmpty else { return }
-        synthesizer.stopSpeaking(at: .immediate)
-        let utterance = AVSpeechUtterance(string: trimmedText)
-        utterance.voice = AVSpeechSynthesisVoice(language: locale.identifier)
-        isSpeaking = true
-        synthesizer.speak(utterance)
-    }
-
-    private func stopReading() {
-        synthesizer.stopSpeaking(at: .immediate)
-        isSpeaking = false
     }
 }
