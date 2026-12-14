@@ -29,6 +29,7 @@ struct ChatView: View {
     let onOpenModels: () -> Void
     let onVoiceInput: ((Binding<String>) -> Void)?
     let isVoiceInputActive: Bool
+    let externalFocusTrigger: Int
     @Binding private var workspaceHandoff: ChatWorkspaceHandoff?
     @Binding private var pendingPromptDraft: String?
     @Binding private var isInspectorPresented: Bool
@@ -42,6 +43,7 @@ struct ChatView: View {
         workspaceHandoff: Binding<ChatWorkspaceHandoff?> = .constant(nil),
         pendingPromptDraft: Binding<String?> = .constant(nil),
         isInspectorPresented: Binding<Bool> = .constant(false),
+        externalFocusTrigger: Int = 0,
         onOpenDiscover: (() -> Void)? = nil,
         onOpenModels: @escaping () -> Void
     ) {
@@ -50,6 +52,7 @@ struct ChatView: View {
         self.generationSettings = generationSettings
         self.onVoiceInput = onVoiceInput
         self.isVoiceInputActive = isVoiceInputActive
+        self.externalFocusTrigger = externalFocusTrigger
         self._workspaceHandoff = workspaceHandoff
         self._pendingPromptDraft = pendingPromptDraft
         self._isInspectorPresented = isInspectorPresented
@@ -58,6 +61,7 @@ struct ChatView: View {
     }
 
     @Environment(\.locale) private var locale
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     @State private var draftMessage = ""
     @State private var selectedAttachments: [DocumentAttachment] = []
@@ -198,15 +202,36 @@ struct ChatView: View {
                 .help("Show or hide model and sampling inspector")
             }
         }
-        .inspector(isPresented: $isInspectorPresented) {
-            ChatInspectorView(
-                selectedModel: library.selectedModel,
-                viewModel: viewModel,
-                generationSettings: generationSettings,
-                onOpenModels: onOpenModels
-            )
-            .inspectorColumnWidth(min: 270, ideal: 300, max: 350)
+        #if os(iOS)
+        .sheet(isPresented: Binding(
+            get: { horizontalSizeClass == .compact && isInspectorPresented },
+            set: { if horizontalSizeClass == .compact { isInspectorPresented = $0 } }
+        )) {
+            NavigationStack {
+                inspectorContent
+                    .navigationTitle("Inspector")
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button("Done") { isInspectorPresented = false }
+                        }
+                    }
+            }
+            .presentationDetents([.medium, .large])
         }
+        .inspector(isPresented: Binding(
+            get: { horizontalSizeClass != .compact && isInspectorPresented },
+            set: { if horizontalSizeClass != .compact { isInspectorPresented = $0 } }
+        )) {
+            inspectorContent
+                .inspectorColumnWidth(min: 270, ideal: 300, max: 350)
+        }
+        #else
+        .inspector(isPresented: $isInspectorPresented) {
+            inspectorContent
+                .inspectorColumnWidth(min: 270, ideal: 300, max: 350)
+        }
+        #endif
         .task(id: library.selectedModelID) {
             guard let model = library.selectedModel else { return }
             await loadModel(model)
@@ -224,6 +249,9 @@ struct ChatView: View {
             guard let draft, !draft.isEmpty else { return }
             draftMessage = draft
             pendingPromptDraft = nil
+            composerFocusTrigger += 1
+        }
+        .onChange(of: externalFocusTrigger) { _, _ in
             composerFocusTrigger += 1
         }
         .onChange(of: viewModel.activeConversationID) { _, _ in
@@ -412,6 +440,7 @@ struct ChatView: View {
                         isBusy: viewModel.isBusy,
                         editingMessageID: editingMessageID,
                         activeModelName: viewModel.loadedModelName ?? model.name,
+                        availableModels: library.models,
                         onEditMessage: beginEditing,
                         onRegenerateMessage: { assistantMessage in
                             Task {
@@ -419,6 +448,21 @@ struct ChatView: View {
                                     await loadModel(model)
                                 }
                                 guard viewModel.loadedModelID == model.id else { return }
+                                await viewModel.regenerateResponse(
+                                    forAssistantMessageID: assistantMessage.id,
+                                    settings: generationSettings.settings
+                                )
+                            }
+                        },
+                        onRegenerateWithModel: { assistantMessage, targetModel in
+                            Task {
+                                if targetModel.id != library.selectedModelID {
+                                    library.selectModel(targetModel)
+                                }
+                                if viewModel.loadedModelID != targetModel.id {
+                                    await loadModel(targetModel)
+                                }
+                                guard viewModel.loadedModelID == targetModel.id else { return }
                                 await viewModel.regenerateResponse(
                                     forAssistantMessageID: assistantMessage.id,
                                     settings: generationSettings.settings
@@ -440,6 +484,44 @@ struct ChatView: View {
 
     private func composerPanel(for model: LocalModel) -> some View {
         VStack(spacing: 8) {
+            if let approval = viewModel.pendingMCPApproval {
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(spacing: 8) {
+                        Image(systemName: "wrench.and.screwdriver.fill")
+                            .foregroundStyle(.orange)
+                        Text("MCP Tool Approval Required")
+                            .font(.caption.weight(.semibold))
+                        Spacer()
+                        Text(approval.server.name)
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+                    Text("\(approval.request.toolName) \(approval.request.rawArgumentsJSON)")
+                        .font(.caption2.monospaced())
+                        .foregroundStyle(.secondary)
+                        .lineLimit(3)
+                        .textSelection(.enabled)
+                    HStack(spacing: 8) {
+                        Button("Allow Once") {
+                            Task { await viewModel.approvePendingMCPToolCall(settings: generationSettings.settings) }
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .tint(LocalMLXTheme.accent)
+                        .controlSize(.small)
+
+                        Button("Decline", role: .cancel) {
+                            viewModel.rejectPendingMCPToolCall()
+                        }
+                        .buttonStyle(.bordered)
+                        .controlSize(.small)
+                    }
+                }
+                .padding(12)
+                .frame(maxWidth: LocalMLXTheme.contentWidth, alignment: .leading)
+                .localMLXSurface(cornerRadius: 14)
+                .padding(.horizontal, 16)
+            }
+
             if let feedbackBanner {
                 ChatFeedbackBannerView(state: feedbackBanner) {
                     withAnimation(.easeOut(duration: 0.18)) {
@@ -966,16 +1048,41 @@ struct ChatView: View {
         editingMessageID = nil
     }
 
+    private var inspectorContent: some View {
+        ChatInspectorView(
+            selectedModel: library.selectedModel,
+            availableModels: library.models,
+            viewModel: viewModel,
+            generationSettings: generationSettings,
+            onOpenModels: onOpenModels,
+            onReloadDraftModel: {
+                guard let active = library.selectedModel else { return }
+                Task {
+                    _ = await viewModel.unloadModel()
+                    await loadModel(active)
+                }
+            }
+        )
+    }
+
     private func loadModel(_ model: LocalModel) async {
         do {
             library.clearError()
             let directoryURL = try await library.directoryURL(for: model)
+            var draftURL: URL?
+            if model.kind == .text,
+               let draftID = generationSettings.settings.draftModelID,
+               draftID != model.id,
+               let draftModel = library.models.first(where: { $0.id == draftID && $0.kind == .text }) {
+                draftURL = try? await library.directoryURL(for: draftModel)
+            }
             await viewModel.load(
                 modelID: model.id,
                 name: model.name,
                 directoryURL: directoryURL,
                 kind: model.kind,
                 performanceProfile: generationSettings.settings.performanceProfile,
+                draftModelURL: draftURL,
                 initialSettings: generationSettings.settings
             )
         } catch {
@@ -1151,6 +1258,11 @@ private struct ChatHeaderView: View {
     let onOpenModels: () -> Void
 
     @Environment(\.locale) private var locale
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+
+    private var isCompactWidth: Bool {
+        horizontalSizeClass == .compact
+    }
 
     var body: some View {
         HStack(spacing: 10) {
@@ -1206,13 +1318,19 @@ private struct ChatHeaderView: View {
             Spacer(minLength: 4)
 
             Button(action: onToggleThinking) {
-                Label(
-                    isThinkingEnabled ? "Thinking On" : "Fast Mode",
-                    systemImage: isThinkingEnabled ? "sparkles" : "bolt"
-                )
+                Group {
+                    if isCompactWidth {
+                        Image(systemName: isThinkingEnabled ? "sparkles" : "bolt")
+                    } else {
+                        Label(
+                            isThinkingEnabled ? "Thinking On" : "Fast Mode",
+                            systemImage: isThinkingEnabled ? "sparkles" : "bolt"
+                        )
+                    }
+                }
                 .font(.caption.weight(.medium))
                 .foregroundStyle(isThinkingEnabled ? LocalMLXTheme.accent : .secondary)
-                .padding(.horizontal, 10)
+                .padding(.horizontal, isCompactWidth ? 8 : 10)
                 .padding(.vertical, 5)
                 .background(
                     isThinkingEnabled ? LocalMLXTheme.accentWash : LocalMLXTheme.cardBackground,
@@ -1234,13 +1352,13 @@ private struct ChatHeaderView: View {
                     .number.precision(.fractionLength(1)).locale(locale)
                 )
                 LocalMLXMetricBadge(
-                    text: "\(formatted) tok/s",
+                    text: isCompactWidth ? formatted : "\(formatted) tok/s",
                     symbol: "bolt.fill",
                     tint: isGenerating ? LocalMLXTheme.accent : .secondary
                 )
             }
 
-            if let loadedModelMemoryBytes, loadedModelMemoryBytes > 0, isModelLoaded {
+            if !isCompactWidth, let loadedModelMemoryBytes, loadedModelMemoryBytes > 0, isModelLoaded {
                 LocalMLXMetricBadge(
                     text: ByteCountFormatter.string(fromByteCount: Int64(loadedModelMemoryBytes), countStyle: .memory),
                     symbol: "memorychip"
@@ -1248,7 +1366,9 @@ private struct ChatHeaderView: View {
                 .help("Resident MLX tensor memory")
             }
 
-            statusIndicator
+            if !isCompactWidth {
+                statusIndicator
+            }
 
             if isModelLoaded {
                 Button(action: onUnloadModel) {

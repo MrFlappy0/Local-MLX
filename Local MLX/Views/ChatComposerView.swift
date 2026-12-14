@@ -176,18 +176,23 @@ struct ChatComposerView: View {
                     .accessibilityHint("Enter a message or slash command for the selected local model.")
 
                 HStack(spacing: 6) {
-                    Button {
-                        isAttachmentImporterPresented = true
+                    Menu {
+                        Button("Choose Files…", systemImage: "doc.badge.plus") {
+                            isAttachmentImporterPresented = true
+                        }
+                        Button("Paste Image", systemImage: "photo.on.rectangle") {
+                            pasteImageFromClipboard()
+                        }
                     } label: {
                         Image(systemName: "paperclip")
                             .font(.subheadline.weight(.medium))
                             .frame(width: iconButtonSize, height: iconButtonSize)
                             .background(LocalMLXTheme.subtleFill, in: Circle())
                     }
-                    .buttonStyle(.plain)
+                    .menuStyle(.borderlessButton)
                     .contentShape(Circle())
                     .disabled(!isEnabled)
-                    .help("Attach Documents")
+                    .help("Attach Documents or Paste Image")
                     .accessibilityLabel("Attach Documents")
 
                     Button {
@@ -479,6 +484,37 @@ struct ChatComposerView: View {
 
     private struct SendableBox<Value>: @unchecked Sendable {
         let value: Value
+    }
+
+    private func pasteImageFromClipboard() {
+        #if os(macOS)
+        let imageData: Data? = {
+            if let tiff = NSPasteboard.general.data(forType: .tiff),
+               let rep = NSBitmapImageRep(data: tiff),
+               let png = rep.representation(using: .png, properties: [:]) {
+                return png
+            }
+            if let png = NSPasteboard.general.data(forType: .png) {
+                return png
+            }
+            return nil
+        }()
+        #else
+        let imageData = UIPasteboard.general.image?.pngData()
+        #endif
+
+        guard let imageData, !imageData.isEmpty else {
+            onImportFailure(String(localized: "No image found in the clipboard."))
+            return
+        }
+        let tempURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent("pasted-\(UUID().uuidString).png")
+        do {
+            try imageData.write(to: tempURL)
+            onPickDocuments([tempURL])
+        } catch {
+            onImportFailure(error.localizedDescription)
+        }
     }
 
     private func handleDrop(_ providers: [NSItemProvider]) -> Bool {

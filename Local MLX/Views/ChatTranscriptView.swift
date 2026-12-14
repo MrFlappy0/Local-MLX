@@ -7,8 +7,10 @@ struct ChatTranscriptView: View {
     let isBusy: Bool
     let editingMessageID: UUID?
     let activeModelName: String?
+    let availableModels: [LocalModel]
     let onEditMessage: (ChatMessage) -> Void
     let onRegenerateMessage: (ChatMessage) -> Void
+    let onRegenerateWithModel: (ChatMessage, LocalModel) -> Void
     let onSelectMessageVersion: (UUID, Int) -> Void
 
     @State private var isNearBottom = true
@@ -21,8 +23,10 @@ struct ChatTranscriptView: View {
         isBusy: Bool = false,
         editingMessageID: UUID? = nil,
         activeModelName: String? = nil,
+        availableModels: [LocalModel] = [],
         onEditMessage: @escaping (ChatMessage) -> Void = { _ in },
         onRegenerateMessage: @escaping (ChatMessage) -> Void = { _ in },
+        onRegenerateWithModel: @escaping (ChatMessage, LocalModel) -> Void = { _, _ in },
         onSelectMessageVersion: @escaping (UUID, Int) -> Void = { _, _ in }
     ) {
         self.messages = messages
@@ -31,8 +35,10 @@ struct ChatTranscriptView: View {
         self.isBusy = isBusy
         self.editingMessageID = editingMessageID
         self.activeModelName = activeModelName
+        self.availableModels = availableModels
         self.onEditMessage = onEditMessage
         self.onRegenerateMessage = onRegenerateMessage
+        self.onRegenerateWithModel = onRegenerateWithModel
         self.onSelectMessageVersion = onSelectMessageVersion
     }
 
@@ -74,9 +80,11 @@ struct ChatTranscriptView: View {
                             canEdit: !isGenerating && !isBusy && message.role == .user,
                             canRegenerate: regeneratableAssistantIDs.contains(message.id),
                             canSwitchVersion: !isGenerating && !isBusy,
+                            availableModels: availableModels,
                             citations: citationsByMessageID[message.id] ?? [],
                             onEdit: { onEditMessage(message) },
                             onRegenerate: { onRegenerateMessage(message) },
+                            onRegenerateWithModel: { target in onRegenerateWithModel(message, target) },
                             onSelectVersion: { index in onSelectMessageVersion(message.id, index) },
                             onPreviewArtifact: { previewArtifactRequest = $0 }
                         )
@@ -175,9 +183,11 @@ private struct ChatMessageBubble: View {
     let canEdit: Bool
     let canRegenerate: Bool
     let canSwitchVersion: Bool
+    let availableModels: [LocalModel]
     let citations: [DocumentTextSegment]
     let onEdit: () -> Void
     let onRegenerate: () -> Void
+    let onRegenerateWithModel: (LocalModel) -> Void
     let onSelectVersion: (Int) -> Void
     let onPreviewArtifact: (MarkdownArtifactPreviewRequest) -> Void
 
@@ -463,6 +473,20 @@ private struct ChatMessageBubble: View {
                     }
                     .buttonStyle(.borderless)
                     .help("Regenerate this response.")
+
+                    if availableModels.count > 1 {
+                        Menu {
+                            ForEach(availableModels) { candidate in
+                                Button(candidate.name) {
+                                    onRegenerateWithModel(candidate)
+                                }
+                            }
+                        } label: {
+                            Label("Try with…", systemImage: "arrow.triangle.2.circlepath")
+                        }
+                        .menuStyle(.borderlessButton)
+                        .help("Regenerate this response using another local model.")
+                    }
                 }
 
                 if message.role == .assistant, !message.content.isEmpty, !isGenerating {

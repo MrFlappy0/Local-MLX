@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Local MLX — LLM & Vision locaux haute performance sur Mac et iPhone</title>
+  <meta name="description" content="Application open-source macOS et iOS en Swift 6 & MLX pour exécuter vos LLM et modèles Vision 100 % hors-ligne sur Apple Silicon.">
+  <link rel="icon" type="image/png" href="assets/app-icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <nav class="glass-nav" aria-label="Navigation principale">
+    <a class="brand" href="index.html">
+      <img src="assets/app-icon.png" alt="Icône Local MLX">
+      <span>Local MLX</span>
+    </a>
+
+    <div id="nav-links" class="nav-links">
+      <a href="#features">Fonctionnalités</a>
+      <a href="#architecture">Architecture</a>
+      <a href="docs.html">Documentation</a>
+      <a href="privacy.html">Confidentialité</a>
+      <a href="#contact">Contact</a>
+    </div>
+
+    <div class="nav-actions">
+      <button id="theme-toggle" class="btn btn-icon" type="button">Clair</button>
+      <a class="btn btn-primary" href="https://github.com/MrFlappy0/Local-MLX" target="_blank" rel="noopener">GitHub</a>
+      <button id="menu-toggle" class="btn btn-icon menu-toggle" type="button" aria-label="Menu">☰</button>
+    </div>
+  </nav>
+
+  <main class="container">
+    <section class="hero">
+      <div class="reveal">
+        <span class="pill-badge">
+          <span class="pulse-dot"></span>
+          Open-Source · Swift 6 · Apple Silicon & iPhone
+        </span>
+        <h1>Vos modèles IA locaux, à pleine vitesse Apple Silicon.</h1>
+        <p class="lead">
+          Local MLX exécute vos LLM et modèles Vision (VLM) directement sur Mac (M1–M5) et iPhone (A16–A19 Pro) sans aucun cloud imposé. Design Liquid Glass, Wired Memory Metal, RAG hybride et API OpenAI locale.
+        </p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="docs.html">Lire la documentation</a>
+          <a class="btn" href="https://github.com/MrFlappy0/Local-MLX/releases" target="_blank" rel="noopener">Télécharger v1.0</a>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-card">
+            <strong>115+ tok/s</strong>
+            <span>Mesuré sur M5 Pro (4-bit)</span>
+          </div>
+          <div class="stat-card">
+            <strong>100 % Local</strong>
+            <span>Zéro télémétrie ni tracking</span>
+          </div>
+          <div class="stat-card">
+            <strong>13 Suites</strong>
+            <span>73 tests unitaires validés</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-panel reveal">
+        <div class="simulator-header">
+          <strong>Simulateur matériel adaptatif</strong>
+          <span class="pill-badge">Live MLX</span>
+        </div>
+        <div class="chip-grid" role="group" aria-label="Choisir une puce Apple">
+          <button class="chip-btn active" type="button" data-chip="m5-pro">M5 Pro</button>
+          <button class="chip-btn" type="button" data-chip="m5-max">M5 Max</button>
+          <button class="chip-btn" type="button" data-chip="m4-pro">M4 Pro</button>
+          <button class="chip-btn" type="button" data-chip="m1">M1</button>
+          <button class="chip-btn" type="button" data-chip="a19-pro">iPhone A19 Pro</button>
+          <button class="chip-btn" type="button" data-chip="a17-pro">iPhone A17 Pro</button>
+        </div>
+
+        <div class="sim-metrics">
+          <div class="sim-metric">
+            <small>Bande passante</small>
+            <strong id="sim-bandwidth">307 Go/s</strong>
+          </div>
+          <div class="sim-metric">
+            <small>Budget Wired GPU</small>
+            <strong id="sim-wired">75 % / 85 %</strong>
+          </div>
+          <div class="sim-metric">
+            <small>Cache KV</small>
+            <strong id="sim-kv">KVCacheSimple</strong>
+          </div>
+          <div class="sim-metric">
+            <small>Débit estimé</small>
+            <strong id="sim-tps">~115 tok/s</strong>
+          </div>
+        </div>
+
+        <div class="stream-box" aria-live="polite">
+          <span id="sim-stream-text"></span><span class="cursor-blink"></span>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="section-head reveal">
+        <h2>Conçu pour macOS et iOS, sans compromis.</h2>
+        <p>Chaque plateforme dispose de sa propre interface native et de ses propres garde-fous mémoire, tout en partageant le même moteur MLX haute performance.</p>
+      </div>
+
+      <div class="cards-grid">
+        <article class="feature-card reveal">
+          <div class="feature-icon">⚡</div>
+          <h3>Moteur Release & Wired Memory</h3>
+          <p>Exécution en Release <code>-O3</code> avec épinglage GPU <code>WiredMemoryTicket</code>, warm-up conservé, compression KV <code>TurboQuant</code> / <code>KVarN</code> et décodage spéculatif.</p>
+        </article>
+        <article class="feature-card reveal">
+          <div class="feature-icon">📱</div>
+          <h3>Coques natives iOS & macOS</h3>
+          <p><code>TabView</code> Liquid Glass, retours haptiques, Dynamic Island et protection anti-Jetsam sur iPhone ; <code>NavigationSplitView</code>, projets, raccourcis et <code>MenuBarExtra</code> sur Mac.</p>
+        </article>
+        <article class="feature-card reveal">
+          <div class="feature-icon">🔍</div>
+          <h3>RAG Hybride & Citations</h3>
+          <p>Extraction locale PDF/OCR/Markdown/CSV combinant score lexical BM25 et embeddings système Apple <code>NLEmbedding</code> 100 % sur appareil.</p>
+        </article>
+        <article class="feature-card reveal">
+          <div class="feature-icon">🧩</div>
+          <h3>Artifacts & Markdown O(L)</h3>
+          <p>Coloration syntaxique linéaire sur 12+ langages, formules LaTeX, tableaux GFM et prévisualisation hors-ligne HTML/SVG/Mermaid en <code>WKWebView</code> isolée.</p>
+        </article>
+        <article class="feature-card reveal">
+          <div class="feature-icon">🔌</div>
+          <h3>API OpenAI & Client MCP</h3>
+          <p>Serveur local <code>127.0.0.1</code> avec cache de préfixe KV, sorties <code>json_schema</code>, préréglages Continue/Cursor/Zed/Claude Code et outils MCP avec approbation explicite.</p>
+        </article>
+        <article class="feature-card reveal">
+          <div class="feature-icon">🛡️</div>
+          <h3>Confidentialité absolue</h3>
+          <p>Aucune télémétrie, aucun compte requis. Vos conversations et documents restent sur votre appareil (synchronisation iCloud Drive strictement opt-in).</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="architecture">
+      <div class="section-head reveal">
+        <h2>Architecture & Intégrations interactives</h2>
+        <p>Explorez les briques internes et copiez en un clic les configurations pour vos outils de développement.</p>
+      </div>
+
+      <div class="glass-panel reveal" data-tab-group>
+        <div class="tabs-bar">
+          <button class="tab-btn active" type="button" data-tab="engine">Moteur MLX</button>
+          <button class="tab-btn" type="button" data-tab="slash">Commandes Slash</button>
+          <button class="tab-btn" type="button" data-tab="api">API Continue / Cursor</button>
+          <button class="tab-btn" type="button" data-tab="build">Build Xcode</button>
+        </div>
+
+        <div class="tab-panel active" data-panel="engine">
+          <p>L'acteur <code>LocalChatEngine</code> isole <code>ModelContainer</code> et <code>ChatSession</code>, applique les budgets matériels de <code>AppleSiliconHardwareProfile</code> (M1–M5 et A16–A19 Pro), et protège l'app iOS via <code>PlatformRuntimeMonitor</code> (pression thermique &amp; mémoire).</p>
+          <div class="code-block">
+            <button class="copy-btn" type="button">Copier</button>
+            <pre><code>// Budgets adaptatifs selon OS et RAM unifiée
+macOS : wired = 75%–85% GPU | cacheLimit = 70%–85% | maxKVSize = nil (KVCacheSimple)
+iOS   : wired ≤ 62% (≥8 Go) | cacheLimit ≤ 45%     | purge auto en arrière-plan</code></pre>
+          </div>
+        </div>
+
+        <div class="tab-panel" data-panel="slash">
+          <p>15 commandes interactives accessibles dans le compositeur avec autocomplétion clavier :</p>
+          <div class="code-block">
+            <button class="copy-btn" type="button">Copier</button>
+            <pre><code>/offthink &lt;prompt&gt;   # Réponse directe rapide sur un tour
+/onthink  &lt;prompt&gt;   # Active le raisonnement structuré
+/bench               # Lance un benchmark déterministe (TTFT, tok/s, pic GPU)
+/profile max         # Passe sur Max Speed / Balanced / Low Memory
+/keepalive 30m       # Règle l'expiration mémoire (5m, 15m, 30m, 1h, never)</code></pre>
+          </div>
+        </div>
+
+        <div class="tab-panel" data-panel="api">
+          <p>Activez le serveur API local dans <strong>Réglages → API locale</strong> (écoute strictement sur <code>127.0.0.1</code>) et connectez votre éditeur :</p>
+          <div class="code-block">
+            <button class="copy-btn" type="button">Copier</button>
+            <pre><code>export OPENAI_BASE_URL="http://127.0.0.1:11435/v1"
+export OPENAI_API_KEY="VOTRE_JETON_LOCAL"
+export OPENAI_MODEL="local-mlx-model"</code></pre>
+          </div>
+        </div>
+
+        <div class="tab-panel" data-panel="build">
+          <p>Compilez et testez Local MLX depuis Xcode 27.2+ ou en ligne de commande :</p>
+          <div class="code-block">
+            <button class="copy-btn" type="button">Copier</button>
+            <pre><code>xcodebuild -project "Local MLX.xcodeproj" -scheme "Local MLX" -destination "platform=macOS" test
+xcodebuild -project "Local MLX.xcodeproj" -scheme "Local MLX" -destination "generic/platform=iOS Simulator" build</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact">
+      <div class="two-col">
+        <div class="glass-panel reveal">
+          <h2>Confidentialité par conception</h2>
+          <p>Local MLX fonctionne sans compte, sans serveur intermédiaire et sans analytics. Seules la recherche Hugging Face et la synchronisation iCloud opt-in utilisent Internet lorsque vous les activez.</p>
+          <p><a class="btn" href="privacy.html">Consulter la politique de confidentialité</a></p>
+        </div>
+
+        <div class="glass-panel reveal">
+          <h2>Contact & Support</h2>
+          <p>Une question, un retour de performance sur puce M ou iPhone, ou une suggestion open-source ? Écrivez-nous directement à <strong>LocalMLX@mrflappy.com</strong>.</p>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+            <button class="btn btn-primary" type="button" data-copy-text="LocalMLX@mrflappy.com">Copier LocalMLX@mrflappy.com</button>
+            <a class="btn" href="mailto:LocalMLX@mrflappy.com">Ouvrir Mail</a>
+          </div>
+          <form id="contact-form" class="contact-form">
+            <input id="contact-name" type="text" placeholder="Votre nom" required>
+            <select id="contact-topic">
+              <option value="Question générale">Question générale</option>
+              <option value="Retour de performance Apple Silicon">Retour de performance Apple Silicon</option>
+              <option value="Bug / Amélioration UI">Bug / Amélioration UI</option>
+              <option value="Sécurité & Confidentialité">Sécurité & Confidentialité</option>
+            </select>
+            <textarea id="contact-message" rows="3" placeholder="Votre message…" required></textarea>
+            <button class="btn btn-primary" type="submit">Envoyer par e-mail</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>© 2026 Local MLX — Licence MIT (Théo Noël / @MrFlappy0)</span>
+      <div class="footer-links">
+        <a href="docs.html">Documentation</a>
+        <a href="privacy.html">Confidentialité</a>
+        <a href="mailto:LocalMLX@mrflappy.com">LocalMLX@mrflappy.com</a>
+        <a href="https://github.com/MrFlappy0/Local-MLX" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>

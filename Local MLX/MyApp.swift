@@ -153,6 +153,18 @@ private struct LocalMLXCommands: Commands {
                 coordinator.isInspectorPresented.toggle()
             }
             .keyboardShortcut("i", modifiers: .command)
+
+            Button("Focus Message Input") {
+                coordinator.focusComposer()
+            }
+            .keyboardShortcut("l", modifiers: .command)
+
+            Button("Copy Last Response") {
+                if let last = coordinator.chatViewModel.messages.last(where: { $0.role == .assistant && !$0.content.isEmpty }) {
+                    LocalMLXClipboard.copy(last.content)
+                }
+            }
+            .keyboardShortcut("c", modifiers: [.command, .shift])
         }
 
         CommandMenu("Model") {

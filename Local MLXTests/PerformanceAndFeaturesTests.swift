@@ -187,4 +187,51 @@ struct PerformanceAndFeaturesTests {
             try await service.saveServer(remoteServer)
         }
     }
+
+    @Test("validates kvScheme, draftModelID persistence, MCP tool call parsing, and hybrid RAG scoring")
+    func v11FeaturesAndOptimizations() throws {
+        let draftID = UUID()
+        let settings = GenerationSettings(kvScheme: "turbo8v3", draftModelID: draftID)
+        #expect(settings.kvScheme == "turbo8v3")
+        #expect(settings.draftModelID == draftID)
+
+        let invalidScheme = GenerationSettings(kvScheme: "unknown_scheme")
+        #expect(invalidScheme.kvScheme == nil)
+
+        let encoded = try JSONEncoder().encode(settings)
+        let decoded = try JSONDecoder().decode(GenerationSettings.self, from: encoded)
+        #expect(decoded.kvScheme == "turbo8v3")
+        #expect(decoded.draftModelID == draftID)
+
+        let descriptor = LocalMCPToolDescriptor(
+            serverID: UUID(),
+            serverName: "LocalFS",
+            name: "list_notes",
+            description: "Lists notes",
+            requiresExplicitConfirmation: true
+        )
+        let mcpPayload = #"<tool_call>{"name":"mcp:list_notes","arguments":{"folder":"work"}}</tool_call>"#
+        let parsedMCP = try #require(LocalToolCallParser.parseMCPCall(mcpPayload, availableTools: [descriptor]))
+        #expect(parsedMCP.toolName == "list_notes")
+        #expect(parsedMCP.decodedArguments()["folder"] as? String == "work")
+        #expect(LocalToolCallParser.parse(mcpPayload) == nil)
+
+        let pureBM25 = LocalDocumentWorkspaceStore.hybridScore(bm25Score: 1.5, semanticSimilarity: nil)
+        let boosted = LocalDocumentWorkspaceStore.hybridScore(bm25Score: 1.5, semanticSimilarity: 0.8)
+        #expect(pureBM25 == 1.5)
+        #expect(boosted == 3.5)
+    }
+
+    @Test("evaluates thermal states and safe idle memory pressure handling")
+    func platformRuntimeResilience() async {
+        #expect(!PlatformRuntimeMonitor.isConstrainedThermalState(.nominal))
+        #expect(!PlatformRuntimeMonitor.isConstrainedThermalState(.fair))
+        #expect(PlatformRuntimeMonitor.isConstrainedThermalState(.serious))
+        #expect(PlatformRuntimeMonitor.isConstrainedThermalState(.critical))
+
+        let engine = LocalChatEngine()
+        await engine.trimCacheForBackground()
+        let unloaded = await engine.handleMemoryPressure(unloadIfIdle: true)
+        #expect(unloaded == true)
+    }
 }

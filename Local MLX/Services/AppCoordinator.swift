@@ -42,6 +42,12 @@ final class AppCoordinator {
     var isCommandPalettePresented = false
     var isInspectorPresented = false
     var isFirstLaunchPresentationPresented = false
+    var composerFocusRequestCount = 0
+
+    func focusComposer() {
+        selectedSection = .chat
+        composerFocusRequestCount += 1
+    }
 
     private(set) var iCloudAvailability: iCloudSyncAvailability = .unavailable
     private(set) var isSyncingICloud = false

@@ -245,6 +245,24 @@ actor LocalChatEngine {
         return true
     }
 
+    /// Trims cached Metal buffers and disposable external API sessions when entering background on iOS.
+    func trimCacheForBackground() {
+        cachedExternalSession = nil
+        if case .idle = operation {
+            Memory.clearCache()
+        }
+    }
+
+    /// Responds to OS memory warnings by clearing Metal buffer caches and optionally unloading an idle model.
+    func handleMemoryPressure(unloadIfIdle: Bool) -> Bool {
+        cachedExternalSession = nil
+        Memory.clearCache()
+        if unloadIfIdle, case .idle = operation {
+            return unload()
+        }
+        return false
+    }
+
     /// Clears the conversation while keeping its model loaded.
     ///
     /// If generation is active, reset cancels it and waits for that session
@@ -729,7 +747,9 @@ actor LocalChatEngine {
         if let maxKVSize = settings.effectiveMaxKVSize {
             generateParameters.maxKVSize = maxKVSize
         }
-        if let kvBits = settings.effectiveKVBits {
+        if let kvScheme = settings.kvScheme, !kvScheme.isEmpty {
+            generateParameters.kvScheme = kvScheme
+        } else if let kvBits = settings.effectiveKVBits {
             generateParameters.kvBits = kvBits
         }
         return generateParameters

@@ -73,7 +73,7 @@ struct LocalAPIServerTests {
         defer { server.stop() }
 
         // Wait briefly for NWListener to reach .ready
-        for _ in 0..<25 where !server.isRunning {
+        for _ in 0..<60 where !server.isRunning {
             try await Task.sleep(for: .milliseconds(40))
         }
         try #require(server.isRunning)

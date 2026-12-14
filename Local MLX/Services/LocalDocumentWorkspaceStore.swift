@@ -1,4 +1,5 @@
 import Foundation
+import NaturalLanguage
 
 /// A persistent, local-only collection of extracted document text.
 /// Original file URLs and file contents are never sent to a service.
@@ -182,6 +183,7 @@ actor LocalDocumentWorkspaceStore {
     private func search(
         in workspace: DocumentWorkspace,
         terms: Set<String>,
+        queryText: String? = nil,
         maximumResults: Int
     ) -> [DocumentWorkspaceSearchHit] {
         guard !terms.isEmpty, maximumResults > 0 else { return [] }
@@ -217,7 +219,7 @@ actor LocalDocumentWorkspaceStore {
             }
         }
 
-        return chunks.enumerated().compactMap { chunkIndex, chunk in
+        var scoredHits: [DocumentWorkspaceSearchHit] = chunks.enumerated().compactMap { chunkIndex, chunk in
             let tokens = tokenizedChunks[chunkIndex]
             guard !tokens.isEmpty else { return nil }
             var frequencies = [String: Int]()
@@ -227,7 +229,7 @@ actor LocalDocumentWorkspaceStore {
             guard !frequencies.isEmpty else { return nil }
 
             let length = Double(tokens.count)
-            let score = frequencies.reduce(0.0) { partial, item in
+            let bm25Score = frequencies.reduce(0.0) { partial, item in
                 let term = item.key
                 let frequency = Double(item.value)
                 let documentCount = Double(chunks.count)
@@ -244,12 +246,56 @@ actor LocalDocumentWorkspaceStore {
                 format: chunk.document.format,
                 segment: chunk.segment,
                 isTruncated: chunk.document.isTruncated,
-                relevanceScore: score
+                relevanceScore: bm25Score
             )
         }
         .sorted { $0.relevanceScore > $1.relevanceScore }
-        .prefix(min(maximumResults, 20))
-        .map { $0 }
+
+        // Hybrid re-ranking on top candidates using on-device Apple NaturalLanguage sentence embeddings when available.
+        if let queryText,
+           !queryText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+           !scoredHits.isEmpty,
+           let embedding = Self.sentenceEmbedding(for: queryText) {
+            let candidateCount = min(scoredHits.count, 24)
+            for idx in 0..<candidateCount {
+                let distance = embedding.distance(
+                    between: queryText,
+                    and: scoredHits[idx].segment.text,
+                    distanceType: .cosine
+                )
+                let similarity = distance.isFinite ? max(0, 1.0 - distance) : 0
+                let boosted = Self.hybridScore(
+                    bm25Score: scoredHits[idx].relevanceScore,
+                    semanticSimilarity: similarity
+                )
+                let hit = scoredHits[idx]
+                scoredHits[idx] = DocumentWorkspaceSearchHit(
+                    workspaceID: hit.workspaceID,
+                    documentID: hit.documentID,
+                    fileName: hit.fileName,
+                    format: hit.format,
+                    segment: hit.segment,
+                    isTruncated: hit.isTruncated,
+                    relevanceScore: boosted
+                )
+            }
+            scoredHits.sort { $0.relevanceScore > $1.relevanceScore }
+        }
+
+        return Array(scoredHits.prefix(min(maximumResults, 20)))
+    }
+
+    nonisolated static func hybridScore(bm25Score: Double, semanticSimilarity: Double?) -> Double {
+        let clampedSemantic = max(0, min(semanticSimilarity ?? 0, 1))
+        return bm25Score + clampedSemantic * 2.5
+    }
+
+    private static func sentenceEmbedding(for text: String) -> NLEmbedding? {
+        let recognizer = NLLanguageRecognizer()
+        recognizer.processString(text)
+        let language = recognizer.dominantLanguage ?? .french
+        return NLEmbedding.sentenceEmbedding(for: language)
+            ?? NLEmbedding.sentenceEmbedding(for: .english)
     }
 
     /// Groups search hits into attachments accepted by DocumentPromptBuilder.
@@ -263,7 +309,7 @@ actor LocalDocumentWorkspaceStore {
         guard !terms.isEmpty, maximumResults > 0 else { return [] }
 
         let workspace = try readWorkspace(id: workspaceID)
-        let hits = search(in: workspace, terms: terms, maximumResults: maximumResults)
+        let hits = search(in: workspace, terms: terms, queryText: query, maximumResults: maximumResults)
         guard !hits.isEmpty else { return [] }
 
         let documentsByID = Dictionary(uniqueKeysWithValues: workspace.documents.map { ($0.id, $0) })

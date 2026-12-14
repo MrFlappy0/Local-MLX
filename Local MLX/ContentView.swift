@@ -55,13 +55,20 @@ struct ContentView: View {
     var body: some View {
         Group {
             #if os(iOS)
-            if horizontalSizeClass == .compact {
-                compactIOSNavigation
-            } else {
-                splitNavigation
-            }
+            IOSRootView(
+                coordinator: coordinator,
+                isCompactHistoryPresented: $isCompactDrawerPresented,
+                onToggleDictation: toggleDictation,
+                onOpenHistory: { coordinator.selectedSection = .history },
+                sidebarContent: { appSidebar },
+                detailContent: { section in detailContent(for: section) }
+            )
             #else
-            splitNavigation
+            MacOSRootView(
+                coordinator: coordinator,
+                sidebarContent: { appSidebar },
+                detailContent: { section in detailContent(for: section) }
+            )
             #endif
         }
         .tint(LocalMLXTheme.accent)
@@ -215,52 +222,6 @@ struct ContentView: View {
         )
     }
 
-    private var splitNavigation: some View {
-        NavigationSplitView {
-            appSidebar
-        } detail: {
-            detailContent
-        }
-        .navigationSplitViewStyle(.balanced)
-    }
-
-    #if os(iOS)
-    private var compactIOSNavigation: some View {
-        NavigationStack {
-            detailContent
-                .toolbar {
-                    ToolbarItem(placement: .topBarLeading) {
-                        Button {
-                            isCompactDrawerPresented = true
-                        } label: {
-                            Label("Conversations and Menu", systemImage: "sidebar.left")
-                        }
-                    }
-                    ToolbarItem(placement: .topBarLeading) {
-                        Button {
-                            coordinator.isCommandPalettePresented = true
-                        } label: {
-                            Label("Command Palette", systemImage: "magnifyingglass")
-                        }
-                    }
-                }
-        }
-        .sheet(isPresented: $isCompactDrawerPresented) {
-            NavigationStack {
-                appSidebar
-                    .navigationTitle("Local MLX")
-                    .navigationBarTitleDisplayMode(.inline)
-                    .toolbar {
-                        ToolbarItem(placement: .confirmationAction) {
-                            Button("Done") { isCompactDrawerPresented = false }
-                        }
-                    }
-            }
-            .presentationDetents([.medium, .large])
-        }
-    }
-    #endif
-
     private var appSidebar: some View {
         VStack(spacing: 0) {
             List(selection: $coordinator.selectedSection) {
@@ -277,6 +238,7 @@ struct ContentView: View {
                     .disabled(chatViewModel.isLoadingModel || chatViewModel.isResettingConversation)
                 }
 
+                #if os(macOS)
                 Section("Workspace") {
                     sidebarLink("Chat", symbol: "bubble.left.and.bubble.right", section: .chat)
                     sidebarLink("Discover", symbol: "globe", section: .discover)
@@ -285,6 +247,18 @@ struct ContentView: View {
                     sidebarLink("Documents", symbol: "doc.text.magnifyingglass", section: .documents)
                     sidebarLink("Settings", symbol: "gearshape", section: .settings)
                 }
+                #else
+                if horizontalSizeClass != .compact {
+                    Section("Workspace") {
+                        sidebarLink("Chat", symbol: "bubble.left.and.bubble.right", section: .chat)
+                        sidebarLink("Discover", symbol: "globe", section: .discover)
+                        sidebarLink("Compare", symbol: "rectangle.split.2x1", section: .compare)
+                        sidebarLink("Models", symbol: "square.stack.3d.up", section: .models)
+                        sidebarLink("Documents", symbol: "doc.text.magnifyingglass", section: .documents)
+                        sidebarLink("Settings", symbol: "gearshape", section: .settings)
+                    }
+                }
+                #endif
 
                 if !pinnedConversations.isEmpty {
                     Section("Pinned") {
@@ -424,8 +398,8 @@ struct ContentView: View {
     }
 
     @ViewBuilder
-    private var detailContent: some View {
-        switch coordinator.selectedSection {
+    private func detailContent(for section: AppSection?) -> some View {
+        switch section {
         case .chat:
             ChatView(
                 library: modelLibrary,
@@ -436,6 +410,7 @@ struct ContentView: View {
                 workspaceHandoff: $coordinator.documentHandoff,
                 pendingPromptDraft: $coordinator.pendingPromptDraft,
                 isInspectorPresented: $coordinator.isInspectorPresented,
+                externalFocusTrigger: coordinator.composerFocusRequestCount,
                 onOpenDiscover: { coordinator.selectedSection = .discover },
                 onOpenModels: { coordinator.selectedSection = .models }
             )

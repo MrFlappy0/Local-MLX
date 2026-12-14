@@ -51,6 +51,7 @@ nonisolated struct GenerationSettings: Codable, Equatable, Sendable {
     static let maxKVSizeRange = 512...131_072
     static let prefillStepSizeRange = 64...4_096
     static let supportedKVBits: Set<Int> = [4, 8]
+    static let supportedKVSchemes: Set<String> = ["affine8", "affine4", "turbo8v3", "turbo8v4", "varn4v2"]
 
     static let defaultTemperature = 0.7
     static let defaultTopP = 0.9
@@ -73,12 +74,14 @@ nonisolated struct GenerationSettings: Codable, Equatable, Sendable {
     var seed: UInt64?
     var performanceProfile: MLXPerformanceProfile
     var kvCacheBits: Int?
+    var kvScheme: String?
     var maxKVSize: Int?
     var prefillStepSize: Int?
     var enableThinking: Bool
     var stopSequences: [String]
     var jsonModeEnabled: Bool
     var jsonSchema: String
+    var draftModelID: UUID?
 
     static let `default` = GenerationSettings()
 
@@ -97,12 +100,14 @@ nonisolated struct GenerationSettings: Codable, Equatable, Sendable {
         seed: UInt64? = nil,
         performanceProfile: MLXPerformanceProfile = .platformDefault,
         kvCacheBits: Int? = nil,
+        kvScheme: String? = nil,
         maxKVSize: Int? = nil,
         prefillStepSize: Int? = nil,
         enableThinking: Bool = true,
         stopSequences: [String] = [],
         jsonModeEnabled: Bool = false,
-        jsonSchema: String = ""
+        jsonSchema: String = "",
+        draftModelID: UUID? = nil
     ) {
         self.temperature = Self.clamp(
             temperature,
@@ -143,6 +148,10 @@ nonisolated struct GenerationSettings: Codable, Equatable, Sendable {
         self.seed = seed
         self.performanceProfile = performanceProfile
         self.kvCacheBits = kvCacheBits.flatMap { Self.supportedKVBits.contains($0) ? $0 : nil }
+        self.kvScheme = kvScheme.flatMap { candidate in
+            let normalized = candidate.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+            return Self.supportedKVSchemes.contains(normalized) ? normalized : nil
+        }
         self.maxKVSize = maxKVSize.map {
             min(max($0, Self.maxKVSizeRange.lowerBound), Self.maxKVSizeRange.upperBound)
         }
@@ -153,6 +162,7 @@ nonisolated struct GenerationSettings: Codable, Equatable, Sendable {
         self.stopSequences = Self.normalizedStopSequences(stopSequences)
         self.jsonModeEnabled = jsonModeEnabled
         self.jsonSchema = jsonSchema.trimmingCharacters(in: .whitespacesAndNewlines)
+        self.draftModelID = draftModelID
     }
 
     var effectiveKVBits: Int? {
@@ -183,12 +193,14 @@ nonisolated struct GenerationSettings: Codable, Equatable, Sendable {
             seed: seed,
             performanceProfile: performanceProfile,
             kvCacheBits: kvCacheBits,
+            kvScheme: kvScheme,
             maxKVSize: maxKVSize,
             prefillStepSize: prefillStepSize,
             enableThinking: enableThinking,
             stopSequences: stopSequences,
             jsonModeEnabled: jsonModeEnabled,
-            jsonSchema: jsonSchema
+            jsonSchema: jsonSchema,
+            draftModelID: draftModelID
         )
     }
 
@@ -218,12 +230,14 @@ nonisolated struct GenerationSettings: Codable, Equatable, Sendable {
                 forKey: .performanceProfile
             ) ?? .platformDefault,
             kvCacheBits: try container.decodeIfPresent(Int.self, forKey: .kvCacheBits),
+            kvScheme: try container.decodeIfPresent(String.self, forKey: .kvScheme),
             maxKVSize: try container.decodeIfPresent(Int.self, forKey: .maxKVSize),
             prefillStepSize: try container.decodeIfPresent(Int.self, forKey: .prefillStepSize),
             enableThinking: try container.decodeIfPresent(Bool.self, forKey: .enableThinking) ?? true,
             stopSequences: try container.decodeIfPresent([String].self, forKey: .stopSequences) ?? [],
             jsonModeEnabled: try container.decodeIfPresent(Bool.self, forKey: .jsonModeEnabled) ?? false,
-            jsonSchema: try container.decodeIfPresent(String.self, forKey: .jsonSchema) ?? ""
+            jsonSchema: try container.decodeIfPresent(String.self, forKey: .jsonSchema) ?? "",
+            draftModelID: try container.decodeIfPresent(UUID.self, forKey: .draftModelID)
         )
     }
 
@@ -242,12 +256,14 @@ nonisolated struct GenerationSettings: Codable, Equatable, Sendable {
         case seed
         case performanceProfile
         case kvCacheBits
+        case kvScheme
         case maxKVSize
         case prefillStepSize
         case enableThinking
         case stopSequences
         case jsonModeEnabled
         case jsonSchema
+        case draftModelID
     }
 
     private static func normalizedStopSequences(_ raw: [String]) -> [String] {

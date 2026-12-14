@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Politique de confidentialité — Local MLX</title>
+  <meta name="description" content="Politique de confidentialité de Local MLX : inférence 100 % locale, zéro télémétrie, iCloud opt-in et API strictement loopback.">
+  <link rel="icon" type="image/png" href="assets/app-icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <nav class="glass-nav" aria-label="Navigation principale">
+    <a class="brand" href="index.html">
+      <img src="assets/app-icon.png" alt="Icône Local MLX">
+      <span>Local MLX</span>
+    </a>
+    <div id="nav-links" class="nav-links">
+      <a href="index.html">Accueil</a>
+      <a href="docs.html">Documentation</a>
+      <a class="active" href="privacy.html">Confidentialité</a>
+      <a href="index.html#contact">Contact</a>
+    </div>
+    <div class="nav-actions">
+      <button id="theme-toggle" class="btn btn-icon" type="button">Clair</button>
+      <a class="btn btn-primary" href="https://github.com/MrFlappy0/Local-MLX" target="_blank" rel="noopener">GitHub</a>
+      <button id="menu-toggle" class="btn btn-icon menu-toggle" type="button" aria-label="Menu">☰</button>
+    </div>
+  </nav>
+
+  <main class="container">
+    <section>
+      <div class="section-head reveal">
+        <span class="pill-badge">Confidentialité</span>
+        <h1 style="margin:14px 0 10px; font-size:clamp(2rem,3.8vw,2.9rem);">Politique de confidentialité</h1>
+        <p>Dernière mise à jour : 14 décembre 2026</p>
+      </div>
+
+      <div class="two-col">
+        <article class="glass-panel reveal">
+          <h2>1. Traitement 100 % sur appareil</h2>
+          <p>Toutes les générations de texte, analyses d’images (Vision / OCR), indexations documentaires et conversations sont exécutées localement sur votre Mac, iPhone ou iPad via Apple Silicon et MLX.</p>
+          <p>Local MLX ne collecte aucune donnée personnelle, aucune télémétrie, aucun identifiant publicitaire et n’utilise aucun SDK tiers de suivi.</p>
+        </article>
+
+        <article class="glass-panel reveal">
+          <h2>2. Accès réseau explicites uniquement</h2>
+          <ul>
+            <li><strong>Catalogue Hugging Face</strong> : interrogé uniquement lorsque vous ouvrez l’onglet Découvrir ou lancez un téléchargement de modèle.</li>
+            <li><strong>iCloud Drive (opt-in)</strong> : désactivé par défaut. Si activé, seules vos transcriptions sont synchronisées dans votre conteneur iCloud privé.</li>
+            <li><strong>API locale & MCP</strong> : désactivés par défaut ; limités à <code>127.0.0.1</code> / sous-processus locaux avec confirmation explicite pour les outils MCP.</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="glass-panel reveal" style="margin-top:20px;">
+        <h2>3. Contact & Sécurité</h2>
+        <p>Pour toute question relative à la confidentialité ou pour signaler une vulnérabilité de sécurité, contactez-nous directement à :</p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">
+          <button class="btn btn-primary" type="button" data-copy-text="LocalMLX@mrflappy.com">Copier LocalMLX@mrflappy.com</button>
+          <a class="btn" href="mailto:LocalMLX@mrflappy.com">Envoyer un e-mail</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>© 2026 Local MLX — Licence MIT</span>
+      <div class="footer-links">
+        <a href="index.html">Accueil</a>
+        <a href="docs.html">Documentation</a>
+        <a href="mailto:LocalMLX@mrflappy.com">LocalMLX@mrflappy.com</a>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>

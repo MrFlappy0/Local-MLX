@@ -2,9 +2,27 @@ import SwiftUI
 
 struct ChatInspectorView: View {
     let selectedModel: LocalModel?
+    let availableModels: [LocalModel]
     let viewModel: LocalChatViewModel
     let generationSettings: GenerationSettingsStore
     let onOpenModels: () -> Void
+    let onReloadDraftModel: () -> Void
+
+    init(
+        selectedModel: LocalModel?,
+        availableModels: [LocalModel] = [],
+        viewModel: LocalChatViewModel,
+        generationSettings: GenerationSettingsStore,
+        onOpenModels: @escaping () -> Void,
+        onReloadDraftModel: @escaping () -> Void = {}
+    ) {
+        self.selectedModel = selectedModel
+        self.availableModels = availableModels
+        self.viewModel = viewModel
+        self.generationSettings = generationSettings
+        self.onOpenModels = onOpenModels
+        self.onReloadDraftModel = onReloadDraftModel
+    }
 
     @Environment(\.locale) private var locale
     @State private var draftInstructions = ""
@@ -25,6 +43,29 @@ struct ChatInspectorView: View {
                 #if DEBUG
                 debugPerformanceBanner
                 #endif
+                if PlatformRuntimeMonitor.shared.isThermallyConstrained {
+                    HStack(alignment: .top, spacing: 8) {
+                        Image(systemName: "thermometer.high")
+                            .foregroundStyle(.orange)
+                            .font(.caption)
+                            .padding(.top, 2)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("High Device Temperature")
+                                .font(.caption.weight(.semibold))
+                            Text("Thermal throttling may reduce generation speed. Consider switching to Balanced or Low Memory.")
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    .padding(10)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Color.orange.opacity(0.10), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .strokeBorder(Color.orange.opacity(0.28), lineWidth: 1)
+                    }
+                }
                 modelSection
                 TelemetryChartView(
                     throughputSamples: viewModel.liveThroughputSamples,
@@ -415,6 +456,39 @@ struct ChatInspectorView: View {
             }
             .pickerStyle(.menu)
 
+            Picker("KV Compression Scheme", selection: Binding(
+                get: { generationSettings.settings.kvScheme ?? "" },
+                set: { generationSettings.setKVScheme($0.isEmpty ? nil : $0) }
+            )) {
+                Text("Auto").tag("")
+                Text("Affine 8-bit").tag("affine8")
+                Text("Affine 4-bit").tag("affine4")
+                Text("TurboQuant 8v3").tag("turbo8v3")
+                Text("TurboQuant 8v4").tag("turbo8v4")
+                Text("KVarN 4v2").tag("varn4v2")
+            }
+            .pickerStyle(.menu)
+
+            let eligibleDraftModels = availableModels.filter {
+                $0.kind == .text && $0.id != selectedModel?.id
+            }
+            if selectedModel?.kind == .text && !eligibleDraftModels.isEmpty {
+                Picker("Speculative Draft Model", selection: Binding<UUID?>(
+                    get: { generationSettings.settings.draftModelID },
+                    set: { newID in
+                        generationSettings.setDraftModelID(newID)
+                        onReloadDraftModel()
+                    }
+                )) {
+                    Text("Off").tag(Optional<UUID>.none)
+                    ForEach(eligibleDraftModels) { draft in
+                        Text(draft.name).tag(Optional(draft.id))
+                    }
+                }
+                .pickerStyle(.menu)
+                .disabled(isModelBusy)
+            }
+
             Picker("Keep-Alive", selection: Binding(
                 get: { viewModel.currentAutoUnloadIntervalSeconds },
                 set: { viewModel.setAutoUnloadInterval($0) }
@@ -456,6 +530,31 @@ struct ChatInspectorView: View {
                 .font(.caption2)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
+
+            Divider()
+
+            Toggle(isOn: Binding(
+                get: { viewModel.isMCPToolsEnabled },
+                set: { enabled in
+                    viewModel.isMCPToolsEnabled = enabled
+                    if enabled {
+                        Task { await viewModel.refreshMCPTools() }
+                    }
+                }
+            )) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Enable Local MCP Tools")
+                        .font(.subheadline.weight(.medium))
+                    Text(
+                        viewModel.availableMCPTools.isEmpty
+                            ? "Requires confirmation before running any MCP tool."
+                            : "\(viewModel.availableMCPTools.count) local MCP tools ready."
+                    )
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                }
+            }
+            .disabled(isModelBusy)
         }
         .padding(14)
         .localMLXSurface(cornerRadius: 14)
@@ -483,6 +582,17 @@ struct ChatInspectorView: View {
                                 Button(item.title) {
                                     draftInstructions = item.content
                                     Task { await viewModel.updateSystemInstruction(item.content) }
+                                }
+                            }
+                        }
+                        Menu("Delete Custom Prompt") {
+                            ForEach(customPrompts) { item in
+                                Button(item.title, role: .destructive) {
+                                    Task {
+                                        if let remaining = try? await CustomPromptLibraryStore.shared.delete(id: item.id) {
+                                            customPrompts = remaining
+                                        }
+                                    }
                                 }
                             }
                         }

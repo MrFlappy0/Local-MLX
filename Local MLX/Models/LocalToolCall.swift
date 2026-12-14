@@ -5,6 +5,16 @@ nonisolated struct LocalToolCallRequest: Equatable, Sendable {
     let query: String
 }
 
+nonisolated struct LocalMCPToolCallRequest: Equatable, Sendable {
+    let toolName: String
+    let rawArgumentsJSON: String
+    let argumentsData: Data
+
+    func decodedArguments() -> [String: Any] {
+        (try? JSONSerialization.jsonObject(with: argumentsData) as? [String: Any]) ?? [:]
+    }
+}
+
 nonisolated enum LocalToolCallParser {
     private static let supportedToolNames: Set<String> = [
         "search_workspace",
@@ -95,5 +105,83 @@ nonisolated enum LocalToolCallParser {
             attachments: attachments
         )
         return built.prompt
+    }
+
+    static func parseMCPCall(
+        _ responseText: String,
+        availableTools: [LocalMCPToolDescriptor]
+    ) -> LocalMCPToolCallRequest? {
+        guard !availableTools.isEmpty else { return nil }
+        let pattern = #"<tool_call>\s*([\s\S]*?)\s*</tool_call>"#
+        guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]) else {
+            return nil
+        }
+
+        let toolNames = Set(availableTools.map { $0.name.lowercased() })
+        let nsRange = NSRange(responseText.startIndex..., in: responseText)
+        for match in regex.matches(in: responseText, range: nsRange) {
+            guard match.numberOfRanges > 1,
+                  let range = Range(match.range(at: 1), in: responseText)
+            else { continue }
+
+            var payload = String(responseText[range]).trimmingCharacters(in: .whitespacesAndNewlines)
+            if payload.hasPrefix("```") {
+                payload = payload
+                    .replacingOccurrences(of: #"^```[a-zA-Z0-9_-]*\s*"#, with: "", options: .regularExpression)
+                    .replacingOccurrences(of: #"\s*```$"#, with: "", options: .regularExpression)
+                    .trimmingCharacters(in: .whitespacesAndNewlines)
+            }
+
+            guard let data = payload.data(using: .utf8),
+                  let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  let rawName = json["name"] as? String
+            else { continue }
+
+            var normalized = rawName.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+            if normalized.hasPrefix("mcp:") {
+                normalized = String(normalized.dropFirst(4))
+            }
+            guard toolNames.contains(normalized),
+                  let matchedTool = availableTools.first(where: { $0.name.lowercased() == normalized })
+            else { continue }
+
+            let argumentsObject = (json["arguments"] as? [String: Any]) ?? [:]
+            let argsData = (try? JSONSerialization.data(withJSONObject: argumentsObject, options: [.sortedKeys])) ?? Data("{}".utf8)
+            let argsString = String(data: argsData, encoding: .utf8) ?? "{}"
+
+            return LocalMCPToolCallRequest(
+                toolName: matchedTool.name,
+                rawArgumentsJSON: argsString,
+                argumentsData: argsData
+            )
+        }
+        return nil
+    }
+
+    static func mcpToolSystemPrompt(tools: [LocalMCPToolDescriptor]) -> String {
+        let toolList = tools.prefix(16).map { tool in
+            "- \(tool.name): \(tool.description)"
+        }.joined(separator: "\n")
+        return """
+        You also have access to opt-in local MCP tools (executed only after explicit user confirmation):
+        \(toolList)
+        When one of these tools is needed, emit a single block and stop immediately:
+        <tool_call>{"name":"mcp:<tool_name>","arguments":{}}</tool_call>
+        """
+    }
+
+    static func mcpToolResultPrompt(
+        originalUserPrompt: String,
+        toolName: String,
+        resultText: String
+    ) -> String {
+        let boundedResult = String(resultText.prefix(8_000))
+        return """
+        [MCP Tool Result for \(toolName)]
+        \(boundedResult)
+
+        Now answer the user's request clearly and accurately:
+        \(originalUserPrompt)
+        """
     }
 }

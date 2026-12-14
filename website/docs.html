@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Documentation complète — Local MLX</title>
+  <meta name="description" content="Documentation technique complète de Local MLX : architecture iOS/macOS, moteur MLX, commandes slash, RAG hybride, API locale et MCP.">
+  <link rel="icon" type="image/png" href="assets/app-icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+  </div>
+
+  <nav class="glass-nav" aria-label="Navigation principale">
+    <a class="brand" href="index.html">
+      <img src="assets/app-icon.png" alt="Icône Local MLX">
+      <span>Local MLX</span>
+    </a>
+    <div id="nav-links" class="nav-links">
+      <a href="index.html">Accueil</a>
+      <a class="active" href="docs.html">Documentation</a>
+      <a href="privacy.html">Confidentialité</a>
+      <a href="index.html#contact">Contact</a>
+    </div>
+    <div class="nav-actions">
+      <button id="theme-toggle" class="btn btn-icon" type="button">Clair</button>
+      <a class="btn btn-primary" href="https://github.com/MrFlappy0/Local-MLX" target="_blank" rel="noopener">GitHub</a>
+      <button id="menu-toggle" class="btn btn-icon menu-toggle" type="button" aria-label="Menu">☰</button>
+    </div>
+  </nav>
+
+  <main class="container">
+    <section>
+      <div class="section-head reveal">
+        <span class="pill-badge">Documentation v1.2</span>
+        <h1 style="margin:14px 0 10px; font-size:clamp(2rem,3.8vw,2.9rem);">Architecture & Guide Technique</h1>
+        <p>Tout ce qu'il faut savoir sur le fonctionnement interne de Local MLX sur macOS et iOS.</p>
+      </div>
+
+      <div class="cards-grid">
+        <article class="feature-card reveal">
+          <h3>1. Couches Plateforme</h3>
+          <p><strong>iOS (`Platforms/iOS/`)</strong> : <code>IOSRootView</code> avec <code>TabView</code> Liquid Glass sur iPhone, <code>NavigationSplitView</code> sur iPad, inspecteur en <code>.sheet</code>, retours haptiques <code>IOSHaptics</code> et purge mémoire en <code>.background</code>.<br><br><strong>macOS (`Platforms/macOS/`)</strong> : <code>MacOSRootView</code> desktop, barre latérale projets/épinglage, <code>MenuBarExtra</code> et raccourcis <code>⌘1..6</code>, <code>⌘K</code>, <code>⌘L</code>, <code>⌘I</code>, <code>⌘⇧C</code>.</p>
+        </article>
+        <article class="feature-card reveal">
+          <h3>2. Moteur d'inférence MLX</h3>
+          <p><code>LocalChatEngine</code> (acteur Swift 6) sérialise chargement, génération, benchmark et API externe. Il encapsule l'inférence avec <code>WiredMemoryTicket</code>, conserve le cache Metal après le warm-up, et applique les profils <code>kvScheme</code> (<code>turbo8v3</code>, <code>turbo8v4</code>, <code>varn4v2</code>) et le décodage spéculatif.</p>
+        </article>
+        <article class="feature-card reveal">
+          <h3>3. Résilience & RAG Hybride</h3>
+          <p><code>PlatformRuntimeMonitor</code> surveille <code>thermalState</code> et les alertes mémoire iOS pour prévenir les kills Jetsam. <code>LocalDocumentWorkspaceStore</code> combine BM25 et embeddings locaux <code>NLEmbedding</code> pour retrouver les passages pertinents avec citations exactes.</p>
+        </article>
+      </div>
+
+      <div class="glass-panel reveal" style="margin-top:24px;">
+        <h2>Commandes Slash & Raccourcis</h2>
+        <div class="code-block">
+          <button class="copy-btn" type="button">Copier</button>
+          <pre><code>/offthink [prompt]   Désactive le mode réflexion (globalement ou sur un tour)
+/onthink  [prompt]   Active le mode réflexion
+/new | /clear        Démarre une nouvelle conversation
+/model &lt;nom&gt;         Bascule de modèle sans perdre l'historique actif
+/discover [requête]  Ouvre le catalogue Hugging Face
+/bench               Exécute le benchmark déterministe intégré
+/unload              Libère la mémoire GPU du modèle actif
+/system &lt;texte&gt;      Applique des instructions système
+/temp &lt;0.0..2.0&gt;     Modifie la température d'échantillonnage
+/profile &lt;mode&gt;      balanced | max | lowmemory
+/keepalive &lt;durée&gt;   5m | 15m | 30m | 1h | never
+/export | /inspector | /help</code></pre>
+        </div>
+      </div>
+
+      <div class="glass-panel reveal" style="margin-top:24px;">
+        <h2>Compilation & Tests automatisés</h2>
+        <div class="code-block">
+          <button class="copy-btn" type="button">Copier</button>
+          <pre><code># Tests unitaires macOS (13 suites, 73 cas de test)
+xcodebuild -project "Local MLX.xcodeproj" -scheme "Local MLX" -destination "platform=macOS" test
+
+# Compilation iOS Simulator (Local MLX + LocalMLXWidgets)
+xcodebuild -project "Local MLX.xcodeproj" -scheme "Local MLX" -destination "generic/platform=iOS Simulator" build
+
+# Compilation macOS Release (-O3)
+xcodebuild -project "Local MLX.xcodeproj" -scheme "Local MLX" -configuration Release -destination "platform=macOS" build</code></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>© 2026 Local MLX — Licence MIT</span>
+      <div class="footer-links">
+        <a href="index.html">Accueil</a>
+        <a href="privacy.html">Confidentialité</a>
+        <a href="mailto:LocalMLX@mrflappy.com">LocalMLX@mrflappy.com</a>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>

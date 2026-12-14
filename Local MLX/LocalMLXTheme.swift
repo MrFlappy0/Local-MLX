@@ -56,7 +56,9 @@ private struct LocalMLXGlassModifier<S: InsettableShape>: ViewModifier {
                 }
                 return glass
             }()
-            content.glassEffect(baseGlass, in: shape)
+            content.background {
+                Color.clear.glassEffect(baseGlass, in: shape)
+            }
         } else {
             content
                 .background(.ultraThinMaterial, in: shape)
@@ -131,7 +133,10 @@ struct LocalMLXStatusPill: View {
             .foregroundStyle(tint)
             .padding(.horizontal, 10)
             .padding(.vertical, 5)
-            .localMLXGlass(in: Capsule(), tint: tint.opacity(0.14))
+            .background(tint.opacity(0.11), in: Capsule())
+            .overlay {
+                Capsule().strokeBorder(tint.opacity(0.24), lineWidth: 1)
+            }
             .accessibilityElement(children: .combine)
     }
 }
@@ -147,6 +152,9 @@ struct LocalMLXMetricBadge: View {
             .foregroundStyle(tint)
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
-            .localMLXGlass(in: Capsule())
+            .background(LocalMLXTheme.subtleFill, in: Capsule())
+            .overlay {
+                Capsule().strokeBorder(LocalMLXTheme.outline, lineWidth: 0.75)
+            }
     }
 }

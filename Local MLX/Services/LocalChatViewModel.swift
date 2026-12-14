@@ -1,6 +1,15 @@
 import Foundation
 import Observation
 
+nonisolated struct PendingMCPToolApproval: Identifiable, Equatable, Sendable {
+    let id = UUID()
+    let assistantMessageID: UUID
+    let originalUserPrompt: String
+    let request: LocalMCPToolCallRequest
+    let server: LocalMCPServerConfiguration
+    let descriptor: LocalMCPToolDescriptor
+}
+
 enum LocalMLXPreferenceKeys {
     static let autoUnloadIntervalSeconds = "localMLX.autoUnloadIntervalSeconds"
 }
@@ -49,6 +58,10 @@ final class LocalChatViewModel {
     private(set) var activeConversationID: UUID
     private(set) var activeToolWorkspaceID: UUID?
     private(set) var activeToolWorkspaceName: String?
+    var isMCPToolsEnabled = false
+    private(set) var availableMCPServers: [LocalMCPServerConfiguration] = []
+    private(set) var availableMCPTools: [LocalMCPToolDescriptor] = []
+    private(set) var pendingMCPApproval: PendingMCPToolApproval?
 
     var currentAutoUnloadIntervalSeconds: Int {
         storedAutoUnloadIntervalSeconds()
@@ -118,6 +131,31 @@ final class LocalChatViewModel {
         self.conversationStore = conversationStore
         self.conversationID = initialID
         self.activeConversationID = initialID
+        PlatformRuntimeMonitor.shared.onMemoryWarning = { [weak self] in
+            Task { @MainActor [weak self] in
+                await self?.handleMemoryWarning()
+            }
+        }
+    }
+
+    func handleBackgroundTransition() async {
+        await engine.trimCacheForBackground()
+        await refreshMemorySnapshot()
+    }
+
+    func handleMemoryWarning() async {
+        let shouldUnloadIfIdle = AppleSiliconHardwareProfile.current.isMobileDevice
+        let didUnload = await engine.handleMemoryPressure(unloadIfIdle: shouldUnloadIfIdle)
+        if didUnload {
+            if let activeModelRequest {
+                unloadedModelRequest = activeModelRequest
+            }
+            loadedModelID = nil
+            loadedModelName = nil
+            loadedModelMemoryBytes = nil
+        }
+        await refreshMemorySnapshot()
+        publishWidgetSnapshot()
     }
 
     func refreshRecentConversations() async {
@@ -291,6 +329,9 @@ final class LocalChatViewModel {
             sourceSegments: promptResult.sourceSegments.isEmpty ? nil : promptResult.sourceSegments
         )
         messages.append(userMessage)
+        #if os(iOS)
+        IOSHaptics.impactLight()
+        #endif
         await generateResponse(for: userMessage, settings: settings)
     }
 
@@ -442,6 +483,103 @@ final class LocalChatViewModel {
     func setActiveToolWorkspace(id: UUID?, name: String?) {
         activeToolWorkspaceID = id
         activeToolWorkspaceName = name
+    }
+
+    func refreshMCPTools() async {
+        let servers = ((try? await LocalMCPClientService.shared.servers()) ?? []).filter(\.isEnabled)
+        availableMCPServers = servers
+        var collected: [LocalMCPToolDescriptor] = []
+        for server in servers {
+            if let tools = try? await LocalMCPClientService.shared.discoverTools(for: server) {
+                collected.append(contentsOf: tools)
+            }
+        }
+        availableMCPTools = collected
+    }
+
+    func rejectPendingMCPToolCall() {
+        pendingMCPApproval = nil
+    }
+
+    func approvePendingMCPToolCall(settings: GenerationSettings = .default) async {
+        guard let approval = pendingMCPApproval,
+              !isGenerating, !isLoadingModel, !isBenchmarking, !isUnloadingModel, !isResettingConversation
+        else { return }
+        pendingMCPApproval = nil
+
+        isGenerating = true
+        isThinking = false
+        pendingIsThinking = false
+        prefillProgress = nil
+        pendingTextBuffer = ""
+        pendingReasoningBuffer = ""
+
+        defer {
+            finishGeneration()
+            publishWidgetSnapshot()
+        }
+
+        let toolResultText: String
+        do {
+            toolResultText = try await LocalMCPClientService.shared.callTool(
+                name: approval.request.toolName,
+                arguments: approval.request.decodedArguments(),
+                on: approval.server,
+                userApproved: true
+            )
+        } catch {
+            errorMessage = error.localizedDescription
+            return
+        }
+
+        let assistantMessageID = approval.assistantMessageID
+        if let idx = messages.firstIndex(where: { $0.id == assistantMessageID }) {
+            messages[idx].content = "<tool_result>\n\(toolResultText)\n</tool_result>\n\n"
+            messages[idx].reasoningContent = nil
+            messages[idx].generationMetrics = nil
+        }
+
+        do {
+            let followUpPrompt = LocalToolCallParser.mcpToolResultPrompt(
+                originalUserPrompt: approval.originalUserPrompt,
+                toolName: approval.request.toolName,
+                resultText: toolResultText
+            )
+            let stream = try await engine.streamResponse(to: followUpPrompt, settings: settings)
+            for try await update in stream {
+                try Task.checkCancellation()
+                switch update {
+                case .text(let chunk):
+                    pendingIsThinking = false
+                    prefillProgress = nil
+                    enqueueTextChunk(chunk, for: assistantMessageID)
+                case .reasoning(let thought):
+                    pendingIsThinking = true
+                    prefillProgress = nil
+                    enqueueReasoningChunk(thought, for: assistantMessageID)
+                case .prefillProgress(let processed, let total):
+                    if total > 0 {
+                        prefillProgress = min(max(Double(processed) / Double(total), 0), 1)
+                    }
+                case .metrics(let metrics):
+                    flushStreamBuffers(for: assistantMessageID)
+                    set(metrics, on: assistantMessageID)
+                    if let tps = metrics.tokensPerSecond {
+                        liveTokensPerSecond = tps
+                        recordThroughputSample(tps)
+                    }
+                case .contextTokens(let count):
+                    contextTokenCount = count
+                }
+            }
+            flushStreamBuffers(for: assistantMessageID)
+            _ = await saveCurrentConversationIfNeeded()
+        } catch is CancellationError {
+            flushStreamBuffers(for: assistantMessageID)
+        } catch {
+            flushStreamBuffers(for: assistantMessageID)
+            errorMessage = error.localizedDescription
+        }
     }
 
     func setAutoUnloadInterval(_ seconds: Int) {
@@ -784,6 +922,12 @@ final class LocalChatViewModel {
                     ? addendum
                     : "\(effectiveInstruction)\n\n\(addendum)"
             }
+            if isMCPToolsEnabled && !availableMCPTools.isEmpty {
+                let mcpAddendum = LocalToolCallParser.mcpToolSystemPrompt(tools: availableMCPTools)
+                effectiveInstruction = effectiveInstruction.isEmpty
+                    ? mcpAddendum
+                    : "\(effectiveInstruction)\n\n\(mcpAddendum)"
+            }
             if settings.jsonModeEnabled {
                 let jsonAddendum: String
                 if !settings.jsonSchema.isEmpty {
@@ -904,6 +1048,22 @@ final class LocalChatViewModel {
                 }
                 flushStreamBuffers(for: assistantMessageID)
                 try Task.checkCancellation()
+            } else if isMCPToolsEnabled,
+                      !availableMCPTools.isEmpty,
+                      !stopRequested,
+                      activeConversationID == conversationID,
+                      let firstPassMessage = message(withID: assistantMessageID),
+                      let mcpRequest = LocalToolCallParser.parseMCPCall(firstPassMessage.content, availableTools: availableMCPTools),
+                      let descriptor = availableMCPTools.first(where: { $0.name == mcpRequest.toolName }),
+                      let server = availableMCPServers.first(where: { $0.id == descriptor.serverID })
+            {
+                pendingMCPApproval = PendingMCPToolApproval(
+                    assistantMessageID: assistantMessageID,
+                    originalUserPrompt: userMessage.content,
+                    request: mcpRequest,
+                    server: server,
+                    descriptor: descriptor
+                )
             }
 
             if activeConversationID == conversationID,
@@ -1295,6 +1455,13 @@ final class LocalChatViewModel {
     private func finishGeneration() {
         isGenerating = false
         stopRequested = false
+        #if os(iOS)
+        if errorMessage == nil {
+            IOSHaptics.notifySuccess()
+        } else {
+            IOSHaptics.notifyWarning()
+        }
+        #endif
         let waiters = generationCompletionWaiters
         generationCompletionWaiters.removeAll()
         for waiter in waiters {

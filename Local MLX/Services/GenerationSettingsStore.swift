@@ -116,6 +116,18 @@ final class GenerationSettingsStore {
         update(next)
     }
 
+    func setKVScheme(_ value: String?) {
+        var next = settings
+        next.kvScheme = value
+        update(next)
+    }
+
+    func setDraftModelID(_ value: UUID?) {
+        var next = settings
+        next.draftModelID = value
+        update(next)
+    }
+
     func setMaxKVSize(_ value: Int?) {
         var next = settings
         next.maxKVSize = value
