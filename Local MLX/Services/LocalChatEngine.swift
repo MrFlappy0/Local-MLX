@@ -198,8 +198,15 @@ actor LocalChatEngine {
             container,
             instructions: nil,
             speculativeDecoding: speculativeConfig,
-            generateParameters: initialParams
+            generateParameters: initialParams,
+            processing: Self.visionProcessing(for: kind)
         )
+    }
+
+    private nonisolated static func visionProcessing(for kind: LocalModelKind) -> UserInput.Processing {
+        guard kind == .vision else { return .init() }
+        let side: CGFloat = AppleSiliconHardwareProfile.current.isMobileDevice ? 512 : 768
+        return UserInput.Processing(resize: CGSize(width: side, height: side))
     }
 
     /// Updates the system instructions for the active conversation without resetting its history.
@@ -212,8 +219,12 @@ actor LocalChatEngine {
         }
         let trimmed = instructions?.trimmingCharacters(in: .whitespacesAndNewlines)
         let normalized = trimmed?.isEmpty == false ? trimmed : nil
-        guard session.instructions != normalized else { return }
+        guard session.instructions != normalized else {
+            currentSessionInstructions = normalized
+            return
+        }
         session.instructions = normalized
+        currentSessionInstructions = normalized
     }
 
     /// Returns the full prompt size reported by MLX for the most recent response.
@@ -294,10 +305,12 @@ actor LocalChatEngine {
         }
 
         if let modelContainer {
+            let preservedParams = session?.generateParameters ?? modelContainer.defaultGenerateParameters
             session = ChatSession(
                 modelContainer,
                 speculativeDecoding: speculativeConfig,
-                generateParameters: modelContainer.defaultGenerateParameters
+                generateParameters: preservedParams,
+                processing: Self.visionProcessing(for: modelKind)
             )
         } else {
             session = nil
@@ -331,8 +344,7 @@ actor LocalChatEngine {
         let normalizedInstructions = (rawTrimmed?.isEmpty == false) ? rawTrimmed : nil
 
         if let existingSession = session,
-           currentSessionInstructions == normalizedInstructions,
-           modelKind == .text {
+           currentSessionInstructions == normalizedInstructions {
             let forked = await existingSession.fork(history: restoredMessages)
             forked.generateParameters = parameters
             session = forked
@@ -342,7 +354,8 @@ actor LocalChatEngine {
                 instructions: normalizedInstructions,
                 history: restoredMessages,
                 speculativeDecoding: speculativeConfig,
-                generateParameters: parameters
+                generateParameters: parameters,
+                processing: Self.visionProcessing(for: modelKind)
             )
             currentSessionInstructions = normalizedInstructions
         }
@@ -371,7 +384,6 @@ actor LocalChatEngine {
 
         let warmSession = ChatSession(
             modelContainer,
-            speculativeDecoding: speculativeConfig,
             generateParameters: warmParams,
             additionalContext: ["enable_thinking": false]
         )
@@ -384,6 +396,7 @@ actor LocalChatEngine {
         } catch {
             // Silent best-effort warm-up: never fail model loading if interrupted.
         }
+        await warmSession.synchronize()
     }
 
     /// Runs a deterministic, disposable benchmark on the currently loaded model without mutating chat history.
@@ -649,6 +662,7 @@ actor LocalChatEngine {
         let prefixConversation = Array(normalizedConversation.dropLast())
 
         let apiSession: ChatSession
+        var priorExactEntry: CachedExternalSession?
         if let exactIndex = externalSessions.firstIndex(where: {
             $0.modelContainerID == containerID
                 && $0.instructions == joinedInstructions
@@ -658,6 +672,7 @@ actor LocalChatEngine {
             cached.session.generateParameters = generateParameters
             cached.session.additionalContext = ["enable_thinking": parameters.enableThinking]
             apiSession = cached.session
+            priorExactEntry = cached
         } else if let prefixMatch = externalSessions.last(where: {
             $0.modelContainerID == containerID && $0.instructions == joinedInstructions
         }) {
@@ -680,6 +695,7 @@ actor LocalChatEngine {
         operation = .externalGenerating
         let stopSequences = parameters.stopSequences
         let task = Task {
+            var shouldRestoreExact = priorExactEntry != nil
             defer {
                 if case .externalGenerating = operation {
                     operation = .idle
@@ -710,7 +726,9 @@ actor LocalChatEngine {
                             continuation.yield(chunk)
                         }
                     }
+                    await apiSession.synchronize()
                     if streamCompletedNaturally {
+                        shouldRestoreExact = false
                         let assistantTurn = LocalAPIMessage(role: "assistant", content: replyBuffer)
                         self.externalSessions.append(
                             CachedExternalSession(
@@ -723,10 +741,17 @@ actor LocalChatEngine {
                         if self.externalSessions.count > Self.maxCachedExternalSessions {
                             self.externalSessions.removeFirst(self.externalSessions.count - Self.maxCachedExternalSessions)
                         }
+                    } else if let priorExactEntry {
+                        shouldRestoreExact = false
+                        self.externalSessions.append(priorExactEntry)
                     }
                 }
                 continuation.finish()
             } catch {
+                await apiSession.synchronize()
+                if shouldRestoreExact, let priorExactEntry {
+                    self.externalSessions.append(priorExactEntry)
+                }
                 continuation.finish(throwing: error)
             }
         }
@@ -791,7 +816,7 @@ actor LocalChatEngine {
         if let maxKVSize = settings.effectiveMaxKVSize {
             generateParameters.maxKVSize = maxKVSize
         }
-        if let kvScheme = settings.kvScheme, !kvScheme.isEmpty {
+        if let kvScheme = settings.effectiveKVScheme, !kvScheme.isEmpty {
             generateParameters.kvScheme = kvScheme
         } else if let kvBits = settings.effectiveKVBits {
             generateParameters.kvBits = kvBits

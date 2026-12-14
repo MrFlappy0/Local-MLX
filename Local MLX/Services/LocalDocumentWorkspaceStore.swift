@@ -42,12 +42,13 @@ actor LocalDocumentWorkspaceStore {
         extractor: LocalDocumentExtractor = LocalDocumentExtractor()
     ) {
         self.fileManager = fileManager
-        self.rootURL = rootURL ?? fileManager.urls(
+        let baseSupportURL = fileManager.urls(
             for: .applicationSupportDirectory,
             in: .userDomainMask
-        )[0]
-        .appendingPathComponent("Local MLX", isDirectory: true)
-        .appendingPathComponent("Document Workspaces", isDirectory: true)
+        ).first ?? fileManager.temporaryDirectory
+        self.rootURL = rootURL ?? baseSupportURL
+            .appendingPathComponent("Local MLX", isDirectory: true)
+            .appendingPathComponent("Document Workspaces", isDirectory: true)
         self.extractor = extractor
     }
 

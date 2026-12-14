@@ -482,10 +482,6 @@ struct ChatComposerView: View {
         }
     }
 
-    private struct SendableBox<Value>: @unchecked Sendable {
-        let value: Value
-    }
-
     private func pasteImageFromClipboard() {
         #if os(macOS)
         let imageData: Data? = {
@@ -507,13 +503,20 @@ struct ChatComposerView: View {
             onImportFailure(String(localized: "No image found in the clipboard."))
             return
         }
-        let tempURL = FileManager.default.temporaryDirectory
-            .appendingPathComponent("pasted-\(UUID().uuidString).png")
-        do {
-            try imageData.write(to: tempURL)
-            onPickDocuments([tempURL])
-        } catch {
-            onImportFailure(error.localizedDescription)
+        Task.detached(priority: .userInitiated) {
+            let tempURL = FileManager.default.temporaryDirectory
+                .appendingPathComponent("pasted-\(UUID().uuidString).png")
+            do {
+                try imageData.write(to: tempURL)
+                await MainActor.run {
+                    onPickDocuments([tempURL])
+                }
+            } catch {
+                let message = error.localizedDescription
+                await MainActor.run {
+                    onImportFailure(message)
+                }
+            }
         }
     }
 
@@ -523,39 +526,21 @@ struct ChatComposerView: View {
         for provider in providers {
             if provider.hasItemConformingToTypeIdentifier(UTType.fileURL.identifier) {
                 handledAny = true
-                let boxedProvider = SendableBox(value: provider)
-                Task { @MainActor in
-                    let resolvedURL: URL? = await withCheckedContinuation { continuation in
-                        boxedProvider.value.loadDataRepresentation(forTypeIdentifier: UTType.fileURL.identifier) { data, _ in
-                            let url = data.flatMap { URL(dataRepresentation: $0, relativeTo: nil) }
-                            continuation.resume(returning: url)
-                        }
-                    }
-                    if let resolvedURL {
+                provider.loadDataRepresentation(forTypeIdentifier: UTType.fileURL.identifier) { data, _ in
+                    guard let resolvedURL = data.flatMap({ URL(dataRepresentation: $0, relativeTo: nil) }) else { return }
+                    Task { @MainActor in
                         onPickDocuments([resolvedURL])
                     }
                 }
             } else if provider.hasItemConformingToTypeIdentifier(UTType.image.identifier) {
                 handledAny = true
-                let boxedProvider = SendableBox(value: provider)
-                Task { @MainActor in
-                    let tempURL: URL? = await withCheckedContinuation { continuation in
-                        boxedProvider.value.loadDataRepresentation(forTypeIdentifier: UTType.image.identifier) { data, _ in
-                            guard let data, !data.isEmpty else {
-                                continuation.resume(returning: nil)
-                                return
-                            }
-                            let destination = FileManager.default.temporaryDirectory
-                                .appendingPathComponent("dropped-\(UUID().uuidString).png")
-                            if (try? data.write(to: destination)) != nil {
-                                continuation.resume(returning: destination)
-                            } else {
-                                continuation.resume(returning: nil)
-                            }
-                        }
-                    }
-                    if let tempURL {
-                        onPickDocuments([tempURL])
+                provider.loadDataRepresentation(forTypeIdentifier: UTType.image.identifier) { data, _ in
+                    guard let data, !data.isEmpty else { return }
+                    let destination = FileManager.default.temporaryDirectory
+                        .appendingPathComponent("dropped-\(UUID().uuidString).png")
+                    guard (try? data.write(to: destination)) != nil else { return }
+                    Task { @MainActor in
+                        onPickDocuments([destination])
                     }
                 }
             }

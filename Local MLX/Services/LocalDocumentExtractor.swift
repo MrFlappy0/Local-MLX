@@ -51,10 +51,10 @@ nonisolated struct LocalDocumentExtractor: Sendable {
         self.limits = limits
     }
 
-    func extract(from url: URL) async throws -> DocumentAttachment {
+    func extract(from url: URL, preferVisionPixelsOnly: Bool = false) async throws -> DocumentAttachment {
         let limits = limits
         return try await Task.detached(priority: .userInitiated) {
-            try Self.extractSynchronously(from: url, limits: limits)
+            try Self.extractSynchronously(from: url, limits: limits, preferVisionPixelsOnly: preferVisionPixelsOnly)
         }.value
     }
 
@@ -101,7 +101,8 @@ nonisolated struct LocalDocumentExtractor: Sendable {
 
     private static func extractSynchronously(
         from url: URL,
-        limits: LocalDocumentExtractionLimits
+        limits: LocalDocumentExtractionLimits,
+        preferVisionPixelsOnly: Bool = false
     ) throws -> DocumentAttachment {
         guard url.isFileURL else {
             throw LocalDocumentExtractionError.notAFileURL
@@ -130,7 +131,12 @@ nonisolated struct LocalDocumentExtractor: Sendable {
             case .pdf:
                 return try extractPDF(at: url, fileName: fileName, limits: limits)
             case .image:
-                return try recognizeImage(at: url, fileName: fileName, limits: limits)
+                return try recognizeImage(
+                    at: url,
+                    fileName: fileName,
+                    limits: limits,
+                    preferVisionPixelsOnly: preferVisionPixelsOnly
+                )
             case .plainText, .markdown, .csv:
                 let data: Data
                 do {
@@ -265,7 +271,8 @@ nonisolated struct LocalDocumentExtractor: Sendable {
     private static func recognizeImage(
         at url: URL,
         fileName: String,
-        limits: LocalDocumentExtractionLimits
+        limits: LocalDocumentExtractionLimits,
+        preferVisionPixelsOnly: Bool = false
     ) throws -> DocumentAttachment {
         guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
               let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
@@ -281,6 +288,16 @@ nonisolated struct LocalDocumentExtractor: Sendable {
             )
         }
         let visionImageData = try compactVisionImage(at: url, fileName: fileName, limits: limits)
+        if preferVisionPixelsOnly {
+            return DocumentAttachment(
+                id: UUID(),
+                fileName: fileName,
+                format: .image,
+                segments: [],
+                isTruncated: false,
+                imageData: visionImageData
+            )
+        }
 
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = .accurate

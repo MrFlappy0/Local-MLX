@@ -20,14 +20,13 @@ nonisolated enum MLXPerformanceProfile: String, Codable, CaseIterable, Identifia
     }
 
     var defaultKVBits: Int? {
-        switch self {
-        case .maxPerformance:
-            return nil
-        case .balanced:
-            return AppleSiliconHardwareProfile.current.isMobileDevice ? 8 : nil
-        case .lowMemory:
-            return 8
-        }
+        // Keep KV quantization strictly opt-in: several model architectures in mlx-swift-lm
+        // call `KVCache.update` directly and trap on `QuantizedKVCache`.
+        nil
+    }
+
+    var defaultKVScheme: String? {
+        nil
     }
 
     var defaultMaxKVSize: Int? {
@@ -77,6 +76,12 @@ nonisolated struct GenerationSettings: Codable, Equatable, Sendable {
     var kvScheme: String?
     var maxKVSize: Int?
     var prefillStepSize: Int?
+
+    var effectiveKVScheme: String? {
+        if let kvScheme, !kvScheme.isEmpty { return kvScheme }
+        if kvCacheBits != nil { return nil }
+        return performanceProfile.defaultKVScheme
+    }
     var enableThinking: Bool
     var stopSequences: [String]
     var jsonModeEnabled: Bool

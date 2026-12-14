@@ -199,7 +199,7 @@ struct LocalAPIServerSettingsView: View {
                     .font(.headline)
                 Spacer()
                 Button {
-                    copyToClipboard(snippet)
+                    LocalMLXClipboard.copy(snippet)
                     copiedMessage = localizedString("Copied \(selectedPreset.displayName) snippet.", locale: locale)
                 } label: {
                     Label("Copy Snippet", systemImage: "doc.on.doc")
@@ -329,18 +329,9 @@ struct LocalAPIServerSettingsView: View {
 
     private func copyButton(value: String, label: LocalizedStringKey) -> some View {
         Button(label) {
-            copyToClipboard(value)
+            LocalMLXClipboard.copy(value)
             copiedMessage = localizedString("Copied to the clipboard.", locale: locale)
         }
         .buttonStyle(.bordered)
-    }
-
-    private func copyToClipboard(_ value: String) {
-        #if os(macOS)
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(value, forType: .string)
-        #elseif canImport(UIKit)
-        UIPasteboard.general.string = value
-        #endif
     }
 }

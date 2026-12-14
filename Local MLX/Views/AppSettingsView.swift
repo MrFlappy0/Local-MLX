@@ -46,6 +46,7 @@ struct AppSettingsView: View {
     }()
     @State private var newMCPCommandOrURL = ""
     @State private var newMCPArguments = ""
+    @State private var benchmarkHistory: [BenchmarkHistoryEntry] = []
 
     var body: some View {
         ScrollView {
@@ -76,6 +77,7 @@ struct AppSettingsView: View {
         .task {
             await refreshHuggingFaceCacheInfo()
             mcpServers = (try? await LocalMCPClientService.shared.servers()) ?? []
+            benchmarkHistory = await BenchmarkHistoryStore.shared.load()
         }
         .sheet(isPresented: $isAddMCPSheetPresented) {
             NavigationStack {
@@ -306,6 +308,7 @@ struct AppSettingsView: View {
                             _ = await coordinator.chatViewModel.runModelBenchmark(
                                 settings: coordinator.generationSettings.settings
                             )
+                            benchmarkHistory = await BenchmarkHistoryStore.shared.load()
                         }
                     }
                     .buttonStyle(.bordered)
@@ -331,6 +334,44 @@ struct AppSettingsView: View {
                         }
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(.secondary)
+                    }
+                    .padding(10)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(LocalMLXTheme.subtleFill, in: RoundedRectangle(cornerRadius: LocalMLXTheme.compactCornerRadius, style: .continuous))
+                }
+
+                if !benchmarkHistory.isEmpty {
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack {
+                            Text("Benchmark History")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(.secondary)
+                            Spacer()
+                            Button("Clear", role: .destructive) {
+                                Task {
+                                    try? await BenchmarkHistoryStore.shared.clear()
+                                    benchmarkHistory = []
+                                }
+                            }
+                            .buttonStyle(.plain)
+                            .font(.caption)
+                            .foregroundStyle(.red)
+                        }
+
+                        ForEach(benchmarkHistory.prefix(5)) { entry in
+                            HStack(spacing: 8) {
+                                Text(entry.modelName)
+                                    .font(.caption.weight(.medium))
+                                    .lineLimit(1)
+                                    .truncationMode(.middle)
+                                Spacer()
+                                if let tps = entry.generationTokensPerSecond {
+                                    Text("\(tps, format: .number.precision(.fractionLength(1))) tok/s")
+                                        .font(.caption.monospacedDigit())
+                                        .foregroundStyle(LocalMLXTheme.accent)
+                                }
+                            }
+                        }
                     }
                     .padding(10)
                     .frame(maxWidth: .infinity, alignment: .leading)

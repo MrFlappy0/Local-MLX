@@ -12,14 +12,21 @@ actor ModelLibraryRepository {
     }
 
     func load() throws -> ModelLibrarySnapshot {
-        let indexURL = try libraryRootURL().appendingPathComponent(indexFileName)
+        let rootURL = try libraryRootURL()
+        let indexURL = rootURL.appendingPathComponent(indexFileName)
         guard fileManager.fileExists(atPath: indexURL.path) else {
             return ModelLibrarySnapshot(models: [], selectedModelID: nil)
         }
 
-        let data = try Data(contentsOf: indexURL)
-        let index = try JSONDecoder().decode(ModelLibraryIndex.self, from: data)
-        let rootURL = try libraryRootURL()
+        let index: ModelLibraryIndex
+        do {
+            let data = try Data(contentsOf: indexURL)
+            index = try JSONDecoder().decode(ModelLibraryIndex.self, from: data)
+        } catch {
+            let quarantineURL = rootURL.appendingPathComponent("library.corrupt-\(Int(Date.now.timeIntervalSince1970)).json")
+            try? fileManager.moveItem(at: indexURL, to: quarantineURL)
+            return ModelLibrarySnapshot(models: [], selectedModelID: nil)
+        }
         let models = index.models.filter { model in
             guard let folderURL = modelDirectoryURL(for: model, under: rootURL) else {
                 return false

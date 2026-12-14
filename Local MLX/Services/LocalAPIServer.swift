@@ -87,9 +87,9 @@ final class LocalAPIServer {
                     self.accept(connection)
                 }
             }
-            newListener.stateUpdateHandler = { [weak self] state in
-                Task { @MainActor [weak self] in
-                    guard let self else { return }
+            newListener.stateUpdateHandler = { [weak self, weak newListener] state in
+                Task { @MainActor [weak self, weak newListener] in
+                    guard let self, let newListener, self.listener === newListener else { return }
                     switch state {
                     case .ready:
                         self.isRunning = true
@@ -125,9 +125,15 @@ final class LocalAPIServer {
         }
     }
 
+    private var activeConnections: [ObjectIdentifier: NWConnection] = [:]
+
     func stop() {
         listener?.cancel()
         listener = nil
+        for connection in activeConnections.values {
+            connection.cancel()
+        }
+        activeConnections.removeAll()
         accessToken = nil
         isRunning = false
         lastError = nil
@@ -158,14 +164,19 @@ final class LocalAPIServer {
         let token = accessToken
         let modelProvider = self.modelProvider
         let completionProvider = self.completionProvider
+        let connectionID = ObjectIdentifier(connection)
+        activeConnections[connectionID] = connection
         connection.start(queue: queue)
-        Task.detached(priority: .userInitiated) {
+        Task.detached(priority: .userInitiated) { [weak self] in
             await Self.handleConnection(
                 connection,
                 expectedToken: token,
                 modelProvider: modelProvider,
                 completionProvider: completionProvider
             )
+            await MainActor.run { [weak self] in
+                self?.activeConnections.removeValue(forKey: connectionID)
+            }
         }
     }
 
@@ -345,42 +356,48 @@ final class LocalAPIServer {
         )
         try await send(headers, on: connection, finishConnection: false)
 
-        for try await chunk in stream {
-            let response = LocalAPIStreamChunk(
+        do {
+            for try await chunk in stream {
+                let response = LocalAPIStreamChunk(
+                    id: id,
+                    object: "chat.completion.chunk",
+                    created: created,
+                    model: model.id,
+                    choices: [LocalAPIStreamChoice(
+                        index: 0,
+                        delta: LocalAPIMessage(role: "assistant", content: chunk),
+                        finishReason: nil
+                    )]
+                )
+                let encoded = try encoder.encode(response)
+                try await sendChunk(
+                    Data("data: \(String(decoding: encoded, as: UTF8.self))\n\n".utf8),
+                    on: connection
+                )
+            }
+
+            let final = LocalAPIStreamChunk(
                 id: id,
                 object: "chat.completion.chunk",
                 created: created,
                 model: model.id,
                 choices: [LocalAPIStreamChoice(
                     index: 0,
-                    delta: LocalAPIMessage(role: "assistant", content: chunk),
-                    finishReason: nil
+                    delta: LocalAPIMessage(role: "assistant", content: ""),
+                    finishReason: "stop"
                 )]
             )
-            let encoded = try encoder.encode(response)
+            let encodedFinal = try encoder.encode(final)
             try await sendChunk(
-                Data("data: \(String(decoding: encoded, as: UTF8.self))\n\n".utf8),
+                Data("data: \(String(decoding: encodedFinal, as: UTF8.self))\n\ndata: [DONE]\n\n".utf8),
                 on: connection
             )
+            try await send(Data("0\r\n\r\n".utf8), on: connection, finishConnection: true)
+        } catch {
+            // Headers were already sent; terminate the chunked SSE stream cleanly without emitting a second HTTP header.
+            try? await sendChunk(Data("data: [DONE]\n\n".utf8), on: connection)
+            try? await send(Data("0\r\n\r\n".utf8), on: connection, finishConnection: true)
         }
-
-        let final = LocalAPIStreamChunk(
-            id: id,
-            object: "chat.completion.chunk",
-            created: created,
-            model: model.id,
-            choices: [LocalAPIStreamChoice(
-                index: 0,
-                delta: LocalAPIMessage(role: "assistant", content: ""),
-                finishReason: "stop"
-            )]
-        )
-        let encodedFinal = try encoder.encode(final)
-        try await sendChunk(
-            Data("data: \(String(decoding: encodedFinal, as: UTF8.self))\n\ndata: [DONE]\n\n".utf8),
-            on: connection
-        )
-        try await send(Data("0\r\n\r\n".utf8), on: connection, finishConnection: true)
     }
 
     private nonisolated static func readRequest(from connection: NWConnection) async throws -> LocalAPIHTTPRequest {
@@ -449,7 +466,9 @@ final class LocalAPIServer {
         let bodyStart = headerRange.upperBound
         guard data.count >= bodyStart + length else { return nil }
         let body = data.subdata(in: bodyStart..<(bodyStart + length))
-        let path = String(requestParts[1]).split(separator: "?", maxSplits: 1).first.map(String.init) ?? "/"
+        let rawTarget = String(requestParts[1])
+        let splitPath = rawTarget.split(separator: "?", maxSplits: 1, omittingEmptySubsequences: false).first.map(String.init)
+        let path = (splitPath?.isEmpty == false ? splitPath : nil) ?? "/"
 
         return LocalAPIHTTPRequest(
             method: String(requestParts[0]).uppercased(),

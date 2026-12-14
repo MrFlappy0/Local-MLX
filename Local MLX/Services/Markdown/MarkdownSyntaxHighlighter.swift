@@ -1,3 +1,4 @@
+import os
 import SwiftUI
 
 nonisolated enum MarkdownSyntaxLanguage: String, Equatable, Sendable {
@@ -79,11 +80,7 @@ private final class HighlightCacheEntry: NSObject {
 }
 
 nonisolated enum MarkdownSyntaxHighlighter {
-    private nonisolated(unsafe) static let cache: NSCache<NSString, HighlightCacheEntry> = {
-        let store = NSCache<NSString, HighlightCacheEntry>()
-        store.countLimit = 256
-        return store
-    }()
+    private static let cacheLock = OSAllocatedUnfairLock(initialState: [String: HighlightCacheEntry]())
 
     /// Linear O(L) syntax highlighter using incremental `String.Index` traversal and bounded caching.
     static func highlight(_ code: String, language: String?) -> AttributedString {
@@ -92,8 +89,8 @@ nonisolated enum MarkdownSyntaxHighlighter {
             return AttributedString(code)
         }
 
-        let cacheKey = "\(lang.rawValue)|\(code.hashValue)|\(code.utf8.count)" as NSString
-        if let cached = cache.object(forKey: cacheKey), cached.source == code {
+        let cacheKey = "\(lang.rawValue)|\(code.hashValue)|\(code.utf8.count)"
+        if let cached = cacheLock.withLock({ $0[cacheKey] }), cached.source == code {
             return cached.attributed
         }
 
@@ -280,7 +277,13 @@ nonisolated enum MarkdownSyntaxHighlighter {
             code.formIndex(after: &index)
         }
 
-        cache.setObject(HighlightCacheEntry(source: code, attributed: attributed), forKey: cacheKey)
+        let entry = HighlightCacheEntry(source: code, attributed: attributed)
+        cacheLock.withLock { store in
+            if store.count >= 256 {
+                store.removeAll(keepingCapacity: true)
+            }
+            store[cacheKey] = entry
+        }
         return attributed
     }
 

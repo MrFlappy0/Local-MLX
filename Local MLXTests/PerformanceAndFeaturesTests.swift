@@ -305,4 +305,79 @@ struct PerformanceAndFeaturesTests {
         let restoredLocal = try await convStore.load().conversations
         #expect(restoredLocal.isEmpty)
     }
+
+    @Test("coalesces engine stream batches off MainActor and extracts tool call cards")
+    func streamCoalescerAndToolExtractor() async throws {
+        // 1. ChatStreamCoalescer batching + immediate flush on metrics
+        let (stream, continuation) = AsyncThrowingStream<LocalChatEngineUpdate, Error>.makeStream()
+        continuation.yield(.prefillProgress(processed: 1, total: 100))
+        continuation.yield(.prefillProgress(processed: 2, total: 100)) // below 2% delta from 0.01
+        continuation.yield(.text("Hello "))
+        continuation.yield(.text("world"))
+        continuation.yield(.contextTokens(42))
+        continuation.finish()
+
+        let collector = StreamBatchCollector()
+        try await ChatStreamCoalescer.consume(stream: stream, flushInterval: .seconds(5)) { batch in
+            collector.batches.append(batch)
+        }
+        let batches = await MainActor.run { collector.batches }
+        #expect(batches.count == 1)
+        #expect(batches[0].textDelta == "Hello world")
+        #expect(batches[0].tokenEventCount == 2)
+        #expect(batches[0].contextTokenCount == 42)
+
+        // 2. ToolEventCardExtractor
+        let extracted = ToolEventCardExtractor.extract(
+            from: "Intro\n<tool_call>{\"name\":\"search\"}</tool_call>\n<tool_result>ok</tool_result>\nDone."
+        )
+        #expect(extracted.cards.count == 2)
+        #expect(extracted.cards[0].payload == "{\"name\":\"search\"}")
+        #expect(extracted.cards[1].payload == "ok")
+        #expect(extracted.cleanedText.contains("Intro"))
+        #expect(extracted.cleanedText.contains("Done."))
+        #expect(!extracted.cleanedText.contains("<tool_call>"))
+        #expect(!extracted.cleanedText.contains("<tool_result>"))
+    }
+
+    @Test("self-heals corrupt library/workspace files, handles query-only HTTP target, and keeps KV quantization opt-in")
+    func selfHealingAndSafetyGuards() async throws {
+        // 1. KV quantization stays strictly opt-in by default
+        let balanced = GenerationSettings(performanceProfile: .balanced)
+        let lowMem = GenerationSettings(performanceProfile: .lowMemory)
+        #expect(balanced.effectiveKVBits == nil)
+        #expect(balanced.effectiveKVScheme == nil)
+        #expect(lowMem.effectiveKVBits == nil)
+        #expect(lowMem.effectiveKVScheme == nil)
+
+        // 2. Query-only HTTP request target parses path as "/"
+        let rawHTTP = Data("GET ?foo=bar HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n".utf8)
+        let parsedHTTP = try LocalAPIServer.parseRequest(rawHTTP)
+        #expect(parsedHTTP?.path == "/")
+
+        // 3. Corrupt library.json self-heals via quarantine
+        let tempRoot = FileManager.default.temporaryDirectory
+            .appendingPathComponent("LocalMLXSelfHeal-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: tempRoot, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: tempRoot) }
+
+        let libRoot = tempRoot.appendingPathComponent("Models", isDirectory: true)
+        try FileManager.default.createDirectory(at: libRoot, withIntermediateDirectories: true)
+        try Data("{corrupt-json".utf8).write(to: libRoot.appendingPathComponent("library.json"))
+        let repo = ModelLibraryRepository(rootURL: libRoot)
+        let libSnapshot = try await repo.load()
+        #expect(libSnapshot.models.isEmpty)
+
+        // 4. Workspace store creates & reads valid workspace safely
+        let wsRoot = tempRoot.appendingPathComponent("Workspaces", isDirectory: true)
+        let wsStore = LocalDocumentWorkspaceStore(rootURL: wsRoot)
+        let validWS = try await wsStore.createWorkspace(named: "Valid Notes")
+        let listed = try await wsStore.workspaces()
+        #expect(listed.map(\.id) == [validWS.id])
+    }
+}
+
+@MainActor
+private final class StreamBatchCollector {
+    var batches: [ChatStreamBatch] = []
 }

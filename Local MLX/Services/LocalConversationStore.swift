@@ -173,15 +173,15 @@ actor LocalConversationStore {
             let fileURL = conversationURL(for: id, in: rootURL)
             guard fileManager.fileExists(atPath: fileURL.path) else { continue }
 
-            let values = try fileURL.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey])
-            guard values.isRegularFile == true, values.isSymbolicLink != true else {
-                try quarantine(fileURL, in: rootURL)
-                recoveredCorruptFiles += 1
-                continue
-            }
-
-            let data = try Data(contentsOf: fileURL)
             do {
+                let values = try fileURL.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey])
+                guard values.isRegularFile == true, values.isSymbolicLink != true else {
+                    try quarantine(fileURL, in: rootURL)
+                    recoveredCorruptFiles += 1
+                    continue
+                }
+
+                let data = try Data(contentsOf: fileURL)
                 let document = try JSONDecoder().decode(ConversationDocument.self, from: data)
                 guard document.schemaVersion == Self.schemaVersion,
                       document.conversation.id == id
@@ -566,15 +566,17 @@ actor LocalConversationStore {
         let indexedSet = Set(indexedIDs)
 
         for journalURL in journals {
-            let values = try journalURL.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey])
-            guard values.isRegularFile == true, values.isSymbolicLink != true else {
-                throw StoreError.couldNotCommitImport
-            }
             let journal: BackupImportJournal
             do {
+                let values = try journalURL.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey])
+                guard values.isRegularFile == true, values.isSymbolicLink != true else {
+                    try quarantine(journalURL, in: rootURL)
+                    continue
+                }
                 journal = try JSONDecoder().decode(BackupImportJournal.self, from: Data(contentsOf: journalURL))
             } catch {
-                throw StoreError.couldNotCommitImport
+                try? quarantine(journalURL, in: rootURL)
+                continue
             }
 
             guard journal.schemaVersion == 1,
@@ -583,7 +585,8 @@ actor LocalConversationStore {
                   journal.stagingDirectory.hasPrefix(".backup-import-"),
                   !journal.stagingDirectory.contains("/")
             else {
-                throw StoreError.couldNotCommitImport
+                try? quarantine(journalURL, in: rootURL)
+                continue
             }
 
             let indexedImportCount = journal.conversationIDs.filter(indexedSet.contains).count

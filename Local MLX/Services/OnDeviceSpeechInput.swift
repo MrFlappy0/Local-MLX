@@ -81,6 +81,14 @@ final class OnDeviceSpeechInput {
     private var existingDraft = ""
     private var activeSessionID: UUID?
     private var inputTapInstalled = false
+    @ObservationIgnored
+    nonisolated(unsafe) private var configObserver: NSObjectProtocol?
+
+    deinit {
+        if let configObserver {
+            NotificationCenter.default.removeObserver(configObserver)
+        }
+    }
 
     /// Reads the current authorization states without prompting the user.
     func refreshAuthorization() -> LocalSpeechAuthorization {
@@ -134,7 +142,7 @@ final class OnDeviceSpeechInput {
         existingText: String = "",
         onTextChange: @escaping @MainActor @Sendable (String, Bool) -> Void
     ) async throws {
-        guard !isListening else { return }
+        guard state == .idle else { return }
         if recognitionTask != nil { cancelListening() }
 
         let activeRecognizer = SFSpeechRecognizer(locale: locale)
@@ -153,6 +161,10 @@ final class OnDeviceSpeechInput {
         transcriptHandler = onTextChange
         state = .requestingAuthorization
         authorization = await requestAuthorization()
+        guard !Task.isCancelled, state == .requestingAuthorization else {
+            state = .idle
+            return
+        }
         guard authorization.speech == .authorized else {
             state = .idle
             if authorization.speech == .restricted {
@@ -210,6 +222,18 @@ final class OnDeviceSpeechInput {
         recognizer = activeRecognizer
         recognitionRequest = request
         state = .listening
+        if configObserver == nil {
+            configObserver = NotificationCenter.default.addObserver(
+                forName: .AVAudioEngineConfigurationChange,
+                object: audioEngine,
+                queue: .main
+            ) { [weak self] _ in
+                Task { @MainActor [weak self] in
+                    guard let self, self.state == .listening else { return }
+                    self.cancelListening()
+                }
+            }
+        }
         recognitionTask = activeRecognizer.recognitionTask(with: request) { [weak self] result, error in
             let text = result?.bestTranscription.formattedString
             let isFinal = result?.isFinal ?? false
@@ -241,6 +265,10 @@ final class OnDeviceSpeechInput {
 
     /// Cancels a dictation session and discards any further partial results.
     func cancelListening() {
+        if let configObserver {
+            NotificationCenter.default.removeObserver(configObserver)
+            self.configObserver = nil
+        }
         stopAudioCapture(endRequest: true)
         recognitionTask?.cancel()
         recognitionTask = nil

@@ -1,4 +1,5 @@
 import Foundation
+import os
 
 nonisolated enum LocalMCPTransport: String, Codable, CaseIterable, Identifiable, Sendable {
     case stdio
@@ -173,14 +174,21 @@ actor LocalMCPClientService {
            !LocalMCPJSONRPCCodec.isLoopbackURL(config.commandOrURL) {
             throw LocalMCPError.nonLoopbackHostRejected
         }
-        var current = (try? servers()) ?? []
-        if let idx = current.firstIndex(where: { $0.id == config.id }) {
-            current[idx] = config
-        } else {
-            current.append(config)
+        let current: [LocalMCPServerConfiguration]
+        do {
+            current = try servers()
+        } catch {
+            quarantineCorruptConfigIfPresent()
+            current = []
         }
-        try persist(current)
-        return current
+        var updated = current
+        if let idx = updated.firstIndex(where: { $0.id == config.id }) {
+            updated[idx] = config
+        } else {
+            updated.append(config)
+        }
+        try persist(updated)
+        return updated
     }
 
     @discardableResult
@@ -189,6 +197,13 @@ actor LocalMCPClientService {
         current.removeAll { $0.id == id }
         try persist(current)
         return current
+    }
+
+    private func quarantineCorruptConfigIfPresent() {
+        guard let url = try? resolveFileURL(), fileManager.fileExists(atPath: url.path) else { return }
+        let backupURL = url.deletingLastPathComponent()
+            .appendingPathComponent("mcp-servers.corrupt-\(Int(Date.now.timeIntervalSince1970)).json")
+        try? fileManager.moveItem(at: url, to: backupURL)
     }
 
     func discoverTools(for server: LocalMCPServerConfiguration) async throws -> [LocalMCPToolDescriptor] {
@@ -307,32 +322,47 @@ actor LocalMCPClientService {
             process.standardOutput = stdoutPipe
             process.standardError = stderrPipe
 
-            let lock = NSLock()
-            nonisolated(unsafe) var didResume = false
+            let outBuffer = OSAllocatedUnfairLock(initialState: Data())
+            let errBuffer = OSAllocatedUnfairLock(initialState: Data())
+            let drainGroup = DispatchGroup()
+
+            let resumeLock = OSAllocatedUnfairLock(initialState: false)
             let finish: @Sendable (Result<Data, Error>) -> Void = { result in
-                lock.lock()
-                defer { lock.unlock() }
-                guard !didResume else { return }
-                didResume = true
+                let shouldResume = resumeLock.withLock { alreadyResumed -> Bool in
+                    if alreadyResumed { return false }
+                    alreadyResumed = true
+                    return true
+                }
+                guard shouldResume else { return }
                 continuation.resume(with: result)
             }
 
             process.terminationHandler = { _ in
-                let outData = stdoutPipe.fileHandleForReading.readDataToEndOfFile()
+                drainGroup.wait()
+                let outData = outBuffer.withLock { $0 }
                 if outData.isEmpty {
-                    let errData = stderrPipe.fileHandleForReading.readDataToEndOfFile()
+                    let errData = errBuffer.withLock { $0 }
                     let errMsg = String(data: errData, encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines)
-                    finish(.failure(LocalMCPError.serverError(errMsg?.isEmpty == false ? errMsg! : "Empty MCP response")))
+                    let message = errMsg.flatMap { $0.isEmpty ? nil : $0 } ?? "Empty MCP response"
+                    finish(.failure(LocalMCPError.serverError(message)))
                     return
                 }
                 let lines = outData.split(separator: 0x0A).map { Data($0) }
-                let matched = lines.last(where: { line in
+                if let matched = lines.last(where: { line in
                     guard let obj = try? JSONSerialization.jsonObject(with: line) as? [String: Any],
                           let id = obj["id"] as? Int
                     else { return false }
                     return id == targetID
-                }) ?? lines.last(where: { (try? JSONSerialization.jsonObject(with: $0)) != nil }) ?? outData
-                finish(.success(matched))
+                }) {
+                    finish(.success(matched))
+                } else if let errorLine = lines.last(where: { line in
+                    guard let obj = try? JSONSerialization.jsonObject(with: line) as? [String: Any] else { return false }
+                    return obj["error"] != nil
+                }) {
+                    finish(.success(errorLine))
+                } else {
+                    finish(.failure(LocalMCPError.invalidResponse))
+                }
             }
 
             do {
@@ -342,18 +372,45 @@ actor LocalMCPClientService {
                 return
             }
 
+            // Drain stdout & stderr concurrently while the child runs to prevent 64 KB pipe deadlocks.
+            drainGroup.enter()
+            DispatchQueue.global(qos: .userInitiated).async {
+                let data = stdoutPipe.fileHandleForReading.readDataToEndOfFile()
+                outBuffer.withLock { $0 = data }
+                drainGroup.leave()
+            }
+            drainGroup.enter()
+            DispatchQueue.global(qos: .userInitiated).async {
+                let data = stderrPipe.fileHandleForReading.readDataToEndOfFile()
+                errBuffer.withLock { $0 = data }
+                drainGroup.leave()
+            }
+
             var batchPayload = Data()
             for msg in messages {
                 batchPayload.append(msg)
                 batchPayload.append(0x0A)
             }
-            stdinPipe.fileHandleForWriting.write(batchPayload)
-            try? stdinPipe.fileHandleForWriting.close()
+            _ = fcntl(stdinPipe.fileHandleForWriting.fileDescriptor, F_SETNOSIGPIPE, 1)
+            do {
+                try stdinPipe.fileHandleForWriting.write(contentsOf: batchPayload)
+                try stdinPipe.fileHandleForWriting.close()
+            } catch {
+                if process.isRunning { process.terminate() }
+                finish(.failure(error))
+                return
+            }
 
             DispatchQueue.global(qos: .userInitiated).asyncAfter(deadline: .now() + 8) {
                 if process.isRunning {
                     process.terminate()
+                    DispatchQueue.global(qos: .userInitiated).asyncAfter(deadline: .now() + 0.25) {
+                        if process.isRunning {
+                            kill(process.processIdentifier, SIGKILL)
+                        }
+                    }
                 }
+                finish(.failure(LocalMCPError.serverError("MCP request timed out")))
             }
         }
     }

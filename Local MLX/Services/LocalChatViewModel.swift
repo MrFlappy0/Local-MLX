@@ -386,9 +386,9 @@ final class LocalChatViewModel {
             await generateResponse(for: editedUserMessage, settings: settings)
         } catch {
             messages = previousMessages
-            isResettingConversation = false
             errorMessage = error.localizedDescription
             try? await engine.restore(history: previousMessages, instructions: currentSystemInstruction)
+            isResettingConversation = false
         }
     }
 
@@ -462,9 +462,9 @@ final class LocalChatViewModel {
             )
         } catch {
             messages = previousMessages
-            isResettingConversation = false
             errorMessage = error.localizedDescription
             try? await engine.restore(history: previousMessages, instructions: currentSystemInstruction)
+            isResettingConversation = false
         }
     }
 
@@ -520,7 +520,7 @@ final class LocalChatViewModel {
 
     func approvePendingMCPToolCall(settings: GenerationSettings = .default) async {
         guard let approval = pendingMCPApproval,
-              !isGenerating, !isLoadingModel, !isBenchmarking, !isUnloadingModel, !isResettingConversation
+              !isGenerating, !isLoadingModel, !isBenchmarking, !isServingExternalRequest, !isUnloadingModel, !isResettingConversation
         else { return }
         pendingMCPApproval = nil
 
@@ -742,8 +742,12 @@ final class LocalChatViewModel {
         do {
             let modelStream = try await engine.streamExternalCompletion(messages: messages, settings: settings)
             let (stream, continuation) = AsyncThrowingStream<String, Error>.makeStream()
-            let forwardingTask = Task { @MainActor [weak self] in
-                defer { self?.finishExternalRequest() }
+            let forwardingTask = Task.detached(priority: .userInitiated) { [weak self] in
+                defer {
+                    Task { @MainActor [weak self] in
+                        self?.finishExternalRequest()
+                    }
+                }
                 do {
                     for try await chunk in modelStream {
                         try Task.checkCancellation()
@@ -1008,7 +1012,6 @@ final class LocalChatViewModel {
                     pendingMCPApproval = approval
                     finishGeneration()
                     await approvePendingMCPToolCall(settings: settings)
-                    return
                 } else {
                     pendingMCPApproval = approval
                 }
@@ -1143,6 +1146,8 @@ final class LocalChatViewModel {
               !isLoadingModel,
               !isGenerating,
               !isBenchmarking,
+              !isServingExternalRequest,
+              !isUnloadingModel,
               !isResettingConversation
         else {
             return
@@ -1224,24 +1229,59 @@ final class LocalChatViewModel {
     private func applyStreamBatch(_ batch: ChatStreamBatch, for messageID: UUID) {
         if let thinking = batch.isThinking {
             pendingIsThinking = thinking
+            if isThinking != thinking {
+                isThinking = thinking
+            }
         }
         if batch.clearPrefillProgress {
             prefillProgress = nil
         } else if let progress = batch.prefillProgress {
             prefillProgress = progress
         }
-        if !batch.textDelta.isEmpty {
-            enqueueTextChunk(batch.textDelta, for: messageID)
+
+        let hasText = !batch.textDelta.isEmpty
+        let hasReasoning = !batch.reasoningDelta.isEmpty
+        if hasText || hasReasoning {
+            if streamFirstChunkAt == nil {
+                streamFirstChunkAt = .now
+            }
+            if let index = messages.firstIndex(where: { $0.id == messageID }) {
+                if hasText {
+                    messages[index].content.append(contentsOf: batch.textDelta)
+                }
+                if hasReasoning {
+                    var currentReasoning = messages[index].reasoningContent ?? ""
+                    currentReasoning.append(contentsOf: batch.reasoningDelta)
+                    messages[index].reasoningContent = currentReasoning
+                }
+            }
+            liveGeneratedCharacters += batch.textDelta.count
+            approximateTokenEvents += max(batch.tokenEventCount, 1)
+
+            if let first = streamFirstChunkAt {
+                let elapsed = Date.now.timeIntervalSince(first)
+                if elapsed >= 0.35, approximateTokenEvents >= 4 {
+                    let measured = Double(approximateTokenEvents) / elapsed
+                    liveTokensPerSecond = measured
+                    recordThroughputSample(measured)
+                }
+            }
+
+            #if os(iOS) && canImport(ActivityKit)
+            liveActivityManager.update(
+                phase: isThinking ? .thinking : .generating,
+                generatedCharacters: liveGeneratedCharacters,
+                tokensPerSecond: liveTokensPerSecond,
+                conversationTitle: currentConversationTitle
+            )
+            #endif
+
+            scheduleGenerationSave()
+        } else if batch.tokenEventCount > 0 {
+            approximateTokenEvents += batch.tokenEventCount
         }
-        if !batch.reasoningDelta.isEmpty {
-            enqueueReasoningChunk(batch.reasoningDelta, for: messageID)
-        }
-        if batch.tokenEventCount > 1 {
-            // Preserve approximate token cadence when coalesced off-actor.
-            approximateTokenEvents += batch.tokenEventCount - 1
-        }
+
         if let metrics = batch.metrics {
-            flushStreamBuffers(for: messageID)
             set(metrics, on: messageID)
             if let tps = metrics.tokensPerSecond {
                 liveTokensPerSecond = tps

@@ -1,15 +1,5 @@
 import SwiftUI
 
-private struct ComparisonSlotResult: Equatable {
-    var text = ""
-    var reasoning = ""
-    var statusText = ""
-    var isRunning = false
-    var errorMessage: String?
-    var metrics: GenerationMetrics?
-    var peakMemoryBytes: Int?
-}
-
 struct ModelComparisonView: View {
     let library: LocalModelLibrary
     let chatViewModel: LocalChatViewModel
@@ -22,10 +12,11 @@ struct ModelComparisonView: View {
     @State private var modelAID: UUID?
     @State private var modelBID: UUID?
     @State private var prompt = ""
-    @State private var isRunningComparison = false
-    @State private var resultA = ComparisonSlotResult()
-    @State private var resultB = ComparisonSlotResult()
-    @State private var comparisonTask: Task<Void, Never>?
+    @State private var comparisonModel = ModelComparisonViewModel()
+
+    private var isRunningComparison: Bool { comparisonModel.isRunningComparison }
+    private var resultA: ComparisonSlotResult { comparisonModel.resultA }
+    private var resultB: ComparisonSlotResult { comparisonModel.resultB }
 
     private var modelA: LocalModel? {
         guard let modelAID else { return nil }
@@ -80,7 +71,7 @@ struct ModelComparisonView: View {
             seedDefaultSelections()
         }
         .onDisappear {
-            comparisonTask?.cancel()
+            comparisonModel.cancel()
         }
     }
 
@@ -145,7 +136,7 @@ struct ModelComparisonView: View {
 
                 if isRunningComparison {
                     Button(role: .destructive) {
-                        comparisonTask?.cancel()
+                        comparisonModel.cancel()
                     } label: {
                         Label("Stop", systemImage: "stop.fill")
                     }
@@ -320,100 +311,17 @@ struct ModelComparisonView: View {
 
     private func startComparison() {
         guard let targetA = modelA, let targetB = modelB else { return }
-        let trimmedPrompt = prompt.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmedPrompt.isEmpty else { return }
-
-        let settings = generationSettings.settings
-        resultA = ComparisonSlotResult(statusText: localizedString("Queued…", locale: locale))
-        resultB = ComparisonSlotResult(statusText: localizedString("Queued…", locale: locale))
-        isRunningComparison = true
-
-        comparisonTask = Task { @MainActor in
-            defer {
-                isRunningComparison = false
-                comparisonTask = nil
-            }
-
-            if chatViewModel.loadedModelID != nil {
-                _ = await chatViewModel.unloadModel()
-            }
-
-            let engine = LocalChatEngine()
-
-            await runSingleModel(
-                targetA,
-                prompt: trimmedPrompt,
-                settings: settings,
-                engine: engine,
-                update: { resultA = $0 }
-            )
-            if Task.isCancelled { return }
-
-            await runSingleModel(
-                targetB,
-                prompt: trimmedPrompt,
-                settings: settings,
-                engine: engine,
-                update: { resultB = $0 }
-            )
-        }
-    }
-
-    private func runSingleModel(
-        _ model: LocalModel,
-        prompt: String,
-        settings: GenerationSettings,
-        engine: LocalChatEngine,
-        update: (ComparisonSlotResult) -> Void
-    ) async {
-        var slot = ComparisonSlotResult(
-            statusText: localizedString("Loading Model", locale: locale),
-            isRunning: true
+        comparisonModel.startComparison(
+            modelA: targetA,
+            modelB: targetB,
+            prompt: prompt,
+            library: library,
+            chatViewModel: chatViewModel,
+            settings: generationSettings.settings,
+            queuedStatus: localizedString("Queued…", locale: locale),
+            loadingStatus: localizedString("Loading Model", locale: locale),
+            generatingStatus: localizedString("Generating", locale: locale),
+            cancelledStatus: localizedString("Cancelled", locale: locale)
         )
-        update(slot)
-
-        do {
-            let directoryURL = try await library.directoryURL(for: model)
-            try await engine.load(
-                from: directoryURL,
-                kind: model.kind,
-                performanceProfile: settings.performanceProfile
-            )
-            try Task.checkCancellation()
-            slot.statusText = localizedString("Generating", locale: locale)
-            update(slot)
-
-            let stream = try await engine.streamResponse(to: prompt, settings: settings)
-            for try await event in stream {
-                try Task.checkCancellation()
-                switch event {
-                case .text(let chunk):
-                    slot.text.append(chunk)
-                    update(slot)
-                case .reasoning(let thought):
-                    slot.reasoning.append(thought)
-                    update(slot)
-                case .metrics(let metrics):
-                    slot.metrics = metrics
-                    update(slot)
-                case .prefillProgress, .contextTokens:
-                    break
-                }
-            }
-            slot.peakMemoryBytes = await engine.memorySnapshot().peakBytes
-            slot.isRunning = false
-            slot.statusText = ""
-            update(slot)
-        } catch is CancellationError {
-            slot.isRunning = false
-            slot.statusText = localizedString("Cancelled", locale: locale)
-            update(slot)
-        } catch {
-            slot.isRunning = false
-            slot.errorMessage = error.localizedDescription
-            update(slot)
-        }
-
-        _ = await engine.unload()
     }
 }

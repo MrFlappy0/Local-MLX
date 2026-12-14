@@ -1009,12 +1009,13 @@ struct ChatView: View {
         Task {
             defer { isExtractingAttachments = false }
             let extractor = LocalDocumentExtractor()
+            let preferVision = library.selectedModel?.kind == .vision
             var imported: [DocumentAttachment] = []
             let availableSlots = max(4 - selectedAttachments.count, 0)
             let acceptedURLs = Array(urls.prefix(availableSlots))
             for url in acceptedURLs {
                 do {
-                    imported.append(try await extractor.extract(from: url))
+                    imported.append(try await extractor.extract(from: url, preferVisionPixelsOnly: preferVision))
                 } catch {
                     viewModel.reportError(error.localizedDescription)
                 }
