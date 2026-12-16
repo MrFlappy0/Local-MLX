@@ -383,17 +383,26 @@ private struct ConversationHistoryRow: View {
         HStack(spacing: 10) {
             Button(action: onOpen) {
                 HStack(spacing: 13) {
-                    Image(systemName: "bubble.left.and.bubble.right.fill")
-                        .font(.system(size: 15, weight: .medium))
+                    Image(systemName: "bubble.left.and.bubble.right")
+                        .font(.system(size: 14, weight: .medium))
                         .foregroundStyle(LocalMLXTheme.accent)
-                        .frame(width: 42, height: 42)
-                        .background(LocalMLXTheme.accentWash, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        .frame(width: 24, height: 24)
 
                     VStack(alignment: .leading, spacing: 5) {
-                        Text(conversation.title)
-                            .font(.headline)
-                            .lineLimit(1)
-                            .truncationMode(.middle)
+                        HStack(spacing: 8) {
+                            Text(conversation.title)
+                                .font(.headline)
+                                .lineLimit(1)
+                                .truncationMode(.middle)
+                            if conversation.syncConflictOriginalID != nil {
+                                Text("Conflict copy")
+                                    .font(.caption2.weight(.medium))
+                                    .foregroundStyle(.secondary)
+                                    .padding(.horizontal, 7)
+                                    .padding(.vertical, 3)
+                                    .background(.quaternary, in: Capsule())
+                            }
+                        }
 
                         Text(conversation.preview)
                             .font(.subheadline)
@@ -431,8 +440,12 @@ private struct ConversationHistoryRow: View {
             .menuStyle(.borderlessButton)
             .accessibilityLabel("Conversation actions")
         }
-        .padding(10)
-        .localMLXSurface(cornerRadius: 16)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 10)
+        .overlay(alignment: .bottom) {
+            LocalMLXTheme.outline
+                .frame(height: 1)
+        }
         .contextMenu {
             Button("Rename", systemImage: "pencil", action: onRename)
             Button("Export as Markdown", systemImage: "square.and.arrow.up", action: onExport)

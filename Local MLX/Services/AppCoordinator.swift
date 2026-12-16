@@ -116,7 +116,7 @@ final class AppCoordinator {
 
         chatViewModel.onConversationSaved = { [weak self] conversation in
             guard UserDefaults.standard.bool(forKey: "localMLX.iCloudSyncEnabled") else { return }
-            try? await self?.iCloudSyncService.pushConversation(conversation)
+            await self?.pushSavedConversation(conversation)
         }
     }
 
@@ -140,7 +140,7 @@ final class AppCoordinator {
 
         do {
             let summary = try await iCloudSyncService.sync(with: conversationStore)
-            _ = try? await iCloudSyncService.syncCustomPrompts()
+            _ = try await iCloudSyncService.syncCustomPrompts()
             lastICloudSyncDate = summary.syncedAt
             lastICloudSyncMessage = String(
                 localized: "Imported \(summary.importedCount), uploaded \(summary.uploadedCount)"
@@ -150,6 +150,14 @@ final class AppCoordinator {
             iCloudSyncError = error.localizedDescription
         }
         isSyncingICloud = false
+    }
+
+    private func pushSavedConversation(_ conversation: LocalConversation) async {
+        do {
+            try await iCloudSyncService.pushConversation(conversation)
+        } catch {
+            iCloudSyncError = error.localizedDescription
+        }
     }
 
     func openConversation(_ conversation: LocalConversation) {

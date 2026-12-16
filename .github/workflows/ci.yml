@@ -16,13 +16,50 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Show Xcode version
-        run: xcodebuild -version
+        run: |
+          xcodebuild -version
+          if ! xcrun -f metal >/dev/null 2>&1; then
+            xcodebuild -downloadComponent MetalToolchain
+          fi
+          xcrun -f metal
 
       - name: Run macOS unit tests
         run: |
+          RESULT_BUNDLE="$RUNNER_TEMP/Local-MLX-macOS-tests.xcresult"
           xcodebuild test \
             -project "Local MLX.xcodeproj" \
             -scheme "Local MLX" \
+            -destination "platform=macOS" \
+            -resultBundlePath "$RESULT_BUNDLE" \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Write test summary
+        if: always()
+        run: |
+          RESULT_BUNDLE="$RUNNER_TEMP/Local-MLX-macOS-tests.xcresult"
+          if [ -d "$RESULT_BUNDLE" ]; then
+            xcrun xcresulttool get test-results summary \
+              --path "$RESULT_BUNDLE" \
+              --format json >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No xcresult bundle was produced." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload macOS test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: macOS-test-results
+          path: ${{ runner.temp }}/Local-MLX-macOS-tests.xcresult
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Build macOS Release
+        run: |
+          xcodebuild build \
+            -project "Local MLX.xcodeproj" \
+            -scheme "Local MLX" \
+            -configuration Release \
             -destination "platform=macOS" \
             CODE_SIGNING_ALLOWED=NO
 
@@ -35,6 +72,10 @@ jobs:
 
       - name: Build for iOS Simulator
         run: |
+          xcodebuild -version
+          if ! xcrun -f metal >/dev/null 2>&1; then
+            xcodebuild -downloadComponent MetalToolchain
+          fi
           xcodebuild build \
             -project "Local MLX.xcodeproj" \
             -scheme "Local MLX" \
@@ -70,4 +111,48 @@ jobs:
                       print(f"Broken local link in {html}: {target}")
                       sys.exit(1)
           print("Website integrity check passed.")
+          PY
+
+  localization-documentation-check:
+    name: Localization & Documentation Integrity
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate string catalog and local Markdown links
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, re, sys, urllib.parse
+
+          catalog_path = pathlib.Path("Local MLX/Localizable.xcstrings")
+          try:
+              catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+          except (OSError, json.JSONDecodeError) as error:
+              print(f"Invalid string catalog: {error}")
+              sys.exit(1)
+          if not isinstance(catalog.get("strings"), dict):
+              print("String catalog must contain a strings dictionary.")
+              sys.exit(1)
+
+          documents = [
+              pathlib.Path("README.md"),
+              pathlib.Path("SECURITY.md"),
+              *pathlib.Path("docs").rglob("*.md"),
+          ]
+          link_pattern = re.compile(r"(?<!!)\[[^\]]+\]\(([^)]+)\)")
+          for document in documents:
+              if not document.is_file():
+                  print(f"Missing documentation file: {document}")
+                  sys.exit(1)
+              text = document.read_text(encoding="utf-8")
+              for match in link_pattern.finditer(text):
+                  target = match.group(1).strip().split()[0].strip("<>")
+                  if target.startswith(("http://", "https://", "mailto:", "#")):
+                      continue
+                  relative_path = urllib.parse.unquote(target.split("#", 1)[0])
+                  if relative_path and not (document.parent / relative_path).exists():
+                      print(f"Broken local Markdown link in {document}: {target}")
+                      sys.exit(1)
+          print(f"Validated {len(catalog['strings'])} string catalog entries and local documentation links.")
           PY

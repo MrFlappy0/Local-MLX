@@ -15,8 +15,8 @@ Local MLX is engineered to run Large Language Models and Vision-Language Models 
   - Bundled executable scripts (`.sh`, `.py`, `.js`, etc.) are never executed and never grant shell, filesystem, network, or MCP permissions.
 - **MCP Integrations & Local API (`LocalAPIServer`)**:
   - Both start disabled by default.
-  - The Local API binds strictly to IPv4 loopback (`127.0.0.1`), enforces constant-time Bearer token validation, limits header (`16 KB`) and body (`1 MB`) sizes, and never writes API calls to user chat history.
-  - MCP HTTP transports are restricted to loopback (`127.0.0.1` / `localhost`) with `3xx` redirects blocked; side-effecting MCP calls require explicit user approval; configuration exports redact secret-like tokens by default and always import disabled.
+  - The Local API binds strictly to IPv4 loopback (`127.0.0.1`), enforces constant-time Bearer token validation, limits header (`16 KB`) and body (`1 MB`) sizes, permits one completion at a time and 30 completions per minute, stops an unfinished generation stream after five minutes, and never writes API calls to user chat history.
+  - MCP HTTP transports are restricted to loopback (`127.0.0.1` / `localhost`) with `3xx` redirects blocked. Every MCP tool call requires one-time user approval because server-provided read-only annotations are unverified. Stdio launches accept only `npx` and `uvx`; request timeouts terminate the subprocess. Configuration exports redact secret-like tokens by default and always import disabled.
 - **Model Imports & History Integrity**: Model imports validate against symlinks, path escapes, and missing shard manifests; corrupted JSON stores are quarantined prior to recovery.
 
 ---

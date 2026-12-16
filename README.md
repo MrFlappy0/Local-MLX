@@ -139,13 +139,13 @@ Local MLX separates **controlled Debug (`-Onone`) harness measurements** from **
 
 Configure integrations under **Settings → MCP & Integrations** (or the dedicated MCP inspector):
 - **8 Curated Presets (All Disabled by Default)**: *Filesystem (Documents)*, *Filesystem (Downloads)*, *Git Local*, *SQLite Local*, *CSV / Structured Data*, *Wikipedia Reference (Local MCP)*, *Apple Documentation Local HTTP*, and *Localhost HTTP MCP*.
-- **Security Controls**: HTTP servers are restricted to loopback (`127.0.0.1` / `localhost`) with `3xx` redirects blocked; side-effecting tool calls always prompt for explicit user confirmation; configuration exports redact token/secret arguments by default and re-import disabled.
+- **Security Controls**: HTTP servers are restricted to loopback (`127.0.0.1` / `localhost`) with `3xx` redirects blocked; every tool call requires one-time user approval because server-provided read-only claims are unverified; stdio launches are restricted to `npx` and `uvx`; configuration exports redact token/secret arguments by default and re-import disabled.
 
 ---
 
 ## Local OpenAI API & Hybrid RAG
 
-Start the local loopback API from **Settings → Local API** (off by default, bound strictly to `127.0.0.1`):
+Start the local loopback API from **Settings → Local API** (off by default, bound strictly to `127.0.0.1`). It accepts one generation at a time, limits accepted completions to 30 per minute, and ends an unfinished generation stream after five minutes. Requests rejected by the concurrency or rate limits receive HTTP 429; a non-streaming generation timeout receives HTTP 504.
 
 ```bash
 # Health check

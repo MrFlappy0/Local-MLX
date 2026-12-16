@@ -1,6 +1,6 @@
 import SwiftUI
 
-enum SettingsCategory: String, CaseIterable, Identifiable {
+enum SettingsCategory: String, CaseIterable, Hashable, Identifiable {
     case general
     case appearance
     case chatAndGeneration
@@ -96,6 +96,7 @@ struct AppSettingsView: View {
     @State private var isClearHFCacheConfirmationPresented = false
     @State private var cacheNotice: String?
     @State private var benchmarkHistory: [BenchmarkHistoryEntry] = []
+    @State private var benchmarkHistoryError: String?
     @State private var isPerformanceDashboardPresented = false
 
     private let hardwareProfile = AppleSiliconHardwareProfile.current
@@ -109,13 +110,31 @@ struct AppSettingsView: View {
     var body: some View {
         Group {
             #if os(macOS)
-            HSplitView {
-                macOSSettingsSidebar
-                    .frame(minWidth: 205, idealWidth: 230, maxWidth: 270)
+            ViewThatFits(in: .horizontal) {
+                HSplitView {
+                    macOSSettingsSidebar
+                        .frame(minWidth: 205, idealWidth: 230, maxWidth: 270)
 
-                settingsDetailView
-                    .frame(minWidth: 420, maxWidth: .infinity, maxHeight: .infinity)
+                    settingsDetailView
+                        .frame(minWidth: 420, maxWidth: .infinity, maxHeight: .infinity)
+                }
+
+                VStack(spacing: 0) {
+                    Picker("Category", selection: $selectedCategory) {
+                        ForEach(SettingsCategory.allCases) { category in
+                            Text(category.title).tag(category)
+                        }
+                    }
+                    .pickerStyle(.menu)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 8)
+
+                    Divider()
+                    settingsDetailView
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             #else
             VStack(spacing: 0) {
                 Picker("Category", selection: $selectedCategory) {
@@ -134,6 +153,21 @@ struct AppSettingsView: View {
         .background(LocalMLXTheme.canvasBackground)
         .navigationTitle("Settings")
         .tint(LocalMLXTheme.accent)
+        .alert(
+            "Error",
+            isPresented: Binding(
+                get: { benchmarkHistoryError != nil },
+                set: { if !$0 { benchmarkHistoryError = nil } }
+            )
+        ) {
+            Button("OK", role: .cancel) {
+                benchmarkHistoryError = nil
+            }
+        } message: {
+            if let benchmarkHistoryError {
+                Text(benchmarkHistoryError)
+            }
+        }
         .task {
             await refreshHuggingFaceCacheInfo()
             benchmarkHistory = await BenchmarkHistoryStore.shared.load()
@@ -210,31 +244,13 @@ struct AppSettingsView: View {
                 .padding(.horizontal, 12)
                 .padding(.top, 12)
 
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: 2) {
-                    ForEach(filteredCategories) { category in
-                        let isSelected = selectedCategory == category
-                        Button {
-                            selectedCategory = category
-                        } label: {
-                            Label(category.title, systemImage: category.symbol)
-                                .font(.subheadline.weight(isSelected ? .semibold : .regular))
-                                .foregroundStyle(isSelected ? LocalMLXTheme.accent : .primary)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 7)
-                                .background(
-                                    isSelected ? LocalMLXTheme.accentWash : Color.clear,
-                                    in: RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                )
-                                .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                    }
+            List(selection: $selectedCategory) {
+                ForEach(filteredCategories) { category in
+                    Label(category.title, systemImage: category.symbol)
+                        .tag(category)
                 }
-                .padding(.horizontal, 10)
-                .padding(.bottom, 12)
             }
+            .listStyle(.sidebar)
         }
     }
     #endif
@@ -439,8 +455,14 @@ struct AppSettingsView: View {
                         }
                         Button("Clear Benchmark History", role: .destructive) {
                             Task {
-                                try? await BenchmarkHistoryStore.shared.clear()
-                                benchmarkHistory = []
+                                do {
+                                    try await BenchmarkHistoryStore.shared.clear()
+                                    benchmarkHistory = []
+                                } catch {
+                                    benchmarkHistoryError = String(
+                                        localized: "Could not clear benchmark history: \(error.localizedDescription)"
+                                    )
+                                }
                             }
                         }
                     }

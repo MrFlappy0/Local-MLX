@@ -222,7 +222,6 @@ nonisolated enum LocalSkillImporter {
             }
         }
 
-        let fileManager = FileManager.default
         let resourceValues = try selectedURL.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey, .fileSizeKey])
         if resourceValues.isSymbolicLink == true {
             throw LocalSkillError.symbolicLinkRejected(selectedURL.lastPathComponent)

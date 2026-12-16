@@ -316,6 +316,7 @@ struct PerformanceDashboardSheet: View {
     @State private var exportContentType: UTType = .json
     @State private var exportFilename = "local-mlx-benchmarks.json"
     @State private var isExporterPresented = false
+    @State private var benchmarkHistoryError: String?
 
     init(
         throughputSamples: [ThroughputSample],
@@ -377,6 +378,21 @@ struct PerformanceDashboardSheet: View {
             }
             .background(LocalMLXTheme.canvasBackground)
             .navigationTitle("Performance & Telemetry")
+            .alert(
+                "Error",
+                isPresented: Binding(
+                    get: { benchmarkHistoryError != nil },
+                    set: { if !$0 { benchmarkHistoryError = nil } }
+                )
+            ) {
+                Button("OK", role: .cancel) {
+                    benchmarkHistoryError = nil
+                }
+            } message: {
+                if let benchmarkHistoryError {
+                    Text(benchmarkHistoryError)
+                }
+            }
             .toolbar {
                 ToolbarItemGroup(placement: .automatic) {
                     if let onRunBenchmark {
@@ -405,11 +421,16 @@ struct PerformanceDashboardSheet: View {
 
                     Menu {
                         Button("Export JSON…") {
-                            if let data = try? BenchmarkHistoryStore.exportJSON(entries: entries) {
+                            do {
+                                let data = try BenchmarkHistoryStore.exportJSON(entries: entries)
                                 exportDocument = BenchmarkExportDocument(data: data)
                                 exportContentType = .json
                                 exportFilename = "local-mlx-benchmarks.json"
                                 isExporterPresented = true
+                            } catch {
+                                benchmarkHistoryError = String(
+                                    localized: "Could not export benchmark history: \(error.localizedDescription)"
+                                )
                             }
                         }
                         .disabled(entries.isEmpty)
@@ -427,8 +448,14 @@ struct PerformanceDashboardSheet: View {
 
                         Button("Clear History", role: .destructive) {
                             Task {
-                                try? await BenchmarkHistoryStore.shared.clear()
-                                entries = []
+                                do {
+                                    try await BenchmarkHistoryStore.shared.clear()
+                                    entries = []
+                                } catch {
+                                    benchmarkHistoryError = String(
+                                        localized: "Could not clear benchmark history: \(error.localizedDescription)"
+                                    )
+                                }
                             }
                         }
                         .disabled(entries.isEmpty)
@@ -452,7 +479,15 @@ struct PerformanceDashboardSheet: View {
                 document: exportDocument,
                 contentType: exportContentType,
                 defaultFilename: exportFilename
-            ) { _ in
+            ) { result in
+                if case .failure(let error) = result {
+                    let nsError = error as NSError
+                    if nsError.domain != NSCocoaErrorDomain || nsError.code != NSUserCancelledError {
+                        benchmarkHistoryError = String(
+                            localized: "Could not save benchmark export: \(error.localizedDescription)"
+                        )
+                    }
+                }
                 exportDocument = nil
             }
         }

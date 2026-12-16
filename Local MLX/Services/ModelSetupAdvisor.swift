@@ -48,22 +48,54 @@ nonisolated enum ModelSetupUseCase: String, CaseIterable, Identifiable, Sendable
     }
 }
 
+nonisolated enum ModelExecutionPlatform: Sendable {
+    case macOS
+    case iOS
+
+    static var current: ModelExecutionPlatform {
+        #if os(iOS)
+        .iOS
+        #else
+        .macOS
+        #endif
+    }
+
+    var workingMemoryFraction: Double {
+        switch self {
+        case .macOS: 0.55
+        case .iOS: 0.40
+        }
+    }
+
+    var recommendationMemoryScale: Double {
+        switch self {
+        case .macOS: 1
+        case .iOS: 0.75
+        }
+    }
+}
+
 nonisolated enum ModelSetupAdvisor {
     static var physicalMemoryBytes: UInt64 {
         ProcessInfo.processInfo.physicalMemory
     }
 
-    static func conservativeWeightLimitBytes(physicalMemoryBytes: UInt64) -> Int64? {
+    static func conservativeWeightLimitBytes(
+        physicalMemoryBytes: UInt64,
+        platform: ModelExecutionPlatform = .current
+    ) -> Int64? {
         guard physicalMemoryBytes > 0 else { return nil }
-        // Mirrors the catalog's rough 1.5x working-set estimate and leaves
-        // additional headroom for the operating system and other applications.
-        let estimate = Double(physicalMemoryBytes) * 0.55 * 0.70 / 1.5
+        let estimate = Double(physicalMemoryBytes) * platform.workingMemoryFraction * 0.70 / 1.5
         guard estimate.isFinite, estimate > 0, estimate <= Double(Int64.max) else { return nil }
         return Int64(estimate)
     }
 
-    static func searchQuery(for useCase: ModelSetupUseCase, physicalMemoryBytes: UInt64) -> String {
-        let memoryGB = Double(physicalMemoryBytes) / 1_073_741_824
+    static func searchQuery(
+        for useCase: ModelSetupUseCase,
+        physicalMemoryBytes: UInt64,
+        platform: ModelExecutionPlatform = .current
+    ) -> String {
+        let memoryGB = Double(physicalMemoryBytes) / 1_073_741_824 * platform.recommendationMemoryScale
         let sizeHint: String
         switch memoryGB {
         case ..<12: sizeHint = "1B"
@@ -78,7 +110,8 @@ nonisolated enum ModelSetupAdvisor {
         maximumContextTokens: Int?,
         weightBytes: Int64?,
         kvCacheBytesPerToken: Int64?,
-        physicalMemoryBytes: UInt64
+        physicalMemoryBytes: UInt64,
+        platform: ModelExecutionPlatform = .current
     ) -> Int? {
         guard let maximumContextTokens,
               let weightBytes,
@@ -94,7 +127,7 @@ nonisolated enum ModelSetupAdvisor {
         // This is a conservative planning estimate, not an MLX load guarantee.
         // The catalog's working-set multiplier already accounts for conversion
         // overhead; this budget reserves a portion for the KV cache.
-        let safeBudget = Double(physicalMemoryBytes) * 0.55
+        let safeBudget = Double(physicalMemoryBytes) * platform.workingMemoryFraction
         let estimatedWeightsResident = Double(weightBytes) * 1.20
         let cacheBudget = safeBudget - estimatedWeightsResident
         guard cacheBudget > 0 else { return nil }

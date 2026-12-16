@@ -10,11 +10,7 @@ nonisolated enum MLXPerformanceProfile: String, Codable, CaseIterable, Identifia
     var id: String { rawValue }
 
     static var platformDefault: MLXPerformanceProfile {
-        #if os(iOS)
-        return ProcessInfo.processInfo.physicalMemory >= 7_500_000_000 ? .balanced : .lowMemory
-        #else
-        return .balanced
-        #endif
+        .automatic
     }
 
     func resolved(

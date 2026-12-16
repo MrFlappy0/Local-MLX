@@ -81,7 +81,7 @@ struct SkillsCenterView: View {
 
     private var selectedSkill: LocalSkill? {
         guard let selectedSkillID else { return filteredSkills.first }
-        return skills.first { $0.id == selectedSkillID } ?? filteredSkills.first
+        return filteredSkills.first { $0.id == selectedSkillID } ?? filteredSkills.first
     }
 
     var body: some View {
@@ -456,85 +456,31 @@ struct SkillsCenterView: View {
             }
 
             Section {
-                HStack(alignment: .top, spacing: 12) {
-                    Image(systemName: skill.category.symbolName)
-                        .font(.title2)
-                        .foregroundStyle(LocalMLXTheme.accent)
-                        .frame(width: 44, height: 44)
-                        .background(LocalMLXTheme.accentWash, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-
-                    VStack(alignment: .leading, spacing: 4) {
-                        HStack(spacing: 8) {
-                            Text(skill.name)
-                                .font(.title3.weight(.semibold))
-                            if skill.isBuiltIn {
-                                Text("Built-In")
-                                    .font(.caption2.weight(.medium))
-                                    .padding(.horizontal, 7)
-                                    .padding(.vertical, 2)
-                                    .background(LocalMLXTheme.subtleFill, in: Capsule())
-                            }
-                        }
-                        Text(skill.summary)
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .top, spacing: 12) {
+                        skillIdentity(skill)
+                        Spacer(minLength: 8)
+                        skillEnabledToggle(skill)
                     }
 
-                    Spacer()
-
-                    Toggle("Enabled", isOn: Binding(
-                        get: { skill.isEnabled },
-                        set: { _ in Task { await toggleEnabled(skill.id) } }
-                    ))
-                    .toggleStyle(.switch)
-                    .labelsHidden()
+                    VStack(alignment: .leading, spacing: 10) {
+                        skillIdentity(skill)
+                        skillEnabledToggle(skill)
+                    }
                 }
 
-                HStack(spacing: 8) {
-                    if let chatViewModel {
-                        Button {
-                            Task { await chatViewModel.toggleConversationSkill(skill.id) }
-                        } label: {
-                            Label(
-                                isAttached ? "Active in Current Chat" : "Attach to Current Chat",
-                                systemImage: isAttached ? "checkmark.circle.fill" : "plus.bubble"
-                            )
-                        }
-                        .buttonStyle(.borderedProminent)
-                        .tint(isAttached ? .green : LocalMLXTheme.accent)
-                        .disabled(!skill.isEnabled)
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) {
+                        skillActionButtons(for: skill, isAttached: isAttached)
                     }
+                    .fixedSize(horizontal: true, vertical: false)
 
-                    Button {
-                        Task { await toggleFavorite(skill.id) }
-                    } label: {
-                        Label(
-                            skill.isFavorite ? "Favorited" : "Favorite",
-                            systemImage: skill.isFavorite ? "star.fill" : "star"
-                        )
-                    }
-                    .buttonStyle(.bordered)
-
-                    Button("Duplicate") {
-                        Task { await duplicateSkill(skill.id) }
-                    }
-                    .buttonStyle(.bordered)
-
-                    Button("Export…") {
-                        exportSkill(skill)
-                    }
-                    .buttonStyle(.bordered)
-
-                    if !skill.isBuiltIn {
-                        Button("Edit") {
-                            editingSkill = skill
-                        }
-                        .buttonStyle(.bordered)
-
-                        Button("Remove", role: .destructive) {
-                            Task { await deleteSkill(skill.id) }
-                        }
-                        .buttonStyle(.bordered)
+                    LazyVGrid(
+                        columns: [GridItem(.adaptive(minimum: 140), alignment: .leading)],
+                        alignment: .leading,
+                        spacing: 8
+                    ) {
+                        skillActionButtons(for: skill, isAttached: isAttached)
                     }
                 }
             }
@@ -591,6 +537,92 @@ struct SkillsCenterView: View {
             }
         }
         .formStyle(.grouped)
+    }
+
+    private func skillIdentity(_ skill: LocalSkill) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: skill.category.symbolName)
+                .font(.title2)
+                .foregroundStyle(LocalMLXTheme.accent)
+                .frame(width: 44, height: 44)
+                .background(LocalMLXTheme.accentWash, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 8) {
+                    Text(skill.name)
+                        .font(.title3.weight(.semibold))
+                        .fixedSize(horizontal: false, vertical: true)
+                    if skill.isBuiltIn {
+                        Text("Built-In")
+                            .font(.caption2.weight(.medium))
+                            .padding(.horizontal, 7)
+                            .padding(.vertical, 2)
+                            .background(LocalMLXTheme.subtleFill, in: Capsule())
+                    }
+                }
+                Text(skill.summary)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private func skillEnabledToggle(_ skill: LocalSkill) -> some View {
+        Toggle("Enabled", isOn: Binding(
+            get: { skill.isEnabled },
+            set: { _ in Task { await toggleEnabled(skill.id) } }
+        ))
+        .toggleStyle(.switch)
+    }
+
+    @ViewBuilder
+    private func skillActionButtons(for skill: LocalSkill, isAttached: Bool) -> some View {
+        if let chatViewModel {
+            Button {
+                Task { await chatViewModel.toggleConversationSkill(skill.id) }
+            } label: {
+                Label(
+                    isAttached ? "Active in Current Chat" : "Attach to Current Chat",
+                    systemImage: isAttached ? "checkmark.circle.fill" : "plus.bubble"
+                )
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(isAttached ? .green : LocalMLXTheme.accent)
+            .disabled(!skill.isEnabled)
+        }
+
+        Button {
+            Task { await toggleFavorite(skill.id) }
+        } label: {
+            Label(
+                skill.isFavorite ? "Favorited" : "Favorite",
+                systemImage: skill.isFavorite ? "star.fill" : "star"
+            )
+        }
+        .buttonStyle(.bordered)
+
+        Button("Duplicate") {
+            Task { await duplicateSkill(skill.id) }
+        }
+        .buttonStyle(.bordered)
+
+        Button("Export…") {
+            exportSkill(skill)
+        }
+        .buttonStyle(.bordered)
+
+        if !skill.isBuiltIn {
+            Button("Edit") {
+                editingSkill = skill
+            }
+            .buttonStyle(.bordered)
+
+            Button("Remove", role: .destructive) {
+                Task { await deleteSkill(skill.id) }
+            }
+            .buttonStyle(.bordered)
+        }
     }
 
     private func inlineBanner(_ text: String, isWarning: Bool, onDismiss: @escaping () -> Void) -> some View {

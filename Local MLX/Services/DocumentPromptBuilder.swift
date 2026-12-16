@@ -65,7 +65,7 @@ nonisolated enum DocumentPromptBuilder {
             return Candidate(
                 order: order,
                 excerpt: Excerpt(
-                    source: Self.safeSourceLabel(segment.source.label),
+                    source: segment.source.label,
                     text: segment.text
                 ),
                 segment: segment,
@@ -150,16 +150,6 @@ nonisolated enum DocumentPromptBuilder {
         return value
     }
 
-    private static func safeSourceLabel(_ label: String) -> String {
-        var scalars = String.UnicodeScalarView()
-        for scalar in label.unicodeScalars {
-            scalars.append(CharacterSet.controlCharacters.contains(scalar) ? " " : scalar)
-        }
-        let normalized = String(scalars)
-            .split(whereSeparator: \.isWhitespace)
-            .joined(separator: " ")
-        return String(normalized.prefix(160))
-    }
 }
 
 nonisolated struct DocumentPromptResult: Equatable, Sendable {

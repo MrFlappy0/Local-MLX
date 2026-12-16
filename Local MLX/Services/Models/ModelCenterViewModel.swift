@@ -23,7 +23,7 @@ final class ModelCenterViewModel {
     var selectedOrganization = ""
 
     private let service = ModelCenterService()
-    private var currentLimit = 60
+    private var currentLimit = ModelCenterCatalogPolicy.initialSearchLimit
     private var searchTask: Task<Void, Never>?
     private var hydrationTask: Task<Void, Never>?
     private var downloadTask: Task<Void, Never>?
@@ -53,7 +53,7 @@ final class ModelCenterViewModel {
         isHydratingSizes = false
         isLoadingMore = false
         canLoadMore = false
-        currentLimit = 60
+        currentLimit = ModelCenterCatalogPolicy.initialSearchLimit
         let requestID = UUID()
         activeSearchID = requestID
         isSearching = true
@@ -83,7 +83,10 @@ final class ModelCenterViewModel {
                 try Task.checkCancellation()
                 guard self.activeSearchID == requestID else { return }
                 self.models = response.entries
-                self.canLoadMore = response.hasMore
+                self.canLoadMore = ModelCenterCatalogPolicy.shouldOfferNextPage(
+                    hasMore: response.hasMore,
+                    searchLimit: limit
+                )
                 self.startMetadataHydration(for: response.entries, requestID: requestID)
             } catch is CancellationError {
                 return
@@ -98,15 +101,17 @@ final class ModelCenterViewModel {
         guard downloadTask == nil,
               !isSearching,
               !isLoadingMore,
+              !isHydratingSizes,
               canLoadMore,
-              currentLimit < 240
+              let nextLimit = ModelCenterCatalogPolicy.nextSearchLimit(after: currentLimit)
         else { return }
 
-        let nextLimit = min(currentLimit + 60, 240)
+        let previousLimit = currentLimit
         currentLimit = nextLimit
         let requestID = UUID()
         activeSearchID = requestID
         isLoadingMore = true
+        searchError = nil
         let query = searchText
         let requestedKind = kind
         let requestedAuthor = selectedOrganization
@@ -131,12 +136,16 @@ final class ModelCenterViewModel {
                 let existingByID = Dictionary(uniqueKeysWithValues: self.models.map { ($0.id, $0) })
                 let merged = response.entries.map { existingByID[$0.id] ?? $0 }
                 self.models = merged
-                self.canLoadMore = response.hasMore
+                self.canLoadMore = ModelCenterCatalogPolicy.shouldOfferNextPage(
+                    hasMore: response.hasMore,
+                    searchLimit: nextLimit
+                )
                 self.startMetadataHydration(for: merged, requestID: requestID)
             } catch is CancellationError {
                 return
             } catch {
                 guard self.activeSearchID == requestID else { return }
+                self.currentLimit = previousLimit
                 self.searchError = error.localizedDescription
             }
         }

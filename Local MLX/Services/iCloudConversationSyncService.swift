@@ -1,18 +1,19 @@
 import Foundation
+import CryptoKit
 
 nonisolated struct ConversationMergeResult: Equatable, Sendable {
     let merged: [LocalConversation]
     let updatedFromRemote: [LocalConversation]
     let toUploadToRemote: [LocalConversation]
+    let conflictCopies: [LocalConversation]
 }
 
 nonisolated enum ConversationSyncMerger {
-    /// Non-destructive two-way merge by conversation UUID.
-    /// Keeps the newer `updatedAt` version on conflict and preserves conversations present on only one side.
+    /// Merges by conversation UUID, preserving a divergent losing version as a conflict copy.
     static func merge(
         local: [LocalConversation],
         remote: [LocalConversation]
-    ) -> ConversationMergeResult {
+    ) throws -> ConversationMergeResult {
         let localByID = Dictionary(local.map { ($0.id, $0) }, uniquingKeysWith: { first, second in
             first.updatedAt >= second.updatedAt ? first : second
         })
@@ -24,18 +25,42 @@ nonisolated enum ConversationSyncMerger {
         var merged: [LocalConversation] = []
         var updatedFromRemote: [LocalConversation] = []
         var toUploadToRemote: [LocalConversation] = []
+        var conflictCopiesByID: [UUID: LocalConversation] = [:]
 
         for id in allIDs {
             switch (localByID[id], remoteByID[id]) {
             case (.some(let localItem), .some(let remoteItem)):
-                if remoteItem.updatedAt > localItem.updatedAt {
+                var localContent = localItem
+                localContent.updatedAt = remoteItem.updatedAt
+                let hasDivergentContent = localContent != remoteItem
+                let localWins: Bool
+
+                if localItem.updatedAt == remoteItem.updatedAt, hasDivergentContent {
+                    let localData = try stableData(for: localItem)
+                    let remoteData = try stableData(for: remoteItem)
+                    localWins = !localData.lexicographicallyPrecedes(remoteData)
+                } else {
+                    localWins = localItem.updatedAt >= remoteItem.updatedAt
+                }
+
+                if hasDivergentContent {
+                    let losingVersion = localWins ? remoteItem : localItem
+                    let conflictCopy = try makeConflictCopy(
+                        of: losingVersion,
+                        originalID: losingVersion.syncConflictOriginalID ?? id
+                    )
+                    conflictCopiesByID[conflictCopy.id] = conflictCopy
+                    merged.append(conflictCopy)
+                }
+
+                if localWins {
+                    merged.append(localItem)
+                    if localItem.updatedAt >= remoteItem.updatedAt {
+                        toUploadToRemote.append(localItem)
+                    }
+                } else {
                     merged.append(remoteItem)
                     updatedFromRemote.append(remoteItem)
-                } else if localItem.updatedAt > remoteItem.updatedAt {
-                    merged.append(localItem)
-                    toUploadToRemote.append(localItem)
-                } else {
-                    merged.append(localItem)
                 }
             case (.some(let localItem), .none):
                 merged.append(localItem)
@@ -48,11 +73,55 @@ nonisolated enum ConversationSyncMerger {
             }
         }
 
-        merged.sort { $0.updatedAt > $1.updatedAt }
+        merged.sort {
+            if $0.updatedAt != $1.updatedAt {
+                return $0.updatedAt > $1.updatedAt
+            }
+            return $0.id.uuidString < $1.id.uuidString
+        }
         return ConversationMergeResult(
             merged: merged,
             updatedFromRemote: updatedFromRemote,
-            toUploadToRemote: toUploadToRemote
+            toUploadToRemote: toUploadToRemote,
+            conflictCopies: conflictCopiesByID.values.sorted { $0.id.uuidString < $1.id.uuidString }
+        )
+    }
+
+    private static func stableData(for conversation: LocalConversation) throws -> Data {
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        encoder.outputFormatting = [.sortedKeys]
+        return try encoder.encode(conversation)
+    }
+
+    private static func makeConflictCopy(
+        of conversation: LocalConversation,
+        originalID: UUID
+    ) throws -> LocalConversation {
+        let digest = SHA256.hash(data: try stableData(for: conversation))
+        var bytes = Array(digest.prefix(16))
+        bytes[6] = (bytes[6] & 0x0F) | 0x50
+        bytes[8] = (bytes[8] & 0x3F) | 0x80
+        let copyID = UUID(uuid: (
+            bytes[0], bytes[1], bytes[2], bytes[3],
+            bytes[4], bytes[5], bytes[6], bytes[7],
+            bytes[8], bytes[9], bytes[10], bytes[11],
+            bytes[12], bytes[13], bytes[14], bytes[15]
+        ))
+
+        return LocalConversation(
+            id: copyID,
+            title: conversation.title,
+            createdAt: conversation.createdAt,
+            updatedAt: conversation.updatedAt,
+            modelID: conversation.modelID,
+            modelName: conversation.modelName,
+            systemInstruction: conversation.systemInstruction,
+            isPinned: conversation.isPinned,
+            projectName: conversation.projectName,
+            activeSkillIDs: conversation.activeSkillIDs,
+            syncConflictOriginalID: originalID,
+            messages: conversation.messages
         )
     }
 }
@@ -70,11 +139,17 @@ nonisolated struct iCloudSyncSummary: Equatable, Sendable {
 
 enum iCloudSyncError: LocalizedError, Sendable {
     case containerUnavailable
+    case remoteConversationsDownloading
+    case remoteConversationUnreadable
 
     var errorDescription: String? {
         switch self {
         case .containerUnavailable:
             String(localized: "iCloud Drive container is not available on this build or Apple Account. Sign in to iCloud and ensure the iCloud capability is enabled in Xcode.")
+        case .remoteConversationsDownloading:
+            String(localized: "iCloud is still downloading conversations. Try syncing again in a moment.")
+        case .remoteConversationUnreadable:
+            String(localized: "A conversation in iCloud could not be read. Sync stopped to protect your data.")
         }
     }
 }
@@ -150,11 +225,15 @@ actor iCloudConversationSyncService {
                 guard let deletedAt = tombstones[conv.id] else { return true }
                 return conv.updatedAt > deletedAt
             }
-        let mergeResult = ConversationSyncMerger.merge(
+        let mergeResult = try ConversationSyncMerger.merge(
             local: localConversations,
             remote: remoteConversations
         )
 
+        for conflictCopy in mergeResult.conflictCopies {
+            _ = try await localStore.save(conflictCopy, preserveTimestamp: true)
+            try await writeRemoteConversation(conflictCopy, into: remoteDir)
+        }
         for conversation in mergeResult.updatedFromRemote {
             _ = try await localStore.save(conversation, preserveTimestamp: true)
         }
@@ -243,13 +322,17 @@ actor iCloudConversationSyncService {
     }
 
     func pushConversation(_ conversation: LocalConversation) async throws {
-        guard let remoteDir = resolvedRemoteDirectory() else { return }
+        guard let remoteDir = resolvedRemoteDirectory() else {
+            throw iCloudSyncError.containerUnavailable
+        }
         try fileManager.createDirectory(at: remoteDir, withIntermediateDirectories: true)
         try await writeRemoteConversation(conversation, into: remoteDir)
     }
 
     func deleteRemoteConversation(id: UUID) async throws {
-        guard let remoteDir = resolvedRemoteDirectory() else { return }
+        guard let remoteDir = resolvedRemoteDirectory() else {
+            throw iCloudSyncError.containerUnavailable
+        }
         try fileManager.createDirectory(at: remoteDir, withIntermediateDirectories: true)
 
         var tombstones = readTombstones(in: remoteDir)
@@ -262,13 +345,12 @@ actor iCloudConversationSyncService {
             schemaVersion: iCloudTombstoneDocument.currentSchemaVersion,
             deletedAtByID: tombstones
         )
-        if let data = try? encoder.encode(doc) {
-            try? await coordinatedWriteWithRetry(data, to: tombstonesURL)
-        }
+        let data = try encoder.encode(doc)
+        try await coordinatedWriteWithRetry(data, to: tombstonesURL)
 
         let targetURL = remoteDir.appendingPathComponent("\(id.uuidString).json")
         if fileManager.fileExists(atPath: targetURL.path) {
-            try? fileManager.removeItem(at: targetURL)
+            try fileManager.removeItem(at: targetURL)
         }
     }
 
@@ -303,17 +385,23 @@ actor iCloudConversationSyncService {
         guard fileManager.fileExists(atPath: directory.path) else { return [] }
         let files = try fileManager.contentsOfDirectory(
             at: directory,
-            includingPropertiesForKeys: [.isRegularFileKey, .ubiquitousItemDownloadingStatusKey],
+            includingPropertiesForKeys: [
+                .isRegularFileKey,
+                .ubiquitousItemDownloadingStatusKey,
+                .ubiquitousItemIsDownloadingKey,
+            ],
             options: []
         )
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
 
         var results: [LocalConversation] = []
+        var hasPendingDownloads = false
         for fileURL in files {
             let ext = fileURL.pathExtension.lowercased()
             if ext == "icloud" {
-                try? fileManager.startDownloadingUbiquitousItem(at: fileURL)
+                try fileManager.startDownloadingUbiquitousItem(at: fileURL)
+                hasPendingDownloads = true
                 continue
             }
             guard ext == "json",
@@ -321,10 +409,31 @@ actor iCloudConversationSyncService {
                   fileURL.lastPathComponent != Self.promptsFileName,
                   fileURL.lastPathComponent != Self.preferencesFileName
             else { continue }
-            if let data = coordinatedRead(at: fileURL),
-               let decoded = try? decoder.decode(LocalConversation.self, from: data) {
-                results.append(decoded)
+
+            let resourceValues = try fileURL.resourceValues(forKeys: [
+                .isRegularFileKey,
+                .ubiquitousItemDownloadingStatusKey,
+                .ubiquitousItemIsDownloadingKey,
+            ])
+            if resourceValues.ubiquitousItemIsDownloading == true {
+                hasPendingDownloads = true
+                continue
             }
+            if resourceValues.ubiquitousItemDownloadingStatus == .notDownloaded {
+                try fileManager.startDownloadingUbiquitousItem(at: fileURL)
+                hasPendingDownloads = true
+                continue
+            }
+            guard resourceValues.isRegularFile == true,
+                  let data = coordinatedRead(at: fileURL),
+                  let decoded = try? decoder.decode(LocalConversation.self, from: data)
+            else {
+                throw iCloudSyncError.remoteConversationUnreadable
+            }
+            results.append(decoded)
+        }
+        if hasPendingDownloads {
+            throw iCloudSyncError.remoteConversationsDownloading
         }
         return results
     }

@@ -256,6 +256,7 @@ struct ChatComposerView: View {
                         .buttonStyle(.plain)
                         .contentShape(Circle())
                         .disabled(!isEnabled)
+                        .accessibilityLabel(isVoiceInputActive ? "Stop Dictation" : "Dictate a message")
                         .accessibilityValue(isVoiceInputActive ? "Listening" : "Not listening")
                         .help(isVoiceInputActive ? "Stop Dictation" : "Dictate a message")
                     }
@@ -297,13 +298,16 @@ struct ChatComposerView: View {
                     }
                 }
             }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 10)
-            .localMLXGlass(in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background(LocalMLXTheme.cardBackground, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             .overlay {
                 if isDropTargeted {
-                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
                         .strokeBorder(LocalMLXTheme.accent, style: StrokeStyle(lineWidth: 2, dash: [6, 4]))
+                } else {
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .strokeBorder(LocalMLXTheme.outline, lineWidth: 1)
                 }
             }
             .onDrop(of: [.fileURL, .image, .pdf, .plainText], isTargeted: $isDropTargeted) { providers in
@@ -526,19 +530,42 @@ struct ChatComposerView: View {
         for provider in providers {
             if provider.hasItemConformingToTypeIdentifier(UTType.fileURL.identifier) {
                 handledAny = true
-                provider.loadDataRepresentation(forTypeIdentifier: UTType.fileURL.identifier) { data, _ in
-                    guard let resolvedURL = data.flatMap({ URL(dataRepresentation: $0, relativeTo: nil) }) else { return }
+                provider.loadDataRepresentation(forTypeIdentifier: UTType.fileURL.identifier) { data, error in
+                    if let error {
+                        Task { @MainActor in onImportFailure(error.localizedDescription) }
+                        return
+                    }
+                    guard let resolvedURL = data.flatMap({ URL(dataRepresentation: $0, relativeTo: nil) }) else {
+                        Task { @MainActor in
+                            onImportFailure(String(localized: "The dropped item could not be read."))
+                        }
+                        return
+                    }
                     Task { @MainActor in
                         onPickDocuments([resolvedURL])
                     }
                 }
             } else if provider.hasItemConformingToTypeIdentifier(UTType.image.identifier) {
                 handledAny = true
-                provider.loadDataRepresentation(forTypeIdentifier: UTType.image.identifier) { data, _ in
-                    guard let data, !data.isEmpty else { return }
+                provider.loadDataRepresentation(forTypeIdentifier: UTType.image.identifier) { data, error in
+                    if let error {
+                        Task { @MainActor in onImportFailure(error.localizedDescription) }
+                        return
+                    }
+                    guard let data, !data.isEmpty else {
+                        Task { @MainActor in
+                            onImportFailure(String(localized: "The dropped item could not be read."))
+                        }
+                        return
+                    }
                     let destination = FileManager.default.temporaryDirectory
                         .appendingPathComponent("dropped-\(UUID().uuidString).png")
-                    guard (try? data.write(to: destination)) != nil else { return }
+                    do {
+                        try data.write(to: destination)
+                    } catch {
+                        Task { @MainActor in onImportFailure(error.localizedDescription) }
+                        return
+                    }
                     Task { @MainActor in
                         onPickDocuments([destination])
                     }

@@ -248,9 +248,9 @@ struct ChatEmptyState: View {
                     }
                 }
             }
-            .padding(28)
+            .padding(.horizontal, 28)
+            .padding(.vertical, 20)
             .frame(maxWidth: 560, alignment: .leading)
-            .localMLXSurface(cornerRadius: LocalMLXTheme.cardCornerRadius)
             .padding(24)
             .frame(maxWidth: .infinity, minHeight: 420, alignment: .center)
         }
@@ -336,7 +336,7 @@ struct ChatReadyState: View {
                                     .font(.body.weight(.medium))
                                     .foregroundStyle(LocalMLXTheme.accent)
                                     .frame(width: 24, height: 24)
-                                    .background(LocalMLXTheme.accentWash, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+                                    .background(LocalMLXTheme.subtleFill, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
 
                                 VStack(alignment: .leading, spacing: 3) {
                                     Text(template.title)

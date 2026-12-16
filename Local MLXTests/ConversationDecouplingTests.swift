@@ -80,6 +80,59 @@ struct ConversationDecouplingTests {
         )
     }
 
+    @Test("serializes exclusive operations and completes reset after stopped generation")
+    func chatOperationStateTransitions() {
+        var state = ChatOperationState.idle
+
+        let beganModelLoad = state.begin(.modelLoad)
+        #expect(beganModelLoad)
+        #expect(state.isLoadingModel)
+        let resetDuringLoad = state.beginReset(stoppingGeneration: false)
+        #expect(!resetDuringLoad)
+        state.finish(.modelLoad)
+        #expect(state == .idle)
+
+        let beganGeneration = state.begin(.generation)
+        #expect(beganGeneration)
+        #expect(state.isGenerating)
+        #expect(state.isBusy)
+        let beganModelLoadDuringGeneration = state.begin(.modelLoad)
+        #expect(!beganModelLoadDuringGeneration)
+
+        let beganReset = state.beginReset(stoppingGeneration: true)
+        #expect(beganReset)
+        #expect(state.isGenerating)
+        #expect(state.isResettingConversation)
+        state.finish(.generation)
+
+        #expect(!state.isGenerating)
+        #expect(state.isResettingConversation)
+        state.finishReset()
+        #expect(state == .idle)
+
+        let beganUnload = state.begin(.modelUnload)
+        #expect(beganUnload)
+        #expect(state.isUnloadingModel)
+        let generationDuringUnload = state.begin(.generation)
+        #expect(!generationDuringUnload)
+        state.finish(.modelUnload)
+        #expect(state == .idle)
+
+        let beganIdleReset = state.beginReset(stoppingGeneration: false)
+        #expect(beganIdleReset)
+        #expect(state.isResettingConversation)
+        #expect(!state.isGenerating)
+        state.finishReset()
+        #expect(state == .idle)
+
+        let beganBenchmark = state.begin(.benchmark)
+        #expect(beganBenchmark)
+        state.finish(.generation)
+        #expect(state.isBenchmarking)
+        state.finish(.benchmark)
+        #expect(!state.isBusy)
+    }
+
     @Test("opens an existing conversation without any loaded model")
     func opensConversationWithoutLoadedModel() async throws {
         let (store, root) = try makeTempStore()
@@ -274,6 +327,7 @@ struct ConversationDecouplingTests {
         )
 
         #expect(viewModel.loadedModelID == nil)
+        #expect(viewModel.operationState == .idle)
         #expect(viewModel.modelLoadError != nil)
         #expect(viewModel.activeConversationID == conversation.id)
         #expect(viewModel.currentConversationTitle == "Important Thread")

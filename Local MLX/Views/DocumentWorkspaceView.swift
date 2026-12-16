@@ -11,6 +11,7 @@ struct DocumentWorkspaceView: View {
     @State private var selectedWorkspaceID: UUID?
     @State private var searchText = ""
     @State private var searchResults = [DocumentWorkspaceSearchHit]()
+    @State private var activeSearchRequestID = UUID()
     @State private var importWorkspaceID: UUID?
     @State private var isFileImporterPresented = false
     @State private var isCreateSheetPresented = false
@@ -100,7 +101,11 @@ struct DocumentWorkspaceView: View {
             await reloadWorkspaces()
         }
         .onChange(of: selectedWorkspaceID) { _, _ in
+            invalidateSearchRequest()
             searchText = ""
+            searchResults = []
+        }
+        .onChange(of: searchText) { _, _ in
             searchResults = []
         }
         .fileImporter(
@@ -221,7 +226,7 @@ struct DocumentWorkspaceView: View {
 
     private func workspaceDetail(_ workspace: DocumentWorkspace) -> some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
+            VStack(alignment: .leading, spacing: 22) {
                 VStack(alignment: .leading, spacing: 12) {
                     Text(workspace.name)
                         .font(.largeTitle.weight(.bold))
@@ -243,7 +248,8 @@ struct DocumentWorkspaceView: View {
                 documentsPanel(for: workspace)
                 searchResultsPanel(for: workspace)
             }
-            .padding(30)
+            .padding(.horizontal, 28)
+            .padding(.vertical, 24)
             .frame(maxWidth: LocalMLXTheme.contentWidth, alignment: .leading)
             .frame(maxWidth: .infinity, alignment: .topLeading)
         }
@@ -252,13 +258,6 @@ struct DocumentWorkspaceView: View {
 
     private func searchPanel(for workspace: DocumentWorkspace) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Label("Search this workspace", systemImage: "magnifyingglass")
-                .font(.headline)
-            Text("Keyword search runs locally. Results are ranked by matching words and are not semantic embeddings.")
-                .font(.callout)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-
             HStack(spacing: 10) {
                 TextField("Search this workspace", text: $searchText)
                     .textFieldStyle(.roundedBorder)
@@ -275,10 +274,15 @@ struct DocumentWorkspaceView: View {
                     .controlSize(.small)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
+            Text("Keyword search runs locally. Results are ranked by matching words.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
         }
-        .padding(18)
+        .padding(.vertical, 16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .localMLXSurface(cornerRadius: 18)
+        .overlay(alignment: .bottom) {
+            LocalMLXTheme.outline.frame(height: 1)
+        }
     }
 
     private func documentsPanel(for workspace: DocumentWorkspace) -> some View {
@@ -318,9 +322,11 @@ struct DocumentWorkspaceView: View {
                 }
             }
         }
-        .padding(20)
+        .padding(.vertical, 18)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .localMLXSurface(cornerRadius: 18)
+        .overlay(alignment: .bottom) {
+            LocalMLXTheme.outline.frame(height: 1)
+        }
     }
 
     @ViewBuilder
@@ -343,8 +349,10 @@ struct DocumentWorkspaceView: View {
                     searchHitCard(hit)
                 }
             }
-            .padding(20)
-            .localMLXSurface(cornerRadius: 18)
+            .padding(.vertical, 18)
+            .overlay(alignment: .bottom) {
+                LocalMLXTheme.outline.frame(height: 1)
+            }
         } else if !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !isWorking && !isSearching {
             ContentUnavailableView(
                 "No Matching Passages",
@@ -353,7 +361,6 @@ struct DocumentWorkspaceView: View {
             )
             .frame(minHeight: 140)
             .frame(maxWidth: .infinity)
-            .localMLXSurface(cornerRadius: 18)
         }
     }
 
@@ -410,12 +417,10 @@ struct DocumentWorkspaceView: View {
                     .foregroundStyle(.secondary)
             }
         }
-        .padding(14)
+        .padding(.vertical, 12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(LocalMLXTheme.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .strokeBorder(LocalMLXTheme.outline, lineWidth: 1)
+        .overlay(alignment: .bottom) {
+            LocalMLXTheme.outline.frame(height: 1)
         }
     }
 
@@ -474,13 +479,26 @@ struct DocumentWorkspaceView: View {
 
     private func searchWorkspace(_ workspaceID: UUID) async {
         guard !isSearching else { return }
+        let requestID = UUID()
+        activeSearchRequestID = requestID
+        let query = searchText
         isSearching = true
-        defer { isSearching = false }
+        defer {
+            if activeSearchRequestID == requestID {
+                isSearching = false
+            }
+        }
         do {
-            let results = try await store.search(in: workspaceID, query: searchText)
-            guard selectedWorkspaceID == workspaceID else { return }
+            let results = try await store.search(in: workspaceID, query: query)
+            guard activeSearchRequestID == requestID,
+                  selectedWorkspaceID == workspaceID,
+                  searchText == query
+            else { return }
             searchResults = results
         } catch {
+            guard activeSearchRequestID == requestID,
+                  selectedWorkspaceID == workspaceID
+            else { return }
             errorMessage = error.localizedDescription
         }
     }
@@ -490,18 +508,37 @@ struct DocumentWorkspaceView: View {
         callback: ([DocumentAttachment], String) -> Void
     ) async {
         guard !isSearching else { return }
+        let requestID = UUID()
+        activeSearchRequestID = requestID
+        let query = searchText
         isSearching = true
-        defer { isSearching = false }
+        defer {
+            if activeSearchRequestID == requestID {
+                isSearching = false
+            }
+        }
         do {
             let attachments = try await store.retrievedAttachments(
                 in: workspaceID,
-                query: searchText
+                query: query
             )
-            guard selectedWorkspaceID == workspaceID, !attachments.isEmpty else { return }
-            callback(attachments, searchText)
+            guard activeSearchRequestID == requestID,
+                  selectedWorkspaceID == workspaceID,
+                  searchText == query,
+                  !attachments.isEmpty
+            else { return }
+            callback(attachments, query)
         } catch {
+            guard activeSearchRequestID == requestID,
+                  selectedWorkspaceID == workspaceID
+            else { return }
             errorMessage = error.localizedDescription
         }
+    }
+
+    private func invalidateSearchRequest() {
+        activeSearchRequestID = UUID()
+        isSearching = false
     }
 
     private func removeDocument(_ document: DocumentWorkspaceDocument, from workspaceID: UUID) async {

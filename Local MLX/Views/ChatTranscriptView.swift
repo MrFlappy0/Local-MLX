@@ -68,7 +68,7 @@ struct ChatTranscriptView: View {
 
         ScrollViewReader { proxy in
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 24) {
+                LazyVStack(alignment: .leading, spacing: 28) {
                     ForEach(messages) { message in
                         ChatMessageBubble(
                             message: message,
@@ -95,10 +95,10 @@ struct ChatTranscriptView: View {
                         .frame(height: 1)
                         .id("transcript-bottom")
                 }
-                .padding(.vertical, 24)
+                .padding(.vertical, 28)
                 .frame(maxWidth: LocalMLXTheme.contentWidth)
                 .frame(maxWidth: .infinity)
-                .padding(.horizontal, 20)
+                .padding(.horizontal, 24)
             }
             .defaultScrollAnchor(.bottom)
             .scrollIndicators(.hidden)
@@ -351,18 +351,18 @@ private struct ChatMessageBubble: View {
                 Color.clear.frame(height: 22)
             }
         }
-        .padding(message.role == .user ? 14 : 0)
-        .frame(maxWidth: message.role == .user ? 560 : 760, alignment: .leading)
+        .padding(message.role == .user ? 12 : 0)
+        .frame(maxWidth: message.role == .user ? 620 : 760, alignment: .leading)
         .background(
-            message.role == .user ? LocalMLXTheme.accentWash : Color.clear,
-            in: RoundedRectangle(cornerRadius: 18, style: .continuous)
+            message.role == .user ? LocalMLXTheme.subtleFill : Color.clear,
+            in: RoundedRectangle(cornerRadius: 14, style: .continuous)
         )
         .overlay {
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .strokeBorder(
                     isBeingEdited
                         ? LocalMLXTheme.accent
-                        : (message.role == .user ? LocalMLXTheme.accentOutline : Color.clear),
+                        : (message.role == .user ? LocalMLXTheme.outline : Color.clear),
                     lineWidth: isBeingEdited ? 1.5 : 1
                 )
         }

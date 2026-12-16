@@ -102,8 +102,10 @@ struct ModelSetupWizardView: View {
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(18)
-        .localMLXSurface(cornerRadius: 18)
+        .padding(.vertical, 16)
+        .overlay(alignment: .bottom) {
+            LocalMLXTheme.outline.frame(height: 1)
+        }
     }
 
     private var useCasePicker: some View {

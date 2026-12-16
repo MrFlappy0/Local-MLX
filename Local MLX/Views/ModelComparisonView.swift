@@ -76,37 +76,21 @@ struct ModelComparisonView: View {
     }
 
     private var insufficientModelsState: some View {
-        VStack(spacing: 18) {
-            Image(systemName: "rectangle.split.2x1")
-                .font(.system(size: 26, weight: .semibold))
-                .foregroundStyle(LocalMLXTheme.accent)
-                .frame(width: 56, height: 56)
-                .background(
-                    LocalMLXTheme.accentWash,
-                    in: RoundedRectangle(cornerRadius: LocalMLXTheme.mediumCornerRadius, style: .continuous)
-                )
+        let title: LocalizedStringKey = library.models.isEmpty
+            ? "Install at least two models to compare"
+            : "Install one more model to compare"
 
-            VStack(spacing: 6) {
-                Text("Install at least two models to compare")
-                    .font(.title3.weight(.bold))
-                    .multilineTextAlignment(.center)
-                Text("Compare answers, latency, and throughput side by side across two local models or quantizations (e.g., 4-bit vs. 8-bit).")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-
+        return ContentUnavailableView {
+            Label(title, systemImage: "rectangle.split.2x1")
+        } description: {
+            Text("Compare answers, latency, and throughput side by side across two local models or quantizations (e.g., 4-bit vs. 8-bit).")
+        } actions: {
             Button(action: onOpenDiscover) {
                 Label("Browse Hugging Face", systemImage: "globe")
             }
             .buttonStyle(.borderedProminent)
             .tint(LocalMLXTheme.accent)
-            .controlSize(.large)
         }
-        .padding(28)
-        .frame(maxWidth: 520)
-        .localMLXSurface(cornerRadius: LocalMLXTheme.cardCornerRadius)
         .padding(24)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -155,8 +139,10 @@ struct ModelComparisonView: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
-        .padding(18)
-        .localMLXSurface(cornerRadius: LocalMLXTheme.cardCornerRadius)
+        .padding(.vertical, 18)
+        .overlay(alignment: .bottom) {
+            LocalMLXTheme.outline.frame(height: 1)
+        }
     }
 
     private func modelPicker(title: LocalizedStringKey, selection: Binding<UUID?>) -> some View {
