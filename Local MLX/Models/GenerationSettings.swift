@@ -1,6 +1,8 @@
 import Foundation
 
 nonisolated enum MLXPerformanceProfile: String, Codable, CaseIterable, Identifiable, Sendable {
+    case automatic
+    case energyEfficient
     case balanced
     case maxPerformance
     case lowMemory
@@ -13,6 +15,49 @@ nonisolated enum MLXPerformanceProfile: String, Codable, CaseIterable, Identifia
         #else
         return .balanced
         #endif
+    }
+
+    func resolved(
+        thermalState: ProcessInfo.ThermalState = ProcessInfo.processInfo.thermalState,
+        lowPowerMode: Bool = ProcessInfo.processInfo.isLowPowerModeEnabled,
+        hardware: AppleSiliconHardwareProfile = .current
+    ) -> MLXPerformanceProfile {
+        guard self == .automatic else { return self }
+        if thermalState == .serious || thermalState == .critical {
+            return hardware.isMobileDevice ? .lowMemory : .energyEfficient
+        }
+        if lowPowerMode {
+            return .energyEfficient
+        }
+        if hardware.isMobileDevice {
+            return hardware.physicalMemoryBytes >= 7_500_000_000 ? .balanced : .lowMemory
+        }
+        return hardware.physicalMemoryBytes >= 22_000_000_000 ? .maxPerformance : .balanced
+    }
+
+    var displayTitle: String {
+        switch self {
+        case .automatic: "Automatic"
+        case .energyEfficient: "Energy Efficient"
+        case .balanced: "Balanced"
+        case .maxPerformance: "Maximum Performance"
+        case .lowMemory: "Low Memory"
+        }
+    }
+
+    var summaryDescription: String {
+        switch self {
+        case .automatic:
+            "Adapts GPU memory, prefill batching, and cache limits to your Apple Silicon chip, thermal state, and power mode."
+        case .energyEfficient:
+            "Minimizes power draw, heat, and GPU memory pressure for quiet sustained sessions."
+        case .balanced:
+            "Strong throughput and responsive UI with safe unified memory headroom."
+        case .maxPerformance:
+            "Maximizes wired GPU memory and prefill throughput within safe Metal limits."
+        case .lowMemory:
+            "Conservative GPU cache and context window limits for memory-constrained devices."
+        }
     }
 
     var defaultPrefillStepSize: Int {

@@ -90,6 +90,47 @@ actor CustomPromptLibraryStore {
         return existing
     }
 
+    /// Merges remote custom system prompts with local prompts non-destructively by `id` (`updatedAt` wins).
+    func mergeRemotePrompts(_ remote: [CustomSystemPrompt]) throws -> (merged: [CustomSystemPrompt], toUpload: [CustomSystemPrompt]) {
+        let local = (try? prompts()) ?? []
+        let localByID = Dictionary(local.map { ($0.id, $0) }, uniquingKeysWith: { a, b in a.updatedAt >= b.updatedAt ? a : b })
+        let remoteByID = Dictionary(remote.map { ($0.id, $0) }, uniquingKeysWith: { a, b in a.updatedAt >= b.updatedAt ? a : b })
+
+        let allIDs = Set(localByID.keys).union(remoteByID.keys)
+        var merged: [CustomSystemPrompt] = []
+        var toUpload: [CustomSystemPrompt] = []
+        var localChanged = false
+
+        for id in allIDs {
+            switch (localByID[id], remoteByID[id]) {
+            case (.some(let l), .some(let r)):
+                if r.updatedAt > l.updatedAt {
+                    merged.append(r)
+                    localChanged = true
+                } else if l.updatedAt > r.updatedAt {
+                    merged.append(l)
+                    toUpload.append(l)
+                } else {
+                    merged.append(l)
+                }
+            case (.some(let l), .none):
+                merged.append(l)
+                toUpload.append(l)
+            case (.none, .some(let r)):
+                merged.append(r)
+                localChanged = true
+            case (.none, .none):
+                break
+            }
+        }
+
+        merged.sort { $0.updatedAt > $1.updatedAt }
+        if localChanged {
+            try save(merged)
+        }
+        return (merged, toUpload)
+    }
+
     private func save(_ prompts: [CustomSystemPrompt]) throws {
         let url = try resolveFileURL()
         let directory = url.deletingLastPathComponent()

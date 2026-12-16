@@ -3,6 +3,7 @@ import Observation
 
 nonisolated struct PendingMCPToolApproval: Identifiable, Equatable, Sendable {
     let id = UUID()
+    let conversationID: UUID
     let assistantMessageID: UUID
     let originalUserPrompt: String
     let request: LocalMCPToolCallRequest
@@ -36,9 +37,12 @@ final class LocalChatViewModel {
     private(set) var isUnloadingModel = false
     private(set) var activeExternalRequestCount = 0
     private(set) var errorMessage: String?
+    private(set) var modelLoadError: String?
     private(set) var loadedModelID: UUID?
     private(set) var loadedModelName: String?
     private(set) var loadedModelKind: LocalModelKind = .text
+    private(set) var conversationModelID: UUID?
+    private(set) var conversationModelName: String?
     private(set) var isResettingConversation = false
     private(set) var pendingConversationRestoreID: UUID?
     private(set) var currentConversationTitle = LocalConversation.untitledTitle
@@ -54,6 +58,7 @@ final class LocalChatViewModel {
     private(set) var lastModelLoadDuration: TimeInterval?
     private(set) var gpuMemorySnapshot: MLXMemorySnapshot?
     private(set) var lastBenchmarkResult: ModelBenchmarkResult?
+    private(set) var benchmarkProgressText: String?
     private(set) var recentConversations: [LocalConversation] = []
     private(set) var activeConversationID: UUID
     private(set) var activeToolWorkspaceID: UUID?
@@ -62,9 +67,18 @@ final class LocalChatViewModel {
     private(set) var availableMCPServers: [LocalMCPServerConfiguration] = []
     private(set) var availableMCPTools: [LocalMCPToolDescriptor] = []
     private(set) var pendingMCPApproval: PendingMCPToolApproval?
+    private(set) var installedSkills: [LocalSkill] = []
+    private(set) var activeSkillIDs: [UUID] = []
 
     var currentAutoUnloadIntervalSeconds: Int {
         storedAutoUnloadIntervalSeconds()
+    }
+
+    var hasOpenConversation: Bool {
+        !messages.isEmpty
+            || !currentSystemInstruction.isEmpty
+            || conversationModelID != nil
+            || conversationModelName != nil
     }
 
     var isBusy: Bool {
@@ -80,6 +94,7 @@ final class LocalChatViewModel {
 
     private let engine: LocalChatEngine
     private let conversationStore: LocalConversationStore
+    private let skillStore: LocalSkillStore
     @ObservationIgnored
     private var pendingModelLoad: ModelLoadRequest?
     @ObservationIgnored
@@ -91,23 +106,21 @@ final class LocalChatViewModel {
     private var autoUnloadTask: Task<Void, Never>?
     @ObservationIgnored
     private var lastModelActivity = Date.now
+    @ObservationIgnored
+    private var needsEngineHistorySync = false
+    @ObservationIgnored
+    private var conversationSwitchGeneration: UInt64 = 0
+    @ObservationIgnored
+    private var openConversationTask: Task<Void, Never>?
     private var conversationID = UUID()
     private var conversationCreatedAt = Date.now
     private var generationSaveTask: Task<Void, Never>?
     private var stopRequested = false
     private var generationCompletionWaiters: [CheckedContinuation<Void, Never>] = []
 
-    // Streaming coalescing state (~35ms batching to minimize SwiftUI diff overhead)
-    @ObservationIgnored
-    private var pendingTextBuffer = ""
-    @ObservationIgnored
-    private var pendingReasoningBuffer = ""
-    @ObservationIgnored
-    private var pendingCharCount = 0
+    // Streaming coalescing state (~33ms batching via ChatStreamCoalescer)
     @ObservationIgnored
     private var pendingIsThinking = false
-    @ObservationIgnored
-    private var streamFlushTask: Task<Void, Never>?
     @ObservationIgnored
     private var streamFirstChunkAt: Date?
     @ObservationIgnored
@@ -127,11 +140,13 @@ final class LocalChatViewModel {
 
     init(
         engine: LocalChatEngine = LocalChatEngine(),
-        conversationStore: LocalConversationStore = LocalConversationStore()
+        conversationStore: LocalConversationStore = LocalConversationStore(),
+        skillStore: LocalSkillStore = .shared
     ) {
         let initialID = UUID()
         self.engine = engine
         self.conversationStore = conversationStore
+        self.skillStore = skillStore
         self.conversationID = initialID
         self.activeConversationID = initialID
         PlatformRuntimeMonitor.shared.onMemoryWarning = { [weak self] in
@@ -139,6 +154,36 @@ final class LocalChatViewModel {
                 await self?.handleMemoryWarning()
             }
         }
+    }
+
+    convenience init(previewModel: LocalModel, messages: [ChatMessage], tokensPerSecond: Double = 78.4) {
+        let previewStoreURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent("LocalMLXPreview-\(UUID().uuidString)", isDirectory: true)
+        self.init(conversationStore: LocalConversationStore(rootURL: previewStoreURL))
+        self.loadedModelID = previewModel.id
+        self.loadedModelName = previewModel.name
+        self.loadedModelKind = previewModel.kind
+        self.messages = messages
+        self.liveTokensPerSecond = tokensPerSecond
+        self.loadedModelMemoryBytes = 2_480_000_000
+        self.contextTokenCount = 412
+        self.currentConversationTitle = "Swift 6 Concurrency Review"
+    }
+
+    convenience init(previewConversation: LocalConversation) {
+        let previewStoreURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent("LocalMLXPreview-\(UUID().uuidString)", isDirectory: true)
+        self.init(conversationStore: LocalConversationStore(rootURL: previewStoreURL))
+        self.conversationID = previewConversation.id
+        self.activeConversationID = previewConversation.id
+        self.conversationCreatedAt = previewConversation.createdAt
+        self.currentConversationTitle = previewConversation.title
+        self.conversationModelID = previewConversation.modelID
+        self.conversationModelName = previewConversation.modelName
+        self.messages = previewConversation.messages
+        self.currentSystemInstruction = previewConversation.systemInstruction ?? ""
+        self.liveTokensPerSecond = previewConversation.messages.last(where: { $0.role == .assistant })?.generationMetrics?.tokensPerSecond
+        self.needsEngineHistorySync = true
     }
 
     func handleBackgroundTransition() async {
@@ -191,8 +236,8 @@ final class LocalChatViewModel {
     ) async {
         if loadedModelID == modelID, loadedModelKind == kind {
             pendingModelLoad = nil
+            modelLoadError = nil
             recordModelActivity()
-            await restorePendingConversationIfPossible()
             return
         }
 
@@ -225,7 +270,7 @@ final class LocalChatViewModel {
 
         let isRestoringUnloadedModel = unloadedModelRequest?.modelID == request.modelID
             && unloadedModelRequest?.kind == request.kind
-        let hasActiveTranscript = !messages.isEmpty && pendingConversationRestoreID == nil
+        let hasActiveTranscript = hasOpenConversation
 
         if !isRestoringUnloadedModel {
             guard await saveCurrentConversationIfNeeded() else {
@@ -238,6 +283,8 @@ final class LocalChatViewModel {
                 activeConversationID = nextID
                 conversationCreatedAt = .now
                 currentConversationTitle = LocalConversation.untitledTitle
+                conversationModelID = nil
+                conversationModelName = nil
                 currentSystemInstruction = ""
                 contextTokenCount = nil
                 messages = []
@@ -248,6 +295,7 @@ final class LocalChatViewModel {
         autoUnloadTask = nil
         isLoadingModel = true
         errorMessage = nil
+        modelLoadError = nil
         loadedModelID = nil
         loadedModelName = nil
         loadedModelKind = .text
@@ -278,11 +326,15 @@ final class LocalChatViewModel {
                 performanceProfile: request.performanceProfile,
                 settings: request.initialSettings
             )
-            if isRestoringUnloadedModel || (hasActiveTranscript && !messages.isEmpty) {
+            if isRestoringUnloadedModel || !messages.isEmpty || !currentSystemInstruction.isEmpty {
                 try await engine.restore(
                     history: messages,
-                    instructions: currentSystemInstruction
+                    instructions: currentSystemInstruction.isEmpty ? nil : currentSystemInstruction
                 )
+                contextTokenCount = await engine.contextTokenCount()
+                needsEngineHistorySync = false
+            } else {
+                needsEngineHistorySync = false
             }
             loadedModelID = request.modelID
             loadedModelName = request.name
@@ -298,7 +350,8 @@ final class LocalChatViewModel {
             if isRestoringUnloadedModel {
                 _ = await engine.unload()
             }
-            errorMessage = error.localizedDescription
+            needsEngineHistorySync = !messages.isEmpty || !currentSystemInstruction.isEmpty
+            modelLoadError = error.localizedDescription
         }
 
         isLoadingModel = false
@@ -307,7 +360,6 @@ final class LocalChatViewModel {
         liveActivityManager.endImmediately()
         #endif
         publishWidgetSnapshot()
-        await restorePendingConversationIfPossible()
         await loadPendingModelIfPossible()
     }
 
@@ -325,7 +377,27 @@ final class LocalChatViewModel {
         }
 
         errorMessage = nil
+        modelLoadError = nil
         recordModelActivity()
+
+        if needsEngineHistorySync {
+            do {
+                try await engine.restore(
+                    history: messages,
+                    instructions: currentSystemInstruction.isEmpty ? nil : currentSystemInstruction
+                )
+                needsEngineHistorySync = false
+            } catch {
+                errorMessage = error.localizedDescription
+                return
+            }
+        }
+
+        if conversationModelID == nil, messages.isEmpty {
+            conversationModelID = loadedModelID
+            conversationModelName = loadedModelName
+        }
+
         let promptResult = DocumentPromptBuilder.buildResult(prompt: prompt, attachments: attachments)
 
         let userMessage = ChatMessage(
@@ -363,6 +435,7 @@ final class LocalChatViewModel {
         else { return }
 
         let previousMessages = messages
+        pendingMCPApproval = nil
         let previousUserMessage = messages[userIndex]
         let promptResult = DocumentPromptBuilder.buildResult(prompt: trimmed, attachments: attachments)
         let editedUserMessage = ChatMessage(
@@ -382,6 +455,7 @@ final class LocalChatViewModel {
         do {
             // Seed ChatSession strictly with turns before `userIndex` so the edited user prompt is not duplicated.
             try await engine.restore(history: historyBeforeUser, instructions: currentSystemInstruction)
+            needsEngineHistorySync = false
             isResettingConversation = false
             await generateResponse(for: editedUserMessage, settings: settings)
         } catch {
@@ -428,6 +502,7 @@ final class LocalChatViewModel {
         else { return }
 
         let userIndex = assistantIndex - 1
+        pendingMCPApproval = nil
         let targetUserMessage = messages[userIndex]
         let previousAssistant = messages[assistantIndex]
         let previousMessages = messages
@@ -454,6 +529,7 @@ final class LocalChatViewModel {
         do {
             // Seed ChatSession strictly before `userIndex` so `targetUserMessage` is sent once.
             try await engine.restore(history: historyBeforeUser, instructions: currentSystemInstruction)
+            needsEngineHistorySync = false
             isResettingConversation = false
             await generateResponse(
                 for: targetUserMessage,
@@ -476,6 +552,10 @@ final class LocalChatViewModel {
               versions.indices.contains(index)
         else { return }
 
+        isResettingConversation = true
+        defer { isResettingConversation = false }
+
+        let previousMessage = messages[messageIndex]
         let version = versions[index]
         messages[messageIndex].content = version.content
         messages[messageIndex].reasoningContent = version.reasoningContent
@@ -483,7 +563,16 @@ final class LocalChatViewModel {
         messages[messageIndex].activeVersionIndex = index
 
         if loadedModelID != nil {
-            try? await engine.restore(history: messages, instructions: currentSystemInstruction)
+            do {
+                try await engine.restore(history: messages, instructions: currentSystemInstruction)
+                needsEngineHistorySync = false
+            } catch {
+                messages[messageIndex] = previousMessage
+                errorMessage = error.localizedDescription
+                return
+            }
+        } else {
+            needsEngineHistorySync = true
         }
         _ = await saveCurrentConversationIfNeeded()
     }
@@ -505,6 +594,42 @@ final class LocalChatViewModel {
         availableMCPTools = collected
     }
 
+    func refreshSkills() async {
+        if let loaded = try? await skillStore.load() {
+            installedSkills = loaded
+            let enabledIDs = Set(loaded.filter(\.isEnabled).map(\.id))
+            activeSkillIDs = activeSkillIDs.filter { enabledIDs.contains($0) }
+        }
+    }
+
+    func activeSkillsForCurrentConversation() -> [LocalSkill] {
+        let activeSet = Set(activeSkillIDs)
+        return installedSkills.filter { $0.isEnabled && activeSet.contains($0.id) }
+    }
+
+    func skillContextBudget() -> LocalSkillPromptBudgetResult {
+        LocalSkillContextBudget.buildPromptAddendum(for: activeSkillsForCurrentConversation())
+    }
+
+    func toggleConversationSkill(_ skillID: UUID) async {
+        if let index = activeSkillIDs.firstIndex(of: skillID) {
+            activeSkillIDs.remove(at: index)
+        } else if installedSkills.contains(where: { $0.id == skillID && $0.isEnabled }) {
+            activeSkillIDs.append(skillID)
+        } else {
+            return
+        }
+        needsEngineHistorySync = true
+        _ = await saveCurrentConversationIfNeeded()
+    }
+
+    func clearConversationSkills() async {
+        guard !activeSkillIDs.isEmpty else { return }
+        activeSkillIDs = []
+        needsEngineHistorySync = true
+        _ = await saveCurrentConversationIfNeeded()
+    }
+
     func rejectPendingMCPToolCall() {
         if let approval = pendingMCPApproval,
            let idx = messages.firstIndex(where: { $0.id == approval.assistantMessageID }) {
@@ -520,6 +645,7 @@ final class LocalChatViewModel {
 
     func approvePendingMCPToolCall(settings: GenerationSettings = .default) async {
         guard let approval = pendingMCPApproval,
+              approval.conversationID == conversationID,
               !isGenerating, !isLoadingModel, !isBenchmarking, !isServingExternalRequest, !isUnloadingModel, !isResettingConversation
         else { return }
         pendingMCPApproval = nil
@@ -528,8 +654,7 @@ final class LocalChatViewModel {
         isThinking = false
         pendingIsThinking = false
         prefillProgress = nil
-        pendingTextBuffer = ""
-        pendingReasoningBuffer = ""
+        errorMessage = nil
 
         defer {
             finishGeneration()
@@ -545,7 +670,13 @@ final class LocalChatViewModel {
                 userApproved: true
             )
         } catch {
-            errorMessage = error.localizedDescription
+            if approval.conversationID == conversationID {
+                errorMessage = error.localizedDescription
+            }
+            return
+        }
+
+        guard approval.conversationID == conversationID, !stopRequested else {
             return
         }
 
@@ -563,13 +694,18 @@ final class LocalChatViewModel {
                 resultText: toolResultText
             )
             let stream = try await engine.streamResponse(to: followUpPrompt, settings: settings)
-            try await consumeEngineStream(stream, for: assistantMessageID, expectedConversationID: nil)
-            _ = await saveCurrentConversationIfNeeded()
+            try await consumeEngineStream(stream, for: assistantMessageID, expectedConversationID: approval.conversationID)
+            if approval.conversationID == conversationID {
+                _ = await saveCurrentConversationIfNeeded()
+            }
         } catch is CancellationError {
-            flushStreamBuffers(for: assistantMessageID)
+            if approval.conversationID == conversationID, !stopRequested {
+                errorMessage = String(localized: "Generation was cancelled; any partial response may be incomplete.")
+            }
         } catch {
-            flushStreamBuffers(for: assistantMessageID)
-            errorMessage = error.localizedDescription
+            if approval.conversationID == conversationID {
+                errorMessage = error.localizedDescription
+            }
         }
     }
 
@@ -599,9 +735,10 @@ final class LocalChatViewModel {
             title: title,
             createdAt: conversationCreatedAt,
             updatedAt: .now,
-            modelID: loadedModelID,
-            modelName: loadedModelName,
+            modelID: conversationModelID ?? loadedModelID,
+            modelName: conversationModelName ?? loadedModelName,
             systemInstruction: currentSystemInstruction.isEmpty ? nil : currentSystemInstruction,
+            activeSkillIDs: activeSkillIDs.isEmpty ? nil : activeSkillIDs,
             messages: messages
         )
     }
@@ -623,26 +760,100 @@ final class LocalChatViewModel {
         }
 
         isBenchmarking = true
+        benchmarkProgressText = String(localized: "Running benchmark…")
         errorMessage = nil
         autoUnloadTask?.cancel()
         autoUnloadTask = nil
         defer {
             isBenchmarking = false
+            benchmarkProgressText = nil
             recordModelActivity()
         }
 
         do {
             let result = try await engine.runBenchmark(modelName: modelName, settings: settings)
             lastBenchmarkResult = result
-            Task {
-                _ = try? await BenchmarkHistoryStore.shared.append(BenchmarkHistoryEntry(result: result))
-            }
+            _ = try? await BenchmarkHistoryStore.shared.append(BenchmarkHistoryEntry(result: result))
             await refreshMemorySnapshot()
             return result
         } catch {
             errorMessage = error.localizedDescription
             return nil
         }
+    }
+
+    /// Runs a controlled 5-profile suite (1 warm-up + 3 measured runs per profile) through the production engine.
+    @discardableResult
+    func runReproducibleBenchmarkSuite(
+        settings: GenerationSettings = .default,
+        targetTokens: Int = 512,
+        profiles: [MLXPerformanceProfile] = MLXPerformanceProfile.allCases
+    ) async -> [ModelBenchmarkResult] {
+        guard !isLoadingModel,
+              !isGenerating,
+              !isBenchmarking,
+              !isServingExternalRequest,
+              !isUnloadingModel,
+              !isResettingConversation
+        else { return [] }
+
+        guard let modelName = loadedModelName else {
+            errorMessage = String(localized: "Load a local model before running a benchmark.")
+            return []
+        }
+
+        isBenchmarking = true
+        errorMessage = nil
+        autoUnloadTask?.cancel()
+        autoUnloadTask = nil
+        defer {
+            isBenchmarking = false
+            benchmarkProgressText = nil
+            recordModelActivity()
+        }
+
+        let sustainedPrompt = """
+        Write a detailed 1,000-word explanation of how artificial intelligence works, covering neural networks, transformers, training, inference, memory management and GPU acceleration. Use complete paragraphs and do not summarize prematurely.
+        """
+        var summaryResults: [ModelBenchmarkResult] = []
+        for (index, profile) in profiles.enumerated() {
+            benchmarkProgressText = String(
+                localized: "Benchmarking \(profile.displayTitle) (\(index + 1)/\(profiles.count))…"
+            )
+            var profileSettings = settings
+            profileSettings.performanceProfile = profile
+            do {
+                // Warm-up run excluded from measured median.
+                _ = try await engine.runBenchmark(
+                    modelName: modelName,
+                    settings: profileSettings,
+                    targetTokens: min(targetTokens, 64),
+                    isWarmRun: false,
+                    prompt: sustainedPrompt
+                )
+                let suite = try await engine.runBenchmarkSuite(
+                    modelName: modelName,
+                    settings: profileSettings,
+                    runs: 3,
+                    targetTokens: targetTokens,
+                    prompt: sustainedPrompt
+                )
+                if let medianTPS = suite.medianGenerationTPS,
+                   let representative = suite.runs.min(by: {
+                       abs(($0.generationTokensPerSecond ?? 0) - medianTPS)
+                           < abs(($1.generationTokensPerSecond ?? 0) - medianTPS)
+                   }) ?? suite.runs.last {
+                    summaryResults.append(representative)
+                    lastBenchmarkResult = representative
+                    _ = try? await BenchmarkHistoryStore.shared.append(BenchmarkHistoryEntry(result: representative))
+                }
+            } catch {
+                errorMessage = error.localizedDescription
+                break
+            }
+        }
+        await refreshMemorySnapshot()
+        return summaryResults
     }
 
     /// Updates instructions for this conversation and the active MLX session.
@@ -657,11 +868,14 @@ final class LocalChatViewModel {
         if loadedModelID != nil {
             do {
                 try await engine.setInstructions(trimmed.isEmpty ? nil : trimmed)
+                needsEngineHistorySync = false
             } catch {
                 errorMessage = error.localizedDescription
                 return
             }
             contextTokenCount = nil
+        } else {
+            needsEngineHistorySync = true
         }
         currentSystemInstruction = trimmed
         _ = await saveCurrentConversationIfNeeded()
@@ -722,6 +936,34 @@ final class LocalChatViewModel {
         messages: [LocalAPIMessage],
         settings: GenerationSettings
     ) async throws -> AsyncThrowingStream<String, Error> {
+        let eventStream = try await streamExternalCompletionEvents(messages: messages, settings: settings)
+        let (stream, continuation) = AsyncThrowingStream<String, Error>.makeStream()
+        let task = Task.detached(priority: .userInitiated) {
+            do {
+                for try await event in eventStream {
+                    try Task.checkCancellation()
+                    if case .text(let chunk) = event {
+                        continuation.yield(chunk)
+                    }
+                }
+                continuation.finish()
+            } catch {
+                continuation.finish(throwing: error)
+            }
+        }
+        continuation.onTermination = { @Sendable termination in
+            if case .cancelled = termination {
+                task.cancel()
+            }
+        }
+        return stream
+    }
+
+    /// Serves an external local API request with finish reasons and token usage events.
+    func streamExternalCompletionEvents(
+        messages: [LocalAPIMessage],
+        settings: GenerationSettings
+    ) async throws -> AsyncThrowingStream<LocalExternalCompletionEvent, Error> {
         if loadedModelID == nil, let request = unloadedModelRequest {
             await load(
                 modelID: request.modelID,
@@ -740,8 +982,8 @@ final class LocalChatViewModel {
         recordModelActivity()
         publishWidgetSnapshot()
         do {
-            let modelStream = try await engine.streamExternalCompletion(messages: messages, settings: settings)
-            let (stream, continuation) = AsyncThrowingStream<String, Error>.makeStream()
+            let modelStream = try await engine.streamExternalCompletionEvents(messages: messages, settings: settings)
+            let (stream, continuation) = AsyncThrowingStream<LocalExternalCompletionEvent, Error>.makeStream()
             let forwardingTask = Task.detached(priority: .userInitiated) { [weak self] in
                 defer {
                     Task { @MainActor [weak self] in
@@ -749,9 +991,9 @@ final class LocalChatViewModel {
                     }
                 }
                 do {
-                    for try await chunk in modelStream {
+                    for try await event in modelStream {
                         try Task.checkCancellation()
-                        continuation.yield(chunk)
+                        continuation.yield(event)
                     }
                     continuation.finish()
                 } catch {
@@ -863,6 +1105,7 @@ final class LocalChatViewModel {
         contextTokenCount = nil
         loadedModelMemoryBytes = nil
         lastModelLoadDuration = nil
+        needsEngineHistorySync = !messages.isEmpty || !currentSystemInstruction.isEmpty
         gpuMemorySnapshot = await engine.memorySnapshot()
         publishWidgetSnapshot()
         return true
@@ -881,14 +1124,12 @@ final class LocalChatViewModel {
         liveTokensPerSecond = nil
         liveThroughputSamples = []
         liveGeneratedCharacters = 0
-        pendingCharCount = 0
         streamFirstChunkAt = nil
         approximateTokenEvents = 0
-        pendingTextBuffer = ""
-        pendingReasoningBuffer = ""
         autoUnloadTask?.cancel()
         autoUnloadTask = nil
         contextTokenCount = nil
+        pendingMCPApproval = nil
 
         let activeConversationID = conversationID
         let assistantMessageID = UUID()
@@ -916,6 +1157,12 @@ final class LocalChatViewModel {
 
         do {
             var effectiveInstruction = currentSystemInstruction
+            let skillBudget = skillContextBudget()
+            if !skillBudget.addendumText.isEmpty {
+                effectiveInstruction = effectiveInstruction.isEmpty
+                    ? skillBudget.addendumText
+                    : "\(effectiveInstruction)\n\n\(skillBudget.addendumText)"
+            }
             if let workspaceName = activeToolWorkspaceName, activeToolWorkspaceID != nil {
                 let addendum = LocalToolCallParser.toolSystemPrompt(workspaceName: workspaceName)
                 effectiveInstruction = effectiveInstruction.isEmpty
@@ -954,66 +1201,84 @@ final class LocalChatViewModel {
             }
             try Task.checkCancellation()
 
-            // Optional 1-round-trip structured local workspace search tool call.
-            if let workspaceID = activeToolWorkspaceID,
-               let workspaceName = activeToolWorkspaceName,
-               !stopRequested,
-               activeConversationID == conversationID,
-               let firstPassMessage = message(withID: assistantMessageID),
-               let toolRequest = LocalToolCallParser.parse(firstPassMessage.content)
-            {
-                let retrieved = (try? await LocalDocumentWorkspaceStore.shared.retrievedAttachments(
-                    in: workspaceID,
-                    query: toolRequest.query,
-                    maximumResults: 4
-                )) ?? []
-                if !retrieved.isEmpty {
-                    let built = DocumentPromptBuilder.buildResult(prompt: userMessage.content, attachments: retrieved)
-                    if let userIdx = messages.firstIndex(where: { $0.id == userMessage.id }) {
-                        let existingSegments = messages[userIdx].sourceSegments ?? []
-                        messages[userIdx].sourceSegments = existingSegments + built.sourceSegments
-                    }
-                }
-
-                if let idx = messages.firstIndex(where: { $0.id == assistantMessageID }) {
-                    messages[idx].content = ""
-                    messages[idx].reasoningContent = nil
-                    messages[idx].generationMetrics = nil
-                }
-                pendingTextBuffer = ""
-                pendingReasoningBuffer = ""
-
-                let followUpPrompt = LocalToolCallParser.toolResultPrompt(
-                    originalUserPrompt: userMessage.content,
-                    workspaceName: workspaceName,
-                    query: toolRequest.query,
-                    attachments: retrieved
-                )
-                let toolStream = try await engine.streamResponse(to: followUpPrompt, settings: settings)
-                try await consumeEngineStream(toolStream, for: assistantMessageID, expectedConversationID: conversationID)
-                try Task.checkCancellation()
-            } else if isMCPToolsEnabled,
-                      !availableMCPTools.isEmpty,
-                      !stopRequested,
+            // Bounded multi-step agentic tool loop (up to 4 sequential Workspace RAG + MCP hops).
+            for _ in 0..<4 {
+                guard !stopRequested,
                       activeConversationID == conversationID,
-                      let firstPassMessage = message(withID: assistantMessageID),
-                      let mcpRequest = LocalToolCallParser.parseMCPCall(firstPassMessage.content, availableTools: availableMCPTools),
-                      let descriptor = availableMCPTools.first(where: { $0.name == mcpRequest.toolName }),
-                      let server = availableMCPServers.first(where: { $0.id == descriptor.serverID })
-            {
-                let approval = PendingMCPToolApproval(
-                    assistantMessageID: assistantMessageID,
-                    originalUserPrompt: userMessage.content,
-                    request: mcpRequest,
-                    server: server,
-                    descriptor: descriptor
-                )
-                if !descriptor.requiresExplicitConfirmation {
-                    pendingMCPApproval = approval
-                    finishGeneration()
-                    await approvePendingMCPToolCall(settings: settings)
+                      let currentAssistant = message(withID: assistantMessageID)
+                else { break }
+
+                if let workspaceID = activeToolWorkspaceID,
+                   let workspaceName = activeToolWorkspaceName,
+                   let toolRequest = LocalToolCallParser.parse(currentAssistant.content) {
+                    let retrieved = (try? await LocalDocumentWorkspaceStore.shared.retrievedAttachments(
+                        in: workspaceID,
+                        query: toolRequest.query,
+                        maximumResults: 4
+                    )) ?? []
+                    if !retrieved.isEmpty {
+                        let built = DocumentPromptBuilder.buildResult(prompt: userMessage.content, attachments: retrieved)
+                        if let userIdx = messages.firstIndex(where: { $0.id == userMessage.id }) {
+                            let existingSegments = messages[userIdx].sourceSegments ?? []
+                            messages[userIdx].sourceSegments = existingSegments + built.sourceSegments
+                        }
+                    }
+
+                    if let idx = messages.firstIndex(where: { $0.id == assistantMessageID }) {
+                        messages[idx].content = ""
+                        messages[idx].reasoningContent = nil
+                        messages[idx].generationMetrics = nil
+                    }
+
+                    let followUpPrompt = LocalToolCallParser.toolResultPrompt(
+                        originalUserPrompt: userMessage.content,
+                        workspaceName: workspaceName,
+                        query: toolRequest.query,
+                        attachments: retrieved
+                    )
+                    let toolStream = try await engine.streamResponse(to: followUpPrompt, settings: settings)
+                    try await consumeEngineStream(toolStream, for: assistantMessageID, expectedConversationID: conversationID)
+                    try Task.checkCancellation()
+                } else if isMCPToolsEnabled,
+                          !availableMCPTools.isEmpty,
+                          let mcpRequest = LocalToolCallParser.parseMCPCall(currentAssistant.content, availableTools: availableMCPTools),
+                          let descriptor = availableMCPTools.first(where: { $0.name == mcpRequest.toolName }),
+                          let server = availableMCPServers.first(where: { $0.id == descriptor.serverID }) {
+                    let approval = PendingMCPToolApproval(
+                        conversationID: activeConversationID,
+                        assistantMessageID: assistantMessageID,
+                        originalUserPrompt: userMessage.content,
+                        request: mcpRequest,
+                        server: server,
+                        descriptor: descriptor
+                    )
+                    if !descriptor.requiresExplicitConfirmation {
+                        let toolResultText = try await LocalMCPClientService.shared.callTool(
+                            name: mcpRequest.toolName,
+                            arguments: mcpRequest.decodedArguments(),
+                            on: server,
+                            userApproved: true
+                        )
+                        guard !stopRequested, activeConversationID == conversationID else { break }
+                        if let idx = messages.firstIndex(where: { $0.id == assistantMessageID }) {
+                            messages[idx].content = "<tool_result>\n\(toolResultText)\n</tool_result>\n\n"
+                            messages[idx].reasoningContent = nil
+                            messages[idx].generationMetrics = nil
+                        }
+                        let followUpPrompt = LocalToolCallParser.mcpToolResultPrompt(
+                            originalUserPrompt: userMessage.content,
+                            toolName: mcpRequest.toolName,
+                            resultText: toolResultText
+                        )
+                        let mcpStream = try await engine.streamResponse(to: followUpPrompt, settings: settings)
+                        try await consumeEngineStream(mcpStream, for: assistantMessageID, expectedConversationID: activeConversationID)
+                        try Task.checkCancellation()
+                    } else {
+                        pendingMCPApproval = approval
+                        break
+                    }
                 } else {
-                    pendingMCPApproval = approval
+                    break
                 }
             }
 
@@ -1037,7 +1302,6 @@ final class LocalChatViewModel {
                 messages[assistantIdx].activeVersionIndex = versions.count - 1
             }
         } catch is CancellationError {
-            flushStreamBuffers(for: assistantMessageID)
             if activeConversationID == conversationID {
                 removeEmptyAssistantMessage(withID: assistantMessageID)
                 if !stopRequested {
@@ -1047,15 +1311,12 @@ final class LocalChatViewModel {
                 }
             }
         } catch {
-            flushStreamBuffers(for: assistantMessageID)
             if activeConversationID == conversationID {
                 removeEmptyAssistantMessage(withID: assistantMessageID)
                 errorMessage = error.localizedDescription
             }
         }
 
-        streamFlushTask?.cancel()
-        streamFlushTask = nil
         isThinking = false
         pendingIsThinking = false
         prefillProgress = nil
@@ -1078,7 +1339,6 @@ final class LocalChatViewModel {
         #endif
         publishWidgetSnapshot()
 
-        await restorePendingConversationIfPossible()
         await loadPendingModelIfPossible()
         recordModelActivity()
     }
@@ -1095,7 +1355,11 @@ final class LocalChatViewModel {
     func newConversation() async {
         guard !isLoadingModel, !isBenchmarking, !isServingExternalRequest, !isUnloadingModel, !isResettingConversation else { return }
 
+        conversationSwitchGeneration &+= 1
+        openConversationTask?.cancel()
+        openConversationTask = nil
         isResettingConversation = true
+        pendingMCPApproval = nil
         if isGenerating {
             stopRequested = true
             await engine.stopGeneration()
@@ -1107,14 +1371,17 @@ final class LocalChatViewModel {
         }
         pendingConversationRestoreID = nil
         errorMessage = nil
+        modelLoadError = nil
 
         var resetSucceeded = true
-        do {
-            try await engine.reset()
-        } catch {
-            await waitForGenerationToFinish()
-            errorMessage = error.localizedDescription
-            resetSucceeded = false
+        if loadedModelID != nil {
+            do {
+                try await engine.reset()
+            } catch {
+                await waitForGenerationToFinish()
+                errorMessage = error.localizedDescription
+                resetSucceeded = false
+            }
         }
 
         if resetSucceeded {
@@ -1124,82 +1391,106 @@ final class LocalChatViewModel {
             activeConversationID = nextID
             conversationCreatedAt = .now
             currentConversationTitle = LocalConversation.untitledTitle
+            conversationModelID = nil
+            conversationModelName = nil
             currentSystemInstruction = ""
+            activeSkillIDs = []
             contextTokenCount = nil
             liveTokensPerSecond = nil
             liveGeneratedCharacters = 0
             prefillProgress = nil
+            needsEngineHistorySync = false
         }
         isResettingConversation = false
         publishWidgetSnapshot()
         await loadPendingModelIfPossible()
     }
 
-    /// Queues a saved transcript; ChatView restores it as soon as its model is loaded.
+    /// Schedules opening a saved conversation immediately without loading an MLX model.
     func queueRestore(_ conversation: LocalConversation) {
-        pendingConversationRestoreID = conversation.id
-        Task { await restorePendingConversationIfPossible() }
+        conversationSwitchGeneration &+= 1
+        let switchToken = conversationSwitchGeneration
+        openConversationTask?.cancel()
+        openConversationTask = Task { @MainActor [weak self] in
+            await self?.performOpenConversation(conversation, switchToken: switchToken)
+        }
+    }
+
+    /// Opens a saved conversation immediately regardless of whether any model is loaded or installed.
+    func openConversation(_ conversation: LocalConversation) async {
+        conversationSwitchGeneration &+= 1
+        let switchToken = conversationSwitchGeneration
+        openConversationTask?.cancel()
+        openConversationTask = nil
+        await performOpenConversation(conversation, switchToken: switchToken)
+    }
+
+    /// Opens a saved conversation by ID without loading an MLX model.
+    func openConversation(id: UUID) async {
+        conversationSwitchGeneration &+= 1
+        let switchToken = conversationSwitchGeneration
+        openConversationTask?.cancel()
+        openConversationTask = nil
+        do {
+            guard let conversation = try await conversationStore.readConversation(id: id) else {
+                guard conversationSwitchGeneration == switchToken else { return }
+                errorMessage = String(localized: "This conversation is no longer available in local history.")
+                return
+            }
+            await performOpenConversation(conversation, switchToken: switchToken)
+        } catch {
+            guard conversationSwitchGeneration == switchToken else { return }
+            errorMessage = error.localizedDescription
+        }
     }
 
     func restorePendingConversationIfPossible() async {
-        guard let requestedConversationID = pendingConversationRestoreID,
-              !isLoadingModel,
-              !isGenerating,
-              !isBenchmarking,
-              !isServingExternalRequest,
-              !isUnloadingModel,
-              !isResettingConversation
-        else {
-            return
+        guard let requestedConversationID = pendingConversationRestoreID else { return }
+        pendingConversationRestoreID = nil
+        await openConversation(id: requestedConversationID)
+    }
+
+    private func performOpenConversation(_ conversation: LocalConversation, switchToken: UInt64) async {
+        guard conversationSwitchGeneration == switchToken else { return }
+
+        pendingMCPApproval = nil
+        if isGenerating {
+            stopRequested = true
+            await engine.stopGeneration()
+            await waitForGenerationToFinish()
+            guard conversationSwitchGeneration == switchToken else { return }
         }
 
-        isResettingConversation = true
-        guard await saveCurrentConversationIfNeeded() else {
-            isResettingConversation = false
-            return
+        if conversationID != conversation.id {
+            _ = await saveCurrentConversationIfNeeded()
+            guard conversationSwitchGeneration == switchToken else { return }
         }
 
-        let previousMessages = messages
-        let previousSystemInstruction = currentSystemInstruction
-        do {
-            guard let conversation = try await conversationStore.readConversation(id: requestedConversationID) else {
-                pendingConversationRestoreID = nil
-                errorMessage = String(localized: "This conversation is no longer available in local history.")
-                isResettingConversation = false
-                return
-            }
-            guard conversation.modelID == loadedModelID else {
-                errorMessage = String(localized: "Load the conversation's local model before restoring this history.")
-                isResettingConversation = false
-                return
-            }
-
-            try await engine.reset()
-            try await engine.restore(
-                history: conversation.messages,
-                instructions: conversation.systemInstruction
-            )
-            conversationID = conversation.id
-            activeConversationID = conversation.id
-            conversationCreatedAt = conversation.createdAt
-            currentConversationTitle = conversation.title
-            messages = conversation.messages
-            currentSystemInstruction = conversation.systemInstruction ?? ""
-            contextTokenCount = await engine.contextTokenCount()
-            liveTokensPerSecond = conversation.messages.last(where: { $0.role == .assistant })?.generationMetrics?.tokensPerSecond
-            pendingConversationRestoreID = nil
-            errorMessage = nil
-        } catch {
-            do {
-                try await engine.reset()
-                try await engine.restore(history: previousMessages, instructions: previousSystemInstruction)
-            } catch {
-                // Keep original error
-            }
-            currentSystemInstruction = previousSystemInstruction
-            errorMessage = error.localizedDescription
+        let resolvedConversation: LocalConversation
+        if let stored = try? await conversationStore.readConversation(id: conversation.id) {
+            resolvedConversation = stored
+        } else {
+            resolvedConversation = conversation
         }
-        isResettingConversation = false
+        guard conversationSwitchGeneration == switchToken else { return }
+
+        conversationID = resolvedConversation.id
+        activeConversationID = resolvedConversation.id
+        conversationCreatedAt = resolvedConversation.createdAt
+        currentConversationTitle = resolvedConversation.title
+        conversationModelID = resolvedConversation.modelID
+        conversationModelName = resolvedConversation.modelName
+        messages = resolvedConversation.messages
+        currentSystemInstruction = resolvedConversation.systemInstruction ?? ""
+        activeSkillIDs = resolvedConversation.activeSkillIDs ?? []
+        contextTokenCount = nil
+        liveTokensPerSecond = resolvedConversation.messages.last(where: { $0.role == .assistant })?.generationMetrics?.tokensPerSecond
+        liveGeneratedCharacters = 0
+        prefillProgress = nil
+        pendingConversationRestoreID = nil
+        errorMessage = nil
+        modelLoadError = nil
+        needsEngineHistorySync = true
         publishWidgetSnapshot()
     }
 
@@ -1209,6 +1500,14 @@ final class LocalChatViewModel {
 
     func clearError() {
         errorMessage = nil
+    }
+
+    func reportModelLoadError(_ message: String) {
+        modelLoadError = message
+    }
+
+    func clearModelLoadError() {
+        modelLoadError = nil
     }
 
     private func consumeEngineStream(
@@ -1223,7 +1522,6 @@ final class LocalChatViewModel {
             }
             self.applyStreamBatch(batch, for: messageID)
         }
-        flushStreamBuffers(for: messageID)
     }
 
     private func applyStreamBatch(_ batch: ChatStreamBatch, for messageID: UUID) {
@@ -1293,90 +1591,6 @@ final class LocalChatViewModel {
         }
     }
 
-    private func enqueueTextChunk(_ chunk: String, for messageID: UUID) {
-        pendingTextBuffer.append(contentsOf: chunk)
-        pendingCharCount += chunk.count
-        approximateTokenEvents += 1
-        if streamFirstChunkAt == nil {
-            streamFirstChunkAt = .now
-        }
-        scheduleStreamFlush(for: messageID)
-    }
-
-    private func enqueueReasoningChunk(_ thought: String, for messageID: UUID) {
-        pendingReasoningBuffer.append(contentsOf: thought)
-        approximateTokenEvents += 1
-        if streamFirstChunkAt == nil {
-            streamFirstChunkAt = .now
-        }
-        scheduleStreamFlush(for: messageID)
-    }
-
-    private func scheduleStreamFlush(for messageID: UUID) {
-        guard streamFlushTask == nil else { return }
-        streamFlushTask = Task { @MainActor [weak self] in
-            guard let self else { return }
-            defer { self.streamFlushTask = nil }
-            try? await Task.sleep(for: .milliseconds(35))
-            guard !Task.isCancelled else { return }
-            self.flushStreamBuffers(for: messageID)
-        }
-    }
-
-    private func flushStreamBuffers(for messageID: UUID) {
-        let hasText = !pendingTextBuffer.isEmpty
-        let hasReasoning = !pendingReasoningBuffer.isEmpty
-        guard hasText || hasReasoning || isThinking != pendingIsThinking else { return }
-
-        if isThinking != pendingIsThinking {
-            isThinking = pendingIsThinking
-        }
-
-        if let index = messages.firstIndex(where: { $0.id == messageID }) {
-            if hasText {
-                messages[index].content.append(contentsOf: pendingTextBuffer)
-                pendingTextBuffer.removeAll(keepingCapacity: true)
-            }
-            if hasReasoning {
-                var currentReasoning = messages[index].reasoningContent ?? ""
-                currentReasoning.append(contentsOf: pendingReasoningBuffer)
-                messages[index].reasoningContent = currentReasoning
-                pendingReasoningBuffer.removeAll(keepingCapacity: true)
-            }
-        } else {
-            pendingTextBuffer.removeAll(keepingCapacity: false)
-            pendingReasoningBuffer.removeAll(keepingCapacity: false)
-        }
-
-        if pendingCharCount > 0 {
-            liveGeneratedCharacters += pendingCharCount
-            pendingCharCount = 0
-        }
-
-        if let first = streamFirstChunkAt {
-            let elapsed = Date.now.timeIntervalSince(first)
-            if elapsed >= 0.35, approximateTokenEvents >= 4 {
-                let measured = Double(approximateTokenEvents) / elapsed
-                liveTokensPerSecond = measured
-                recordThroughputSample(measured)
-            }
-        }
-
-
-    #if os(iOS) && canImport(ActivityKit)
-        liveActivityManager.update(
-            phase: isThinking ? .thinking : .generating,
-            generatedCharacters: liveGeneratedCharacters,
-            tokensPerSecond: liveTokensPerSecond,
-            conversationTitle: currentConversationTitle
-        )
-        #endif
-
-        if hasText || hasReasoning {
-            scheduleGenerationSave()
-        }
-    }
-
     private func set(_ metrics: GenerationMetrics, on messageID: UUID) {
         guard let index = messages.firstIndex(where: { $0.id == messageID }) else { return }
         messages[index].generationMetrics = metrics
@@ -1388,8 +1602,8 @@ final class LocalChatViewModel {
 
         let savingConversationID = conversationID
         let savingCreatedAt = conversationCreatedAt
-        let savingModelID = loadedModelID
-        let savingModelName = loadedModelName
+        let savingModelID = conversationModelID ?? loadedModelID
+        let savingModelName = conversationModelName ?? loadedModelName
         let savingMessages = messages.filter { message in
             !(isGenerating && message.role == .assistant && message.content.isEmpty && (message.reasoningContent ?? "").isEmpty)
         }
@@ -1400,11 +1614,12 @@ final class LocalChatViewModel {
                 id: savingConversationID,
                 title: existing?.title,
                 createdAt: existing?.createdAt ?? savingCreatedAt,
-                modelID: savingModelID ?? existing?.modelID,
-                modelName: savingModelName ?? existing?.modelName,
+                modelID: existing?.modelID ?? savingModelID,
+                modelName: existing?.modelName ?? savingModelName,
                 systemInstruction: currentSystemInstruction.isEmpty ? nil : currentSystemInstruction,
                 isPinned: existing?.isPinned,
                 projectName: existing?.projectName,
+                activeSkillIDs: activeSkillIDs.isEmpty ? nil : activeSkillIDs,
                 messages: savingMessages
             )
             let savedConversation = try await conversationStore.save(conversation)

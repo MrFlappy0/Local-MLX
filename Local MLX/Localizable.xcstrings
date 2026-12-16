@@ -28,19 +28,28 @@
         }
       }
     },
-    "·" : {
-      "extractionState" : "manual",
+    "%@ %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "·"
+            "state" : "new",
+            "value" : "%1$@ %2$@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "·"
+            "value" : "%@ %@"
+          }
+        }
+      }
+    },
+    "%@ (%lld chars)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ (%2$lld chars)"
           }
         }
       }
@@ -61,18 +70,12 @@
         }
       }
     },
-    "%@ %@" : {
+    "%@ / %@ (%lld%%)" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "%1$@ %2$@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ %@"
+            "value" : "%1$@ / %2$@ (%3$lld%%)"
           }
         }
       }
@@ -143,6 +146,9 @@
           }
         }
       }
+    },
+    "%@ downloaded" : {
+
     },
     "%@ exceeds the %lld MP pixel limit for local OCR." : {
       "extractionState" : "manual",
@@ -229,6 +235,22 @@
         }
       }
     },
+    "%@ remaining" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ remaining"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ restant"
+          }
+        }
+      }
+    },
     "%@ tok" : {
       "localizations" : {
         "en" : {
@@ -296,6 +318,22 @@
         }
       }
     },
+    "%@ · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %@"
+          }
+        }
+      }
+    },
     "%@/s" : {
       "localizations" : {
         "en" : {
@@ -340,6 +378,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld sur %2$lld"
+          }
+        }
+      }
+    },
+    "%lld MB" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld MB"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Mo"
           }
         }
       }
@@ -442,23 +497,6 @@
         }
       }
     },
-    "%lld MB" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld MB"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld Mo"
-          }
-        }
-      }
-    },
     "%lld min" : {
       "localizations" : {
         "en" : {
@@ -519,6 +557,12 @@
         }
       }
     },
+    "%lld tools" : {
+
+    },
+    "%lld%%" : {
+
+    },
     "%lld-bit weights" : {
       "localizations" : {
         "en" : {
@@ -577,158 +621,24 @@
         }
       }
     },
-    "•" : {
+    "%llds remaining" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "•"
+            "value" : "%llds remaining"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "•"
+            "value" : "%llds restant"
           }
         }
       }
     },
-    "~%@ RAM" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "~%@ RAM"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "~%@ RAM"
-          }
-        }
-      }
-    },
-    "~%@ tok" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "~%@ tok"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "~%@ jet."
-          }
-        }
-      }
-    },
-    "~%@ tok/s" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "~%@ tok/s"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "~%@ tok/s"
-          }
-        }
-      }
-    },
-    "~%@ tok/s (%@)" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "~%@ tok/s (%@)"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "~%@ tok/s (%@)"
-          }
-        }
-      }
-    },
-    "~%@ tokens" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "~%@ tokens"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "~%@ jetons"
-          }
-        }
-      }
-    },
-    "≤ %lld GB" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "≤ %lld GB"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "≤ %lld Go"
-          }
-        }
-      }
-    },
-    "≤ 4 GB" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "≤ 4 Go"
-          }
-        }
-      }
-    },
-    "≤ 8 GB" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "≤ 8 Go"
-          }
-        }
-      }
-    },
-    "≤ 16 GB" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "≤ 16 Go"
-          }
-        }
-      }
-    },
-    "≤ 32 GB" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "≤ 32 Go"
-          }
-        }
-      }
+    "(%@)" : {
+
     },
     "1 hour" : {
       "localizations" : {
@@ -762,6 +672,22 @@
         }
       }
     },
+    "15 minutes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "15 minutes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "15 minutes"
+          }
+        }
+      }
+    },
     "2/3-bit" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -775,6 +701,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "2/3 bits"
+          }
+        }
+      }
+    },
+    "30 minutes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 minutes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 minutes"
           }
         }
       }
@@ -812,6 +754,22 @@
         }
       }
     },
+    "60 minutes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "60 minutes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "60 minutes"
+          }
+        }
+      }
+    },
     "8-bit" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -825,54 +783,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "8 bits"
-          }
-        }
-      }
-    },
-    "15 minutes" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "15 minutes"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "15 minutes"
-          }
-        }
-      }
-    },
-    "30 minutes" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "30 minutes"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "30 minutes"
-          }
-        }
-      }
-    },
-    "60 minutes" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "60 minutes"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "60 minutes"
           }
         }
       }
@@ -926,6 +836,7 @@
       }
     },
     "About %lld min remaining" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -940,6 +851,9 @@
           }
         }
       }
+    },
+    "About Local MLX" : {
+
     },
     "Act as a careful Swift coding assistant. Explain important trade-offs and provide complete, compilable examples when useful. Preserve existing behavior unless asked to change it." : {
       "localizations" : {
@@ -974,6 +888,9 @@
         }
       }
     },
+    "Actions" : {
+
+    },
     "Active" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1007,6 +924,57 @@
         }
       }
     },
+    "Active Model Compatibility" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Active Model Compatibility"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compatibilité du modèle actif"
+          }
+        }
+      }
+    },
+    "Active Profile" : {
+
+    },
+    "Active in Current Chat" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Active in Current Chat"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actif dans cette discussion"
+          }
+        }
+      }
+    },
+    "Active in chat" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Active in chat"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actif dans la discussion"
+          }
+        }
+      }
+    },
     "Active: %@" : {
       "localizations" : {
         "en" : {
@@ -1023,6 +991,9 @@
         }
       }
     },
+    "Adaptive Fallback" : {
+
+    },
     "Add" : {
       "localizations" : {
         "fr" : {
@@ -1032,6 +1003,9 @@
           }
         }
       }
+    },
+    "Add Custom Server…" : {
+
     },
     "Add Files" : {
       "localizations" : {
@@ -1050,6 +1024,7 @@
       }
     },
     "Add Local MCP Server" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1064,6 +1039,9 @@
           }
         }
       }
+    },
+    "Add MCP Server" : {
+
     },
     "Add Model" : {
       "localizations" : {
@@ -1129,6 +1107,9 @@
         }
       }
     },
+    "Added" : {
+
+    },
     "Added %@" : {
       "localizations" : {
         "en" : {
@@ -1141,6 +1122,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ajouté le %@"
+          }
+        }
+      }
+    },
+    "Adjust MLX performance, response length, and sampling behavior." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adjust MLX performance, response length, and sampling behavior."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustez les performances MLX, la longueur des réponses et l’échantillonnage."
           }
         }
       }
@@ -1174,23 +1172,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Régler les paramètres de génération locale"
-          }
-        }
-      }
-    },
-    "Adjust MLX performance, response length, and sampling behavior." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Adjust MLX performance, response length, and sampling behavior."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajustez les performances MLX, la longueur des réponses et l’échantillonnage."
           }
         }
       }
@@ -1342,21 +1323,8 @@
         }
       }
     },
-    "All organizations" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "All organizations"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toutes les organisations"
-          }
-        }
-      }
+    "All Models" : {
+
     },
     "All Projects" : {
       "localizations" : {
@@ -1370,6 +1338,25 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tous les projets"
+          }
+        }
+      }
+    },
+    "All integrations start disabled. HTTP servers are restricted to loopback (127.0.0.1 / localhost) with redirects blocked. Tool outputs are treated as untrusted data, and write or side-effect calls always require explicit approval." : {
+
+    },
+    "All organizations" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All organizations"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toutes les organisations"
           }
         }
       }
@@ -1456,6 +1443,9 @@
         }
       }
     },
+    "Analysis" : {
+
+    },
     "Answer clearly and directly. Keep answers concise, and use headings or lists only when they improve readability." : {
       "localizations" : {
         "en" : {
@@ -1521,6 +1511,9 @@
         }
       }
     },
+    "Apple Silicon Hardware" : {
+
+    },
     "Applied to new replies" : {
       "localizations" : {
         "en" : {
@@ -1553,6 +1546,9 @@
           }
         }
       }
+    },
+    "Approval Required" : {
+
     },
     "Approx. usable context: %@ tokens" : {
       "extractionState" : "stale",
@@ -1735,6 +1731,41 @@
         }
       }
     },
+    "Attach reusable skills to this conversation without loading a model." : {
+
+    },
+    "Attach to Current Chat" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attach to Current Chat"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attacher à cette discussion"
+          }
+        }
+      }
+    },
+    "Attached skill \"%@\"." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attached skill \"%@\"."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compétence « %@ » attachée."
+          }
+        }
+      }
+    },
     "Attachments:" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1801,6 +1832,12 @@
           }
         }
       }
+    },
+    "Automatic" : {
+
+    },
+    "Avg %@" : {
+
     },
     "Back" : {
       "localizations" : {
@@ -1920,6 +1957,9 @@
     "Benchmark History" : {
 
     },
+    "Benchmark Metric" : {
+
+    },
     "Benchmark: %@ tok/s · TTFT %@ s" : {
       "localizations" : {
         "en" : {
@@ -1932,6 +1972,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Benchmark : %@ tok/s · TTFT %@ s"
+          }
+        }
+      }
+    },
+    "Benchmarking %@ (%lld/%lld)…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Benchmarking %@ (%lld/%lld)…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Benchmark de %@ (%lld/%lld)…"
           }
         }
       }
@@ -1953,39 +2009,8 @@
         }
       }
     },
-    "Browse all templates from the message composer." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Browse all templates from the message composer."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Parcourez tous les modèles de prompt depuis la zone de saisie."
-          }
-        }
-      }
-    },
-    "Browse and filter Hugging Face MLX models" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Browse and filter Hugging Face MLX models"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Parcourir et filtrer les modèles MLX sur Hugging Face"
-          }
-        }
-      }
+    "Best for Coding" : {
+
     },
     "Browse Catalog" : {
       "localizations" : {
@@ -2037,6 +2062,91 @@
         }
       }
     },
+    "Browse all templates from the message composer." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Browse all templates from the message composer."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parcourez tous les modèles de prompt depuis la zone de saisie."
+          }
+        }
+      }
+    },
+    "Browse and filter Hugging Face MLX models" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Browse and filter Hugging Face MLX models"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parcourir et filtrer les modèles MLX sur Hugging Face"
+          }
+        }
+      }
+    },
+    "Build" : {
+
+    },
+    "Built-In" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Built-In"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intégré"
+          }
+        }
+      }
+    },
+    "Built-In Native Capabilities" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Built-In Native Capabilities"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Capacités natives intégrées"
+          }
+        }
+      }
+    },
+    "Built-In Skills" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Built-In Skills"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compétences intégrées"
+          }
+        }
+      }
+    },
     "Built-in Model Benchmark" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2066,6 +2176,31 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Préréglages intégrés"
+          }
+        }
+      }
+    },
+    "Built-in skills can be disabled, not permanently deleted." : {
+
+    },
+    "Cached Download Data" : {
+
+    },
+    "Calculating download size…" : {
+
+    },
+    "Calculating speed…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calculating speed…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calcul du débit…"
           }
         }
       }
@@ -2153,6 +2288,9 @@
         }
       }
     },
+    "Category" : {
+
+    },
     "Chat" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2166,6 +2304,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Discussion"
+          }
+        }
+      }
+    },
+    "Chat & Generation" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chat & Generation"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discussion et génération"
           }
         }
       }
@@ -2219,6 +2373,127 @@
         }
       }
     },
+    "Chip" : {
+
+    },
+    "Choose Files…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose Files…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir des fichiers…"
+          }
+        }
+      }
+    },
+    "Choose History Folder" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose History Folder"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir le dossier d’historique"
+          }
+        }
+      }
+    },
+    "Choose My First Model" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose My First Model"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir mon premier modèle"
+          }
+        }
+      }
+    },
+    "Choose PDFs, images, text, Markdown, or CSV files." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose PDFs, images, text, Markdown, or CSV files."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez des PDF, des images ou des fichiers texte, Markdown et CSV."
+          }
+        }
+      }
+    },
+    "Choose a Destination" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a Destination"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez une destination"
+          }
+        }
+      }
+    },
+    "Choose a Model" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a Model"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir un modèle"
+          }
+        }
+      }
+    },
+    "Choose a Workspace" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a Workspace"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir une collection"
+          }
+        }
+      }
+    },
+    "Choose a built-in or imported skill to inspect its instructions, context budget, and security status." : {
+
+    },
     "Choose a compatible model to begin. Import one from this device or browse the catalog." : {
       "localizations" : {
         "en" : {
@@ -2252,23 +2527,6 @@
         }
       }
     },
-    "Choose a Destination" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose a Destination"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choisissez une destination"
-          }
-        }
-      }
-    },
     "Choose a local file to attach." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2282,23 +2540,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choisissez un fichier local à joindre."
-          }
-        }
-      }
-    },
-    "Choose a Model" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose a Model"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choisir un modèle"
           }
         }
       }
@@ -2515,22 +2756,6 @@
         }
       }
     },
-    "Choose a Workspace" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose a Workspace"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choisir une collection"
-          }
-        }
-      }
-    },
     "Choose an accessible folder for conversation history." : {
       "localizations" : {
         "en" : {
@@ -2559,38 +2784,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choisissez au moins un document à ajouter."
-          }
-        }
-      }
-    },
-    "Choose Files…" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose Files…"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choisir des fichiers…"
-          }
-        }
-      }
-    },
-    "Choose History Folder" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose History Folder"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choisir le dossier d’historique"
           }
         }
       }
@@ -2625,22 +2818,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Personnalisez l’apparence et le fonctionnement de Local MLX. Vos conversations et documents restent sur cet appareil."
-          }
-        }
-      }
-    },
-    "Choose My First Model" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose My First Model"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choisir mon premier modèle"
           }
         }
       }
@@ -2696,23 +2873,6 @@
         }
       }
     },
-    "Choose PDFs, images, text, Markdown, or CSV files." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose PDFs, images, text, Markdown, or CSV files."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choisissez des PDF, des images ou des fichiers texte, Markdown et CSV."
-          }
-        }
-      }
-    },
     "Choose which features you use. Optional microphone and local API access remain under your control." : {
       "localizations" : {
         "en" : {
@@ -2730,6 +2890,7 @@
       }
     },
     "Choose, import, browse, or remove local models." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2761,6 +2922,25 @@
         }
       }
     },
+    "Clear Active Skills" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear Active Skills"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effacer les compétences actives"
+          }
+        }
+      }
+    },
+    "Clear Benchmark History" : {
+
+    },
     "Clear Cache" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2777,6 +2957,12 @@
           }
         }
       }
+    },
+    "Clear Download Cache…" : {
+
+    },
+    "Clear History" : {
+
     },
     "Clear Hugging Face download cache?" : {
       "extractionState" : "manual",
@@ -2824,6 +3010,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Effacer le fil actuel et repartir à zéro."
+          }
+        }
+      }
+    },
+    "Cleared active conversation skills." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cleared active conversation skills."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compétences actives de la discussion effacées."
           }
         }
       }
@@ -2877,6 +3079,9 @@
         }
       }
     },
+    "Cold" : {
+
+    },
     "Comfortable model weight size" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -2895,6 +3100,7 @@
       }
     },
     "Command (e.g. npx)" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2943,22 +3149,6 @@
         }
       }
     },
-    "Compare answers, latency, and throughput side by side across two local models or quantizations (e.g., 4-bit vs. 8-bit)." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compare answers, latency, and throughput side by side across two local models or quantizations (e.g., 4-bit vs. 8-bit)."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Comparez côte à côte les réponses, la latence et le débit de deux modèles ou quantifications (ex. 4-bit vs 8-bit)."
-          }
-        }
-      }
-    },
     "Compare Models" : {
       "localizations" : {
         "en" : {
@@ -2971,6 +3161,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Comparer des modèles"
+          }
+        }
+      }
+    },
+    "Compare answers, latency, and throughput side by side across two local models or quantizations (e.g., 4-bit vs. 8-bit)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compare answers, latency, and throughput side by side across two local models or quantizations (e.g., 4-bit vs. 8-bit)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comparez côte à côte les réponses, la latence et le débit de deux modèles ou quantifications (ex. 4-bit vs 8-bit)."
           }
         }
       }
@@ -3041,6 +3247,7 @@
       }
     },
     "Connect local tools to the model when you enable the server." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3088,6 +3295,12 @@
         }
       }
     },
+    "Container Status" : {
+
+    },
+    "Contains unsupported scripts that are never executed." : {
+
+    },
     "Context Window" : {
       "localizations" : {
         "en" : {
@@ -3116,6 +3329,25 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Continuer"
+          }
+        }
+      }
+    },
+    "Conversation History & Backups…" : {
+
+    },
+    "Conversation Instructions" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conversation Instructions"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consignes de conversation"
           }
         }
       }
@@ -3149,22 +3381,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Conversation exportée en Markdown."
-          }
-        }
-      }
-    },
-    "Conversation Instructions" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Conversation Instructions"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Consignes de conversation"
           }
         }
       }
@@ -3268,6 +3484,7 @@
       }
     },
     "Conversations, documents, and model responses are processed on this device. The model catalog and downloads require an internet connection." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3349,19 +3566,18 @@
         }
       }
     },
-    "Copy code" : {
-      "extractionState" : "manual",
+    "Copy LaTeX" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Copy code"
+            "value" : "Copy LaTeX"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Copier le code"
+            "value" : "Copier LaTeX"
           }
         }
       }
@@ -3378,22 +3594,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Copier la dernière réponse"
-          }
-        }
-      }
-    },
-    "Copy LaTeX" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Copy LaTeX"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Copier LaTeX"
           }
         }
       }
@@ -3442,6 +3642,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Copier l’URL"
+          }
+        }
+      }
+    },
+    "Copy code" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy code"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copier le code"
           }
         }
       }
@@ -3527,6 +3744,22 @@
         }
       }
     },
+    "Create Workspace" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create Workspace"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Créer une collection"
+          }
+        }
+      }
+    },
     "Create a local collection for documents you use together." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -3576,22 +3809,6 @@
         }
       }
     },
-    "Create Workspace" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Create Workspace"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Créer une collection"
-          }
-        }
-      }
-    },
     "Created: %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3625,22 +3842,6 @@
         }
       }
     },
-    "Current keep-alive: %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Current keep-alive: %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rétention actuelle : %@"
-          }
-        }
-      }
-    },
     "Current MLX profile: %@" : {
       "localizations" : {
         "en" : {
@@ -3653,6 +3854,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Profil MLX actuel : %@"
+          }
+        }
+      }
+    },
+    "Current keep-alive: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current keep-alive: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rétention actuelle : %@"
           }
         }
       }
@@ -3672,6 +3889,9 @@
           }
         }
       }
+    },
+    "Custom" : {
+
     },
     "Custom Instructions" : {
       "localizations" : {
@@ -3755,6 +3975,25 @@
         }
       }
     },
+    "Data" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Données"
+          }
+        }
+      }
+    },
+    "Debug" : {
+
+    },
     "Debug build active" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -3771,6 +4010,9 @@
           }
         }
       }
+    },
+    "Declared Capabilities" : {
+
     },
     "Decline" : {
       "localizations" : {
@@ -3886,6 +4128,12 @@
         }
       }
     },
+    "Details" : {
+
+    },
+    "Development" : {
+
+    },
     "Device estimate" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -3918,6 +4166,9 @@
           }
         }
       }
+    },
+    "Disable" : {
+
     },
     "Disable for faster direct replies on reasoning models." : {
       "extractionState" : "manual",
@@ -4018,6 +4269,9 @@
         }
       }
     },
+    "Discovered Tools (%lld)" : {
+
+    },
     "Dismiss" : {
       "localizations" : {
         "en" : {
@@ -4030,6 +4284,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fermer"
+          }
+        }
+      }
+    },
+    "Dismiss error" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dismiss error"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fermer l’erreur"
+          }
+        }
+      }
+    },
+    "Dismiss model error" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dismiss model error"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fermer l’erreur du modèle"
           }
         }
       }
@@ -4047,6 +4333,44 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Affiche la mémoire GPU, le débit et un accès rapide dans la barre des menus système."
+          }
+        }
+      }
+    },
+    "Displays GPU memory, decode speed, and quick prompt entry from the macOS menu bar." : {
+
+    },
+    "Document Extraction" : {
+
+    },
+    "Document Tool Calling" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Document Tool Calling"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appels d’outils documentaires"
+          }
+        }
+      }
+    },
+    "Document Workspaces" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Document Workspaces"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espaces documentaires"
           }
         }
       }
@@ -4073,38 +4397,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Document collections"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Espaces documentaires"
-          }
-        }
-      }
-    },
-    "Document Tool Calling" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Document Tool Calling"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Appels d’outils documentaires"
-          }
-        }
-      }
-    },
-    "Document Workspaces" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Document Workspaces"
           }
         },
         "fr" : {
@@ -4181,6 +4473,22 @@
         }
       }
     },
+    "Download cancelled" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download cancelled"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Téléchargement annulé"
+          }
+        }
+      }
+    },
     "Download cancelled. Completed files remain in the Hugging Face cache and can be reused on retry." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4194,6 +4502,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Téléchargement annulé. Les fichiers terminés restent dans le cache Hugging Face et pourront être réutilisés lors d’une nouvelle tentative."
+          }
+        }
+      }
+    },
+    "Download failed" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download failed"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Échec du téléchargement"
           }
         }
       }
@@ -4249,6 +4573,22 @@
         }
       }
     },
+    "Downloading model weights…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloading model weights…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Téléchargement des poids du modèle…"
+          }
+        }
+      }
+    },
     "Downloading snapshot" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4266,21 +4606,17 @@
         }
       }
     },
-    "e.g. END, </output>" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "e.g. END, </output>"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ex. END, </output>"
-          }
-        }
-      }
+    "Duplicate" : {
+
+    },
+    "Duplicated \"%@\"." : {
+
+    },
+    "Edit" : {
+
+    },
+    "Edit MCP Server" : {
+
     },
     "Edit Prompt" : {
       "localizations" : {
@@ -4294,6 +4630,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Modifier le prompt"
+          }
+        }
+      }
+    },
+    "Edit Skill" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit Skill"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifier la compétence"
           }
         }
       }
@@ -4348,6 +4700,12 @@
         }
       }
     },
+    "Edit…" : {
+
+    },
+    "Enable" : {
+
+    },
     "Enable Local MCP Tools" : {
       "localizations" : {
         "en" : {
@@ -4363,6 +4721,9 @@
           }
         }
       }
+    },
+    "Enable immediately" : {
+
     },
     "Enable thinking globally or for this prompt only." : {
       "localizations" : {
@@ -4395,6 +4756,25 @@
           }
         }
       }
+    },
+    "Enabled" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enabled"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activé"
+          }
+        }
+      }
+    },
+    "Energy Efficient" : {
+
     },
     "English" : {
       "localizations" : {
@@ -4542,6 +4922,12 @@
         }
       }
     },
+    "Enter a valid public https://github.com/... or raw.githubusercontent.com SKILL.md URL." : {
+
+    },
+    "Error" : {
+
+    },
     "Essentials" : {
       "localizations" : {
         "en" : {
@@ -4557,6 +4943,9 @@
           }
         }
       }
+    },
+    "Est. Bandwidth" : {
+
     },
     "Estimate uses safetensors file size with memory headroom. Actual use also depends on context length, KV cache, model implementation, and other running apps." : {
       "extractionState" : "manual",
@@ -4575,25 +4964,7 @@
         }
       }
     },
-    "estimated" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "estimated"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "estimé"
-          }
-        }
-      }
-    },
     "Estimated" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4605,6 +4976,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Estimé"
+          }
+        }
+      }
+    },
+    "Estimated Bandwidth" : {
+
+    },
+    "Estimated Context" : {
+
+    },
+    "Estimated RAM" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimated RAM"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RAM estimée"
           }
         }
       }
@@ -4675,22 +5068,6 @@
         }
       }
     },
-    "Estimated RAM" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Estimated RAM"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "RAM estimée"
-          }
-        }
-      }
-    },
     "Estimated size of files selected for download" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -4725,6 +5102,9 @@
         }
       }
     },
+    "Executable (e.g. npx or uvx)" : {
+
+    },
     "Existing Projects" : {
       "localizations" : {
         "en" : {
@@ -4741,18 +5121,18 @@
         }
       }
     },
-    "Explain code" : {
+    "Experimental Tool Calling" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Explain code"
+            "value" : "Experimental Tool Calling"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Expliquer le code"
+            "value" : "Appels d’outils expérimentaux"
           }
         }
       }
@@ -4770,6 +5150,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Expliquer du code"
+          }
+        }
+      }
+    },
+    "Explain code" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Explain code"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expliquer le code"
           }
         }
       }
@@ -4855,6 +5251,18 @@
         }
       }
     },
+    "Export CSV…" : {
+
+    },
+    "Export JSON…" : {
+
+    },
+    "Export Redacted Config…" : {
+
+    },
+    "Export SKILL.md…" : {
+
+    },
     "Export as Markdown" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4889,6 +5297,7 @@
       }
     },
     "Export or restore conversations and choose their storage folder." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4919,6 +5328,9 @@
           }
         }
       }
+    },
+    "Export…" : {
+
     },
     "Extract key points" : {
       "localizations" : {
@@ -5002,6 +5414,83 @@
         }
       }
     },
+    "Favorite" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favorite"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favoris"
+          }
+        }
+      }
+    },
+    "Favorited" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favorited"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favori"
+          }
+        }
+      }
+    },
+    "Favorites" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favorites"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favoris"
+          }
+        }
+      }
+    },
+    "Fetching…" : {
+
+    },
+    "File %lld of %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "File %1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "Files & Documents" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Files & Documents"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fichiers et documents"
+          }
+        }
+      }
+    },
     "Files and extracted passages stay on this device." : {
       "localizations" : {
         "en" : {
@@ -5014,22 +5503,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les fichiers et extraits restent sur cet appareil."
-          }
-        }
-      }
-    },
-    "Files and extracted text are stored on this device. Original files are not copied into the workspace." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Files and extracted text are stored on this device. Original files are not copied into the workspace."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les fichiers et le texte extrait sont stockés sur cet appareil. Les fichiers d’origine ne sont pas copiés dans l’espace."
           }
         }
       }
@@ -5051,6 +5524,22 @@
         }
       }
     },
+    "Files and extracted text are stored on this device. Original files are not copied into the workspace." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Files and extracted text are stored on this device. Original files are not copied into the workspace."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les fichiers et le texte extrait sont stockés sur cet appareil. Les fichiers d’origine ne sont pas copiés dans l’espace."
+          }
+        }
+      }
+    },
     "Files selected" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5068,6 +5557,9 @@
         }
       }
     },
+    "Filter integrations…" : {
+
+    },
     "Filters unlikely tokens relative to the most likely choice. Set 0 to disable the filter." : {
       "localizations" : {
         "en" : {
@@ -5080,22 +5572,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Écarte les jetons peu probables au regard du jeton le plus probable. Réglez sur 0 pour désactiver le filtre."
-          }
-        }
-      }
-    },
-    "Find a model for your device" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Find a model for your device"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trouver un modèle adapté à votre appareil"
           }
         }
       }
@@ -5116,6 +5592,22 @@
         }
       }
     },
+    "Find a model for your device" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find a model for your device"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trouver un modèle adapté à votre appareil"
+          }
+        }
+      }
+    },
     "Find decisions and action items" : {
       "localizations" : {
         "en" : {
@@ -5128,6 +5620,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Repérer les décisions et actions"
+          }
+        }
+      }
+    },
+    "Find in Model Center" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find in Model Center"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechercher dans Modèles"
           }
         }
       }
@@ -5279,6 +5787,9 @@
         }
       }
     },
+    "Focus Composer" : {
+
+    },
     "Focus Message Input" : {
       "localizations" : {
         "en" : {
@@ -5359,6 +5870,80 @@
         }
       }
     },
+    "GET /v1/health, GET /v1/models, and POST /v1/chat/completions. Text messages and streaming responses use the model already loaded in Local MLX." : {
+
+    },
+    "GET /v1/models and POST /v1/chat/completions. Text messages and streaming responses use the model already loaded in Local MLX." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GET /v1/models and POST /v1/chat/completions. Text messages and streaming responses use the model already loaded in Local MLX."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GET /v1/models et POST /v1/chat/completions. Les messages texte et les réponses en flux utilisent le modèle déjà chargé dans Local MLX."
+          }
+        }
+      }
+    },
+    "GPU" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GPU"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GPU"
+          }
+        }
+      }
+    },
+    "GPU Memory" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GPU Memory"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mémoire GPU"
+          }
+        }
+      }
+    },
+    "GPU active" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GPU active"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GPU actif"
+          }
+        }
+      }
+    },
+    "Gen Time" : {
+
+    },
     "General" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5392,6 +5977,9 @@
           }
         }
       }
+    },
+    "Generated" : {
+
     },
     "Generating" : {
       "extractionState" : "manual",
@@ -5460,22 +6048,8 @@
         }
       }
     },
-    "Generation details" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Generation details"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Détails de génération"
-          }
-        }
-      }
+    "Generation Defaults…" : {
+
     },
     "Generation Settings" : {
       "extractionState" : "manual",
@@ -5490,6 +6064,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Réglages de génération"
+          }
+        }
+      }
+    },
+    "Generation details" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Generation details"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Détails de génération"
           }
         }
       }
@@ -5561,22 +6152,6 @@
         }
       }
     },
-    "GET /v1/models and POST /v1/chat/completions. Text messages and streaming responses use the model already loaded in Local MLX." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "GET /v1/models and POST /v1/chat/completions. Text messages and streaming responses use the model already loaded in Local MLX."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "GET /v1/models et POST /v1/chat/completions. Les messages texte et les réponses en flux utilisent le modèle déjà chargé dans Local MLX."
-          }
-        }
-      }
-    },
     "Get a short summary of a text" : {
       "localizations" : {
         "en" : {
@@ -5589,57 +6164,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Obtenir un résumé concis"
-          }
-        }
-      }
-    },
-    "GPU" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "GPU"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "GPU"
-          }
-        }
-      }
-    },
-    "GPU active" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "GPU active"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "GPU actif"
-          }
-        }
-      }
-    },
-    "GPU Memory" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "GPU Memory"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mémoire GPU"
           }
         }
       }
@@ -5659,6 +6183,9 @@
           }
         }
       }
+    },
+    "HTTP" : {
+
     },
     "Help Me Choose" : {
       "localizations" : {
@@ -5692,6 +6219,9 @@
         }
       }
     },
+    "High Performance" : {
+
+    },
     "History" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5709,7 +6239,24 @@
         }
       }
     },
+    "History Storage" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "History Storage"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stockage de l’historique"
+          }
+        }
+      }
+    },
     "History and backups" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -5737,22 +6284,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "L’historique est maintenant stocké dans %@. L’ancien historique est conservé et les modèles restent dans leur bibliothèque séparée."
-          }
-        }
-      }
-    },
-    "History Storage" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "History Storage"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stockage de l’historique"
           }
         }
       }
@@ -5790,40 +6321,6 @@
         }
       }
     },
-    "Hugging Face download cache cleared." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hugging Face download cache cleared."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cache de téléchargement Hugging Face vidé."
-          }
-        }
-      }
-    },
-    "Hugging Face downloads" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hugging Face downloads"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Téléchargements Hugging Face"
-          }
-        }
-      }
-    },
     "Hugging Face Hub" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5837,23 +6334,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Catalogue Hugging Face"
-          }
-        }
-      }
-    },
-    "Hugging Face likes" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hugging Face likes"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "J’aime sur Hugging Face"
           }
         }
       }
@@ -5892,70 +6372,53 @@
         }
       }
     },
-    "iCloud container unavailable in this build" : {
+    "Hugging Face download cache cleared." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iCloud container unavailable in this build"
+            "value" : "Hugging Face download cache cleared."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conteneur iCloud indisponible dans cette compilation"
+            "value" : "Cache de téléchargement Hugging Face vidé."
           }
         }
       }
     },
-    "iCloud Conversation Sync" : {
+    "Hugging Face downloads" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iCloud Conversation Sync"
+            "value" : "Hugging Face downloads"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Synchronisation iCloud des conversations"
+            "value" : "Téléchargements Hugging Face"
           }
         }
       }
     },
-    "iCloud Drive container is not available on this build or Apple Account. Sign in to iCloud and ensure the iCloud capability is enabled in Xcode." : {
+    "Hugging Face likes" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iCloud Drive container is not available on this build or Apple Account. Sign in to iCloud and ensure the iCloud capability is enabled in Xcode."
+            "value" : "Hugging Face likes"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le conteneur iCloud Drive n’est pas disponible pour cette compilation ou ce compte Apple. Connectez-vous à iCloud et activez la capacité iCloud dans Xcode."
-          }
-        }
-      }
-    },
-    "iCloud Drive ready" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iCloud Drive ready"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iCloud Drive prêt"
+            "value" : "J’aime sur Hugging Face"
           }
         }
       }
@@ -6009,6 +6472,58 @@
         }
       }
     },
+    "Import File, Folder, or ZIP…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import File, Folder, or ZIP…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importer un fichier, dossier ou ZIP…"
+          }
+        }
+      }
+    },
+    "Import JSON Config…" : {
+
+    },
+    "Import Model" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import Model"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importer un modèle"
+          }
+        }
+      }
+    },
+    "Import Skill" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import Skill"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importer une compétence"
+          }
+        }
+      }
+    },
     "Import a model folder to try it locally." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6026,19 +6541,27 @@
         }
       }
     },
-    "Import Model" : {
-      "extractionState" : "manual",
+    "Import blocked: symbolic link \"%@\" is not allowed inside a skill package." : {
+
+    },
+    "Import blocked: unsafe archive path \"%@\" was rejected." : {
+
+    },
+    "Import from GitHub" : {
+
+    },
+    "Import from GitHub URL…" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Import Model"
+            "value" : "Import from GitHub URL…"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Importer un modèle"
+            "value" : "Importer depuis une URL GitHub…"
           }
         }
       }
@@ -6109,6 +6632,9 @@
         }
       }
     },
+    "Imported skill \"%@\"." : {
+
+    },
     "Importing Model" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6122,6 +6648,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Importation du modèle"
+          }
+        }
+      }
+    },
+    "Improve Writing" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Improve Writing"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Améliorer un texte"
           }
         }
       }
@@ -6159,22 +6702,11 @@
         }
       }
     },
-    "Improve Writing" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Improve Writing"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Améliorer un texte"
-          }
-        }
-      }
+    "Included Files (%lld)" : {
+
+    },
+    "Inference, document extraction, OCR, and BM25 retrieval run locally on Apple Silicon. Hugging Face is contacted only when browsing or downloading models. The optional Local API binds strictly to 127.0.0.1 with an ephemeral bearer token." : {
+
     },
     "Insert a prompt template" : {
       "extractionState" : "stale",
@@ -6275,6 +6807,41 @@
         }
       }
     },
+    "Installed & Custom" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installed & Custom"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installées et personnalisées"
+          }
+        }
+      }
+    },
+    "Installed & Custom Skills" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installed & Custom Skills"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compétences installées et personnalisées"
+          }
+        }
+      }
+    },
+    "Installed MCP Servers (%lld)" : {
+
+    },
     "Installing Model" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6288,6 +6855,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Installation du modèle"
+          }
+        }
+      }
+    },
+    "Installing model…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installing model…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installation du modèle…"
+          }
+        }
+      }
+    },
+    "Instruction" : {
+
+    },
+    "Instructions" : {
+
+    },
+    "Instructions Preview" : {
+
+    },
+    "Integration Catalog" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Integration Catalog"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Catalogue d’intégrations"
           }
         }
       }
@@ -6337,119 +6945,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Elle exclut %lld fichier(s) d’historique endommagé(s) conservé(s) dans Quarantine."
-          }
-        }
-      }
-    },
-    "Keep everyday work in one place, with clear control over each tool." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keep everyday work in one place, with clear control over each tool."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Regroupez vos outils quotidiens au même endroit, avec un contrôle total sur chaque fonctionnalité."
-          }
-        }
-      }
-    },
-    "Keep the same bearer token across restarts for IDE integrations (saved in Keychain)." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keep the same bearer token across restarts for IDE integrations (saved in Keychain)."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Conserver le même jeton Bearer entre les redémarrages pour vos IDE (enregistré dans le Trousseau)."
-          }
-        }
-      }
-    },
-    "Keep your local conversations accessible across your Mac, iPhone, and iPad." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keep your local conversations accessible across your Mac, iPhone, and iPad."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Retrouvez vos conversations locales sur votre Mac, iPhone et iPad."
-          }
-        }
-      }
-    },
-    "Keep-Alive" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keep-Alive"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rétention en mémoire"
-          }
-        }
-      }
-    },
-    "Keep-alive set to %@." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keep-alive set to %@."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rétention réglée sur %@."
-          }
-        }
-      }
-    },
-    "Keep, search, export, and restore your local history." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keep, search, export, and restore your local history."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Conservez, recherchez, exportez et restaurez votre historique local."
-          }
-        }
-      }
-    },
-    "Keyword search runs locally. Results are ranked by matching words and are not semantic embeddings." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keyword search runs locally. Results are ranked by matching words and are not semantic embeddings."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La recherche par mots-clés s’exécute localement. Les résultats sont classés selon les mots correspondants, sans embeddings sémantiques."
           }
         }
       }
@@ -6518,6 +7013,125 @@
           }
         }
       }
+    },
+    "Keep everyday work in one place, with clear control over each tool." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep everyday work in one place, with clear control over each tool."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regroupez vos outils quotidiens au même endroit, avec un contrôle total sur chaque fonctionnalité."
+          }
+        }
+      }
+    },
+    "Keep the same bearer token across restarts for IDE integrations (saved in Keychain)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep the same bearer token across restarts for IDE integrations (saved in Keychain)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conserver le même jeton Bearer entre les redémarrages pour vos IDE (enregistré dans le Trousseau)."
+          }
+        }
+      }
+    },
+    "Keep your local conversations accessible across your Mac, iPhone, and iPad." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep your local conversations accessible across your Mac, iPhone, and iPad."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retrouvez vos conversations locales sur votre Mac, iPhone et iPad."
+          }
+        }
+      }
+    },
+    "Keep, search, export, and restore your local history." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep, search, export, and restore your local history."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conservez, recherchez, exportez et restaurez votre historique local."
+          }
+        }
+      }
+    },
+    "Keep-Alive" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep-Alive"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rétention en mémoire"
+          }
+        }
+      }
+    },
+    "Keep-alive set to %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep-alive set to %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rétention réglée sur %@."
+          }
+        }
+      }
+    },
+    "Keyboard Shortcuts" : {
+
+    },
+    "Keyword search runs locally. Results are ranked by matching words and are not semantic embeddings." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keyword search runs locally. Results are ranked by matching words and are not semantic embeddings."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La recherche par mots-clés s’exécute localement. Les résultats sont classés selon les mots correspondants, sans embeddings sémantiques."
+          }
+        }
+      }
+    },
+    "Language & Region" : {
+
     },
     "Larger steps accelerate long prompts; smaller steps reduce peak GPU memory." : {
       "extractionState" : "manual",
@@ -6618,6 +7232,9 @@
         }
       }
     },
+    "Lightweight" : {
+
+    },
     "Likely fits" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6664,23 +7281,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Limite l’échantillonnage aux jetons les plus probables dont la somme des probabilités atteint cette valeur."
-          }
-        }
-      }
-    },
-    "lines %lld–%lld" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "lines %lld–%lld"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "lignes %lld–%lld"
           }
         }
       }
@@ -6732,6 +7332,57 @@
           }
         }
       }
+    },
+    "Load Error" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Load Error"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erreur de chargement"
+          }
+        }
+      }
+    },
+    "Load Model" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Load Model"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charger le modèle"
+          }
+        }
+      }
+    },
+    "Load More Models" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Load More Models"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charger plus de modèles"
+          }
+        }
+      }
+    },
+    "Load Time" : {
+
     },
     "Load a local model before running a benchmark." : {
       "extractionState" : "manual",
@@ -6829,38 +7480,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chargez un modèle dans le chat pour lancer un benchmark déterministe."
-          }
-        }
-      }
-    },
-    "Load Model" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Load Model"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Charger le modèle"
-          }
-        }
-      }
-    },
-    "Load More Models" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Load More Models"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Charger plus de modèles"
           }
         }
       }
@@ -7033,6 +7652,22 @@
         }
       }
     },
+    "Loading Workspaces" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading Workspaces"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chargement des espaces documentaires"
+          }
+        }
+      }
+    },
     "Loading more models…" : {
       "localizations" : {
         "en" : {
@@ -7049,18 +7684,18 @@
         }
       }
     },
-    "Loading Workspaces" : {
+    "Loading…" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Loading Workspaces"
+            "value" : "Loading…"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chargement des espaces documentaires"
+            "value" : "Chargement…"
           }
         }
       }
@@ -7081,86 +7716,11 @@
         }
       }
     },
-    "Local copy: %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Local copy: %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Copie locale : %@"
-          }
-        }
-      }
+    "Local Libraries" : {
+
     },
-    "Local document excerpts (JSON):" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Local document excerpts (JSON):"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Extraits de documents locaux (JSON) :"
-          }
-        }
-      }
-    },
-    "Local document workspace storage is unavailable." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Local document workspace storage is unavailable."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le stockage local des espaces documentaires est indisponible."
-          }
-        }
-      }
-    },
-    "Local generation" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Local generation"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Génération locale"
-          }
-        }
-      }
-    },
-    "Local MCP configuration storage is unavailable." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Local MCP configuration storage is unavailable."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le stockage de configuration MCP local est indisponible."
-          }
-        }
-      }
+    "Local MCP HTTP servers cannot redirect requests to another location." : {
+
     },
     "Local MCP HTTP servers must point strictly to localhost or 127.0.0.1." : {
       "localizations" : {
@@ -7179,6 +7739,7 @@
       }
     },
     "Local MCP Servers" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -7190,6 +7751,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Serveurs MCP locaux"
+          }
+        }
+      }
+    },
+    "Local MCP configuration storage is unavailable." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local MCP configuration storage is unavailable."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le stockage de configuration MCP local est indisponible."
           }
         }
       }
@@ -7311,6 +7888,9 @@
         }
       }
     },
+    "Local MLX couldn't read the selected skill location. Choose it again." : {
+
+    },
     "Local MLX couldn't start microphone capture: %@" : {
       "localizations" : {
         "en" : {
@@ -7326,6 +7906,9 @@
           }
         }
       }
+    },
+    "Local MLX downloads only the Markdown file for inspection before importing. Scripts are never executed." : {
+
     },
     "Local MLX moved %lld damaged history file(s) to the Quarantine folder. The original files were preserved." : {
       "extractionState" : "manual",
@@ -7377,6 +7960,71 @@
         }
       }
     },
+    "Local copy: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local copy: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copie locale : %@"
+          }
+        }
+      }
+    },
+    "Local document excerpts (JSON):" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local document excerpts (JSON):"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extraits de documents locaux (JSON) :"
+          }
+        }
+      }
+    },
+    "Local document workspace storage is unavailable." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local document workspace storage is unavailable."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le stockage local des espaces documentaires est indisponible."
+          }
+        }
+      }
+    },
+    "Local generation" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local generation"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Génération locale"
+          }
+        }
+      }
+    },
     "Local port" : {
       "localizations" : {
         "en" : {
@@ -7409,7 +8057,14 @@
         }
       }
     },
+    "Local stdio subprocess" : {
+
+    },
+    "Local tool-calling reliability depends on the active model's training and chat template. Unverified or small models may emit malformed tool calls." : {
+
+    },
     "Localhost HTTP" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -7425,7 +8080,11 @@
         }
       }
     },
+    "Localhost HTTP / SSE" : {
+
+    },
     "Localhost URL (http://127.0.0.1:3000)" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -7440,6 +8099,9 @@
           }
         }
       }
+    },
+    "Location" : {
+
     },
     "Look for an instruction model that follows longer references well." : {
       "localizations" : {
@@ -7506,6 +8168,12 @@
         }
       }
     },
+    "Loopback Local API…" : {
+
+    },
+    "Loopback URL (http://127.0.0.1:3000/mcp)" : {
+
+    },
     "Low Memory" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -7556,6 +8224,158 @@
         }
       }
     },
+    "MCP & Integrations" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MCP & Integrations"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MCP et intégrations"
+          }
+        }
+      }
+    },
+    "MCP Tool Approval Required" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MCP Tool Approval Required"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approbation requise pour l'outil MCP"
+          }
+        }
+      }
+    },
+    "MLX Benchmark & Download Cache" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MLX Benchmark & Download Cache"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Benchmark MLX et cache de téléchargement"
+          }
+        }
+      }
+    },
+    "MLX Engine" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MLX Engine"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moteur MLX"
+          }
+        }
+      }
+    },
+    "MLX Execution Policy" : {
+
+    },
+    "MLX Performance" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MLX Performance"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Performance MLX"
+          }
+        }
+      }
+    },
+    "MLX Performance Profile" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MLX Performance Profile"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profil de performance MLX"
+          }
+        }
+      }
+    },
+    "MLX profile set to %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MLX profile set to %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profil MLX réglé sur %@."
+          }
+        }
+      }
+    },
+    "MODEL FINDER" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MODEL FINDER"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ASSISTANT DE CHOIX"
+          }
+        }
+      }
+    },
+    "MODEL LIBRARY" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MODEL LIBRARY"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BIBLIOTHÈQUE DE MODÈLES"
+          }
+        }
+      }
+    },
     "Make a draft clearer and smoother" : {
       "localizations" : {
         "en" : {
@@ -7588,7 +8408,14 @@
         }
       }
     },
+    "Manage History & Backups…" : {
+
+    },
+    "Manage Installed Models…" : {
+
+    },
     "Manage Local MLX" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -7621,6 +8448,22 @@
         }
       }
     },
+    "Manage Skills…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manage Skills…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gérer les compétences…"
+          }
+        }
+      }
+    },
     "Matching Passages" : {
       "localizations" : {
         "en" : {
@@ -7633,22 +8476,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Passages correspondants"
-          }
-        }
-      }
-    },
-    "Max size: ≤ %lld GB" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Max size: ≤ %lld GB"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Taille max : ≤ %lld Go"
           }
         }
       }
@@ -7666,6 +8493,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vitesse max"
+          }
+        }
+      }
+    },
+    "Max size: ≤ %lld GB" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Max size: ≤ %lld GB"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taille max : ≤ %lld Go"
           }
         }
       }
@@ -7738,22 +8581,6 @@
         }
       }
     },
-    "MCP Tool Approval Required" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MCP Tool Approval Required"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Approbation requise pour l'outil MCP"
-          }
-        }
-      }
-    },
     "Measure on-device throughput for the loaded model and manage temporary Hugging Face cache space." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -7770,6 +8597,9 @@
           }
         }
       }
+    },
+    "Measured" : {
+
     },
     "Memory fit is a rough estimate. Longer context and other open apps can require more memory." : {
       "extractionState" : "manual",
@@ -7805,6 +8635,9 @@
         }
       }
     },
+    "Menu Bar" : {
+
+    },
     "Message" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -7821,6 +8654,15 @@
           }
         }
       }
+    },
+    "Metadata & Context Budget" : {
+
+    },
+    "Metal Working Set" : {
+
+    },
+    "Metric" : {
+
     },
     "Microphone permission is off. Allow it in System Settings to dictate." : {
       "localizations" : {
@@ -7850,90 +8692,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Min-P"
-          }
-        }
-      }
-    },
-    "MLX Benchmark & Download Cache" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MLX Benchmark & Download Cache"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Benchmark MLX et cache de téléchargement"
-          }
-        }
-      }
-    },
-    "MLX Engine" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MLX Engine"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Moteur MLX"
-          }
-        }
-      }
-    },
-    "MLX Performance" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MLX Performance"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Performance MLX"
-          }
-        }
-      }
-    },
-    "MLX Performance Profile" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MLX Performance Profile"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Profil de performance MLX"
-          }
-        }
-      }
-    },
-    "MLX profile set to %@." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MLX profile set to %@."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Profil MLX réglé sur %@."
           }
         }
       }
@@ -8004,38 +8762,6 @@
         }
       }
     },
-    "Model discovery and downloads use the internet. Generation runs on this device after the model is installed." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Model discovery and downloads use the internet. Generation runs on this device after the model is installed."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La recherche et le téléchargement de modèles utilisent Internet. Après installation, la génération s’effectue sur cet appareil."
-          }
-        }
-      }
-    },
-    "Model discovery and downloads use the network. Once available, models run locally." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Model discovery and downloads use the network. Once available, models run locally."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La recherche et le téléchargement des modèles utilisent le réseau. Une fois installés, ils fonctionnent en local."
-          }
-        }
-      }
-    },
     "Model Download Failed" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -8049,39 +8775,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Échec du téléchargement du modèle"
-          }
-        }
-      }
-    },
-    "MODEL FINDER" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MODEL FINDER"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ASSISTANT DE CHOIX"
-          }
-        }
-      }
-    },
-    "MODEL LIBRARY" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MODEL LIBRARY"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "BIBLIOTHÈQUE DE MODÈLES"
           }
         }
       }
@@ -8115,6 +8808,86 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La bibliothèque de modèles nécessite votre attention"
+          }
+        }
+      }
+    },
+    "Model Not Installed" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model Not Installed"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modèle non installé"
+          }
+        }
+      }
+    },
+    "Model Type" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model Type"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type de modèle"
+          }
+        }
+      }
+    },
+    "Model Unloaded" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model Unloaded"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modèle déchargé"
+          }
+        }
+      }
+    },
+    "Model discovery and downloads use the internet. Generation runs on this device after the model is installed." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model discovery and downloads use the internet. Generation runs on this device after the model is installed."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La recherche et le téléchargement de modèles utilisent Internet. Après installation, la génération s’effectue sur cet appareil."
+          }
+        }
+      }
+    },
+    "Model discovery and downloads use the network. Once available, models run locally." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model discovery and downloads use the network. Once available, models run locally."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La recherche et le téléchargement des modèles utilisent le réseau. Une fois installés, ils fonctionnent en local."
           }
         }
       }
@@ -8218,38 +8991,6 @@
         }
       }
     },
-    "Model Type" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Model Type"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Type de modèle"
-          }
-        }
-      }
-    },
-    "Model Unloaded" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Model Unloaded"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modèle déchargé"
-          }
-        }
-      }
-    },
     "Model unloaded from GPU memory." : {
       "localizations" : {
         "en" : {
@@ -8315,6 +9056,9 @@
           }
         }
       }
+    },
+    "Models & Storage" : {
+
     },
     "Models can support text or vision" : {
       "localizations" : {
@@ -8431,6 +9175,9 @@
         }
       }
     },
+    "Name" : {
+
+    },
     "Never" : {
       "localizations" : {
         "en" : {
@@ -8497,6 +9244,22 @@
         }
       }
     },
+    "New Skill" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Skill"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouvelle compétence"
+          }
+        }
+      }
+    },
     "New conversation in %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -8529,6 +9292,9 @@
           }
         }
       }
+    },
+    "No Benchmarks Recorded" : {
+
     },
     "No Compatible Models Found" : {
       "extractionState" : "manual",
@@ -8576,54 +9342,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucun document"
-          }
-        }
-      }
-    },
-    "No image found in the clipboard." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No image found in the clipboard."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucune image détectée dans le presse-papiers."
-          }
-        }
-      }
-    },
-    "No local MCP servers configured." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No local MCP servers configured."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucun serveur MCP local configuré."
-          }
-        }
-      }
-    },
-    "No local model matches \"%@\"." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No local model matches \"%@\"."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucun modèle local ne correspond à « %@ »."
           }
         }
       }
@@ -8678,6 +9396,123 @@
         }
       }
     },
+    "No Models Installed" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Models Installed"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun modèle installé"
+          }
+        }
+      }
+    },
+    "No Models Yet" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Models Yet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun modèle pour le moment"
+          }
+        }
+      }
+    },
+    "No Workspaces Yet" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Workspaces Yet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune collection"
+          }
+        }
+      }
+    },
+    "No enabled skill matches \"%@\"." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No enabled skill matches \"%@\"."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune compétence activée ne correspond à « %@ »."
+          }
+        }
+      }
+    },
+    "No external MCP servers configured. Add a preset from the catalog below or add a custom loopback/stdio server." : {
+
+    },
+    "No image found in the clipboard." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No image found in the clipboard."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune image détectée dans le presse-papiers."
+          }
+        }
+      }
+    },
+    "No local MCP servers configured." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No local MCP servers configured."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun serveur MCP local configuré."
+          }
+        }
+      }
+    },
+    "No local model matches \"%@\"." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No local model matches \"%@\"."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun modèle local ne correspond à « %@ »."
+          }
+        }
+      }
+    },
     "No messages yet" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -8724,39 +9559,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucun modèle sélectionné"
-          }
-        }
-      }
-    },
-    "No Models Installed" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No Models Installed"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucun modèle installé"
-          }
-        }
-      }
-    },
-    "No Models Yet" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No Models Yet"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucun modèle pour le moment"
           }
         }
       }
@@ -8827,18 +9629,18 @@
         }
       }
     },
-    "No Workspaces Yet" : {
+    "Not Yet Verified" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No Workspaces Yet"
+            "value" : "Not Yet Verified"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucune collection"
+            "value" : "Non encore vérifié"
           }
         }
       }
@@ -8876,6 +9678,23 @@
         }
       }
     },
+    "OK" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        }
+      }
+    },
     "Off" : {
       "localizations" : {
         "en" : {
@@ -8904,23 +9723,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aperçu local isolé"
-          }
-        }
-      }
-    },
-    "OK" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "OK"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "OK"
           }
         }
       }
@@ -9008,6 +9810,12 @@
         }
       }
     },
+    "Open Generation Settings…" : {
+
+    },
+    "Open Local API Settings…" : {
+
+    },
     "Open Local MLX and send this prompt" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -9059,6 +9867,42 @@
         }
       }
     },
+    "Open Models or switch to a matching local model." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Models or switch to a matching local model."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir Modèles ou basculer vers un modèle local."
+          }
+        }
+      }
+    },
+    "Open Performance Dashboard…" : {
+
+    },
+    "Open Window" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Window"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir la fenêtre"
+          }
+        }
+      }
+    },
     "Open models in %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -9072,22 +9916,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvrir les modèles dans %@"
-          }
-        }
-      }
-    },
-    "Open Models or switch to a matching local model." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open Models or switch to a matching local model."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ouvrir Modèles ou basculer vers un modèle local."
           }
         }
       }
@@ -9109,6 +9937,7 @@
       }
     },
     "Open the settings for each part of your workspace." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -9141,23 +9970,6 @@
         }
       }
     },
-    "Open Window" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open Window"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ouvrir la fenêtre"
-          }
-        }
-      }
-    },
     "Open your local model library in Local MLX." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -9176,6 +9988,7 @@
       }
     },
     "Opt-in local tools via stdio or localhost HTTP. Disabled by default; side-effect calls always require confirmation." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -9252,6 +10065,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Organisation"
+          }
+        }
+      }
+    },
+    "Original model \"%@\" is not installed on this device. History remains readable." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Original model \"%@\" is not installed on this device. History remains readable."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le modèle d’origine « %@ » n’est pas installé sur cet appareil. L’historique reste lisible."
+          }
+        }
+      }
+    },
+    "Original model \"%@\" is not installed. Continuing with %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Original model \"%@\" is not installed. Continuing with %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le modèle d’origine « %@ » n’est pas installé. Suite avec %@."
           }
         }
       }
@@ -9336,22 +10181,8 @@
         }
       }
     },
-    "page %lld" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "page %lld"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "page %lld"
-          }
-        }
-      }
+    "P-Cores" : {
+
     },
     "Parameters" : {
       "localizations" : {
@@ -9385,6 +10216,9 @@
         }
       }
     },
+    "Peak %@" : {
+
+    },
     "Peak GPU memory" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -9402,7 +10236,23 @@
         }
       }
     },
+    "Performance" : {
+
+    },
+    "Performance & Telemetry" : {
+
+    },
+    "Performance Cores" : {
+
+    },
+    "Performance Dashboard" : {
+
+    },
+    "Performance Profile" : {
+
+    },
     "Personalize the interface and manage model memory." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -9484,6 +10334,7 @@
       }
     },
     "Preferences" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -9499,7 +10350,11 @@
         }
       }
     },
+    "Prefill" : {
+
+    },
     "Prefill %@ tok/s" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -9578,6 +10433,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Préfixez un message par / pour contrôler la réflexion, les modèles, l’échantillonnage ou l’export. Commencez par // pour envoyer un / littéral."
+          }
+        }
+      }
+    },
+    "Preparing download…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preparing download…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Préparation du téléchargement…"
           }
         }
       }
@@ -9679,6 +10550,12 @@
         }
       }
     },
+    "Privacy & About" : {
+
+    },
+    "Privacy & Security Guarantees" : {
+
+    },
     "Private AI on this device" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -9728,6 +10605,9 @@
           }
         }
       }
+    },
+    "Productivity" : {
+
     },
     "Profile Default" : {
       "extractionState" : "manual",
@@ -9795,6 +10675,22 @@
         }
       }
     },
+    "Prompt Templates" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prompt Templates"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modèles de prompt"
+          }
+        }
+      }
+    },
     "Prompt prefill speed" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -9808,22 +10704,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vitesse de pré-remplissage"
-          }
-        }
-      }
-    },
-    "Prompt Templates" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prompt Templates"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modèles de prompt"
           }
         }
       }
@@ -9908,6 +10788,9 @@
         }
       }
     },
+    "Public GitHub SKILL.md URL" : {
+
+    },
     "Public MLX models that this app can inspect and attempt to load locally." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -9942,6 +10825,9 @@
         }
       }
     },
+    "Queued" : {
+
+    },
     "Queued…" : {
       "localizations" : {
         "en" : {
@@ -9958,18 +10844,18 @@
         }
       }
     },
-    "Quick conversations" : {
+    "Quick Benchmark" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quick conversations"
+            "value" : "Quick Benchmark"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conversations rapides"
+            "value" : "Benchmark rapide"
           }
         }
       }
@@ -9986,6 +10872,25 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Préréglages d’intégration rapide"
+          }
+        }
+      }
+    },
+    "Quick Navigation" : {
+
+    },
+    "Quick conversations" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quick conversations"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conversations rapides"
           }
         }
       }
@@ -10088,6 +10993,9 @@
         }
       }
     },
+    "Read-Only" : {
+
+    },
     "Reading Local Documents" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -10189,6 +11097,9 @@
         }
       }
     },
+    "Recent Benchmark History (%lld)" : {
+
+    },
     "Recent Chats" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -10205,6 +11116,9 @@
           }
         }
       }
+    },
+    "Recommended" : {
+
     },
     "Recommended limit" : {
       "extractionState" : "manual",
@@ -10288,6 +11202,15 @@
         }
       }
     },
+    "Release" : {
+
+    },
+    "Releases GPU memory when idle without removing downloaded files. Browsing conversations never forces a model reload." : {
+
+    },
+    "Remove" : {
+
+    },
     "Remove %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -10321,6 +11244,22 @@
         }
       }
     },
+    "Remove Workspace" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove Workspace"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer la collection"
+          }
+        }
+      }
+    },
     "Remove extracted text from this workspace" : {
       "localizations" : {
         "en" : {
@@ -10333,6 +11272,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Supprimer le texte extrait de cette collection"
+          }
+        }
+      }
+    },
+    "Remove from Active Chat" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove from Active Chat"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirer de cette discussion"
           }
         }
       }
@@ -10401,18 +11356,18 @@
         }
       }
     },
-    "Remove Workspace" : {
+    "Removed skill \"%@\"." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Remove Workspace"
+            "value" : "Removed skill \"%@\"."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Supprimer la collection"
+            "value" : "Compétence « %@ » retirée."
           }
         }
       }
@@ -10532,6 +11487,9 @@
         }
       }
     },
+    "Research" : {
+
+    },
     "Reset Filters" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -10578,6 +11536,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mémoire résidente des tenseurs MLX"
+          }
+        }
+      }
+    },
+    "Resolving model files…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resolving model files…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Résolution des fichiers du modèle…"
           }
         }
       }
@@ -10757,6 +11731,22 @@
         }
       }
     },
+    "Review Skill Import" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review Skill Import"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérifier l’importation"
+          }
+        }
+      }
+    },
     "Review for bugs" : {
       "localizations" : {
         "en" : {
@@ -10838,34 +11828,21 @@
         }
       }
     },
-    "Run a prompt above to compare output and speed." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Run a prompt above to compare output and speed."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lancez un prompt ci-dessus pour comparer le résultat et la vitesse."
-          }
-        }
-      }
+    "Run" : {
+
     },
-    "Run a quick speed and memory benchmark." : {
+    "Run 5-Profile Suite" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Run a quick speed and memory benchmark."
+            "value" : "Run 5-Profile Suite"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lancer un benchmark rapide de vitesse et mémoire."
+            "value" : "Suite 5 profils"
           }
         }
       }
@@ -10902,6 +11879,66 @@
           }
         }
       }
+    },
+    "Run Quick Benchmark" : {
+
+    },
+    "Run a deterministic benchmark on a loaded model to compare decode speed, prefill throughput, TTFT, and peak GPU memory across models and profiles." : {
+
+    },
+    "Run a prompt above to compare output and speed." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Run a prompt above to compare output and speed."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lancez un prompt ci-dessus pour comparer le résultat et la vitesse."
+          }
+        }
+      }
+    },
+    "Run a quick speed and memory benchmark." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Run a quick speed and memory benchmark."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lancer un benchmark rapide de vitesse et mémoire."
+          }
+        }
+      }
+    },
+    "Running Benchmark…" : {
+
+    },
+    "Running benchmark…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Running benchmark…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Benchmark en cours…"
+          }
+        }
+      }
+    },
+    "Running…" : {
+
     },
     "Samples from the smallest set of likely tokens whose probabilities reach this value." : {
       "localizations" : {
@@ -10985,6 +12022,9 @@
         }
       }
     },
+    "Saved \"%@\"." : {
+
+    },
     "Scroll to bottom" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -11014,6 +12054,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rechercher"
+          }
+        }
+      }
+    },
+    "Search MLX text models" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search MLX text models"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechercher des modèles de texte MLX"
+          }
+        }
+      }
+    },
+    "Search MLX vision models" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search MLX vision models"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechercher des modèles vision MLX"
           }
         }
       }
@@ -11067,39 +12140,6 @@
         }
       }
     },
-    "Search MLX text models" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Search MLX text models"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rechercher des modèles de texte MLX"
-          }
-        }
-      }
-    },
-    "Search MLX vision models" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Search MLX vision models"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rechercher des modèles vision MLX"
-          }
-        }
-      }
-    },
     "Search models, chats, actions…" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -11113,6 +12153,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rechercher un modèle, un chat, une action…"
+          }
+        }
+      }
+    },
+    "Search settings" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search settings"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechercher dans les réglages"
+          }
+        }
+      }
+    },
+    "Search skills, tags, or descriptions" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search skills, tags, or descriptions"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechercher des compétences, tags ou descriptions"
           }
         }
       }
@@ -11199,6 +12271,28 @@
         }
       }
     },
+    "Security & Sandboxing" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Security & Sandboxing"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sécurité et cloisonnement"
+          }
+        }
+      }
+    },
+    "Security & Validation Warnings" : {
+
+    },
+    "Security Warning" : {
+
+    },
     "Seed" : {
       "localizations" : {
         "en" : {
@@ -11215,19 +12309,18 @@
         }
       }
     },
-    "Select a local model" : {
-      "extractionState" : "manual",
+    "Select Model" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Select a local model"
+            "value" : "Select Model"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sélectionner un modèle local"
+            "value" : "Choisir un modèle"
           }
         }
       }
@@ -11249,6 +12342,39 @@
         }
       }
     },
+    "Select a Skill" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select a Skill"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sélectionner une compétence"
+          }
+        }
+      }
+    },
+    "Select a local model" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select a local model"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sélectionner un modèle local"
+          }
+        }
+      }
+    },
     "Select a workspace from the list to view or search its documents." : {
       "localizations" : {
         "en" : {
@@ -11261,6 +12387,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sélectionnez un espace dans la liste pour consulter ou rechercher ses documents."
+          }
+        }
+      }
+    },
+    "Select or download a model before regenerating a response." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select or download a model before regenerating a response."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sélectionnez ou téléchargez un modèle avant de régénérer une réponse."
+          }
+        }
+      }
+    },
+    "Select or download a model before running a benchmark." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select or download a model before running a benchmark."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sélectionnez ou téléchargez un modèle avant de lancer un benchmark."
+          }
+        }
+      }
+    },
+    "Select or download a model before sending a message." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select or download a model before sending a message."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sélectionnez ou téléchargez un modèle avant d’envoyer un message."
           }
         }
       }
@@ -11315,22 +12489,8 @@
         }
       }
     },
-    "Send a prompt to your selected local model in Local MLX." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Send a prompt to your selected local model in Local MLX."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Envoyer une requête au modèle local sélectionné dans Local MLX."
-          }
-        }
-      }
+    "Selected Model" : {
+
     },
     "Send Message" : {
       "extractionState" : "manual",
@@ -11345,6 +12505,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Envoyer le message"
+          }
+        }
+      }
+    },
+    "Send a prompt to your selected local model in Local MLX." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send a prompt to your selected local model in Local MLX."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envoyer une requête au modèle local sélectionné dans Local MLX."
           }
         }
       }
@@ -11398,6 +12575,9 @@
         }
       }
     },
+    "Server Configuration" : {
+
+    },
     "Server is off" : {
       "localizations" : {
         "en" : {
@@ -11415,6 +12595,7 @@
       }
     },
     "Server name" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -11426,22 +12607,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nom du serveur"
-          }
-        }
-      }
-    },
-    "Server running on this device" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Server running on this device"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Serveur actif sur cet appareil"
           }
         }
       }
@@ -11459,6 +12624,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Serveur actif sur ce Mac"
+          }
+        }
+      }
+    },
+    "Server running on this device" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Server running on this device"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serveur actif sur cet appareil"
           }
         }
       }
@@ -11543,6 +12724,28 @@
           }
         }
       }
+    },
+    "Short Burst" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Short Burst"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rafale courte"
+          }
+        }
+      }
+    },
+    "Short description" : {
+
+    },
+    "Show Local MLX in menu bar" : {
+
     },
     "Show in macOS menu bar" : {
       "extractionState" : "manual",
@@ -11670,6 +12873,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Taille de la copie installée par Local MLX. Le cache partagé Hugging Face n’est pas inclus."
+          }
+        }
+      }
+    },
+    "Skill Metadata" : {
+
+    },
+    "Skill instructions cannot be empty." : {
+
+    },
+    "Skill name" : {
+
+    },
+    "Skill package exceeds the 5 MB safety limit." : {
+
+    },
+    "Skills" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skills"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compétences"
+          }
+        }
+      }
+    },
+    "Skills (%lld · ~%lld tok)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skills (%lld · ~%lld tok)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compétences (%lld · ~%lld jetons)"
           }
         }
       }
@@ -11820,6 +13067,22 @@
         }
       }
     },
+    "Speculative Draft Model" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speculative Draft Model"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modèle brouillon (spéculatif)"
+          }
+        }
+      }
+    },
     "Speculative acceptance" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -11837,21 +13100,8 @@
         }
       }
     },
-    "Speculative Draft Model" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Speculative Draft Model"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modèle brouillon (spéculatif)"
-          }
-        }
-      }
+    "Speech Input" : {
+
     },
     "Speech recognition is restricted on this device." : {
       "localizations" : {
@@ -11901,6 +13151,55 @@
         }
       }
     },
+    "Start Server" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start Server"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Démarrer le serveur"
+          }
+        }
+      }
+    },
+    "Start Without a Model" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start Without a Model"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commencer sans modèle"
+          }
+        }
+      }
+    },
+    "Start a Local Conversation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start a Local Conversation"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Démarrer une discussion locale"
+          }
+        }
+      }
+    },
     "Start a fresh conversation." : {
       "localizations" : {
         "en" : {
@@ -11930,23 +13229,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Démarrer une nouvelle session locale"
-          }
-        }
-      }
-    },
-    "Start a Local Conversation" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Start a Local Conversation"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Démarrer une discussion locale"
           }
         }
       }
@@ -11997,22 +13279,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Démarrer un chat local dans %@"
-          }
-        }
-      }
-    },
-    "Start Server" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Start Server"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Démarrer le serveur"
           }
         }
       }
@@ -12094,22 +13360,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choisissez un raccourci ou saisissez votre demande."
-          }
-        }
-      }
-    },
-    "Start Without a Model" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Start Without a Model"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Commencer sans modèle"
           }
         }
       }
@@ -12196,6 +13446,7 @@
       }
     },
     "Stdio subprocess" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -12323,6 +13574,9 @@
           }
         }
       }
+    },
+    "Stop the active Local MLX response generation." : {
+
     },
     "Stop the current response" : {
       "extractionState" : "manual",
@@ -12487,6 +13741,12 @@
         }
       }
     },
+    "Summarize, translate, or analyze text privately on this device with Local MLX." : {
+
+    },
+    "Summary" : {
+
+    },
     "Supported routes" : {
       "localizations" : {
         "en" : {
@@ -12502,6 +13762,9 @@
           }
         }
       }
+    },
+    "Supporting References (%lld)" : {
+
     },
     "Swift Coding Assistant" : {
       "localizations" : {
@@ -12531,6 +13794,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Changer le profil MLX (balanced, max, low)."
+          }
+        }
+      }
+    },
+    "Switch the active scheme's Run configuration to Release for 3×–10× faster MLX token generation." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch the active scheme's Run configuration to Release for 3×–10× faster MLX token generation."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passez la configuration Run du schéma actif en Release pour une génération 3× à 10× plus rapide."
           }
         }
       }
@@ -12568,23 +13848,6 @@
         }
       }
     },
-    "Sync conversations with iCloud Drive" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sync conversations with iCloud Drive"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Synchroniser les conversations avec iCloud Drive"
-          }
-        }
-      }
-    },
     "Sync Now" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -12598,6 +13861,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Synchroniser"
+          }
+        }
+      }
+    },
+    "Sync conversations with iCloud Drive" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sync conversations with iCloud Drive"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchroniser les conversations avec iCloud Drive"
           }
         }
       }
@@ -12619,6 +13899,9 @@
         }
       }
     },
+    "Syncs conversations, branches, titles, projects, pinned status, and custom prompts. Model weights, GPU caches, API keys, MCP secrets, and local documents never leave this device." : {
+
+    },
     "System" : {
       "localizations" : {
         "en" : {
@@ -12631,22 +13914,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Système"
-          }
-        }
-      }
-    },
-    "System language" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "System language"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Langue du système"
           }
         }
       }
@@ -12668,6 +13935,47 @@
         }
       }
     },
+    "System language" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "System language"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Langue du système"
+          }
+        }
+      }
+    },
+    "TTFT" : {
+
+    },
+    "TTFT %@ s" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TTFT %@ s"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TTFT %@ s"
+          }
+        }
+      }
+    },
+    "Tags" : {
+
+    },
+    "Tags (comma-separated)" : {
+
+    },
     "Teach step by step using simple examples. Check understanding with short questions when useful, and adapt explanations to the learner's level." : {
       "localizations" : {
         "en" : {
@@ -12683,6 +13991,9 @@
           }
         }
       }
+    },
+    "Telemetry & Benchmarks" : {
+
     },
     "Tell us what you want to do. We’ll prepare a focused catalog search using your device’s memory as a rough guide." : {
       "localizations" : {
@@ -12750,7 +14061,11 @@
         }
       }
     },
+    "Test" : {
+
+    },
     "Test Tools" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -12782,22 +14097,6 @@
         }
       }
     },
-    "Text extraction reached its local limit" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Text extraction reached its local limit"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La limite d’extraction locale a été atteinte"
-          }
-        }
-      }
-    },
     "Text Model" : {
       "localizations" : {
         "en" : {
@@ -12810,6 +14109,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Modèle texte"
+          }
+        }
+      }
+    },
+    "Text extraction reached its local limit" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text extraction reached its local limit"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La limite d’extraction locale a été atteinte"
           }
         }
       }
@@ -12863,6 +14178,9 @@
         }
       }
     },
+    "The downloaded model snapshot is incomplete and cannot be installed." : {
+
+    },
     "The local API doesn't support the message role %@. Use system, user, or assistant." : {
       "localizations" : {
         "en" : {
@@ -12911,21 +14229,8 @@
         }
       }
     },
-    "The local MCP server returned an invalid JSON-RPC payload." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The local MCP server returned an invalid JSON-RPC payload."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le serveur MCP local a renvoyé une charge JSON-RPC invalide."
-          }
-        }
-      }
+    "The local MCP server response exceeded the 2 MB safety limit." : {
+
     },
     "The local MCP server returned HTTP status %lld." : {
       "localizations" : {
@@ -12939,6 +14244,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le serveur MCP local a renvoyé le statut HTTP %lld."
+          }
+        }
+      }
+    },
+    "The local MCP server returned an invalid JSON-RPC payload." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The local MCP server returned an invalid JSON-RPC payload."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le serveur MCP local a renvoyé une charge JSON-RPC invalide."
           }
         }
       }
@@ -13011,6 +14332,9 @@
         }
       }
     },
+    "The requested skill is no longer installed." : {
+
+    },
     "The saved workspace %@ is invalid. Its file was left untouched." : {
       "localizations" : {
         "en" : {
@@ -13027,6 +14351,9 @@
         }
       }
     },
+    "The selected file does not contain valid SKILL.md metadata or Markdown instructions." : {
+
+    },
     "The token is temporary and changes each time you start the server." : {
       "localizations" : {
         "en" : {
@@ -13042,6 +14369,9 @@
           }
         }
       }
+    },
+    "Theme" : {
+
     },
     "Theoretical speed" : {
       "localizations" : {
@@ -13074,6 +14404,9 @@
           }
         }
       }
+    },
+    "Thermal status: %@" : {
+
     },
     "Thermal throttling may reduce generation speed. Consider switching to Balanced or Low Memory." : {
       "localizations" : {
@@ -13140,6 +14473,23 @@
         }
       }
     },
+    "Thinking On" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thinking On"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réflexion activée"
+          }
+        }
+      }
+    },
     "Thinking in progress" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -13190,19 +14540,51 @@
         }
       }
     },
-    "Thinking On" : {
-      "extractionState" : "manual",
+    "Thinking…" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Thinking On"
+            "value" : "Thinking…"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Réflexion activée"
+            "value" : "Réflexion…"
+          }
+        }
+      }
+    },
+    "This Device" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This Device"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet appareil"
+          }
+        }
+      }
+    },
+    "This Hugging Face entry contains an invalid repository ID or unsupported file set." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This Hugging Face entry contains an invalid repository ID or unsupported file set."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette entrée Hugging Face contient un identifiant de dépôt invalide ou un ensemble de fichiers non pris en charge."
           }
         }
       }
@@ -13321,22 +14703,6 @@
         }
       }
     },
-    "This Device" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This Device"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cet appareil"
-          }
-        }
-      }
-    },
     "This document was truncated at the local extraction limit." : {
       "localizations" : {
         "en" : {
@@ -13448,23 +14814,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ce dossier doit contenir config.json, un fichier tokenizer et des poids .safetensors."
-          }
-        }
-      }
-    },
-    "This Hugging Face entry contains an invalid repository ID or unsupported file set." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This Hugging Face entry contains an invalid repository ID or unsupported file set."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cette entrée Hugging Face contient un identifiant de dépôt invalide ou un ensemble de fichiers non pris en charge."
           }
         }
       }
@@ -13770,6 +15119,23 @@
         }
       }
     },
+    "Toggle Thinking Mode" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toggle Thinking Mode"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Basculer le mode Réflexion"
+          }
+        }
+      }
+    },
     "Toggle reasoning trace (disable for faster direct replies)" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -13799,33 +15165,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Activer ou couper la réflexion (ou utilisez /offthink et /onthink)"
-          }
-        }
-      }
-    },
-    "Toggle Thinking Mode" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toggle Thinking Mode"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Basculer le mode Réflexion"
-          }
-        }
-      }
-    },
-    "tok/s" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "tok/s"
           }
         }
       }
@@ -13896,8 +15235,21 @@
         }
       }
     },
-    "Tool execution was declined." : {
-
+    "Tool Calling Supported" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tool Calling Supported"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appels d’outils pris en charge"
+          }
+        }
+      }
     },
     "Tool Result" : {
       "localizations" : {
@@ -13914,6 +15266,9 @@
           }
         }
       }
+    },
+    "Tool execution was declined." : {
+
     },
     "Top-k" : {
       "localizations" : {
@@ -13947,6 +15302,12 @@
           }
         }
       }
+    },
+    "Transform Text" : {
+
+    },
+    "Transform Text with Local MLX" : {
+
     },
     "Transport" : {
       "localizations" : {
@@ -14098,22 +15459,6 @@
         }
       }
     },
-    "TTFT %@ s" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "TTFT %@ s"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "TTFT %@ s"
-          }
-        }
-      }
-    },
     "Tune Apple Silicon memory cache, prefill throughput, and KV-cache quantization." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -14212,6 +15557,7 @@
       }
     },
     "Type /offthink, /onthink, /temp, or /help in the composer" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -14223,6 +15569,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tapez /offthink, /onthink, /temp ou /help dans la zone de saisie"
+          }
+        }
+      }
+    },
+    "Type /skill, /offthink, /temp, or /help in the composer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type /skill, /offthink, /temp, or /help in the composer"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tapez /skill, /offthink, /temp ou /help dans la zone de saisie"
           }
         }
       }
@@ -14243,6 +15605,9 @@
         }
       }
     },
+    "Unavailable in this build" : {
+
+    },
     "Understand a snippet step by step" : {
       "localizations" : {
         "en" : {
@@ -14258,6 +15623,12 @@
           }
         }
       }
+    },
+    "Unfavorite" : {
+
+    },
+    "Unified Memory" : {
+
     },
     "Unified memory" : {
       "localizations" : {
@@ -14452,6 +15823,22 @@
         }
       }
     },
+    "Unloaded" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unloaded"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déchargé"
+          }
+        }
+      }
+    },
     "Unloading Model" : {
       "localizations" : {
         "en" : {
@@ -14469,6 +15856,7 @@
       }
     },
     "Unloading releases the model’s memory after the selected idle period. It does not remove its files; the model loads again when you send the next request." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -14499,6 +15887,28 @@
           }
         }
       }
+    },
+    "Unsupported" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unsupported"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non pris en charge"
+          }
+        }
+      }
+    },
+    "Unsupported scripts ignored (never executed): %@" : {
+
+    },
+    "Unsupported skill archive. Import a SKILL.md file, folder, or valid ZIP package." : {
+
     },
     "Updating Workspace…" : {
       "localizations" : {
@@ -14532,22 +15942,6 @@
         }
       }
     },
-    "Use a compatible vision model or on-device dictation when available." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Use a compatible vision model or on-device dictation when available."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Utilisez un modèle vision compatible ou la dictée locale sur l’appareil."
-          }
-        }
-      }
-    },
     "Use Default History Folder" : {
       "localizations" : {
         "en" : {
@@ -14560,6 +15954,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Utiliser le dossier d’historique par défaut"
+          }
+        }
+      }
+    },
+    "Use Sources in Chat" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use Sources in Chat"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utiliser les sources dans le chat"
+          }
+        }
+      }
+    },
+    "Use a compatible vision model or on-device dictation when available." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use a compatible vision model or on-device dictation when available."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilisez un modèle vision compatible ou la dictée locale sur l’appareil."
           }
         }
       }
@@ -14577,6 +16003,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Utiliser pour discuter"
+          }
+        }
+      }
+    },
+    "Use in Active Chat" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use in Active Chat"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utiliser dans cette discussion"
           }
         }
       }
@@ -14614,22 +16056,6 @@
         }
       }
     },
-    "Use Sources in Chat" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Use Sources in Chat"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Utiliser les sources dans le chat"
-          }
-        }
-      }
-    },
     "Use the same seed to make sampling repeatable for the same model and prompt." : {
       "localizations" : {
         "en" : {
@@ -14663,6 +16089,25 @@
         }
       }
     },
+    "Verifying integrity…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verifying integrity…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérification de l’intégrité…"
+          }
+        }
+      }
+    },
+    "Version" : {
+
+    },
     "View" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -14679,6 +16124,9 @@
           }
         }
       }
+    },
+    "View Source on GitHub" : {
+
     },
     "View mode" : {
       "localizations" : {
@@ -14777,6 +16225,22 @@
         }
       }
     },
+    "Waiting for data…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting for data…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En attente de données…"
+          }
+        }
+      }
+    },
     "Waiting for the first data from the model host." : {
       "localizations" : {
         "en" : {
@@ -14792,6 +16256,9 @@
           }
         }
       }
+    },
+    "Warm" : {
+
     },
     "Weights" : {
       "localizations" : {
@@ -14890,6 +16357,22 @@
         }
       }
     },
+    "Workspace Tool" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workspace Tool"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espace d’outils"
+          }
+        }
+      }
+    },
     "Workspace name" : {
       "localizations" : {
         "en" : {
@@ -14918,22 +16401,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le nom d’un espace documentaire peut contenir jusqu’à 80 caractères."
-          }
-        }
-      }
-    },
-    "Workspace Tool" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Workspace Tool"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Espace d’outils"
           }
         }
       }
@@ -15003,6 +16470,23 @@
         }
       }
     },
+    "Your Models" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Models"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos modèles"
+          }
+        }
+      }
+    },
     "Your conversations and documents are processed locally. The model catalog and model downloads use the internet; chat content is not sent to an AI service." : {
       "localizations" : {
         "en" : {
@@ -15052,6 +16536,7 @@
       }
     },
     "Your data stays local" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -15100,23 +16585,6 @@
         }
       }
     },
-    "Your Models" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your Models"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vos modèles"
-          }
-        }
-      }
-    },
     "Your prompts and documents stay on this device while the selected model responds." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -15147,6 +16615,333 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vos conversations locales enregistrées apparaîtront ici."
+          }
+        }
+      }
+    },
+    "e.g. END, </output>" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g. END, </output>"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ex. END, </output>"
+          }
+        }
+      }
+    },
+    "estimated" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "estimated"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "estimé"
+          }
+        }
+      }
+    },
+    "https://github.com/owner/repo/blob/main/SKILL.md" : {
+
+    },
+    "iCloud Conversation Sync" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud Conversation Sync"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchronisation iCloud des conversations"
+          }
+        }
+      }
+    },
+    "iCloud Drive container is not available on this build or Apple Account. Sign in to iCloud and ensure the iCloud capability is enabled in Xcode." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud Drive container is not available on this build or Apple Account. Sign in to iCloud and ensure the iCloud capability is enabled in Xcode."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le conteneur iCloud Drive n’est pas disponible pour cette compilation ou ce compte Apple. Connectez-vous à iCloud et activez la capacité iCloud dans Xcode."
+          }
+        }
+      }
+    },
+    "iCloud Drive ready" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud Drive ready"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud Drive prêt"
+          }
+        }
+      }
+    },
+    "iCloud Sync" : {
+
+    },
+    "iCloud container unavailable in this build" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud container unavailable in this build"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conteneur iCloud indisponible dans cette compilation"
+          }
+        }
+      }
+    },
+    "lines %lld–%lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "lines %lld–%lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "lignes %lld–%lld"
+          }
+        }
+      }
+    },
+    "page %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "page %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "page %lld"
+          }
+        }
+      }
+    },
+    "stdio" : {
+
+    },
+    "tok/s" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tok/s"
+          }
+        }
+      }
+    },
+    "~%@ RAM" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "~%@ RAM"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "~%@ RAM"
+          }
+        }
+      }
+    },
+    "~%@ tok" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "~%@ tok"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "~%@ jet."
+          }
+        }
+      }
+    },
+    "~%@ tok/s" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "~%@ tok/s"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "~%@ tok/s"
+          }
+        }
+      }
+    },
+    "~%@ tok/s (%@)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "~%@ tok/s (%@)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "~%@ tok/s (%@)"
+          }
+        }
+      }
+    },
+    "~%@ tokens" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "~%@ tokens"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "~%@ jetons"
+          }
+        }
+      }
+    },
+    "~%lld tok" : {
+
+    },
+    "·" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "·"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "·"
+          }
+        }
+      }
+    },
+    "•" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "•"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "•"
+          }
+        }
+      }
+    },
+    "≤ %lld GB" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "≤ %lld GB"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "≤ %lld Go"
+          }
+        }
+      }
+    },
+    "≤ 16 GB" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "≤ 16 Go"
+          }
+        }
+      }
+    },
+    "≤ 32 GB" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "≤ 32 Go"
+          }
+        }
+      }
+    },
+    "≤ 4 GB" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "≤ 4 Go"
+          }
+        }
+      }
+    },
+    "≤ 8 GB" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "≤ 8 Go"
           }
         }
       }

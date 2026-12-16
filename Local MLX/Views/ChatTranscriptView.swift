@@ -103,6 +103,9 @@ struct ChatTranscriptView: View {
             .defaultScrollAnchor(.bottom)
             .scrollIndicators(.hidden)
             .onScrollGeometryChange(for: Bool.self) { geometry in
+                if geometry.contentSize.height <= geometry.containerSize.height + 1 {
+                    return true
+                }
                 let maxOffsetY = max(0, geometry.contentSize.height - geometry.containerSize.height)
                 return geometry.contentOffset.y >= maxOffsetY - 80
             } action: { _, nearBottom in

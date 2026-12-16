@@ -5,6 +5,7 @@ nonisolated enum LocalAPIIntegrationPreset: String, CaseIterable, Identifiable, 
     case cursor
     case zed
     case claudeCode
+    case curl
 
     var id: String { rawValue }
 
@@ -14,6 +15,7 @@ nonisolated enum LocalAPIIntegrationPreset: String, CaseIterable, Identifiable, 
         case .cursor: "Cursor"
         case .zed: "Zed"
         case .claudeCode: "Claude Code"
+        case .curl: "cURL"
         }
     }
 
@@ -23,6 +25,7 @@ nonisolated enum LocalAPIIntegrationPreset: String, CaseIterable, Identifiable, 
         case .cursor: "cursorarrow.rays"
         case .zed: "bolt.horizontal"
         case .claudeCode: "chevron.left.forwardslash.chevron.right"
+        case .curl: "apple.terminal"
         }
     }
 
@@ -70,6 +73,13 @@ nonisolated enum LocalAPIIntegrationPreset: String, CaseIterable, Identifiable, 
             export OPENAI_BASE_URL="\(baseURL)"
             export OPENAI_API_KEY="\(safeToken)"
             export OPENAI_MODEL="\(safeModel)"
+            """
+        case .curl:
+            return """
+            curl "\(baseURL)/chat/completions" \\
+              -H "Authorization: Bearer \(safeToken)" \\
+              -H "Content-Type: application/json" \\
+              -d '{"model":"\(safeModel)","messages":[{"role":"user","content":"Hello Local MLX"}]}'
             """
         }
     }
@@ -219,12 +229,41 @@ nonisolated struct LocalAPIModelResponse: Encodable, Sendable {
     }
 }
 
+nonisolated struct LocalAPIUsage: Encodable, Equatable, Sendable {
+    let promptTokens: Int
+    let completionTokens: Int
+    let totalTokens: Int
+
+    private enum CodingKeys: String, CodingKey {
+        case promptTokens = "prompt_tokens"
+        case completionTokens = "completion_tokens"
+        case totalTokens = "total_tokens"
+    }
+}
+
 nonisolated struct LocalAPICompletionResponse: Encodable, Sendable {
     let id: String
     let object: String
     let created: Int
     let model: String
     let choices: [LocalAPICompletionChoice]
+    let usage: LocalAPIUsage?
+
+    init(
+        id: String,
+        object: String,
+        created: Int,
+        model: String,
+        choices: [LocalAPICompletionChoice],
+        usage: LocalAPIUsage? = nil
+    ) {
+        self.id = id
+        self.object = object
+        self.created = created
+        self.model = model
+        self.choices = choices
+        self.usage = usage
+    }
 }
 
 nonisolated struct LocalAPICompletionChoice: Encodable, Sendable {
@@ -245,6 +284,23 @@ nonisolated struct LocalAPIStreamChunk: Encodable, Sendable {
     let created: Int
     let model: String
     let choices: [LocalAPIStreamChoice]
+    let usage: LocalAPIUsage?
+
+    init(
+        id: String,
+        object: String,
+        created: Int,
+        model: String,
+        choices: [LocalAPIStreamChoice],
+        usage: LocalAPIUsage? = nil
+    ) {
+        self.id = id
+        self.object = object
+        self.created = created
+        self.model = model
+        self.choices = choices
+        self.usage = usage
+    }
 }
 
 nonisolated struct LocalAPIStreamChoice: Encodable, Sendable {

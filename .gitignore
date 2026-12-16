@@ -4,3 +4,11 @@ DerivedData/
 *.xcuserstate
 xcuserdata/
 *.xcresult
+.serena/
+graphify-out/
+*.p12
+*.cer
+*.key
+*.mobileprovision
+*.provisionprofile
+local-mlx-benchmark-*.json

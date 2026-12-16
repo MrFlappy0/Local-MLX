@@ -32,7 +32,7 @@ Do not use process-global screen dimensions for layout. Prefer the size and envi
 
 ## Localize the experience
 
-- Keep user-facing text in French and preserve the English source values in Localizable.xcstrings.
+- Keep user-facing text and default source values in professional English, and preserve valid French translations in Localizable.xcstrings.
 - Add or update the French translation for every new or changed visible string. Keep placeholders and plural behavior aligned across languages.
 - Avoid building a sentence from unlocalized fragments. Give actions concise verbs and errors enough context to recover.
 - Preserve filenames and model identifiers as user data; do not translate identifiers.

@@ -17,9 +17,10 @@ enum AppSection: Hashable {
     case chat
     case discover
     case compare
-    case documents
-    case history
     case models
+    case documents
+    case skills
+    case history
     case settings
     case settingsGeneration
     case settingsLocalAPI
@@ -55,14 +56,26 @@ final class AppCoordinator {
     private(set) var lastICloudSyncMessage: String?
     private(set) var iCloudSyncError: String?
 
-    init() {
-        let modelLibrary = LocalModelLibrary()
-        let conversationStore = LocalConversationStore()
-        let generationSettings = GenerationSettingsStore()
-        let chatViewModel = LocalChatViewModel(conversationStore: conversationStore)
-        let localAPIServer = LocalAPIServer()
-        let speechInput = OnDeviceSpeechInput()
-        let iCloudSyncService = iCloudConversationSyncService()
+    init(
+        modelLibrary: LocalModelLibrary = LocalModelLibrary(),
+        conversationStore: LocalConversationStore = LocalConversationStore(),
+        generationSettings: GenerationSettingsStore = GenerationSettingsStore(),
+        chatViewModel: LocalChatViewModel? = nil,
+        localAPIServer: LocalAPIServer = LocalAPIServer(),
+        speechInput: OnDeviceSpeechInput = OnDeviceSpeechInput(),
+        iCloudSyncService: iCloudConversationSyncService = iCloudConversationSyncService()
+    ) {
+        let chatViewModel = chatViewModel ?? LocalChatViewModel(conversationStore: conversationStore)
+
+        NotificationCenter.default.addObserver(
+            forName: .localMLXStopGenerationRequested,
+            object: nil,
+            queue: .main
+        ) { [weak chatViewModel] _ in
+            Task { @MainActor [weak chatViewModel] in
+                await chatViewModel?.stopGeneration()
+            }
+        }
 
         localAPIServer.configure(
             modelProvider: { [weak chatViewModel] in
@@ -78,6 +91,15 @@ final class AppCoordinator {
                     throw LocalAPIServerError.providerUnavailable
                 }
                 return try await chatViewModel.streamExternalCompletion(
+                    messages: messages,
+                    settings: settings
+                )
+            },
+            eventCompletionProvider: { [weak chatViewModel] messages, settings in
+                guard let chatViewModel else {
+                    throw LocalAPIServerError.providerUnavailable
+                }
+                return try await chatViewModel.streamExternalCompletionEvents(
                     messages: messages,
                     settings: settings
                 )
@@ -101,6 +123,7 @@ final class AppCoordinator {
     func startupSync() async {
         iCloudAvailability = await iCloudSyncService.availability()
         await chatViewModel.refreshRecentConversations()
+        await chatViewModel.refreshSkills()
         await chatViewModel.refreshMemorySnapshot()
 
         if UserDefaults.standard.bool(forKey: "localMLX.iCloudSyncEnabled"),
@@ -117,6 +140,7 @@ final class AppCoordinator {
 
         do {
             let summary = try await iCloudSyncService.sync(with: conversationStore)
+            _ = try? await iCloudSyncService.syncCustomPrompts()
             lastICloudSyncDate = summary.syncedAt
             lastICloudSyncMessage = String(
                 localized: "Imported \(summary.importedCount), uploaded \(summary.uploadedCount)"
@@ -129,19 +153,12 @@ final class AppCoordinator {
     }
 
     func openConversation(_ conversation: LocalConversation) {
-        guard let modelID = conversation.modelID,
-              let model = modelLibrary.models.first(where: { $0.id == modelID })
-        else {
-            chatViewModel.reportError(
-                String(localized: "The model used by this conversation is no longer available. Import it before reopening the chat.")
-            )
-            selectedSection = .chat
-            return
-        }
-
-        chatViewModel.queueRestore(conversation)
-        modelLibrary.selectModel(model)
         selectedSection = .chat
+        if let modelID = conversation.modelID,
+           let model = modelLibrary.models.first(where: { $0.id == modelID }) {
+            modelLibrary.selectModel(model)
+        }
+        chatViewModel.queueRestore(conversation)
     }
 
     func startNewConversation() async {

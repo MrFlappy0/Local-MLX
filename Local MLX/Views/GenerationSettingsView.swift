@@ -92,12 +92,12 @@ struct GenerationSettingsView: View {
                 get: { store.settings.performanceProfile },
                 set: store.setPerformanceProfile
             )) {
-                Text("Balanced").tag(MLXPerformanceProfile.balanced)
-                Text("Max Speed").tag(MLXPerformanceProfile.maxPerformance)
-                Text("Low Memory").tag(MLXPerformanceProfile.lowMemory)
+                ForEach(MLXPerformanceProfile.allCases) { profile in
+                    Text(profile.displayTitle).tag(profile)
+                }
             }
-            .pickerStyle(.segmented)
-            Text("Balances GPU buffer cache size, prompt prefill chunking, and KV-cache footprint for your device.")
+            .pickerStyle(.menu)
+            Text(store.settings.performanceProfile.summaryDescription)
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

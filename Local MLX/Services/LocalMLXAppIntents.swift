@@ -47,6 +47,31 @@ struct OpenModelsIntent: AppIntent {
     }
 }
 
+struct TransformTextWithLocalMLXIntent: AppIntent {
+    static let title: LocalizedStringResource = "Transform Text with Local MLX"
+    static let description = IntentDescription("Summarize, translate, or analyze text privately on this device with Local MLX.")
+    static var supportedModes: IntentModes { .foreground }
+
+    @Parameter(title: "Text")
+    var text: String
+
+    @Parameter(title: "Instruction", default: "Summarize this text clearly and concisely.")
+    var instruction: String
+
+    @Dependency var coordinator: AppCoordinator
+
+    func perform() async throws -> some IntentResult {
+        let trimmedText = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedText.isEmpty else { return .result() }
+        let trimmedInstruction = instruction.trimmingCharacters(in: .whitespacesAndNewlines)
+        let prompt = trimmedInstruction.isEmpty
+            ? trimmedText
+            : "\(trimmedInstruction)\n\n\(trimmedText)"
+        await coordinator.sendQuickPromptFromMenuBar(prompt)
+        return .result()
+    }
+}
+
 struct LocalMLXAppShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(
@@ -73,6 +98,15 @@ struct LocalMLXAppShortcuts: AppShortcutsProvider {
             ],
             shortTitle: "Models",
             systemImageName: "square.stack.3d.up"
+        )
+        AppShortcut(
+            intent: TransformTextWithLocalMLXIntent(),
+            phrases: [
+                "Summarize with \(.applicationName)",
+                "Analyze text in \(.applicationName)",
+            ],
+            shortTitle: "Transform Text",
+            systemImageName: "text.badge.sparkles"
         )
     }
 }

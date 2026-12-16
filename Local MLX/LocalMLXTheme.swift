@@ -56,9 +56,7 @@ private struct LocalMLXGlassModifier<S: InsettableShape>: ViewModifier {
                 }
                 return glass
             }()
-            content.background {
-                Color.clear.glassEffect(baseGlass, in: shape)
-            }
+            content.glassEffect(baseGlass, in: shape)
         } else {
             content
                 .background(.ultraThinMaterial, in: shape)
@@ -85,21 +83,6 @@ private struct LocalMLXGlassButtonModifier: ViewModifier {
             } else {
                 content.buttonStyle(.bordered)
             }
-        }
-    }
-}
-
-struct LocalMLXGlassContainer<Content: View>: View {
-    var spacing: CGFloat = 10
-    @ViewBuilder let content: () -> Content
-
-    var body: some View {
-        if #available(iOS 26, macOS 26, *) {
-            GlassEffectContainer(spacing: spacing) {
-                content()
-            }
-        } else {
-            content()
         }
     }
 }

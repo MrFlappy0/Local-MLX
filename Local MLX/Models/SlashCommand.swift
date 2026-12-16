@@ -10,6 +10,7 @@ nonisolated enum SlashCommandKind: String, CaseIterable, Identifiable, Sendable 
     case bench
     case unload
     case system
+    case skill
     case temp
     case profile
     case keepalive
@@ -25,6 +26,7 @@ nonisolated enum SlashCommandKind: String, CaseIterable, Identifiable, Sendable 
         case .offthink, .onthink: "[prompt]"
         case .model: "[name]"
         case .system: "[text | clear]"
+        case .skill: "[name | clear]"
         case .temp: "0.0–2.0"
         case .profile: "balanced | max | low"
         case .keepalive: "5m | 30m | never"
@@ -42,6 +44,7 @@ nonisolated enum SlashCommandKind: String, CaseIterable, Identifiable, Sendable 
         case .bench: "speedometer"
         case .unload: "eject"
         case .system: "text.alignleft"
+        case .skill: "sparkles.rectangle.stack"
         case .temp: "thermometer.medium"
         case .profile: "gauge.with.dots.needle.67percent"
         case .keepalive: "clock.arrow.2.circlepath"
@@ -57,7 +60,7 @@ nonisolated enum SlashCommandKind: String, CaseIterable, Identifiable, Sendable 
 
     var acceptsArguments: Bool {
         switch self {
-        case .offthink, .onthink, .model, .system, .temp, .profile, .keepalive: true
+        case .offthink, .onthink, .model, .system, .skill, .temp, .profile, .keepalive: true
         case .new, .clear, .discover, .bench, .unload, .export, .inspector, .help: false
         }
     }
@@ -73,6 +76,7 @@ nonisolated enum SlashCommandKind: String, CaseIterable, Identifiable, Sendable 
         case .bench: "Run a quick speed and memory benchmark."
         case .unload: "Unload the active model from GPU memory."
         case .system: "Edit, set, or clear conversation instructions."
+        case .skill: "Attach, toggle, or clear a skill for this conversation."
         case .temp: "Inspect or change sampling temperature (0.0–2.0)."
         case .profile: "Switch MLX performance profile (balanced, max, low)."
         case .keepalive: "Set or inspect model keep-alive duration in memory."
@@ -165,6 +169,10 @@ nonisolated enum SlashCommandParser {
             .folding(options: .diacriticInsensitive, locale: Locale(identifier: "en_US_POSIX"))
 
         switch normalized {
+        case "auto", "automatic", "automatique":
+            return .automatic
+        case "energy", "efficient", "energyefficient", "battery", "batterie":
+            return .energyEfficient
         case "balanced", "equilibre", "default", "normal":
             return .balanced
         case "max", "maxperformance", "fast", "rapide", "vitesse":
@@ -204,7 +212,9 @@ nonisolated enum SlashCommandParser {
     static func suggestions(
         for input: String,
         models: [LocalModel],
-        activeModelID: UUID?
+        activeModelID: UUID?,
+        skills: [LocalSkill] = [],
+        activeSkillIDs: Set<UUID> = []
     ) -> [SlashCommandSuggestion] {
         guard input.hasPrefix("/"), !input.hasPrefix("//") else { return [] }
 
@@ -233,8 +243,30 @@ nonisolated enum SlashCommandParser {
                     )
                 }
 
+            case "skill":
+                let enabledSkills = skills.filter(\.isEnabled)
+                let matchingSkills = query.isEmpty
+                    ? enabledSkills
+                    : enabledSkills.filter {
+                        $0.name.localizedStandardContains(query) || $0.slug.localizedStandardContains(query)
+                    }
+                return matchingSkills.prefix(6).map { skill in
+                    SlashCommandSuggestion(
+                        id: "skill:\(skill.id.uuidString)",
+                        insertionText: "/skill \(skill.name)",
+                        displayTitle: "/skill \(skill.name)",
+                        argumentHint: nil,
+                        subtitleKey: activeSkillIDs.contains(skill.id) ? "Active in chat" : nil,
+                        subtitleLiteral: activeSkillIDs.contains(skill.id) ? nil : skill.summary,
+                        iconName: skill.category.symbolName,
+                        executesImmediately: true
+                    )
+                }
+
             case "profile":
                 let profiles: [(key: String, profile: MLXPerformanceProfile)] = [
+                    ("auto", .automatic),
+                    ("energy", .energyEfficient),
                     ("balanced", .balanced),
                     ("max", .maxPerformance),
                     ("low", .lowMemory)
@@ -312,6 +344,8 @@ nonisolated enum SlashCommandParser {
 
     private static func profileLocalizationKey(_ profile: MLXPerformanceProfile) -> String {
         switch profile {
+        case .automatic: "Automatic"
+        case .energyEfficient: "Energy Efficient"
         case .balanced: "Balanced"
         case .maxPerformance: "Max Speed"
         case .lowMemory: "Low Memory"
@@ -334,6 +368,8 @@ nonisolated enum SlashCommandParser {
             return .bench
         case "instructions", "prompt":
             return .system
+        case "skills":
+            return .skill
         case "temperature":
             return .temp
         case "?":

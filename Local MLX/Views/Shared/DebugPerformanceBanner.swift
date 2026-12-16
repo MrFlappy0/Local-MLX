@@ -13,7 +13,7 @@ struct DebugPerformanceBanner: View {
             VStack(alignment: .leading, spacing: compact ? 2 : 3) {
                 Text("Debug build active")
                     .font((compact ? Font.caption : Font.subheadline).weight(.semibold))
-                Text("Switch to the Local MLX (Performance) scheme in Release for 3×–10× faster MLX token generation.")
+                Text("Switch the active scheme's Run configuration to Release for 3×–10× faster MLX token generation.")
                     .font(compact ? .caption2 : .caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)

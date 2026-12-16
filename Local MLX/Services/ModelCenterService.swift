@@ -7,16 +7,15 @@ import Observation
 
 @MainActor
 private final class ModelCenterDownloadRateSampler {
-    private struct Sample {
-        let date: Date
-        let completedBytes: Int64
-    }
-
-    private var samples: [Sample] = []
-    private var lastCompletedBytes: Int64?
-    private var lastByteUpdateDate: Date?
+    private var tracker: ModelDownloadProgressTracker
     private var lastEmittedAt: Date?
-    private var transferStartedAt = Date.now
+
+    init(expectedTotalBytes: Int64?, totalFiles: Int) {
+        self.tracker = ModelDownloadProgressTracker(
+            expectedTotalBytes: expectedTotalBytes,
+            totalFiles: totalFiles
+        )
+    }
 
     func shouldEmit(for progress: Progress, now: Date = .now) -> Bool {
         let completed = max(progress.completedUnitCount, 0)
@@ -37,56 +36,19 @@ private final class ModelCenterDownloadRateSampler {
     }
 
     func snapshot(from progress: Progress, now: Date = .now) -> ModelCenterDownloadProgress {
-        let completedBytes = max(progress.completedUnitCount, 0)
-
-        if let lastCompletedBytes, completedBytes < lastCompletedBytes {
-            // A validated retry can restart an individual file's byte count.
-            // Drop old rate samples rather than reporting a negative or stale rate.
-            samples.removeAll(keepingCapacity: true)
-            lastByteUpdateDate = nil
-            transferStartedAt = now
-        }
-
-        if completedBytes > (lastCompletedBytes ?? 0) {
-            if let lastSample = samples.last,
-               now.timeIntervalSince(lastSample.date) > 5 {
-                samples.removeAll(keepingCapacity: true)
-            }
-            samples.append(Sample(date: now, completedBytes: completedBytes))
-            lastByteUpdateDate = now
-            let windowStart = now.addingTimeInterval(-5)
-            while samples.count > 1, samples[1].date < windowStart {
-                samples.removeFirst()
-            }
-        }
-        lastCompletedBytes = completedBytes
-
-        let transferRate: Double?
-        if let first = samples.first,
-           let last = samples.last,
-           first.date < last.date,
-           let lastByteUpdateDate,
-           now.timeIntervalSince(lastByteUpdateDate) <= 2 {
-            let elapsed = last.date.timeIntervalSince(first.date)
-            let transferred = last.completedBytes - first.completedBytes
-            transferRate = elapsed > 0 && transferred > 0
-                ? Double(transferred) / elapsed
-                : nil
-        } else {
-            transferRate = nil
-        }
-
-        let secondsSinceLastByteUpdate = lastByteUpdateDate.map {
-            max(now.timeIntervalSince($0), 0)
-        }
-
-        return ModelCenterDownloadProgress(
-            completedBytes: completedBytes,
-            totalBytes: max(progress.totalUnitCount, 0),
-            transferRateBytesPerSecond: transferRate,
-            secondsSinceLastByteUpdate: secondsSinceLastByteUpdate,
-            secondsSinceTransferStarted: max(now.timeIntervalSince(transferStartedAt), 0)
+        let sanitizedFileName = ModelDownloadProgressTracker.sanitizeCurrentFileName(progress.localizedAdditionalDescription)
+            ?? ModelDownloadProgressTracker.sanitizeCurrentFileName(progress.localizedDescription)
+        return tracker.update(
+            completedUnitCount: progress.completedUnitCount,
+            totalUnitCount: progress.totalUnitCount,
+            sdkFractionCompleted: progress.fractionCompleted,
+            currentFileName: sanitizedFileName,
+            now: now
         )
+    }
+
+    func transition(to stage: ModelDownloadStage, currentFileName: String? = nil, now: Date = .now) -> ModelCenterDownloadProgress {
+        tracker.transition(to: stage, currentFileName: currentFileName, now: now)
     }
 }
 
@@ -240,7 +202,16 @@ actor ModelCenterService {
             withIntermediateDirectories: true
         )
 
-        let rateSampler = await MainActor.run { ModelCenterDownloadRateSampler() }
+        let rateSampler = await MainActor.run {
+            ModelCenterDownloadRateSampler(
+                expectedTotalBytes: model.estimatedSizeBytes,
+                totalFiles: files.count
+            )
+        }
+        await MainActor.run {
+            progressHandler(rateSampler.transition(to: .preparing))
+            progressHandler(rateSampler.transition(to: .resolvingFiles))
+        }
 
         do {
             _ = try await client.downloadSnapshot(
@@ -256,6 +227,13 @@ actor ModelCenterService {
                 }
             )
             try Task.checkCancellation()
+            await MainActor.run {
+                progressHandler(rateSampler.transition(to: .verifying))
+            }
+            let configPath = stagingURL.appendingPathComponent("config.json").path
+            guard FileManager.default.fileExists(atPath: configPath) else {
+                throw ModelCenterError.incompleteSnapshot
+            }
             return stagingURL
         } catch {
             try? FileManager.default.removeItem(at: stagingURL)
@@ -395,11 +373,14 @@ actor ModelCenterService {
 
 private enum ModelCenterError: LocalizedError {
     case invalidCatalogEntry
+    case incompleteSnapshot
 
     var errorDescription: String? {
         switch self {
         case .invalidCatalogEntry:
             String(localized: "This Hugging Face entry contains an invalid repository ID or unsupported file set.")
+        case .incompleteSnapshot:
+            String(localized: "The downloaded model snapshot is incomplete and cannot be installed.")
         }
     }
 }

@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Documentation complète — Local MLX</title>
-  <meta name="description" content="Documentation technique complète de Local MLX : architecture iOS/macOS, moteur MLX, commandes slash, RAG hybride, API locale et MCP.">
-  <meta property="og:title" content="Documentation complète — Local MLX">
-  <meta property="og:description" content="Documentation technique complète de Local MLX : architecture iOS/macOS, moteur MLX, commandes slash, RAG hybride, API locale et MCP.">
+  <title>Documentation — Local MLX</title>
+  <meta name="description" content="Technical documentation for Local MLX: macOS/iOS architecture, adaptive MLX engine, slash commands, hybrid RAG, Local API, MCP, and iCloud sync.">
+  <meta property="og:title" content="Documentation — Local MLX">
+  <meta property="og:description" content="Technical documentation for Local MLX: macOS/iOS architecture, adaptive MLX engine, slash commands, hybrid RAG, Local API, and MCP.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="assets/app-icon.png">
   <link rel="icon" type="image/png" href="assets/app-icon.png">
@@ -18,20 +18,20 @@
     <div class="orb orb-2"></div>
   </div>
 
-  <nav class="glass-nav" aria-label="Navigation principale">
+  <nav class="glass-nav" aria-label="Primary navigation">
     <a class="brand" href="index.html">
-      <img src="assets/app-icon.png" alt="Icône Local MLX">
+      <img src="assets/app-icon.png" alt="Local MLX icon">
       <span>Local MLX</span>
     </a>
     <div id="nav-links" class="nav-links">
-      <a href="index.html" data-i18n="navHome">Accueil</a>
+      <a href="index.html" data-i18n="navHome">Home</a>
       <a class="active" href="docs.html" data-i18n="navDocs">Documentation</a>
-      <a href="privacy.html" data-i18n="navPrivacy">Confidentialité</a>
+      <a href="privacy.html" data-i18n="navPrivacy">Privacy</a>
       <a href="index.html#contact" data-i18n="navContact">Contact</a>
     </div>
     <div class="nav-actions">
-      <button id="lang-toggle" class="btn btn-icon" type="button" aria-label="Changer de langue">EN</button>
-      <button id="theme-toggle" class="btn btn-icon" type="button">Clair</button>
+      <button id="lang-toggle" class="btn btn-icon" type="button" aria-label="Switch language">FR</button>
+      <button id="theme-toggle" class="btn btn-icon" type="button">Light</button>
       <a class="btn btn-primary" href="https://github.com/MrFlappy0/Local-MLX" target="_blank" rel="noopener">GitHub</a>
       <button id="menu-toggle" class="btn btn-icon menu-toggle" type="button" aria-label="Menu">☰</button>
     </div>
@@ -40,57 +40,73 @@
   <main class="container">
     <section>
       <div class="section-head reveal">
-        <span class="pill-badge">Documentation v1.2</span>
-        <h1 style="margin:14px 0 10px; font-size:clamp(2rem,3.8vw,2.9rem);">Architecture & Guide Technique</h1>
-        <p>Tout ce qu'il faut savoir sur le fonctionnement interne de Local MLX sur macOS et iOS.</p>
+        <span class="pill-badge">Technical Reference</span>
+        <h1 style="margin:14px 0 10px; font-size:clamp(2rem,3.8vw,2.9rem);">Architecture &amp; Developer Guide</h1>
+        <p>How Local MLX organizes Swift 6 concurrency, Metal memory policies, local RAG, MCP tooling, and OpenAI-compatible APIs.</p>
       </div>
 
       <div class="cards-grid">
         <article class="feature-card reveal">
-          <h3>1. Couches Plateforme</h3>
-          <p><strong>iOS (`Platforms/iOS/`)</strong> : <code>IOSRootView</code> avec <code>TabView</code> Liquid Glass sur iPhone, <code>NavigationSplitView</code> sur iPad, inspecteur en <code>.sheet</code>, retours haptiques <code>IOSHaptics</code> et purge mémoire en <code>.background</code>.<br><br><strong>macOS (`Platforms/macOS/`)</strong> : <code>MacOSRootView</code> desktop, barre latérale projets/épinglage, <code>MenuBarExtra</code> et raccourcis <code>⌘1..6</code>, <code>⌘K</code>, <code>⌘L</code>, <code>⌘I</code>, <code>⌘⇧C</code>.</p>
+          <h3>1. Decoupled Conversations &amp; Shells</h3>
+          <p><code>LocalConversationStore</code> and <code>LocalChatViewModel</code> browse transcripts, branches, and attachments without loading model weights. On-demand loading runs only on send/regenerate.</p>
         </article>
         <article class="feature-card reveal">
-          <h3>2. Moteur d'inférence MLX</h3>
-          <p><code>LocalChatEngine</code> (acteur Swift 6) sérialise chargement, génération, benchmark et API externe. Il encapsule l'inférence avec <code>WiredMemoryTicket</code>, conserve le cache Metal après le warm-up, et applique les profils <code>kvScheme</code> (<code>turbo8v3</code>, <code>turbo8v4</code>, <code>varn4v2</code>) et le décodage spéculatif.</p>
+          <h3>2. MLX Inference Actor</h3>
+          <p><code>LocalChatEngine</code> owns <code>ModelContainer</code> and <code>ChatSession</code> with actor reentrancy guards, <code>StopSequenceFilter</code> buffering, dirty KV-cache invalidation, <code>WiredMemoryTicket</code>, and 5 adaptive profiles.</p>
         </article>
         <article class="feature-card reveal">
-          <h3>3. Résilience & RAG Hybride</h3>
-          <p><code>PlatformRuntimeMonitor</code> surveille <code>thermalState</code> et les alertes mémoire iOS pour prévenir les kills Jetsam. <code>LocalDocumentWorkspaceStore</code> combine BM25 et embeddings locaux <code>NLEmbedding</code> pour retrouver les passages pertinents avec citations exactes.</p>
+          <h3>3. Native Skills Center</h3>
+          <p>Supports single <code>SKILL.md</code> files, folders, macOS <code>.zip</code> archives (with symlink &amp; traversal checks), and user-approved GitHub imports with token-budgeted progressive disclosure and zero script execution.</p>
+        </article>
+        <article class="feature-card reveal">
+          <h3>4. Categorized MCP &amp; Loopback API</h3>
+          <p>8 disabled-by-default presets across Files, Dev, Productivity, Research, and Data, plus conservative model tool-calling classification and redacted JSON config import/export.</p>
+        </article>
+        <article class="feature-card reveal">
+          <h3>5. Byte-Weighted Downloads</h3>
+          <p>Separate <code>Preparing</code>, <code>Resolving Files</code>, <code>Downloading</code>, <code>Verifying</code>, and <code>Installing</code> stages with sub-1% precision (<code>0.3%</code>), smoothed EMA MB/s, and honest calculating states.</p>
+        </article>
+        <article class="feature-card reveal">
+          <h3>6. RAG &amp; Opt-In iCloud Sync</h3>
+          <p>On-device PDFKit &amp; Vision OCR + BM25/<code>NLEmbedding</code> hybrid citations. Opt-in iCloud Drive sync preserves timestamps and tombstones while keeping weights, caches, API keys, and MCP secrets local.</p>
         </article>
       </div>
 
       <div class="glass-panel reveal" style="margin-top:24px;">
-        <h2>Commandes Slash & Raccourcis</h2>
+        <h2>Slash Commands</h2>
         <div class="code-block">
-          <button class="copy-btn" type="button">Copier</button>
-          <pre><code>/offthink [prompt]   Désactive le mode réflexion (globalement ou sur un tour)
-/onthink  [prompt]   Active le mode réflexion
-/new | /clear        Démarre une nouvelle conversation
-/model &lt;nom&gt;         Bascule de modèle sans perdre l'historique actif
-/discover [requête]  Ouvre le catalogue Hugging Face
-/bench               Exécute le benchmark déterministe intégré
-/unload              Libère la mémoire GPU du modèle actif
-/system &lt;texte&gt;      Applique des instructions système
-/temp &lt;0.0..2.0&gt;     Modifie la température d'échantillonnage
-/profile &lt;mode&gt;      balanced | max | lowmemory
-/keepalive &lt;durée&gt;   5m | 15m | 30m | 1h | never
+          <button class="copy-btn" type="button">Copy</button>
+          <pre><code>/skill &lt;name&gt;        Toggle an installed skill in the active conversation
+/offthink [prompt]   Disable thinking mode (globally or for one turn)
+/onthink  [prompt]   Enable thinking mode
+/new | /clear        Start a fresh conversation
+/model &lt;name&gt;        Switch loaded model without losing chat history
+/discover [query]    Open Hugging Face Model Center
+/bench               Run deterministic benchmark (TTFT, tok/s, peak memory)
+/unload              Release loaded model weights from GPU memory
+/system &lt;text&gt;       Update conversation system instructions
+/temp &lt;0.0..2.0&gt;     Adjust sampling temperature
+/profile &lt;mode&gt;      auto | energy | balanced | max | low
+/keepalive &lt;time&gt;    5m | 15m | 30m | 1h | never
 /export | /inspector | /help</code></pre>
         </div>
       </div>
 
       <div class="glass-panel reveal" style="margin-top:24px;">
-        <h2>Compilation & Tests automatisés</h2>
+        <h2>Build &amp; Reproducible Verification</h2>
         <div class="code-block">
-          <button class="copy-btn" type="button">Copier</button>
-          <pre><code># Tests unitaires macOS (13 suites, 73 cas de test)
+          <button class="copy-btn" type="button">Copy</button>
+          <pre><code># macOS Swift Testing suite (111 test cases across 16 suites)
 xcodebuild -project "Local MLX.xcodeproj" -scheme "Local MLX" -destination "platform=macOS" test
 
-# Compilation iOS Simulator (Local MLX + LocalMLXWidgets)
-xcodebuild -project "Local MLX.xcodeproj" -scheme "Local MLX" -destination "generic/platform=iOS Simulator" build
+# iOS Simulator Release build (Local MLX + LocalMLXWidgets)
+xcodebuild -project "Local MLX.xcodeproj" -scheme "Local MLX" -configuration Release -destination "generic/platform=iOS Simulator" CODE_SIGNING_ALLOWED=NO build
 
-# Compilation macOS Release (-O3)
-xcodebuild -project "Local MLX.xcodeproj" -scheme "Local MLX" -configuration Release -destination "platform=macOS" build</code></pre>
+# macOS Release build (-O)
+xcodebuild -project "Local MLX.xcodeproj" -scheme "Local MLX" -configuration Release -destination "platform=macOS" build
+
+# Reproducible benchmark harness (requires an unprotected model folder via TEST_RUNNER_LOCAL_MLX_BENCHMARK_MODEL_DIR)
+TEST_RUNNER_LOCAL_MLX_RUN_BENCHMARKS=1 xcodebuild test -project "Local MLX.xcodeproj" -scheme "Local MLX" -destination "platform=macOS" -only-testing:"Local MLXTests/MLXBenchmarkHarnessTests"</code></pre>
         </div>
       </div>
     </section>
@@ -98,10 +114,10 @@ xcodebuild -project "Local MLX.xcodeproj" -scheme "Local MLX" -configuration Rel
 
   <footer>
     <div class="container footer-inner">
-      <span>© 2026 Local MLX — Licence MIT</span>
+      <span>© 2026 Local MLX — MIT License</span>
       <div class="footer-links">
-        <a href="index.html">Accueil</a>
-        <a href="privacy.html">Confidentialité</a>
+        <a href="index.html">Home</a>
+        <a href="privacy.html">Privacy</a>
         <a href="mailto:LocalMLX@mrflappy.com">LocalMLX@mrflappy.com</a>
       </div>
     </div>

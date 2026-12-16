@@ -22,7 +22,7 @@ struct IOSRootView<DetailContent: View, SidebarContent: View>: View {
                 switch coordinator.selectedSection {
                 case .chat, .discover, .documents, .models, .settings:
                     return coordinator.selectedSection ?? .chat
-                case .compare, .history, .settingsGeneration, .settingsLocalAPI, nil:
+                case .compare, .history, .skills, .settingsGeneration, .settingsLocalAPI, nil:
                     return .settings
                 }
             },
@@ -113,7 +113,7 @@ struct IOSRootView<DetailContent: View, SidebarContent: View>: View {
                 }
                 .onChange(of: coordinator.selectedSection) { _, newValue in
                     switch newValue {
-                    case .settingsGeneration, .settingsLocalAPI, .compare, .history:
+                    case .settingsGeneration, .settingsLocalAPI, .compare, .history, .skills:
                         if let section = newValue, settingsPath.last != section {
                             settingsPath = [section]
                         }
@@ -128,7 +128,7 @@ struct IOSRootView<DetailContent: View, SidebarContent: View>: View {
                 .onChange(of: settingsPath) { _, newPath in
                     if newPath.isEmpty,
                        let current = coordinator.selectedSection,
-                       [.settingsGeneration, .settingsLocalAPI, .compare, .history].contains(current) {
+                       [.settingsGeneration, .settingsLocalAPI, .compare, .history, .skills].contains(current) {
                         coordinator.selectedSection = .settings
                     }
                 }

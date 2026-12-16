@@ -86,9 +86,13 @@ struct ModelCatalogDetailSheet: View {
                             .tint(LocalMLXTheme.accent)
                             .controlSize(.large)
                         } else if isDownloading {
-                            Button("Cancel", action: onCancel)
-                                .buttonStyle(.bordered)
-                                .controlSize(.large)
+                            if isFinalizingDownload {
+                                LocalMLXStatusPill(title: "Installing Model", symbol: "arrow.down.circle")
+                            } else {
+                                Button("Cancel", action: onCancel)
+                                    .buttonStyle(.bordered)
+                                    .controlSize(.large)
+                            }
                         } else {
                             Button(action: onDownload) {
                                 Label(
@@ -114,17 +118,12 @@ struct ModelCatalogDetailSheet: View {
                         }
                     }
 
-                    if isDownloading, let progress {
-                        VStack(alignment: .leading, spacing: 6) {
-                            if let fraction = progress.fractionCompleted {
-                                ProgressView(value: fraction)
-                            } else {
-                                ProgressView()
-                            }
-                            Text("\(progress.completedBytes.formatted(.byteCount(style: .file))) / \(progress.totalBytes.formatted(.byteCount(style: .file)))")
-                                .font(.caption.monospacedDigit())
-                                .foregroundStyle(.secondary)
-                        }
+                    if isDownloading {
+                        ModelDownloadProgressSection(
+                            progress: progress,
+                            isFinalizingDownload: isFinalizingDownload,
+                            locale: locale
+                        )
                     }
                 }
                 .padding(24)

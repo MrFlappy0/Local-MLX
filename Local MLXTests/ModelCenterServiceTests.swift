@@ -158,6 +158,110 @@ struct ModelCenterServiceTests {
         #expect(ModelCenterCatalogPolicy.estimatedRequiredRAMBytes(weightBytes: 4_000_000_000) == 6_000_000_000)
         #expect(ModelCenterCatalogPolicy.estimatedRequiredRAMBytes(weightBytes: nil) == nil)
     }
+
+    @Test("tracks monotonic byte-weighted download progress and explicit post-transfer verification/installation stages")
+    func downloadProgressStateMachineAndRateCalculation() throws {
+        let start = Date(timeIntervalSince1970: 1_000)
+
+        // 1. Byte mode: monotonic progress, rate & ETA, true transferred fraction up to 1.0,
+        // and explicit indeterminate verifying/finalizing stages before completion.
+        var byteTracker = ModelDownloadProgressTracker(expectedTotalBytes: 1_000_000, totalFiles: 2, now: start)
+        let prep = byteTracker.transition(to: .preparing, now: start)
+        #expect(prep.stage == .preparing)
+        #expect(prep.displayFraction == nil)
+
+        let p1 = byteTracker.update(completedUnitCount: 250_000, totalUnitCount: 1_000_000, sdkFractionCompleted: 0.25, now: start.addingTimeInterval(1))
+        #expect(p1.stage == .downloading)
+        #expect(p1.completedBytes == 250_000)
+        #expect(p1.displayFraction == 0.25)
+
+        // Fluctuating lower child report must not cause backward regression
+        let pRegression = byteTracker.update(completedUnitCount: 180_000, totalUnitCount: 1_000_000, sdkFractionCompleted: 0.18, now: start.addingTimeInterval(1.2))
+        #expect(pRegression.completedBytes == 250_000)
+
+        let p2 = byteTracker.update(completedUnitCount: 750_000, totalUnitCount: 1_000_000, sdkFractionCompleted: 0.75, now: start.addingTimeInterval(2))
+        #expect(p2.completedBytes == 750_000)
+        let rate = try #require(p2.transferRateBytesPerSecond)
+        #expect(abs(rate - 500_000) < 1_000)
+        let eta = try #require(p2.estimatedRemainingTime)
+        #expect(abs(eta - 0.5) < 0.05)
+
+        // Downloading reflects real transferred bytes; verifying/finalizing are explicit indeterminate stages
+        let pFullBytes = byteTracker.update(completedUnitCount: 1_000_000, totalUnitCount: 1_000_000, sdkFractionCompleted: 1.0, now: start.addingTimeInterval(2.5))
+        #expect(pFullBytes.displayFraction == 1.0)
+        let verifying = byteTracker.transition(to: .verifying, now: start.addingTimeInterval(2.6))
+        #expect(verifying.stage == .verifying)
+        #expect(verifying.displayFraction == nil)
+        let finalizing = byteTracker.transition(to: .finalizing, now: start.addingTimeInterval(2.7))
+        #expect(finalizing.stage == .finalizing)
+        #expect(finalizing.displayFraction == nil)
+        #expect(byteTracker.transition(to: .completed, now: start.addingTimeInterval(3.0)).displayFraction == 1.0)
+
+        // 2. File-count mode: SDK reports 2 / 8 files for a 4 GB model -> never treats totalBytes as 8 bytes
+        var fileTracker = ModelDownloadProgressTracker(expectedTotalBytes: 4_000_000_000, totalFiles: 8, now: start)
+        let fileUpdate = fileTracker.update(completedUnitCount: 2, totalUnitCount: 8, sdkFractionCompleted: 0.25, currentFileName: "model-00001.safetensors", now: start.addingTimeInterval(1))
+        #expect(fileUpdate.totalBytes == 4_000_000_000)
+        #expect(fileUpdate.completedBytes == 1_000_000_000)
+        #expect(fileUpdate.completedFiles == 2)
+        #expect(fileUpdate.totalFiles == 8)
+        #expect(fileUpdate.currentFileName == "model-00001.safetensors")
+
+        // 3. Indeterminate when total size is genuinely unknown
+        var unknownTracker = ModelDownloadProgressTracker(expectedTotalBytes: nil, totalFiles: 0, now: start)
+        let unknownProgress = unknownTracker.update(completedUnitCount: 0, totalUnitCount: 0, sdkFractionCompleted: nil, now: start.addingTimeInterval(1))
+        #expect(unknownProgress.isIndeterminate)
+        #expect(unknownProgress.fractionCompleted == nil)
+        #expect(unknownProgress.displayFraction == nil)
+    }
+
+    @Test("formats fractional early progress accurately without 0% rounding and strips raw byte strings")
+    func formatsEarlyProgressAndSanitizesRawCounters() throws {
+        // Reproduces real Qwen3-8B-4bit observation: 15,947,370 / 4,623,782,544 (~0.345%)
+        let early = ModelCenterDownloadProgress(
+            completedBytes: 15_947_370,
+            totalBytes: 4_623_782_544,
+            transferRateBytesPerSecond: nil,
+            secondsSinceLastByteUpdate: 0.2,
+            secondsSinceTransferStarted: 0.4,
+            stage: .downloading
+        )
+        let enLocale = Locale(identifier: "en_US")
+        #expect(early.formattedPercentage(locale: enLocale) == "0.3%")
+        #expect(early.isCalculatingSpeed)
+        #expect(early.formattedSpeed(locale: enLocale) == nil)
+        #expect(early.formattedETA(locale: enLocale) == nil)
+
+        // Sub-0.05% once bytes have started flowing still shows >= 0.1%, never 0%.
+        let tinyProgress = ModelCenterDownloadProgress(
+            completedBytes: 1_000_000,
+            totalBytes: 4_623_782_544,
+            stage: .downloading
+        )
+        #expect(tinyProgress.formattedPercentage(locale: enLocale) == "0.1%")
+
+        // Mid-flight 42% with rate & ETA
+        let active = ModelCenterDownloadProgress(
+            completedBytes: 1_942_000_000,
+            totalBytes: 4_623_782_544,
+            transferRateBytesPerSecond: 48_200_000,
+            secondsSinceLastByteUpdate: 0.1,
+            secondsSinceTransferStarted: 40,
+            stage: .downloading
+        )
+        #expect(active.formattedPercentage(locale: enLocale) == "42%")
+        #expect(!active.isCalculatingSpeed)
+        #expect(active.formattedSpeed(locale: enLocale) != nil)
+        #expect(active.formattedETA(locale: enLocale) != nil)
+
+        // Raw SDK byte counters must never leak into currentFileName
+        #expect(ModelDownloadProgressTracker.sanitizeCurrentFileName("Downloading 15947370 of 4623782544") == nil)
+        #expect(ModelDownloadProgressTracker.sanitizeCurrentFileName("15947370 of 4623782544") == nil)
+        #expect(
+            ModelDownloadProgressTracker.sanitizeCurrentFileName("model-00001-of-00003.safetensors")
+                == "model-00001-of-00003.safetensors"
+        )
+        #expect(ModelDownloadProgressTracker.sanitizeCurrentFileName("weights/config.json") == "config.json")
+    }
 }
 
 private final class ModelCenterTemporaryDirectory {

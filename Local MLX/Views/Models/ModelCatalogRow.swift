@@ -123,6 +123,7 @@ struct ModelCatalogRow: View {
         .padding(16)
         .localMLXSurface(cornerRadius: LocalMLXTheme.mediumCornerRadius)
         .contentShape(RoundedRectangle(cornerRadius: LocalMLXTheme.mediumCornerRadius, style: .continuous))
+        .accessibilityElement(children: .contain)
         .onTapGesture(perform: onSelectCard)
     }
 
@@ -195,49 +196,11 @@ struct ModelCatalogRow: View {
 
     @ViewBuilder
     private var downloadProgressView: some View {
-        if isFinalizingDownload {
-            ProgressView("Installing Model")
-                .controlSize(.small)
-        } else {
-            VStack(alignment: .leading, spacing: 6) {
-                if let progress, let fraction = progress.fractionCompleted {
-                    ProgressView(value: fraction)
-                } else {
-                    ProgressView("Downloading snapshot")
-                        .controlSize(.small)
-                }
-
-                if let progress {
-                    HStack(spacing: 10) {
-                        Text("\(progress.completedBytes.formatted(.byteCount(style: .file))) of \(progress.totalBytes.formatted(.byteCount(style: .file)))")
-                            .monospacedDigit()
-                        Spacer(minLength: 0)
-                        if let rate = progress.transferRateBytesPerSecond {
-                            Text("\(Int64(rate).formatted(.byteCount(style: .file)))/s")
-                                .monospacedDigit()
-                        }
-                        if let remaining = progress.estimatedRemainingTime {
-                            Text("About \(Int((remaining / 60).rounded(.up))) min remaining")
-                        }
-                    }
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-
-                    let inactiveDuration = progress.secondsSinceLastByteUpdate
-                        ?? progress.secondsSinceTransferStarted
-                    if inactiveDuration >= 60 {
-                        Label(
-                            progress.completedBytes == 0
-                                ? "Waiting for the first data from the model host."
-                                : "No new data has arrived for over a minute.",
-                            systemImage: "clock"
-                        )
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                    }
-                }
-            }
-        }
+        ModelDownloadProgressSection(
+            progress: progress,
+            isFinalizingDownload: isFinalizingDownload,
+            locale: locale
+        )
     }
 
     private func memoryFitSymbol(for fit: ModelMemoryFit) -> String {
@@ -255,6 +218,191 @@ struct ModelCatalogRow: View {
         case .tight: .orange
         case .mayExceed: .red
         case .unknown: .secondary
+        }
+    }
+}
+
+#Preview("Model Catalog Row") {
+    ModelCatalogRow(
+        model: ModelCatalogEntry(
+            id: "mlx-community/Qwen3-4B-4bit",
+            kind: .text,
+            author: "mlx-community",
+            revision: "main",
+            downloadFiles: ["config.json", "model.safetensors", "tokenizer.json"],
+            estimatedSizeBytes: 2_350_000_000,
+            estimatedWeightBytes: 2_300_000_000,
+            parameterCount: 4_000_000_000,
+            license: "apache-2.0",
+            maximumContextTokens: 32_768,
+            estimatedKVCacheBytesPerToken: nil,
+            downloads: 42_500,
+            likes: 180
+        ),
+        installedModel: nil,
+        isDownloading: true,
+        isAnyDownloadInProgress: true,
+        isFinalizingDownload: false,
+        isHydratingMetadata: false,
+        progress: ModelCenterDownloadProgress(
+            completedBytes: 1_520_000_000,
+            totalBytes: 2_350_000_000,
+            transferRateBytesPerSecond: 48_000_000,
+            secondsSinceLastByteUpdate: 0.2,
+            secondsSinceTransferStarted: 31,
+            stage: .downloading,
+            currentFileName: "model.safetensors"
+        ),
+        onSelectCard: {},
+        onUseInstalled: { _ in },
+        onDownload: {},
+        onCancel: {}
+    )
+    .padding()
+    .frame(width: 680)
+}
+
+#Preview("Download Progress Stages") {
+    let entry = ModelCatalogEntry(
+        id: "mlx-community/Qwen3-8B-4bit",
+        kind: .text,
+        author: "mlx-community",
+        revision: "main",
+        downloadFiles: ["config.json", "model-00001-of-00002.safetensors", "model-00002-of-00002.safetensors", "tokenizer.json"],
+        estimatedSizeBytes: 4_623_782_544,
+        estimatedWeightBytes: 4_550_000_000,
+        parameterCount: 8_200_000_000,
+        license: "apache-2.0",
+        maximumContextTokens: 32_768,
+        estimatedKVCacheBytesPerToken: nil,
+        downloads: 94_000,
+        likes: 410
+    )
+    VStack(spacing: 14) {
+        ModelCatalogRow(
+            model: entry,
+            installedModel: nil,
+            isDownloading: true,
+            isAnyDownloadInProgress: true,
+            isFinalizingDownload: false,
+            isHydratingMetadata: false,
+            progress: ModelCenterDownloadProgress(
+                completedBytes: 15_947_370,
+                totalBytes: 4_623_782_544,
+                transferRateBytesPerSecond: nil,
+                secondsSinceLastByteUpdate: 0.2,
+                secondsSinceTransferStarted: 0.5,
+                stage: .downloading
+            ),
+            onSelectCard: {},
+            onUseInstalled: { _ in },
+            onDownload: {},
+            onCancel: {}
+        )
+        ModelCatalogRow(
+            model: entry,
+            installedModel: nil,
+            isDownloading: true,
+            isAnyDownloadInProgress: true,
+            isFinalizingDownload: false,
+            isHydratingMetadata: false,
+            progress: ModelCenterDownloadProgress(
+                completedBytes: 1_942_000_000,
+                totalBytes: 4_623_782_544,
+                transferRateBytesPerSecond: 48_200_000,
+                secondsSinceLastByteUpdate: 0.1,
+                secondsSinceTransferStarted: 40,
+                stage: .downloading,
+                currentFileName: "model-00001-of-00002.safetensors"
+            ),
+            onSelectCard: {},
+            onUseInstalled: { _ in },
+            onDownload: {},
+            onCancel: {}
+        )
+    }
+    .padding()
+    .frame(width: 680)
+}
+
+struct ModelDownloadProgressSection: View {
+    let progress: ModelCenterDownloadProgress?
+    let isFinalizingDownload: Bool
+    let locale: Locale
+
+    var body: some View {
+        if let progress {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 8) {
+                    Text(progress.stage.displayTitle)
+                        .font(.caption.weight(.semibold))
+                    if let currentFile = progress.currentFileName {
+                        Text(currentFile)
+                            .font(.caption2.monospaced())
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                    }
+                    Spacer(minLength: 0)
+                    if let percentText = progress.formattedPercentage(locale: locale) {
+                        Text(percentText)
+                            .font(.caption.monospacedDigit().weight(.semibold))
+                            .foregroundStyle(LocalMLXTheme.accent)
+                    }
+                }
+
+                if let fraction = progress.displayFraction {
+                    ProgressView(value: fraction)
+                        .tint(LocalMLXTheme.accent)
+                } else {
+                    ProgressView()
+                        .controlSize(.small)
+                }
+
+                HStack(spacing: 8) {
+                    if let byteText = progress.formattedByteProgress(locale: locale) {
+                        Text(byteText)
+                            .monospacedDigit()
+                    } else {
+                        Text("Calculating download size…")
+                    }
+                    Spacer(minLength: 0)
+                    if let rateText = progress.formattedSpeed(locale: locale) {
+                        if let etaText = progress.formattedETA(locale: locale) {
+                            Text("\(rateText) · \(etaText)")
+                                .monospacedDigit()
+                        } else {
+                            Text(rateText)
+                                .monospacedDigit()
+                        }
+                    } else if progress.isCalculatingSpeed {
+                        Text("Calculating speed…")
+                    } else if progress.isWaitingForData {
+                        Text("Waiting for data…")
+                    }
+                }
+                .font(.caption)
+                .foregroundStyle(.secondary)
+
+                let inactiveDuration = progress.secondsSinceLastByteUpdate
+                    ?? progress.secondsSinceTransferStarted
+                if progress.stage == .downloading && inactiveDuration >= 60 {
+                    Label(
+                        progress.completedBytes == 0
+                            ? "Waiting for the first data from the model host."
+                            : "No new data has arrived for over a minute.",
+                        systemImage: "clock"
+                    )
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                }
+            }
+        } else if isFinalizingDownload {
+            ProgressView("Installing model…")
+                .controlSize(.small)
+        } else {
+            ProgressView("Preparing download…")
+                .controlSize(.small)
         }
     }
 }

@@ -35,7 +35,10 @@ struct ArtifactPreviewSheet: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 } else {
-                    OfflineArtifactWebView(htmlContent: renderedHTML)
+                    OfflineArtifactWebView(
+                        htmlContent: renderedHTML,
+                        allowsJavaScript: request.language.lowercased() != "svg"
+                    )
                 }
 
                 Divider()
@@ -99,18 +102,21 @@ struct ArtifactPreviewSheet: View {
         #endif
     }
 
+    static let strictSVGCSP = #"<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; script-src 'none'; form-action 'none'; base-uri 'none'; frame-src 'none'; object-src 'none'; connect-src 'none';">"#
+    static let strictHTMLCSP = #"<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; font-src data:; form-action 'none'; base-uri 'none'; frame-src 'none'; object-src 'none'; connect-src 'none';">"#
+
     static func wrapOfflineHTML(language: String, code: String) -> String {
         let lower = language.lowercased()
-        let csp = #"<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:;">"#
 
         if lower == "svg" {
+            let sanitizedSVG = stripSVGScripts(code)
             return """
             <!doctype html>
             <html>
             <head>
             <meta charset="utf-8">
             <meta name="viewport" content="width=device-width, initial-scale=1">
-            \(csp)
+            \(strictSVGCSP)
             <style>
             :root { color-scheme: light dark; }
             body { margin: 0; padding: 24px; display: flex; align-items: center; justify-content: center; min-height: 100vh; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
@@ -118,7 +124,7 @@ struct ArtifactPreviewSheet: View {
             </style>
             </head>
             <body>
-            \(code)
+            \(sanitizedSVG)
             </body>
             </html>
             """
@@ -135,7 +141,7 @@ struct ArtifactPreviewSheet: View {
             <head>
             <meta charset="utf-8">
             <meta name="viewport" content="width=device-width, initial-scale=1">
-            \(csp)
+            \(strictHTMLCSP)
             <style>
             :root { color-scheme: light dark; }
             body { margin: 0; padding: 20px; font-family: -apple-system, BlinkMacSystemFont, sans-serif; line-height: 1.5; }
@@ -153,6 +159,9 @@ struct ArtifactPreviewSheet: View {
             </div>
             <script>
             (function(){
+              function esc(s) {
+                return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+              }
               const raw = document.getElementById('src').textContent || '';
               const edges = [];
               const nodes = new Set();
@@ -185,7 +194,7 @@ struct ArtifactPreviewSheet: View {
                 const p = pos[n];
                 const bw = Math.min(200, Math.max(96, n.length * 8 + 24));
                 inner += `<rect x="${p.x - bw/2}" y="${p.y - 18}" width="${bw}" height="36" rx="10" fill="rgba(10,132,255,0.12)" stroke="rgba(10,132,255,0.55)" stroke-width="1.4"/>`;
-                inner += `<text x="${p.x}" y="${p.y + 4}" text-anchor="middle" fill="currentColor" font-size="12" font-weight="600">${n.replace(/</g,'&lt;')}</text>`;
+                inner += `<text x="${p.x}" y="${p.y + 4}" text-anchor="middle" fill="currentColor" font-size="12" font-weight="600">${esc(n)}</text>`;
               }
               svg.innerHTML = inner;
             })();
@@ -195,31 +204,59 @@ struct ArtifactPreviewSheet: View {
             """
         }
 
-        // Inject CSP for local HTML documents when not already present.
-        if code.lowercased().contains("<html") {
-            return code.replacingOccurrences(
-                of: "<head>",
-                with: "<head>\n\(csp)",
-                options: [.caseInsensitive]
-            )
+        return injectCSP(strictHTMLCSP, into: code)
+    }
+
+    static func injectCSP(_ cspMeta: String, into html: String) -> String {
+        let stripped = html.replacingOccurrences(
+            of: #"<meta\b[^>]*http-equiv\s*=\s*["']?refresh["']?[^>]*>"#,
+            with: "",
+            options: [.regularExpression, .caseInsensitive]
+        )
+
+        if let headRange = stripped.range(of: #"<head(\s[^>]*)?>"#, options: [.regularExpression, .caseInsensitive]) {
+            var result = stripped
+            result.insert(contentsOf: "\n\(cspMeta)", at: headRange.upperBound)
+            return result
         }
+
+        if let htmlRange = stripped.range(of: #"<html(\s[^>]*)?>"#, options: [.regularExpression, .caseInsensitive]) {
+            var result = stripped
+            result.insert(contentsOf: "\n<head>\n\(cspMeta)\n</head>", at: htmlRange.upperBound)
+            return result
+        }
+
         return """
         <!doctype html>
         <html>
         <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        \(csp)
+        \(cspMeta)
         <style>
         :root { color-scheme: light dark; }
         body { margin: 0; padding: 20px; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
         </style>
         </head>
         <body>
-        \(code)
+        \(stripped)
         </body>
         </html>
         """
+    }
+
+    private static func stripSVGScripts(_ svg: String) -> String {
+        svg
+            .replacingOccurrences(
+                of: #"<script\b[\s\S]*?</script>"#,
+                with: "",
+                options: [.regularExpression, .caseInsensitive]
+            )
+            .replacingOccurrences(
+                of: #"<script\b[^>]*/>"#,
+                with: "",
+                options: [.regularExpression, .caseInsensitive]
+            )
     }
 }
 
@@ -248,20 +285,27 @@ private struct ArtifactTextExportDocument: FileDocument {
 #if os(macOS)
 private struct OfflineArtifactWebView: NSViewRepresentable {
     let htmlContent: String
+    let allowsJavaScript: Bool
 
     func makeCoordinator() -> Coordinator { Coordinator() }
 
     func makeNSView(context: Context) -> WKWebView {
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .nonPersistent()
+        config.defaultWebpagePreferences.allowsContentJavaScript = allowsJavaScript
         let webView = WKWebView(frame: .zero, configuration: config)
         webView.navigationDelegate = context.coordinator
         webView.loadHTMLString(htmlContent, baseURL: nil)
         context.coordinator.lastHTML = htmlContent
+        context.coordinator.lastAllowsJavaScript = allowsJavaScript
         return webView
     }
 
     func updateNSView(_ webView: WKWebView, context: Context) {
+        if context.coordinator.lastAllowsJavaScript != allowsJavaScript {
+            context.coordinator.lastAllowsJavaScript = allowsJavaScript
+            webView.configuration.defaultWebpagePreferences.allowsContentJavaScript = allowsJavaScript
+        }
         guard context.coordinator.lastHTML != htmlContent else { return }
         context.coordinator.lastHTML = htmlContent
         webView.loadHTMLString(htmlContent, baseURL: nil)
@@ -269,36 +313,45 @@ private struct OfflineArtifactWebView: NSViewRepresentable {
 
     final class Coordinator: NSObject, WKNavigationDelegate {
         var lastHTML = ""
+        var lastAllowsJavaScript = true
 
         func webView(
             _ webView: WKWebView,
             decidePolicyFor navigationAction: WKNavigationAction
         ) async -> WKNavigationActionPolicy {
-            if let scheme = navigationAction.request.url?.scheme?.lowercased(),
-               scheme == "about" {
+            let urlString = navigationAction.request.url?.absoluteString
+            if navigationAction.navigationType == .other,
+               urlString == nil || urlString == "about:blank" {
                 return .allow
             }
-            return navigationAction.navigationType == .other && navigationAction.request.url == nil ? .allow : .cancel
+            return .cancel
         }
     }
 }
 #else
 private struct OfflineArtifactWebView: UIViewRepresentable {
     let htmlContent: String
+    let allowsJavaScript: Bool
 
     func makeCoordinator() -> Coordinator { Coordinator() }
 
     func makeUIView(context: Context) -> WKWebView {
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .nonPersistent()
+        config.defaultWebpagePreferences.allowsContentJavaScript = allowsJavaScript
         let webView = WKWebView(frame: .zero, configuration: config)
         webView.navigationDelegate = context.coordinator
         webView.loadHTMLString(htmlContent, baseURL: nil)
         context.coordinator.lastHTML = htmlContent
+        context.coordinator.lastAllowsJavaScript = allowsJavaScript
         return webView
     }
 
     func updateUIView(_ webView: WKWebView, context: Context) {
+        if context.coordinator.lastAllowsJavaScript != allowsJavaScript {
+            context.coordinator.lastAllowsJavaScript = allowsJavaScript
+            webView.configuration.defaultWebpagePreferences.allowsContentJavaScript = allowsJavaScript
+        }
         guard context.coordinator.lastHTML != htmlContent else { return }
         context.coordinator.lastHTML = htmlContent
         webView.loadHTMLString(htmlContent, baseURL: nil)
@@ -306,16 +359,18 @@ private struct OfflineArtifactWebView: UIViewRepresentable {
 
     final class Coordinator: NSObject, WKNavigationDelegate {
         var lastHTML = ""
+        var lastAllowsJavaScript = true
 
         func webView(
             _ webView: WKWebView,
             decidePolicyFor navigationAction: WKNavigationAction
         ) async -> WKNavigationActionPolicy {
-            if let scheme = navigationAction.request.url?.scheme?.lowercased(),
-               scheme == "about" {
+            let urlString = navigationAction.request.url?.absoluteString
+            if navigationAction.navigationType == .other,
+               urlString == nil || urlString == "about:blank" {
                 return .allow
             }
-            return navigationAction.navigationType == .other && navigationAction.request.url == nil ? .allow : .cancel
+            return .cancel
         }
     }
 }

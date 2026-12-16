@@ -1,41 +1,50 @@
-# Contribuer à Local MLX
+# Contributing to Local MLX
 
-Merci de votre intérêt pour **Local MLX** ! Avant de proposer une modification, veuillez lire ce guide ainsi que [Agent.md](Agent.md).
-
----
-
-## Prérequis techniques
-
-- Mac **Apple Silicon**
-- **Xcode 27.2+** (SDK macOS 27.2 et iOS 27.2)
-- Swift 6 (`SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor`, `SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES`)
+Thank you for contributing to **Local MLX**! Before opening a pull request, please read this guide together with [Agent.md](Agent.md) and [SECURITY.md](SECURITY.md).
 
 ---
 
-## Conventions du projet
+## Requirements
 
-1. **Langue** :
-   - Les noms de types, propriétés et API Swift restent en **anglais**.
-   - L’interface utilisateur, les messages d’erreur localisés et la documentation utilisateur sont en **français**.
-   - Tout texte visible nouveau ou modifié doit être ajouté dans `Local MLX/Localizable.xcstrings` en anglais (clé source) et en français.
-2. **Architecture & Concurrence** :
-   - Isoler les opérations disque et la session MLX dans des acteurs (`LocalChatEngine`, `LocalConversationStore`, `LocalDocumentWorkspaceStore`).
-   - Marquer `nonisolated` les types de domaine `Codable`/`Sendable` purs et expliciter chaque `import`.
-   - Ne jamais bloquer le thread principal pendant le chargement de modèles ou l’extraction de documents.
-3. **Confidentialité & Intégrité des données** :
-   - Ne jamais transmettre de conversations, prompts ou extraits de documents à un service externe (hors action explicite de l’utilisateur sur une fonctionnalité dédiée comme iCloud Drive).
-   - Ne jamais télécharger ni sélectionner silencieusement un modèle au démarrage ou dans les tests.
-   - Traiter tout fichier, manifeste ou dépôt externe comme une entrée non fiable.
-4. **Tests** :
-   - Écrire des tests déterministes avec **Swift Testing** dans `Local MLXTests/` sur des dossiers temporaires isolés.
-   - Ne jamais utiliser de téléchargement réseau réel ni de données personnelles dans les tests.
+- **Apple Silicon Mac**
+- **Xcode 27.2+** (macOS 27.2 and iOS 27.2 SDKs)
+- **Swift 6** (`SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor`, `SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES`)
 
 ---
 
-## Validation locale avant Pull Request
+## Project Conventions
+
+1. **Language & Localization**:
+   - Swift symbols, documentation, default UI strings, and repository files are written in **professional English** (`interfaceLanguage = "en"`).
+   - Add any new or changed user-facing copy to `Local MLX/Localizable.xcstrings` in English (source key) while preserving existing valid French translations.
+2. **Concurrency & Architecture**:
+   - Isolate disk persistence, MLX model containers, document indexing, and network clients inside actors (`LocalChatEngine`, `LocalConversationStore`, `LocalSkillStore`, `LocalDocumentWorkspaceStore`, `ModelLibraryRepository`).
+   - Keep pure `Codable`/`Sendable` domain models `nonisolated` and keep all I/O and validation out of SwiftUI view `body` blocks.
+   - Preserve conversation history availability even when no model is loaded or installed.
+3. **Privacy & Untrusted Input**:
+   - Never transmit prompts, transcripts, documents, or user skills to external services without an explicit opt-in user action for a dedicated feature.
+   - Never download or load multi-gigabyte models automatically during tests, previews, or conversation selection.
+   - Treat model manifests, external repositories, `.zip` archives, imported `SKILL.md` packs, RAG document chunks, and MCP tool outputs as untrusted inputs.
+   - Never commit personal paths, API keys, tokens, signing certificates, or user conversation files.
+4. **Testing & Benchmarks**:
+   - Write deterministic tests with **Swift Testing** inside `Local MLXTests/` using isolated temporary directories (`FileManager.default.temporaryDirectory`).
+   - Do not run live network downloads inside unit tests.
+   - Follow [docs/BENCHMARKS.md](docs/BENCHMARKS.md) when submitting performance numbers and always distinguish Debug (`-Onone`) from Release (`-O`).
+
+---
+
+## Local Verification Before Opening a Pull Request
 
 ```bash
+# Run macOS Swift Testing suite
 xcodebuild -project "Local MLX.xcodeproj" -scheme "Local MLX" -destination "platform=macOS" test
-xcodebuild -project "Local MLX.xcodeproj" -scheme "Local MLX" -destination "generic/platform=iOS Simulator" build
+
+# Verify macOS Release build
+xcodebuild -project "Local MLX.xcodeproj" -scheme "Local MLX" -configuration Release -destination "platform=macOS" build
+
+# Verify iOS Simulator Release build
+xcodebuild -project "Local MLX.xcodeproj" -scheme "Local MLX" -configuration Release -destination "generic/platform=iOS Simulator" CODE_SIGNING_ALLOWED=NO build
+
+# Check patch formatting
 git diff --check
 ```

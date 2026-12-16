@@ -1,57 +1,57 @@
 const CHIP_PROFILES = {
   "m5-pro": {
-    label: "Apple M5 Pro (24 Go)",
-    bandwidth: "307 Go/s",
-    wired: "75 % / 85 %",
-    prefill: "1 024 – 2 048 tok",
-    kv: "KVCacheSimple (illimité)",
-    tps: "~115 tok/s (2B–4B 4-bit)",
-    sample: "WiredMemoryTicket actif · KVCacheSimple · TurboQuant prêt sur M5 Pro à 115,9 tok/s."
+    label: "Apple M5 Pro (24 GB)",
+    bandwidth: "307 GB/s",
+    wired: "75% / 85%",
+    prefill: "1,024 – 2,048 tok",
+    kv: "KVCacheSimple (unbounded)",
+    tps: "~110 tok/s (est. 2B–4B 4-bit)",
+    sample: "Automatic profile: WiredMemoryTicket active · KVCacheSimple · Metal working-set aware."
   },
   "m5-max": {
-    label: "Apple M5 Max (64+ Go)",
-    bandwidth: "614 Go/s",
-    wired: "85 % GPU",
-    prefill: "2 048 tok",
-    kv: "KVCacheSimple (illimité)",
-    tps: "~190+ tok/s (4B–8B 4-bit)",
-    sample: "Bande passante 614 Go/s saturée via Metal ResidencySet sans perte Debug."
+    label: "Apple M5 Max (64+ GB)",
+    bandwidth: "614 GB/s",
+    wired: "85% GPU",
+    prefill: "2,048 tok",
+    kv: "KVCacheSimple (unbounded)",
+    tps: "~190+ tok/s (est. 4B–8B 4-bit)",
+    sample: "614 GB/s unified bandwidth profile · Release -O3 execution · warm Metal shaders retained."
   },
   "m4-pro": {
-    label: "Apple M4 Pro (24 Go)",
-    bandwidth: "273 Go/s",
-    wired: "75 % / 85 %",
-    prefill: "1 024 – 2 048 tok",
+    label: "Apple M4 Pro (24 GB)",
+    bandwidth: "273 GB/s",
+    wired: "75% / 85%",
+    prefill: "1,024 – 2,048 tok",
     kv: "KVCacheSimple",
-    tps: "~98 tok/s (4B 4-bit)",
-    sample: "Exécution Release -O3 avec warm-up GPU conservé entre les tours."
+    tps: "~98 tok/s (est. 4B 4-bit)",
+    sample: "Release -O3 execution with persistent GPU shader warm-up across conversation turns."
   },
   "m1": {
-    label: "Apple M1 (8–16 Go)",
-    bandwidth: "68 Go/s",
-    wired: "75 % GPU",
-    prefill: "512 – 1 024 tok",
-    kv: "Balanced / 8-bit",
-    tps: "~28 tok/s (3B 4-bit)",
-    sample: "Profil adaptatif préservant la fluidité système sur Mac 8 Go."
+    label: "Apple M1 (8–16 GB)",
+    bandwidth: "68 GB/s",
+    wired: "75% GPU",
+    prefill: "512 – 1,024 tok",
+    kv: "Balanced",
+    tps: "~28 tok/s (est. 3B 4-bit)",
+    sample: "Adaptive profile preserving macOS desktop responsiveness on 8–16 GB unified memory."
   },
   "a19-pro": {
-    label: "iPhone A19 Pro (8+ Go)",
-    bandwidth: "75 Go/s",
-    wired: "62 % (anti-Jetsam)",
+    label: "iPhone A19 Pro (8+ GB)",
+    bandwidth: "75 GB/s",
+    wired: "62% (anti-Jetsam)",
     prefill: "512 tok",
-    kv: "8-bit · 6 144 tok",
-    tps: "~32 tok/s (1.5B–3B 4-bit)",
-    sample: "Navigation TabView Liquid Glass iPhone + purge mémoire automatique en arrière-plan."
+    kv: "Bounded · 6,144 tok",
+    tps: "~32 tok/s (est. 1.5B–3B 4-bit)",
+    sample: "Liquid Glass iOS TabView + automatic background cache trim and thermal adaptation."
   },
-  "a17-pro": {
-    label: "iPhone A17 Pro (8 Go)",
-    bandwidth: "51,2 Go/s",
-    wired: "55 % (anti-Jetsam)",
+  "a18-pro": {
+    label: "iPhone A18 Pro (8 GB)",
+    bandwidth: "60 GB/s",
+    wired: "55% / 62% (anti-Jetsam)",
     prefill: "512 tok",
-    kv: "8-bit · 4 096 tok",
-    tps: "~22 tok/s (1.5B–3B 4-bit)",
-    sample: "Dynamic Island & Live Activity temps réel pendant la génération locale."
+    kv: "Bounded · 6,144 tok",
+    tps: "~25 tok/s (est. 1.5B–3B 4-bit)",
+    sample: "Dynamic Island Live Activity + thermal & Low Power Mode adaptation."
   }
 };
 
@@ -73,7 +73,7 @@ function initTheme() {
   if (!btn) return;
   const syncLabel = () => {
     const isLight = document.documentElement.getAttribute("data-theme") === "light";
-    btn.textContent = isLight ? "Sombre" : "Clair";
+    btn.textContent = isLight ? "Dark" : "Light";
   };
   syncLabel();
   btn.addEventListener("click", () => {
@@ -162,9 +162,9 @@ function initCopyButtons() {
       if (!text) return;
       try {
         await navigator.clipboard.writeText(text);
-        showToast("Copié dans le presse-papiers !");
+        showToast("Copied to clipboard!");
       } catch {
-        showToast("Copie impossible automatiquement.");
+        showToast("Unable to copy automatically.");
       }
     });
   });
@@ -175,11 +175,11 @@ function initCopyButtons() {
       if (!code) return;
       try {
         await navigator.clipboard.writeText(code);
-        btn.textContent = "Copié";
-        showToast("Extrait copié !");
-        setTimeout(() => { btn.textContent = "Copier"; }, 1500);
+        btn.textContent = "Copied";
+        showToast("Snippet copied!");
+        setTimeout(() => { btn.textContent = "Copy"; }, 1500);
       } catch {
-        showToast("Copie impossible.");
+        showToast("Unable to copy.");
       }
     });
   });
@@ -190,13 +190,13 @@ function initContactForm() {
   if (!form) return;
   form.addEventListener("submit", (e) => {
     e.preventDefault();
-    const name = document.getElementById("contact-name")?.value.trim() || "Utilisateur Local MLX";
-    const topic = document.getElementById("contact-topic")?.value || "Question générale";
+    const name = document.getElementById("contact-name")?.value.trim() || "Local MLX User";
+    const topic = document.getElementById("contact-topic")?.value || "General question";
     const message = document.getElementById("contact-message")?.value.trim() || "";
     const subject = encodeURIComponent(`[Local MLX] ${topic} — ${name}`);
     const body = encodeURIComponent(message);
     window.location.href = `mailto:LocalMLX@mrflappy.com?subject=${subject}&body=${body}`;
-    showToast("Ouverture de votre client mail vers LocalMLX@mrflappy.com");
+    showToast("Opening email client for LocalMLX@mrflappy.com");
   });
 }
 
@@ -211,29 +211,31 @@ function initMobileMenu() {
 }
 
 const WEB_TRANSLATIONS = {
-  fr: {
-    navHome: "Accueil",
-    navFeatures: "Fonctionnalités",
-    navArchitecture: "Architecture",
-    navDocs: "Documentation",
-    navPrivacy: "Confidentialité",
-    navContact: "Contact",
-    heroTitle: "Vos modèles IA locaux, à pleine vitesse Apple Silicon.",
-    heroLead: "Local MLX exécute vos LLM et modèles Vision (VLM) directement sur Mac (M1–M5) et iPhone (A16–A19 Pro) sans aucun cloud imposé. Design Liquid Glass, Wired Memory Metal, RAG hybride et API OpenAI locale.",
-    heroDocsCta: "Lire la documentation",
-    heroDownloadCta: "Télécharger v1.0"
-  },
   en: {
     navHome: "Home",
     navFeatures: "Features",
+    navBenchmarks: "Benchmarks",
     navArchitecture: "Architecture",
     navDocs: "Documentation",
     navPrivacy: "Privacy",
     navContact: "Contact",
     heroTitle: "Your local AI models, at full Apple Silicon speed.",
-    heroLead: "Local MLX runs your LLMs and Vision models (VLMs) directly on Mac (M1–M5) and iPhone (A16–A19 Pro) with zero forced cloud. Liquid Glass UI, Metal Wired Memory, hybrid RAG, and local OpenAI API.",
+    heroLead: "Local MLX runs LLMs and Vision-Language Models (VLMs) natively on Mac (M1–M5+), iPad, and iPhone (A16–A19 Pro+) with decoupled conversation history, a Native Skills Center, MCP integrations, Swift Charts telemetry, and zero forced cloud.",
     heroDocsCta: "Read Documentation",
-    heroDownloadCta: "Download v1.0"
+    heroDownloadCta: "Explore on GitHub"
+  },
+  fr: {
+    navHome: "Accueil",
+    navFeatures: "Fonctionnalités",
+    navBenchmarks: "Benchmarks",
+    navArchitecture: "Architecture",
+    navDocs: "Documentation",
+    navPrivacy: "Confidentialité",
+    navContact: "Contact",
+    heroTitle: "Vos modèles IA locaux, à pleine vitesse Apple Silicon.",
+    heroLead: "Local MLX exécute vos LLM et modèles Vision (VLM) nativement sur Mac (M1–M5+), iPad et iPhone (A16–A19 Pro+) avec historique indépendant du modèle, Skills Center, intégrations MCP, télémétrie Swift Charts et zéro cloud imposé.",
+    heroDocsCta: "Lire la documentation",
+    heroDownloadCta: "Voir sur GitHub"
   }
 };
 
@@ -242,29 +244,26 @@ function initLanguageToggle() {
   if (!toggle) return;
 
   function applyLang(lang) {
-    const dict = WEB_TRANSLATIONS[lang] || WEB_TRANSLATIONS.fr;
+    const dict = WEB_TRANSLATIONS[lang] || WEB_TRANSLATIONS.en;
     document.documentElement.lang = lang;
     document.querySelectorAll("[data-i18n]").forEach((el) => {
       const key = el.getAttribute("data-i18n");
       if (key && dict[key]) el.textContent = dict[key];
     });
-    toggle.textContent = lang === "fr" ? "EN" : "FR";
+    toggle.textContent = lang === "en" ? "FR" : "EN";
     localStorage.setItem("localmlx-web-lang", lang);
   }
 
-  const saved = localStorage.getItem("localmlx-web-lang");
-  if (saved === "en" || saved === "fr") {
-    applyLang(saved);
-  }
+  const saved = localStorage.getItem("localmlx-web-lang") || "en";
+  applyLang(saved);
 
   toggle.addEventListener("click", () => {
-    const next = document.documentElement.lang === "en" ? "fr" : "en";
-    applyLang(next);
+    const current = document.documentElement.lang === "fr" ? "fr" : "en";
+    applyLang(current === "en" ? "fr" : "en");
   });
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  initLanguageToggle();
   initTheme();
   initReveal();
   initSimulator();
@@ -272,4 +271,5 @@ document.addEventListener("DOMContentLoaded", () => {
   initCopyButtons();
   initContactForm();
   initMobileMenu();
+  initLanguageToggle();
 });

@@ -4,7 +4,7 @@ import SwiftUI
 @main
 struct MyApp: App {
     @State private var coordinator: AppCoordinator
-    @AppStorage("localMLX.interfaceLanguage") private var interfaceLanguage = "fr"
+    @AppStorage("localMLX.interfaceLanguage") private var interfaceLanguage = "en"
     @AppStorage("localMLX.appearance") private var appearance = "system"
     @AppStorage("localMLX.showMenuBarExtra") private var showMenuBarExtra = true
 

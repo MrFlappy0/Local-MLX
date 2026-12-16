@@ -25,7 +25,12 @@ nonisolated struct LocalMLXWidgetSnapshot: Codable, Equatable, Sendable {
 
 nonisolated enum LocalMLXWidgetSnapshotStore {
     static func sharedDefaults() -> UserDefaults {
-        UserDefaults(suiteName: LocalMLXWidgetSnapshot.appGroupIdentifier) ?? .standard
+        guard FileManager.default.containerURL(
+            forSecurityApplicationGroupIdentifier: LocalMLXWidgetSnapshot.appGroupIdentifier
+        ) != nil else {
+            return .standard
+        }
+        return UserDefaults(suiteName: LocalMLXWidgetSnapshot.appGroupIdentifier) ?? .standard
     }
 
     static func load() -> LocalMLXWidgetSnapshot? {

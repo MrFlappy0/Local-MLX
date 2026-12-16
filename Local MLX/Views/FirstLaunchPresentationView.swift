@@ -254,3 +254,7 @@ struct FirstLaunchPresentationView: View {
         }
     }
 }
+
+#Preview("First Launch") {
+    FirstLaunchPresentationView(onChooseModel: {}, onContinue: {})
+}

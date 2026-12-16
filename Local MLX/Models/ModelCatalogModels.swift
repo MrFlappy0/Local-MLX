@@ -82,7 +82,41 @@ nonisolated struct ModelCatalogEntry: Identifiable, Hashable, Sendable {
     }
 }
 
-struct ModelCenterDownloadProgress: Sendable {
+nonisolated enum ModelDownloadStage: String, Equatable, Sendable {
+    case queued
+    case preparing
+    case resolvingFiles
+    case downloading
+    case verifying
+    case finalizing
+    case completed
+    case cancelled
+    case failed
+
+    var displayTitle: String {
+        switch self {
+        case .queued: String(localized: "Queued")
+        case .preparing: String(localized: "Preparing download…")
+        case .resolvingFiles: String(localized: "Resolving model files…")
+        case .downloading: String(localized: "Downloading model weights…")
+        case .verifying: String(localized: "Verifying integrity…")
+        case .finalizing: String(localized: "Installing model…")
+        case .completed: String(localized: "Ready")
+        case .cancelled: String(localized: "Download cancelled")
+        case .failed: String(localized: "Download failed")
+        }
+    }
+
+    var isTerminal: Bool {
+        switch self {
+        case .completed, .cancelled, .failed: true
+        default: false
+        }
+    }
+}
+
+nonisolated struct ModelCenterDownloadProgress: Sendable {
+    let stage: ModelDownloadStage
     let completedBytes: Int64
     let totalBytes: Int64
     /// Measured from real increases in the SDK's completed byte counter.
@@ -92,29 +126,321 @@ struct ModelCenterDownloadProgress: Sendable {
     let secondsSinceLastByteUpdate: TimeInterval?
     /// Time since the current transfer (or a real SDK progress reset) began.
     let secondsSinceTransferStarted: TimeInterval
+    let currentFileName: String?
+    let completedFiles: Int?
+    let totalFiles: Int?
+    let isIndeterminate: Bool
 
     init(
         completedBytes: Int64,
         totalBytes: Int64,
         transferRateBytesPerSecond: Double? = nil,
         secondsSinceLastByteUpdate: TimeInterval? = nil,
-        secondsSinceTransferStarted: TimeInterval = 0
+        secondsSinceTransferStarted: TimeInterval = 0,
+        stage: ModelDownloadStage = .downloading,
+        currentFileName: String? = nil,
+        completedFiles: Int? = nil,
+        totalFiles: Int? = nil,
+        isIndeterminate: Bool = false
     ) {
+        self.stage = stage
         self.completedBytes = completedBytes
         self.totalBytes = totalBytes
         self.transferRateBytesPerSecond = transferRateBytesPerSecond
         self.secondsSinceLastByteUpdate = secondsSinceLastByteUpdate
         self.secondsSinceTransferStarted = secondsSinceTransferStarted
+        self.currentFileName = currentFileName
+        self.completedFiles = completedFiles
+        self.totalFiles = totalFiles
+        self.isIndeterminate = isIndeterminate
     }
 
     var fractionCompleted: Double? {
-        guard totalBytes > 0 else { return nil }
+        guard !isIndeterminate, totalBytes > 0 else { return nil }
         return min(max(Double(completedBytes) / Double(totalBytes), 0), 1)
     }
 
+    var displayFraction: Double? {
+        switch stage {
+        case .completed:
+            return 1.0
+        case .queued, .preparing, .resolvingFiles, .verifying, .finalizing, .cancelled, .failed:
+            return nil
+        case .downloading:
+            return fractionCompleted
+        }
+    }
+
     var estimatedRemainingTime: TimeInterval? {
-        guard let transferRateBytesPerSecond, transferRateBytesPerSecond > 0 else { return nil }
-        return Double(max(totalBytes - completedBytes, 0)) / transferRateBytesPerSecond
+        guard !isIndeterminate,
+              totalBytes > 0,
+              let transferRateBytesPerSecond,
+              transferRateBytesPerSecond > 0
+        else { return nil }
+        let remainingBytes = max(totalBytes - completedBytes, 0)
+        guard remainingBytes > 0 else { return 0 }
+        let eta = Double(remainingBytes) / transferRateBytesPerSecond
+        guard eta.isFinite, eta <= 172_800 else { return nil }
+        return eta
+    }
+
+    var isCalculatingSpeed: Bool {
+        guard stage == .downloading,
+              !isIndeterminate,
+              transferRateBytesPerSecond == nil,
+              completedBytes > 0,
+              completedBytes < totalBytes || totalBytes == 0
+        else { return false }
+        let idle = secondsSinceLastByteUpdate ?? secondsSinceTransferStarted
+        return idle < 15
+    }
+
+    var isWaitingForData: Bool {
+        guard stage == .downloading else { return false }
+        let idle = secondsSinceLastByteUpdate ?? secondsSinceTransferStarted
+        return idle >= 15
+    }
+
+    func formattedPercentage(locale: Locale = .current) -> String? {
+        guard let fraction = displayFraction else { return nil }
+        let clamped = min(max(fraction, 0), 1)
+        if clamped == 0 {
+            if completedBytes > 0, totalBytes > 0 {
+                let minText = (0.1).formatted(.number.precision(.fractionLength(1)).locale(locale))
+                return "\(minText)%"
+            }
+            return "0%"
+        }
+        let rawPercent = clamped * 100
+        if rawPercent < 10 {
+            let adjusted = max(rawPercent, completedBytes > 0 ? 0.1 : 0.0)
+            let formatted = adjusted.formatted(.number.precision(.fractionLength(1)).locale(locale))
+            return "\(formatted)%"
+        }
+        let rounded = Int(rawPercent.rounded())
+        let formatted = rounded.formatted(.number.locale(locale))
+        return "\(formatted)%"
+    }
+
+    func formattedByteProgress(locale: Locale = .current) -> String? {
+        if totalBytes > 0 {
+            let done = completedBytes.formatted(.byteCount(style: .file).locale(locale))
+            let total = totalBytes.formatted(.byteCount(style: .file).locale(locale))
+            return "\(done) / \(total)"
+        }
+        if let completedFiles, let totalFiles, totalFiles > 0 {
+            return String(localized: "File \(completedFiles) of \(totalFiles)")
+        }
+        if completedBytes > 0 {
+            let done = completedBytes.formatted(.byteCount(style: .file).locale(locale))
+            return String(localized: "\(done) downloaded")
+        }
+        return nil
+    }
+
+    func formattedSpeed(locale: Locale = .current) -> String? {
+        guard let transferRateBytesPerSecond,
+              transferRateBytesPerSecond.isFinite,
+              transferRateBytesPerSecond >= 1
+        else { return nil }
+        let rateText = Int64(transferRateBytesPerSecond.rounded()).formatted(.byteCount(style: .file).locale(locale))
+        return "\(rateText)/s"
+    }
+
+    func formattedETA(locale: Locale = .current) -> String? {
+        guard let remaining = estimatedRemainingTime, remaining > 0 else { return nil }
+        if remaining < 60 {
+            let seconds = max(Int(remaining.rounded(.up)), 1)
+            return String(localized: "\(seconds)s remaining")
+        }
+        let formatter = DateComponentsFormatter()
+        formatter.allowedUnits = remaining >= 3_600 ? [.hour, .minute] : [.minute, .second]
+        formatter.unitsStyle = .abbreviated
+        formatter.maximumUnitCount = 2
+        var calendar = Calendar.current
+        calendar.locale = locale
+        formatter.calendar = calendar
+        guard let formatted = formatter.string(from: remaining) else { return nil }
+        return String(localized: "\(formatted) remaining")
+    }
+}
+
+/// Deterministic download progress state machine and weighted byte-rate tracker.
+nonisolated struct ModelDownloadProgressTracker: Sendable {
+    private struct Sample: Sendable {
+        let date: Date
+        let completedBytes: Int64
+    }
+
+    private let expectedTotalBytes: Int64?
+    private let totalFiles: Int
+    private var samples: [Sample] = []
+    private var highWaterCompletedBytes: Int64 = 0
+    private var lastObservedTotalBytes: Int64 = 0
+    private var lastByteUpdateDate: Date?
+    private var smoothedRateBytesPerSecond: Double?
+    private var transferStartedAt: Date
+
+    private static let allowedFileExtensions: Set<String> = [
+        "safetensors", "json", "model", "tiktoken", "txt", "bin", "gguf", "mlx", "vocab", "merges"
+    ]
+
+    /// Rejects Foundation/URLSession raw byte counter strings (e.g. "Downloading 15947370 of 4623782544")
+    /// and returns only genuine model artifact filenames.
+    static func sanitizeCurrentFileName(_ raw: String?) -> String? {
+        guard let trimmed = raw?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !trimmed.isEmpty
+        else { return nil }
+        let lower = trimmed.lowercased()
+        if lower.hasPrefix("downloading ") || lower.contains(" of ") && trimmed.rangeOfCharacter(from: .decimalDigits) != nil {
+            // Only reject "X of Y" when it is a raw byte progress string rather than a sharded safetensors filename.
+            if !trimmed.contains(".") {
+                return nil
+            }
+        }
+        let candidate = (trimmed as NSString).lastPathComponent
+        let ext = (candidate as NSString).pathExtension.lowercased()
+        guard allowedFileExtensions.contains(ext) else { return nil }
+        return candidate
+    }
+
+    init(
+        expectedTotalBytes: Int64? = nil,
+        totalFiles: Int = 0,
+        now: Date = .now
+    ) {
+        self.expectedTotalBytes = (expectedTotalBytes ?? 0) > 0 ? expectedTotalBytes : nil
+        self.totalFiles = max(totalFiles, 0)
+        self.lastObservedTotalBytes = (expectedTotalBytes ?? 0) > 0 ? (expectedTotalBytes ?? 0) : 0
+        self.transferStartedAt = now
+    }
+
+    mutating func update(
+        completedUnitCount: Int64,
+        totalUnitCount: Int64,
+        sdkFractionCompleted: Double?,
+        currentFileName: String? = nil,
+        now: Date = .now
+    ) -> ModelCenterDownloadProgress {
+        let rawCompleted = max(completedUnitCount, 0)
+        let rawTotal = max(totalUnitCount, 0)
+        let isFileCountMode = rawTotal > 0
+            && rawTotal <= max(Int64(totalFiles) * 2, 64)
+            && (expectedTotalBytes ?? 0) > 1_000_000
+
+        let previousBytes = highWaterCompletedBytes
+        var resolvedCompletedFiles: Int?
+        var resolvedTotalFiles: Int? = totalFiles > 0 ? totalFiles : nil
+        var resolvedTotalBytes: Int64
+        var isIndeterminate = false
+
+        if isFileCountMode {
+            resolvedCompletedFiles = Int(min(rawCompleted, rawTotal))
+            resolvedTotalFiles = Int(rawTotal)
+            resolvedTotalBytes = expectedTotalBytes ?? 0
+
+            if let expected = expectedTotalBytes,
+               expected > 0,
+               let frac = sdkFractionCompleted,
+               frac.isFinite,
+               (0...1).contains(frac) {
+                let weightedBytes = min(Int64((Double(expected) * frac).rounded()), expected)
+                if weightedBytes > 0 {
+                    highWaterCompletedBytes = max(highWaterCompletedBytes, weightedBytes)
+                }
+            } else {
+                isIndeterminate = true
+            }
+        } else {
+            if rawCompleted == 0 && highWaterCompletedBytes > 0 && rawTotal == 0 {
+                samples.removeAll(keepingCapacity: true)
+                lastByteUpdateDate = nil
+                transferStartedAt = now
+                highWaterCompletedBytes = 0
+            } else {
+                highWaterCompletedBytes = max(highWaterCompletedBytes, rawCompleted)
+            }
+            let baseTotal = max(rawTotal, expectedTotalBytes ?? 0)
+            resolvedTotalBytes = baseTotal > 0 ? max(baseTotal, highWaterCompletedBytes) : 0
+            if resolvedTotalBytes <= 0 {
+                isIndeterminate = true
+            }
+        }
+
+        if resolvedTotalBytes > 0 {
+            lastObservedTotalBytes = max(lastObservedTotalBytes, resolvedTotalBytes)
+        }
+
+        if highWaterCompletedBytes > previousBytes {
+            samples.append(Sample(date: now, completedBytes: highWaterCompletedBytes))
+            lastByteUpdateDate = now
+            let windowStart = now.addingTimeInterval(-10)
+            while samples.count > 1, samples[1].date < windowStart {
+                samples.removeFirst()
+            }
+            if let first = samples.first,
+               let last = samples.last,
+               first.date < last.date {
+                let elapsed = last.date.timeIntervalSince(first.date)
+                let transferred = last.completedBytes - first.completedBytes
+                if elapsed >= 0.35, transferred > 0 {
+                    let instantaneous = Double(transferred) / elapsed
+                    if let previousEMA = smoothedRateBytesPerSecond {
+                        smoothedRateBytesPerSecond = previousEMA * 0.65 + instantaneous * 0.35
+                    } else {
+                        smoothedRateBytesPerSecond = instantaneous
+                    }
+                }
+            }
+        } else if rawCompleted == 0 && highWaterCompletedBytes == 0 {
+            smoothedRateBytesPerSecond = nil
+        }
+
+        let transferRate: Double?
+        if let smoothed = smoothedRateBytesPerSecond,
+           let lastByteUpdateDate,
+           now.timeIntervalSince(lastByteUpdateDate) <= 8 {
+            transferRate = smoothed
+        } else {
+            transferRate = nil
+        }
+
+        let secondsSinceLastByte = lastByteUpdateDate.map { max(now.timeIntervalSince($0), 0) }
+        let cleanFileName = Self.sanitizeCurrentFileName(currentFileName)
+
+        return ModelCenterDownloadProgress(
+            completedBytes: highWaterCompletedBytes,
+            totalBytes: resolvedTotalBytes,
+            transferRateBytesPerSecond: transferRate,
+            secondsSinceLastByteUpdate: secondsSinceLastByte,
+            secondsSinceTransferStarted: max(now.timeIntervalSince(transferStartedAt), 0),
+            stage: .downloading,
+            currentFileName: cleanFileName,
+            completedFiles: resolvedCompletedFiles,
+            totalFiles: resolvedTotalFiles,
+            isIndeterminate: isIndeterminate
+        )
+    }
+
+    func transition(
+        to stage: ModelDownloadStage,
+        currentFileName: String? = nil,
+        now: Date = .now
+    ) -> ModelCenterDownloadProgress {
+        let total = max(lastObservedTotalBytes, expectedTotalBytes ?? 0)
+        let completed = stage == .completed && total > 0 ? total : highWaterCompletedBytes
+        return ModelCenterDownloadProgress(
+            completedBytes: completed,
+            totalBytes: total,
+            transferRateBytesPerSecond: nil,
+            secondsSinceLastByteUpdate: lastByteUpdateDate.map { max(now.timeIntervalSince($0), 0) },
+            secondsSinceTransferStarted: max(now.timeIntervalSince(transferStartedAt), 0),
+            stage: stage,
+            currentFileName: Self.sanitizeCurrentFileName(currentFileName),
+            completedFiles: stage == .completed && totalFiles > 0 ? totalFiles : nil,
+            totalFiles: totalFiles > 0 ? totalFiles : nil,
+            isIndeterminate: stage == .queued || stage == .preparing || stage == .resolvingFiles || total <= 0
+        )
     }
 }
 

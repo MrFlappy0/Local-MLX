@@ -36,13 +36,14 @@ La dictée requiert une reconnaissance vocale disponible hors ligne pour la lang
 
 Le serveur API est arrêté au démarrage. Quand l’utilisateur l’active, il écoute sur IPv4 `127.0.0.1`, exige un jeton de session temporaire et expose `GET /v1/models` et `POST /v1/chat/completions`. Il utilise uniquement le modèle déjà chargé et ne sauvegarde pas les requêtes comme conversations. Ne l’élargis pas au réseau local ou à une interface non loopback sans demande produit explicite.
 
-L’application et sa documentation doivent rester en français. Le catalogue Localizable.xcstrings contient les chaînes source en anglais et leurs traductions françaises; conserve ces deux langues lorsqu’une chaîne visible change.
+L’application et sa documentation utilisent l’anglais professionnel comme langue par défaut (`interfaceLanguage = "en"`). Le catalogue `Localizable.xcstrings` contient les chaînes source en anglais et leurs traductions françaises ; préserve les traductions françaises valides existantes lorsqu’une chaîne visible change.
 
 ## Repères du dépôt
 
-- Local MLX/Models contient les types de domaine, les conversations, les messages, les paramètres et les pièces jointes.
-- Local MLX/Services contient le moteur MLX, les dépôts de modèles et de conversations, l’extraction de documents, la construction du prompt, le catalogue et les modèles de présentation.
-- Local MLX/Views contient les écrans SwiftUI du chat, de l’historique, de la bibliothèque, du catalogue, de la présentation de premier lancement, des réglages de génération, de l’API locale et des pièces jointes.
+- Local MLX/Models contient les types de domaine, les conversations, les messages, les paramètres, les skills (`LocalSkill`) et les pièces jointes.
+- Local MLX/Services contient le moteur MLX, les dépôts de modèles, de conversations et de skills (`LocalSkillStore`), l’extraction de documents, la construction du prompt, le catalogue Hugging Face et les services MCP/Local API/iCloud.
+- Local MLX/Views contient les écrans SwiftUI du chat, de l’historique, de la bibliothèque, du catalogue, du Skills Center (`SkillsCenterView`), du centre MCP (`MCPIntegrationsView`), des réglages groupés (`AppSettingsView`), de l’API locale et des pièces jointes.
+- Note Phase 4 : L’ouverture et la lecture d’une conversation sont strictement découplées du chargement de modèle MLX ; la génération charge le modèle à la demande. Les conventions Skills et Benchmarks sont documentées dans `docs/SKILLS.md` et `docs/BENCHMARKS.md`.
 - Local MLX/Services/LocalDocumentWorkspaceStore.swift et Local MLX/Views/DocumentWorkspaceView.swift gèrent les collections et la recherche lexicale documentaire.
 - Local MLX/Services/LocalAPIServer.swift et Local MLX/Views/LocalAPIServerSettingsView.swift gèrent le serveur loopback facultatif.
 - Local MLX/Models/LocalConversationBackup.swift et Local MLX/Services/LocalConversationStore.swift gèrent les sauvegardes versionnées de l’historique.
@@ -130,7 +131,7 @@ Le choix produit antérieur est une licence MIT avec attribution à Théo Noël 
 ## Modifications et validation
 
 1. Commence par lire l’état Git et les fichiers propriétaires du comportement. Les changements non commités et fichiers non suivis peuvent appartenir à l’utilisateur.
-2. Modifie le plus petit ensemble de fichiers qui résout la demande. Garde les noms de types, propriétés et API Swift en anglais; écris l’interface et la documentation destinées à l’utilisateur en français.
+2. Modifie le plus petit ensemble de fichiers qui résout la demande. Garde les noms de types, propriétés et API Swift en anglais, ainsi que l’interface et la documentation par défaut en anglais professionnel (en préservant les traductions françaises existantes).
 3. Mets à jour le catalogue de chaînes avec les changements visibles, et garde les traductions existantes.
 4. Lorsque l’utilisateur demande une validation, utilise d’abord le contrôle le plus ciblé. Le schéma partagé s’appelle Local MLX; le test cible du schéma est macOS. Évite tout téléchargement réel de modèle ou utilisation de données personnelles pour tester.
 5. Rapporte les commandes exécutées, leur résultat et les validations qui restent à faire. Ne dis pas qu’un comportement réseau, un appareil physique ou une autre plateforme a été testé si ce n’est pas le cas.

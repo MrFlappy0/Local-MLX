@@ -253,7 +253,7 @@ actor LocalConversationStore {
 
     /// Saves a full local conversation using atomic per-file writes without decoding unrelated transcripts.
     @discardableResult
-    func save(_ conversation: LocalConversation) throws -> LocalConversation {
+    func save(_ conversation: LocalConversation, preserveTimestamp: Bool = false) throws -> LocalConversation {
         let rootURL = try historyRootURL()
         let indexResult = try readIndex(in: rootURL)
         try recoverBackupImports(
@@ -268,7 +268,9 @@ actor LocalConversationStore {
         let trimmedTitle = conversation.title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedTitle.isEmpty else { throw StoreError.invalidTitle }
         savedConversation.title = trimmedTitle
-        savedConversation.updatedAt = .now
+        if !preserveTimestamp {
+            savedConversation.updatedAt = .now
+        }
 
         let conversationData = try JSONEncoder().encode(
             ConversationDocument(schemaVersion: Self.schemaVersion, conversation: savedConversation)

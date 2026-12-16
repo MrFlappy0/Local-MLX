@@ -91,4 +91,139 @@ struct iCloudConversationSyncTests {
         #expect(afterLocal.contains(where: { $0.id == iphoneConv.id }))
         #expect(afterLocal.contains(where: { $0.id == macConv.id }))
     }
+
+    @Test("honors legacy and versioned tombstones and merges custom prompts across devices")
+    func tombstonesAndCustomPromptSync() async throws {
+        let baseDir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("iCloudSyncAdvanced-\(UUID().uuidString)", isDirectory: true)
+        let localDir = baseDir.appendingPathComponent("Local", isDirectory: true)
+        let remoteDir = baseDir.appendingPathComponent("Remote", isDirectory: true)
+        try FileManager.default.createDirectory(at: localDir, withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: remoteDir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: baseDir) }
+
+        let localStore = LocalConversationStore(rootURL: localDir)
+        let syncService = iCloudConversationSyncService(remoteDirectory: remoteDir)
+
+        // 1. Legacy [UUID] deleted-ids.json prevents resurrection
+        let legacyDeletedID = UUID()
+        try JSONEncoder().encode([legacyDeletedID])
+            .write(to: remoteDir.appendingPathComponent("deleted-ids.json"))
+        let staleConv = LocalConversation(
+            id: legacyDeletedID,
+            title: "Stale",
+            createdAt: Date(timeIntervalSince1970: 100),
+            updatedAt: Date(timeIntervalSince1970: 100),
+            messages: [ChatMessage(id: UUID(), role: .user, content: "old")]
+        )
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        try encoder.encode(staleConv)
+            .write(to: remoteDir.appendingPathComponent("\(legacyDeletedID.uuidString).json"))
+
+        _ = try await syncService.sync(with: localStore)
+        #expect(try await localStore.load().conversations.isEmpty)
+
+        // 2. Versioned tombstone recorded on delete prevents re-import
+        let deletedConv = LocalConversation(
+            title: "Will Delete",
+            messages: [ChatMessage(id: UUID(), role: .user, content: "bye")]
+        )
+        try await syncService.pushConversation(deletedConv)
+        try await syncService.deleteRemoteConversation(id: deletedConv.id)
+        _ = try await syncService.sync(with: localStore)
+        #expect(try await localStore.load().conversations.isEmpty)
+
+        // 3. Custom prompt presets sync non-destructively
+        let promptStoreA = CustomPromptLibraryStore(fileURL: baseDir.appendingPathComponent("prompts-a.json"))
+        let promptStoreB = CustomPromptLibraryStore(fileURL: baseDir.appendingPathComponent("prompts-b.json"))
+        _ = try await promptStoreA.add(title: "Code Audit", content: "Check concurrency.")
+        _ = try await promptStoreB.add(title: "Writer", content: "Concise prose.")
+
+        _ = try await syncService.syncCustomPrompts(with: promptStoreA)
+        _ = try await syncService.syncCustomPrompts(with: promptStoreB)
+        _ = try await syncService.syncCustomPrompts(with: promptStoreA)
+
+        let promptsA = try await promptStoreA.prompts()
+        let promptsB = try await promptStoreB.prompts()
+        #expect(promptsA.count == 2)
+        #expect(promptsB.count == 2)
+        #expect(Set(promptsA.map(\.title)) == Set(["Code Audit", "Writer"]))
+    }
+
+    @Test("resolves conflicting multi-device edits and syncs non-sensitive preferences")
+    func multiDeviceConflictAndPreferencesSync() async throws {
+        let baseDir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("iCloudSyncMultiDevice-\(UUID().uuidString)", isDirectory: true)
+        let localDirA = baseDir.appendingPathComponent("DeviceA", isDirectory: true)
+        let localDirB = baseDir.appendingPathComponent("DeviceB", isDirectory: true)
+        let remoteDir = baseDir.appendingPathComponent("iCloud", isDirectory: true)
+        try FileManager.default.createDirectory(at: localDirA, withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: localDirB, withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: remoteDir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: baseDir) }
+
+        let storeA = LocalConversationStore(rootURL: localDirA)
+        let storeB = LocalConversationStore(rootURL: localDirB)
+        let syncA = iCloudConversationSyncService(remoteDirectory: remoteDir)
+        let syncB = iCloudConversationSyncService(remoteDirectory: remoteDir)
+
+        let sharedID = UUID()
+        let t1 = Date(timeIntervalSince1970: 5_000)
+        let t2 = Date(timeIntervalSince1970: 6_000)
+
+        let convA = LocalConversation(
+            id: sharedID,
+            title: "Draft from Mac",
+            createdAt: t1,
+            updatedAt: t1,
+            messages: [ChatMessage(id: UUID(), role: .user, content: "Hello")]
+        )
+        let convB = LocalConversation(
+            id: sharedID,
+            title: "Edited on iPhone",
+            createdAt: t1,
+            updatedAt: t2,
+            messages: [
+                ChatMessage(id: UUID(), role: .user, content: "Hello"),
+                ChatMessage(id: UUID(), role: .assistant, content: "Updated reply")
+            ]
+        )
+
+        _ = try await storeA.save(convA, preserveTimestamp: true)
+        _ = try await storeB.save(convB, preserveTimestamp: true)
+
+        _ = try await syncA.sync(with: storeA)
+        _ = try await syncB.sync(with: storeB)
+        _ = try await syncA.sync(with: storeA)
+
+        let finalA = try await storeA.load().conversations
+        let finalB = try await storeB.load().conversations
+        #expect(finalA.first(where: { $0.id == sharedID })?.title == "Edited on iPhone")
+        #expect(finalB.first(where: { $0.id == sharedID })?.messages.count == 2)
+
+        // Preferences sync: newer timestamp wins, older device adopts remote preferences
+        let oldPrefs = iCloudSyncedPreferences(
+            updatedAt: t1,
+            appearance: "light",
+            interfaceLanguage: "fr",
+            enableThinking: false,
+            autoUnloadIntervalSeconds: 900
+        )
+        let newPrefs = iCloudSyncedPreferences(
+            updatedAt: t2,
+            appearance: "dark",
+            interfaceLanguage: "en",
+            enableThinking: true,
+            autoUnloadIntervalSeconds: 1_800
+        )
+
+        _ = try await syncB.syncPreferences(local: newPrefs)
+        let resolvedA = try await syncA.syncPreferences(local: oldPrefs)
+        #expect(resolvedA == newPrefs)
+
+        // Ensure preferences.json is never mistaken for a conversation during conversation sync
+        let afterPrefSync = try await syncA.sync(with: storeA)
+        #expect(afterPrefSync.importedCount == 0)
+    }
 }

@@ -1,3 +1,4 @@
+import AppIntents
 import SwiftUI
 import WidgetKit
 #if os(iOS) && canImport(ActivityKit)
@@ -166,6 +167,15 @@ struct LocalMLXLiveActivityWidget: Widget {
                             .font(.caption.weight(.medium).monospacedDigit())
                             .foregroundStyle(widgetAccent)
                     }
+                    if context.state.phase != .completed {
+                        Button(intent: StopGenerationIntent()) {
+                            Label("Stop", systemImage: "stop.fill")
+                                .font(.caption.weight(.semibold))
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .tint(.red)
+                        .controlSize(.mini)
+                    }
                 }
             }
             .padding()
@@ -187,12 +197,21 @@ struct LocalMLXLiveActivityWidget: Widget {
                     }
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    HStack {
+                    HStack(spacing: 10) {
                         phaseLabel(context.state)
                         Spacer()
                         Text("\(context.state.generatedCharacters.formatted()) car.")
                             .font(.caption2.monospacedDigit())
                             .foregroundStyle(.secondary)
+                        if context.state.phase != .completed {
+                            Button(intent: StopGenerationIntent()) {
+                                Label("Stop", systemImage: "stop.fill")
+                                    .font(.caption2.weight(.semibold))
+                            }
+                            .buttonStyle(.borderedProminent)
+                            .tint(.red)
+                            .controlSize(.mini)
+                        }
                     }
                 }
             } compactLeading: {

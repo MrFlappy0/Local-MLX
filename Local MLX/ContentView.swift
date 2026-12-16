@@ -223,84 +223,83 @@ struct ContentView: View {
     }
 
     private var appSidebar: some View {
-        VStack(spacing: 0) {
-            List(selection: $coordinator.selectedSection) {
-                Section {
-                    Button {
-                        isCompactDrawerPresented = false
-                        Task { await coordinator.startNewConversation() }
-                    } label: {
-                        Label("New Conversation", systemImage: "square.and.pencil")
-                            .font(.subheadline.weight(.medium))
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                    .buttonStyle(.plain)
-                    .disabled(chatViewModel.isLoadingModel || chatViewModel.isResettingConversation)
+        List(selection: $coordinator.selectedSection) {
+            Section {
+                Button {
+                    isCompactDrawerPresented = false
+                    Task { await coordinator.startNewConversation() }
+                } label: {
+                    Label("New Conversation", systemImage: "square.and.pencil")
+                        .font(.subheadline.weight(.medium))
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
+                .buttonStyle(.plain)
+                .disabled(chatViewModel.isLoadingModel || chatViewModel.isResettingConversation)
+            }
 
-                #if os(macOS)
+            #if os(macOS)
+            workspaceSidebarSection
+            #else
+            if horizontalSizeClass != .compact {
                 workspaceSidebarSection
-                #else
-                if horizontalSizeClass != .compact {
-                    workspaceSidebarSection
-                }
-                #endif
+            }
+            #endif
 
-                if !pinnedConversations.isEmpty {
-                    Section("Pinned") {
-                        ForEach(pinnedConversations) { conversation in
-                            sidebarConversationRow(conversation)
-                        }
+            if !pinnedConversations.isEmpty {
+                Section("Pinned") {
+                    ForEach(pinnedConversations) { conversation in
+                        sidebarConversationRow(conversation)
                     }
                 }
+            }
 
-                Section {
-                    if !availableProjects.isEmpty {
-                        Picker("Project", selection: $selectedProjectFilter) {
-                            Text("All Projects").tag(Optional<String>.none)
-                            ForEach(availableProjects, id: \.self) { project in
-                                Text(project).tag(Optional(project))
-                            }
+            Section {
+                if !availableProjects.isEmpty {
+                    Picker("Project", selection: $selectedProjectFilter) {
+                        Text("All Projects").tag(Optional<String>.none)
+                        ForEach(availableProjects, id: \.self) { project in
+                            Text(project).tag(Optional(project))
                         }
-                        .pickerStyle(.menu)
+                    }
+                    .pickerStyle(.menu)
+                    .font(.caption)
+                }
+
+                if unpinnedConversations.isEmpty && pinnedConversations.isEmpty {
+                    Text(sidebarSearch.isEmpty ? "No recent conversations" : "No Matching Conversations")
                         .font(.caption)
+                        .foregroundStyle(.secondary)
+                } else {
+                    ForEach(unpinnedConversations) { conversation in
+                        sidebarConversationRow(conversation)
                     }
+                }
 
-                    if unpinnedConversations.isEmpty && pinnedConversations.isEmpty {
-                        Text(sidebarSearch.isEmpty ? "No recent conversations" : "No Matching Conversations")
+                sidebarLink("All History", symbol: "clock.arrow.circlepath", section: .history)
+            } header: {
+                HStack {
+                    Text("Recent Chats")
+                    Spacer()
+                    Button {
+                        coordinator.isFirstLaunchPresentationPresented = true
+                        isCompactDrawerPresented = false
+                    } label: {
+                        Image(systemName: "questionmark.circle")
                             .font(.caption)
                             .foregroundStyle(.secondary)
-                    } else {
-                        ForEach(unpinnedConversations) { conversation in
-                            sidebarConversationRow(conversation)
-                        }
                     }
-
-                    sidebarLink("All History", symbol: "clock.arrow.circlepath", section: .history)
-                } header: {
-                    HStack {
-                        Text("Recent Chats")
-                        Spacer()
-                        Button {
-                            coordinator.isFirstLaunchPresentationPresented = true
-                            isCompactDrawerPresented = false
-                        } label: {
-                            Image(systemName: "questionmark.circle")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-                        .buttonStyle(.plain)
-                        .help("Show the introduction")
-                        .accessibilityLabel("Show the introduction")
-                    }
+                    .buttonStyle(.plain)
+                    .help("Show the introduction")
+                    .accessibilityLabel("Show the introduction")
                 }
             }
-            .listStyle(.sidebar)
-            .searchable(text: $sidebarSearch, placement: .sidebar, prompt: "Search")
-            .onChange(of: coordinator.selectedSection) { _, _ in
-                isCompactDrawerPresented = false
-            }
-
+        }
+        .listStyle(.sidebar)
+        .searchable(text: $sidebarSearch, placement: .sidebar, prompt: "Search")
+        .onChange(of: coordinator.selectedSection) { _, _ in
+            isCompactDrawerPresented = false
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
             sidebarModelStatus
                 .padding(.horizontal, 10)
                 .padding(.top, 8)
@@ -317,6 +316,7 @@ struct ContentView: View {
             sidebarLink("Compare", symbol: "rectangle.split.2x1", section: .compare)
             sidebarLink("Models", symbol: "square.stack.3d.up", section: .models)
             sidebarLink("Documents", symbol: "doc.text.magnifyingglass", section: .documents)
+            sidebarLink("Skills", symbol: "sparkles.rectangle.stack", section: .skills)
             sidebarLink("Settings", symbol: "gearshape", section: .settings)
         }
     }
@@ -410,7 +410,8 @@ struct ContentView: View {
                 isInspectorPresented: $coordinator.isInspectorPresented,
                 externalFocusTrigger: coordinator.composerFocusRequestCount,
                 onOpenDiscover: { coordinator.selectedSection = .discover },
-                onOpenModels: { coordinator.selectedSection = .models }
+                onOpenModels: { coordinator.selectedSection = .models },
+                onOpenSkills: { coordinator.selectedSection = .skills }
             )
         case .discover:
             ModelCenterView(
@@ -432,6 +433,8 @@ struct ContentView: View {
                 coordinator.documentHandoff = ChatWorkspaceHandoff(attachments: attachments, query: query)
                 coordinator.selectedSection = .chat
             }
+        case .skills:
+            SkillsCenterView(chatViewModel: chatViewModel)
         case .history:
             ConversationHistoryView(store: conversationStore) { conversation in
                 coordinator.openConversation(conversation)
@@ -485,54 +488,35 @@ struct ContentView: View {
     }
 
     private var sidebarModelStatus: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 6) {
+            Divider()
+
             if let model = modelLibrary.selectedModel {
-                HStack {
-                    if chatViewModel.isLoadingModel {
-                        Label("Loading Model", systemImage: "hourglass")
-                    } else if chatViewModel.loadedModelID == model.id {
-                        Label("On Device", systemImage: "lock.shield")
-                    } else {
-                        Label("Models", systemImage: "cpu")
-                    }
-                    Spacer(minLength: 4)
+                HStack(spacing: 6) {
                     Circle()
-                        .fill(
-                            chatViewModel.isLoadingModel
-                                ? Color.orange
-                                : chatViewModel.loadedModelID == model.id
-                                    ? LocalMLXTheme.accent
-                                    : Color.secondary
-                        )
+                        .fill(sidebarStatusColor(for: model))
                         .frame(width: 7, height: 7)
                         .accessibilityHidden(true)
+
+                    Text(sidebarStatusTitle(for: model))
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(.secondary)
+
+                    Spacer(minLength: 4)
+
+                    if let snapshot = chatViewModel.gpuMemorySnapshot,
+                       chatViewModel.loadedModelID == model.id {
+                        Text(ByteCountFormatter.string(fromByteCount: Int64(snapshot.activeBytes), countStyle: .memory))
+                            .font(.caption2.monospacedDigit())
+                            .foregroundStyle(.tertiary)
+                    }
                 }
-                .font(.caption.weight(.medium))
-                .foregroundStyle(.secondary)
 
                 Text(model.name)
                     .font(.subheadline.weight(.medium))
                     .lineLimit(1)
                     .truncationMode(.middle)
                     .accessibilityLabel(model.name)
-
-                if let snapshot = chatViewModel.gpuMemorySnapshot,
-                   let ratio = snapshot.utilizationRatio,
-                   chatViewModel.loadedModelID == model.id {
-                    VStack(alignment: .leading, spacing: 4) {
-                        ProgressView(value: ratio)
-                            .progressViewStyle(.linear)
-                            .tint(LocalMLXTheme.accent)
-                        HStack {
-                            Text("GPU")
-                            Spacer()
-                            Text(ByteCountFormatter.string(fromByteCount: Int64(snapshot.activeBytes), countStyle: .memory))
-                                .monospacedDigit()
-                        }
-                        .font(.caption2)
-                        .foregroundStyle(.tertiary)
-                    }
-                }
             } else {
                 Button {
                     coordinator.selectedSection = .discover
@@ -542,7 +526,7 @@ struct ContentView: View {
                         Image(systemName: "cpu")
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(LocalMLXTheme.accent)
-                        VStack(alignment: .leading, spacing: 2) {
+                        VStack(alignment: .leading, spacing: 1) {
                             Text("No model selected")
                                 .font(.caption.weight(.semibold))
                                 .foregroundStyle(.primary)
@@ -560,7 +544,23 @@ struct ContentView: View {
                 .buttonStyle(.plain)
             }
         }
-        .padding(12)
-        .localMLXSurface(cornerRadius: LocalMLXTheme.mediumCornerRadius)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+    }
+
+    private func sidebarStatusTitle(for model: LocalModel) -> LocalizedStringKey {
+        if chatViewModel.isLoadingModel { return "Loading…" }
+        if chatViewModel.isGenerating { return chatViewModel.isThinking ? "Thinking…" : "Generating…" }
+        if chatViewModel.loadedModelID == model.id { return "Ready" }
+        if chatViewModel.modelLoadError != nil { return "Load Error" }
+        return "Unloaded"
+    }
+
+    private func sidebarStatusColor(for model: LocalModel) -> Color {
+        if chatViewModel.isLoadingModel { return .orange }
+        if chatViewModel.isGenerating { return LocalMLXTheme.accent }
+        if chatViewModel.loadedModelID == model.id { return .green }
+        if chatViewModel.modelLoadError != nil { return .orange }
+        return .secondary.opacity(0.6)
     }
 }

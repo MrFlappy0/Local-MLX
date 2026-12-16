@@ -25,6 +25,11 @@ nonisolated struct GenerationMetrics: Codable, Equatable, Sendable {
         tokenCountSource == .tokenizerEstimate
     }
 
+    /// Extremely short bursts (e.g., <16 tokens or <250ms) distort steady-state decode tok/s.
+    var isSustainedMeasurement: Bool {
+        (generatedTokenCount ?? 0) >= 16 && (generationDuration ?? 0) >= 0.25
+    }
+
     init(
         timeToFirstToken: TimeInterval?,
         generatedTokenCount: Int?,

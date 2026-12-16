@@ -11,6 +11,7 @@ final class ModelCenterViewModel {
     private(set) var isHydratingSizes = false
     private(set) var searchError: String?
     private(set) var downloadingModelID: String?
+    private(set) var downloadStage: ModelDownloadStage?
     private(set) var isFinalizingDownload = false
     private(set) var downloadProgress: ModelCenterDownloadProgress?
     private(set) var downloadMessage: String?
@@ -34,6 +35,12 @@ final class ModelCenterViewModel {
     }
 
     init(searchText: String = "", kind: LocalModelKind = .text) {
+        self.searchText = searchText
+        self.kind = kind
+    }
+
+    init(previewModels: [ModelCatalogEntry], searchText: String = "", kind: LocalModelKind = .text) {
+        self.models = previewModels
         self.searchText = searchText
         self.kind = kind
     }
@@ -189,7 +196,14 @@ final class ModelCenterViewModel {
         hydrationTask?.cancel()
         isHydratingSizes = false
         downloadingModelID = model.id
-        downloadProgress = nil
+        downloadStage = .queued
+        downloadProgress = ModelCenterDownloadProgress(
+            completedBytes: 0,
+            totalBytes: model.estimatedSizeBytes ?? 0,
+            stage: .queued,
+            totalFiles: model.downloadFiles.count,
+            isIndeterminate: true
+        )
         downloadMessage = nil
         wasLastDownloadCancelled = false
         downloadError = nil
@@ -200,19 +214,38 @@ final class ModelCenterViewModel {
             var stagingURL: URL?
 
             do {
+                self.downloadStage = .preparing
                 let snapshotURL = try await self.service.downloadSnapshot(for: model) { [weak self] progress in
+                    self?.downloadStage = progress.stage
                     self?.downloadProgress = progress
                 }
                 stagingURL = snapshotURL
                 try Task.checkCancellation()
+                self.downloadStage = .finalizing
                 self.isFinalizingDownload = true
+                let previous = self.downloadProgress
+                self.downloadProgress = ModelCenterDownloadProgress(
+                    completedBytes: previous?.completedBytes ?? (model.estimatedSizeBytes ?? 0),
+                    totalBytes: previous?.totalBytes ?? (model.estimatedSizeBytes ?? 0),
+                    stage: .finalizing,
+                    totalFiles: model.downloadFiles.count
+                )
                 try await library.registerDownloadedModel(from: snapshotURL, displayName: model.id)
+                self.downloadStage = .completed
+                self.downloadProgress = ModelCenterDownloadProgress(
+                    completedBytes: previous?.totalBytes ?? (model.estimatedSizeBytes ?? 0),
+                    totalBytes: previous?.totalBytes ?? (model.estimatedSizeBytes ?? 0),
+                    stage: .completed,
+                    totalFiles: model.downloadFiles.count
+                )
                 self.downloadMessage = String(localized: "Downloaded \(model.id). It is now available in your local library.")
             } catch {
                 if Task.isCancelled || error is CancellationError || (error as? URLError)?.code == .cancelled {
+                    self.downloadStage = .cancelled
                     self.wasLastDownloadCancelled = true
                     self.downloadMessage = String(localized: "Download cancelled. Completed files remain in the Hugging Face cache and can be reused on retry.")
                 } else {
+                    self.downloadStage = .failed
                     self.failedDownloadModel = model
                     self.downloadError = error.localizedDescription
                 }
@@ -231,6 +264,7 @@ final class ModelCenterViewModel {
                 )
             }
             self.downloadingModelID = nil
+            self.downloadStage = nil
             self.isFinalizingDownload = false
             self.downloadProgress = nil
             self.downloadTask = nil

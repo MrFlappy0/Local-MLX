@@ -66,6 +66,8 @@ nonisolated enum ChatStreamCoalescer {
             case .contextTokens(let count):
                 batch.contextTokenCount = count
                 shouldFlushNow = true
+            case .finished:
+                shouldFlushNow = true
             }
 
             if shouldFlushNow || lastFlush.duration(to: clock.now) >= flushInterval {

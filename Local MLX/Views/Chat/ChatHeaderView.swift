@@ -3,6 +3,7 @@ import SwiftUI
 
 struct ChatHeaderView: View {
     let selectedModel: LocalModel?
+    let conversationModelName: String?
     let models: [LocalModel]
     let isDisabled: Bool
     let isModelLoaded: Bool
@@ -21,6 +22,50 @@ struct ChatHeaderView: View {
     let onLoadModel: () -> Void
     let onUnloadModel: () -> Void
     let onOpenModels: () -> Void
+
+    init(
+        selectedModel: LocalModel?,
+        conversationModelName: String? = nil,
+        models: [LocalModel],
+        isDisabled: Bool,
+        isModelLoaded: Bool,
+        isLoadingModel: Bool,
+        isGenerating: Bool,
+        isThinking: Bool,
+        isBenchmarking: Bool,
+        isServingExternalRequest: Bool,
+        isUnloadingModel: Bool,
+        isResettingConversation: Bool,
+        liveTokensPerSecond: Double?,
+        loadedModelMemoryBytes: Int?,
+        isThinkingEnabled: Bool,
+        onToggleThinking: @escaping () -> Void,
+        onSelectModel: @escaping (LocalModel) -> Void,
+        onLoadModel: @escaping () -> Void,
+        onUnloadModel: @escaping () -> Void,
+        onOpenModels: @escaping () -> Void
+    ) {
+        self.selectedModel = selectedModel
+        self.conversationModelName = conversationModelName
+        self.models = models
+        self.isDisabled = isDisabled
+        self.isModelLoaded = isModelLoaded
+        self.isLoadingModel = isLoadingModel
+        self.isGenerating = isGenerating
+        self.isThinking = isThinking
+        self.isBenchmarking = isBenchmarking
+        self.isServingExternalRequest = isServingExternalRequest
+        self.isUnloadingModel = isUnloadingModel
+        self.isResettingConversation = isResettingConversation
+        self.liveTokensPerSecond = liveTokensPerSecond
+        self.loadedModelMemoryBytes = loadedModelMemoryBytes
+        self.isThinkingEnabled = isThinkingEnabled
+        self.onToggleThinking = onToggleThinking
+        self.onSelectModel = onSelectModel
+        self.onLoadModel = onLoadModel
+        self.onUnloadModel = onUnloadModel
+        self.onOpenModels = onOpenModels
+    }
 
     @Environment(\.locale) private var locale
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
@@ -60,6 +105,12 @@ struct ChatHeaderView: View {
                             .font(.subheadline.weight(.semibold))
                             .lineLimit(1)
                             .truncationMode(.middle)
+                    } else if let conversationModelName {
+                        Text(conversationModelName)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
                     } else {
                         Text("Select a Model")
                             .font(.subheadline.weight(.semibold))
@@ -77,7 +128,7 @@ struct ChatHeaderView: View {
                 }
             }
             .menuStyle(.borderlessButton)
-            .disabled(isDisabled || models.isEmpty)
+            .disabled(isDisabled)
             .accessibilityHint("Choose a model for this conversation.")
 
             Spacer(minLength: 4)
@@ -191,6 +242,8 @@ struct ChatHeaderView: View {
             LocalMLXStatusPill(title: "On Device", symbol: "checkmark.circle.fill")
         } else if selectedModel != nil {
             LocalMLXStatusPill(title: "Model Unloaded", symbol: "memorychip", tint: .secondary)
+        } else if conversationModelName != nil {
+            LocalMLXStatusPill(title: "Model Not Installed", symbol: "exclamationmark.circle", tint: .orange)
         }
     }
 }

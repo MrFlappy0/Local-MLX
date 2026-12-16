@@ -185,7 +185,7 @@ struct LocalAPIServerSettingsView: View {
     }
 
     private var presetsCard: some View {
-        let modelID = server.currentModel?.name ?? "local-mlx-model"
+        let modelID = server.currentModel?.id ?? "local-mlx-model"
         let token = server.accessToken ?? (server.useStaticToken ? server.staticToken : "")
         let snippet = selectedPreset.configurationSnippet(
             baseURL: server.baseURL,
@@ -299,7 +299,7 @@ struct LocalAPIServerSettingsView: View {
         VStack(alignment: .leading, spacing: 10) {
             Label("Supported routes", systemImage: "point.3.connected.trianglepath.dotted")
                 .font(.headline)
-            Text("GET /v1/models and POST /v1/chat/completions. Text messages and streaming responses use the model already loaded in Local MLX.")
+            Text("GET /v1/health, GET /v1/models, and POST /v1/chat/completions. Text messages and streaming responses use the model already loaded in Local MLX.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

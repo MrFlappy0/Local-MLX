@@ -87,6 +87,8 @@ struct SlashCommandParserTests {
 
     @Test("resolves English and French performance profile aliases")
     func parsesProfileAliases() {
+        #expect(SlashCommandParser.parseProfile("auto") == .automatic)
+        #expect(SlashCommandParser.parseProfile("energy") == .energyEfficient)
         #expect(SlashCommandParser.parseProfile("balanced") == .balanced)
         #expect(SlashCommandParser.parseProfile("équilibré") == .balanced)
         #expect(SlashCommandParser.parseProfile("max") == .maxPerformance)
@@ -125,7 +127,7 @@ struct SlashCommandParserTests {
         #expect(modelSuggestions.first?.subtitleKey == "Selected")
 
         let profileSuggestions = SlashCommandParser.suggestions(for: "/profile ", models: [modelA, modelB], activeModelID: modelA.id)
-        #expect(profileSuggestions.map(\.insertionText) == ["/profile balanced", "/profile max", "/profile low"])
+        #expect(profileSuggestions.map(\.insertionText) == ["/profile auto", "/profile energy", "/profile balanced", "/profile max", "/profile low"])
 
         let keepAliveSuggestions = SlashCommandParser.suggestions(for: "/keepalive ", models: [modelA, modelB], activeModelID: modelA.id)
         #expect(keepAliveSuggestions.map(\.insertionText) == ["/keepalive 5m", "/keepalive 15m", "/keepalive 30m", "/keepalive 1h", "/keepalive never"])

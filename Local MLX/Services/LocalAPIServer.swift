@@ -10,6 +10,10 @@ final class LocalAPIServer {
         [LocalAPIMessage],
         GenerationSettings
     ) async throws -> AsyncThrowingStream<String, Error>
+    typealias EventCompletionProvider = @MainActor @Sendable (
+        [LocalAPIMessage],
+        GenerationSettings
+    ) async throws -> AsyncThrowingStream<LocalExternalCompletionEvent, Error>
 
     private static let useStaticTokenKey = "localMLX.localAPI.useStaticToken"
 
@@ -31,13 +35,14 @@ final class LocalAPIServer {
     private var listener: NWListener?
     private var modelProvider: ModelProvider?
     private var completionProvider: CompletionProvider?
+    private var eventCompletionProvider: EventCompletionProvider?
 
     var baseURL: String {
         "http://127.0.0.1:\(port)/v1"
     }
 
     var isConfigured: Bool {
-        modelProvider != nil && completionProvider != nil
+        modelProvider != nil && (completionProvider != nil || eventCompletionProvider != nil)
     }
 
     var currentModel: LocalAPIModel? {
@@ -46,10 +51,12 @@ final class LocalAPIServer {
 
     func configure(
         modelProvider: @escaping ModelProvider,
-        completionProvider: @escaping CompletionProvider
+        completionProvider: @escaping CompletionProvider,
+        eventCompletionProvider: EventCompletionProvider? = nil
     ) {
         self.modelProvider = modelProvider
         self.completionProvider = completionProvider
+        self.eventCompletionProvider = eventCompletionProvider
     }
 
     func start() {
@@ -164,39 +171,59 @@ final class LocalAPIServer {
         let token = accessToken
         let modelProvider = self.modelProvider
         let completionProvider = self.completionProvider
+        let eventCompletionProvider = self.eventCompletionProvider
         let connectionID = ObjectIdentifier(connection)
         activeConnections[connectionID] = connection
-        connection.start(queue: queue)
-        Task.detached(priority: .userInitiated) { [weak self] in
+        let task = Task.detached(priority: .userInitiated) { [weak self] in
             await Self.handleConnection(
                 connection,
                 expectedToken: token,
                 modelProvider: modelProvider,
-                completionProvider: completionProvider
+                completionProvider: completionProvider,
+                eventCompletionProvider: eventCompletionProvider
             )
             await MainActor.run { [weak self] in
                 self?.activeConnections.removeValue(forKey: connectionID)
             }
         }
+        connection.stateUpdateHandler = { state in
+            switch state {
+            case .failed, .cancelled:
+                task.cancel()
+            default:
+                break
+            }
+        }
+        connection.start(queue: queue)
     }
 
     private nonisolated static func handleConnection(
         _ connection: NWConnection,
         expectedToken: String?,
         modelProvider: ModelProvider?,
-        completionProvider: CompletionProvider?
+        completionProvider: CompletionProvider?,
+        eventCompletionProvider: EventCompletionProvider?
     ) async {
-        defer { connection.cancel() }
+        defer {
+            connection.stateUpdateHandler = nil
+            connection.cancel()
+        }
 
         do {
             let request = try await readRequest(from: connection)
             guard let expectedToken,
-                  request.headers["authorization"] == "Bearer \(expectedToken)"
+                  let authHeader = request.headers["authorization"],
+                  constantTimeEquals(authHeader, "Bearer \(expectedToken)")
             else {
                 try await send(
                     errorResponse(status: 401, message: "A valid local API token is required."),
                     on: connection
                 )
+                return
+            }
+
+            if request.method == "GET", request.path == "/v1/health" {
+                try await sendHealth(on: connection, modelProvider: modelProvider)
                 return
             }
 
@@ -259,7 +286,7 @@ final class LocalAPIServer {
                 return
             }
 
-            guard let completionProvider else {
+            guard eventCompletionProvider != nil || completionProvider != nil else {
                 try await send(
                     errorResponse(status: 503, message: "The local inference provider is unavailable."),
                     on: connection
@@ -268,12 +295,39 @@ final class LocalAPIServer {
             }
 
             let prepared = prepareRequest(apiRequest)
-            let stream = try await completionProvider(prepared.messages, prepared.settings)
+            let eventStream: AsyncThrowingStream<LocalExternalCompletionEvent, Error>
+            if let eventCompletionProvider {
+                eventStream = try await eventCompletionProvider(prepared.messages, prepared.settings)
+            } else if let completionProvider {
+                let textStream = try await completionProvider(prepared.messages, prepared.settings)
+                let (wrapped, continuation) = AsyncThrowingStream<LocalExternalCompletionEvent, Error>.makeStream()
+                let bridgeTask = Task {
+                    do {
+                        for try await chunk in textStream {
+                            try Task.checkCancellation()
+                            continuation.yield(.text(chunk))
+                        }
+                        continuation.yield(.completed(finishReason: "stop", promptTokens: nil, completionTokens: nil))
+                        continuation.finish()
+                    } catch {
+                        continuation.finish(throwing: error)
+                    }
+                }
+                continuation.onTermination = { @Sendable termination in
+                    if case .cancelled = termination {
+                        bridgeTask.cancel()
+                    }
+                }
+                eventStream = wrapped
+            } else {
+                throw LocalAPIServerError.providerUnavailable
+            }
+
             if apiRequest.stream ?? false {
-                try await sendStreaming(stream, model: model, on: connection)
+                try await sendStreaming(eventStream, model: model, on: connection)
             } else {
                 try await sendCompletion(
-                    stream,
+                    eventStream,
                     model: model,
                     jsonMode: prepared.settings.jsonModeEnabled,
                     on: connection
@@ -287,6 +341,23 @@ final class LocalAPIServer {
                 on: connection
             )
         }
+    }
+
+    private nonisolated static func sendHealth(
+        on connection: NWConnection,
+        modelProvider: ModelProvider?
+    ) async throws {
+        let currentModel = await modelProvider?()
+        var payload: [String: Any] = [
+            "status": "ok",
+            "model_loaded": currentModel != nil,
+        ]
+        if let currentModel {
+            payload["model_id"] = currentModel.id
+            payload["model_name"] = currentModel.name
+        }
+        let data = try JSONSerialization.data(withJSONObject: payload, options: [.sortedKeys])
+        try await send(jsonResponse(status: 200, body: data), on: connection)
     }
 
     private nonisolated static func sendModels(
@@ -311,17 +382,39 @@ final class LocalAPIServer {
     }
 
     private nonisolated static func sendCompletion(
-        _ stream: AsyncThrowingStream<String, Error>,
+        _ stream: AsyncThrowingStream<LocalExternalCompletionEvent, Error>,
         model: LocalAPIModel,
         jsonMode: Bool,
         on connection: NWConnection
     ) async throws {
         var content = ""
-        for try await chunk in stream {
-            content.append(contentsOf: chunk)
+        var finishReason = "stop"
+        var usage: LocalAPIUsage?
+        for try await event in stream {
+            try Task.checkCancellation()
+            switch event {
+            case .text(let chunk):
+                content.append(contentsOf: chunk)
+            case .completed(let reason, let promptTokens, let completionTokens):
+                finishReason = reason
+                if promptTokens != nil || completionTokens != nil {
+                    let prompt = promptTokens ?? 0
+                    let completion = completionTokens ?? 0
+                    usage = LocalAPIUsage(
+                        promptTokens: prompt,
+                        completionTokens: completion,
+                        totalTokens: prompt + completion
+                    )
+                }
+            }
         }
         if jsonMode {
             content = cleanedJSONOutput(content)
+            guard let jsonData = content.data(using: .utf8),
+                  (try? JSONSerialization.jsonObject(with: jsonData, options: [.fragmentsAllowed])) != nil
+            else {
+                throw LocalAPIHTTPError(status: 502, message: "The local model did not return valid JSON.")
+            }
         }
 
         let response = LocalAPICompletionResponse(
@@ -333,9 +426,10 @@ final class LocalAPIServer {
                 LocalAPICompletionChoice(
                     index: 0,
                     message: LocalAPIMessage(role: "assistant", content: content),
-                    finishReason: "stop"
+                    finishReason: finishReason
                 ),
-            ]
+            ],
+            usage: usage
         )
         try await send(
             jsonResponse(status: 200, body: try JSONEncoder().encode(response)),
@@ -344,7 +438,7 @@ final class LocalAPIServer {
     }
 
     private nonisolated static func sendStreaming(
-        _ stream: AsyncThrowingStream<String, Error>,
+        _ stream: AsyncThrowingStream<LocalExternalCompletionEvent, Error>,
         model: LocalAPIModel,
         on connection: NWConnection
     ) async throws {
@@ -357,23 +451,41 @@ final class LocalAPIServer {
         try await send(headers, on: connection, finishConnection: false)
 
         do {
-            for try await chunk in stream {
-                let response = LocalAPIStreamChunk(
-                    id: id,
-                    object: "chat.completion.chunk",
-                    created: created,
-                    model: model.id,
-                    choices: [LocalAPIStreamChoice(
-                        index: 0,
-                        delta: LocalAPIMessage(role: "assistant", content: chunk),
-                        finishReason: nil
-                    )]
-                )
-                let encoded = try encoder.encode(response)
-                try await sendChunk(
-                    Data("data: \(String(decoding: encoded, as: UTF8.self))\n\n".utf8),
-                    on: connection
-                )
+            var finishReason = "stop"
+            var usage: LocalAPIUsage?
+
+            for try await event in stream {
+                try Task.checkCancellation()
+                switch event {
+                case .text(let chunk):
+                    let response = LocalAPIStreamChunk(
+                        id: id,
+                        object: "chat.completion.chunk",
+                        created: created,
+                        model: model.id,
+                        choices: [LocalAPIStreamChoice(
+                            index: 0,
+                            delta: LocalAPIMessage(role: "assistant", content: chunk),
+                            finishReason: nil
+                        )]
+                    )
+                    let encoded = try encoder.encode(response)
+                    var frame = Data("data: ".utf8)
+                    frame.append(encoded)
+                    frame.append(Data("\n\n".utf8))
+                    try await sendChunk(frame, on: connection)
+                case .completed(let reason, let promptTokens, let completionTokens):
+                    finishReason = reason
+                    if promptTokens != nil || completionTokens != nil {
+                        let prompt = promptTokens ?? 0
+                        let completion = completionTokens ?? 0
+                        usage = LocalAPIUsage(
+                            promptTokens: prompt,
+                            completionTokens: completion,
+                            totalTokens: prompt + completion
+                        )
+                    }
+                }
             }
 
             let final = LocalAPIStreamChunk(
@@ -384,33 +496,63 @@ final class LocalAPIServer {
                 choices: [LocalAPIStreamChoice(
                     index: 0,
                     delta: LocalAPIMessage(role: "assistant", content: ""),
-                    finishReason: "stop"
-                )]
+                    finishReason: finishReason
+                )],
+                usage: usage
             )
             let encodedFinal = try encoder.encode(final)
-            try await sendChunk(
-                Data("data: \(String(decoding: encodedFinal, as: UTF8.self))\n\ndata: [DONE]\n\n".utf8),
-                on: connection
-            )
+            var finalFrame = Data("data: ".utf8)
+            finalFrame.append(encodedFinal)
+            finalFrame.append(Data("\n\ndata: [DONE]\n\n".utf8))
+            try await sendChunk(finalFrame, on: connection)
             try await send(Data("0\r\n\r\n".utf8), on: connection, finishConnection: true)
         } catch {
-            // Headers were already sent; terminate the chunked SSE stream cleanly without emitting a second HTTP header.
-            try? await sendChunk(Data("data: [DONE]\n\n".utf8), on: connection)
+            // Headers were already sent; emit an SSE error event and terminate the chunked body without [DONE] or finish_reason: "stop".
+            let payload: [String: Any] = [
+                "error": [
+                    "message": error.localizedDescription,
+                    "type": "server_error",
+                ],
+            ]
+            let errorData = (try? JSONSerialization.data(withJSONObject: payload))
+                ?? Data("{\"error\":{\"message\":\"Stream failed\",\"type\":\"server_error\"}}".utf8)
+            var sseError = Data("data: ".utf8)
+            sseError.append(errorData)
+            sseError.append(Data("\n\n".utf8))
+            try? await sendChunk(sseError, on: connection)
             try? await send(Data("0\r\n\r\n".utf8), on: connection, finishConnection: true)
         }
     }
 
-    private nonisolated static func readRequest(from connection: NWConnection) async throws -> LocalAPIHTTPRequest {
-        var buffer = Data()
-        while true {
-            let (chunk, isComplete) = try await receive(from: connection)
-            buffer.append(chunk)
-            if let request = try parseRequest(buffer) {
-                return request
+    private nonisolated static func readRequest(
+        from connection: NWConnection,
+        timeoutSeconds: TimeInterval = 15
+    ) async throws -> LocalAPIHTTPRequest {
+        try await withThrowingTaskGroup(of: LocalAPIHTTPRequest.self) { group in
+            group.addTask {
+                var buffer = Data()
+                while true {
+                    try Task.checkCancellation()
+                    let (chunk, isComplete) = try await receive(from: connection)
+                    buffer.append(chunk)
+                    if let request = try parseRequest(buffer) {
+                        return request
+                    }
+                    if isComplete {
+                        throw LocalAPIHTTPError(status: 400, message: "The HTTP request ended before its body was complete.")
+                    }
+                }
             }
-            if isComplete {
-                throw LocalAPIHTTPError(status: 400, message: "The HTTP request ended before its body was complete.")
+            group.addTask {
+                try await Task.sleep(for: .seconds(timeoutSeconds))
+                connection.cancel()
+                throw LocalAPIHTTPError(status: 408, message: "The HTTP request timed out.")
             }
+            guard let result = try await group.next() else {
+                throw LocalAPIHTTPError(status: 408, message: "The HTTP request timed out.")
+            }
+            group.cancelAll()
+            return result
         }
     }
 
@@ -426,6 +568,19 @@ final class LocalAPIServer {
         }
     }
 
+    nonisolated static func constantTimeEquals(_ lhs: String, _ rhs: String) -> Bool {
+        let lhsBytes = Array(lhs.utf8)
+        let rhsBytes = Array(rhs.utf8)
+        let maxCount = max(lhsBytes.count, rhsBytes.count)
+        var diff: UInt8 = lhsBytes.count == rhsBytes.count ? 0 : 1
+        for index in 0..<maxCount {
+            let a: UInt8 = index < lhsBytes.count ? lhsBytes[index] : 0
+            let b: UInt8 = index < rhsBytes.count ? rhsBytes[index] : 0
+            diff |= (a ^ b)
+        }
+        return diff == 0
+    }
+
     nonisolated static func parseRequest(_ data: Data) throws -> LocalAPIHTTPRequest? {
         let separator = Data("\r\n\r\n".utf8)
         guard let headerRange = data.range(of: separator) else {
@@ -434,9 +589,14 @@ final class LocalAPIServer {
             }
             return nil
         }
+        guard headerRange.lowerBound <= 16_384 else {
+            throw LocalAPIHTTPError(status: 431, message: "The HTTP headers are too large.")
+        }
 
         let headerData = data[..<headerRange.lowerBound]
-        let headerText = String(decoding: headerData, as: UTF8.self)
+        guard let headerText = String(bytes: headerData, encoding: .utf8) else {
+            throw LocalAPIHTTPError(status: 400, message: "The HTTP headers are not valid UTF-8.")
+        }
         let lines = headerText.components(separatedBy: "\r\n")
         guard let requestLine = lines.first else {
             throw LocalAPIHTTPError(status: 400, message: "The HTTP request line is missing.")
@@ -499,10 +659,12 @@ final class LocalAPIServer {
         case 400: "Bad Request"
         case 401: "Unauthorized"
         case 404: "Not Found"
+        case 408: "Request Timeout"
         case 413: "Payload Too Large"
         case 415: "Unsupported Media Type"
         case 431: "Request Header Fields Too Large"
         case 500: "Internal Server Error"
+        case 502: "Bad Gateway"
         case 503: "Service Unavailable"
         default: "Error"
         }

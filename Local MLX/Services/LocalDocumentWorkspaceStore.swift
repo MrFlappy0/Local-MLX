@@ -16,6 +16,12 @@ actor LocalDocumentWorkspaceStore {
         let workspace: DocumentWorkspace
     }
 
+    private struct VectorCacheArchive: Codable {
+        let schemaVersion: Int
+        let workspaceUpdatedAt: Date
+        let vectors: [String: [Double]]
+    }
+
     private struct DocumentIdentity: Hashable {
         let fileName: String
         let format: String
@@ -166,6 +172,7 @@ actor LocalDocumentWorkspaceStore {
         }
         try validateArchiveFile(at: url)
         try fileManager.removeItem(at: url)
+        try? fileManager.removeItem(at: vectorCacheURL(for: id))
         searchIndexCache.removeValue(forKey: id)
     }
 
@@ -199,11 +206,13 @@ actor LocalDocumentWorkspaceStore {
             let averageLength = chunks.isEmpty
                 ? 1.0
                 : max(1, Double(tokenizedChunks.map(\.count).reduce(0, +)) / Double(chunks.count))
+            let persistedVectors = loadVectorCache(for: workspace.id, expectedUpdatedAt: workspace.updatedAt)
             let built = CachedSearchIndex(
                 updatedAt: workspace.updatedAt,
                 chunks: chunks,
                 tokenizedChunks: tokenizedChunks,
-                averageLength: averageLength
+                averageLength: averageLength,
+                chunkVectors: persistedVectors
             )
             searchIndexCache[workspace.id] = built
             index = built
@@ -334,6 +343,9 @@ actor LocalDocumentWorkspaceStore {
             }
 
             searchIndexCache[workspace.id] = mutableIndex
+            if mutableIndex.chunkVectors.count > index.chunkVectors.count {
+                saveVectorCache(mutableIndex.chunkVectors, for: workspace.id, updatedAt: workspace.updatedAt)
+            }
             scoredHits.sort { $0.relevanceScore > $1.relevanceScore }
         }
 
@@ -553,9 +565,13 @@ actor LocalDocumentWorkspaceStore {
 
                 var end = min(start + chunkSize, characters.count)
                 if end < characters.count {
-                    let preferredBoundary = max(start + chunkSize * 3 / 4, start + 1)
-                    if let boundary = (preferredBoundary..<end).last(where: { characters[$0].isWhitespace }) {
-                        end = boundary
+                    if let structural = preferredStructuralBoundary(in: characters, start: start, end: end, minLength: chunkSize / 2) {
+                        end = structural
+                    } else {
+                        let preferredBoundary = max(start + chunkSize * 3 / 4, start + 1)
+                        if let boundary = (preferredBoundary..<end).last(where: { characters[$0].isWhitespace }) {
+                            end = boundary
+                        }
                     }
                 }
                 guard end > start else { break }
@@ -581,6 +597,60 @@ actor LocalDocumentWorkspaceStore {
             }
             return result
         }
+    }
+
+    private static func preferredStructuralBoundary(
+        in characters: [Character],
+        start: Int,
+        end: Int,
+        minLength: Int
+    ) -> Int? {
+        let searchStart = min(start + minLength, end)
+        guard searchStart < end else { return nil }
+        let slice = String(characters[searchStart..<end])
+        let markers = [
+            "\n# ", "\n## ", "\n### ", "\n```",
+            "\nfunc ", "\nstruct ", "\nclass ", "\nactor ", "\nenum ", "\ndef ", "\nexport "
+        ]
+        var bestOffset: Int?
+        for marker in markers {
+            if let range = slice.range(of: marker, options: .backwards) {
+                let charOffset = slice.distance(from: slice.startIndex, to: range.lowerBound)
+                if let current = bestOffset {
+                    bestOffset = max(current, charOffset)
+                } else {
+                    bestOffset = charOffset
+                }
+            }
+        }
+        guard let bestOffset, bestOffset > 0 else { return nil }
+        return searchStart + bestOffset
+    }
+
+    private func vectorCacheURL(for workspaceID: UUID) -> URL {
+        rootURL.appendingPathComponent("vectors-\(workspaceID.uuidString.lowercased()).json")
+    }
+
+    private func loadVectorCache(for workspaceID: UUID, expectedUpdatedAt: Date) -> [String: [Double]] {
+        let url = vectorCacheURL(for: workspaceID)
+        guard fileManager.fileExists(atPath: url.path),
+              let data = try? Data(contentsOf: url),
+              let archive = try? JSONDecoder().decode(VectorCacheArchive.self, from: data),
+              archive.schemaVersion == Self.schemaVersion,
+              abs(archive.workspaceUpdatedAt.timeIntervalSince(expectedUpdatedAt)) < 0.001
+        else { return [:] }
+        return archive.vectors
+    }
+
+    private func saveVectorCache(_ vectors: [String: [Double]], for workspaceID: UUID, updatedAt: Date) {
+        let archive = VectorCacheArchive(
+            schemaVersion: Self.schemaVersion,
+            workspaceUpdatedAt: updatedAt,
+            vectors: vectors
+        )
+        guard let data = try? JSONEncoder().encode(archive) else { return }
+        try? fileManager.createDirectory(at: rootURL, withIntermediateDirectories: true)
+        try? data.write(to: vectorCacheURL(for: workspaceID), options: [.atomic])
     }
 
     private static func tokens(in text: String) -> [String] {

@@ -27,14 +27,212 @@ nonisolated struct MLXMemorySnapshot: Equatable, Sendable {
 nonisolated struct ModelBenchmarkResult: Equatable, Sendable {
     let modelName: String
     let timeToFirstToken: TimeInterval?
+    let firstVisibleTokenTime: TimeInterval?
     let prefillTokensPerSecond: Double?
     let generationTokensPerSecond: Double?
+    let wallGenerationTokensPerSecond: Double?
     let promptTokenCount: Int
     let generatedTokenCount: Int
+    let reasoningTokenCount: Int?
     let modelMemoryBytes: Int?
     let peakMemoryBytes: Int?
+    let activeMemoryBytes: Int?
+    let cacheMemoryBytes: Int?
     let speculativeAcceptanceRate: Double?
     let completedAt: Date
+    let performanceProfile: MLXPerformanceProfile
+    let loadDuration: TimeInterval?
+    let decodeDuration: TimeInterval?
+    let wallDecodeDuration: TimeInterval?
+    let totalDuration: TimeInterval?
+    let isWarmRun: Bool
+    let isDebugBuild: Bool
+    let thermalStateLabel: String
+
+    init(
+        modelName: String,
+        timeToFirstToken: TimeInterval?,
+        firstVisibleTokenTime: TimeInterval? = nil,
+        prefillTokensPerSecond: Double?,
+        generationTokensPerSecond: Double?,
+        wallGenerationTokensPerSecond: Double? = nil,
+        promptTokenCount: Int,
+        generatedTokenCount: Int,
+        reasoningTokenCount: Int? = nil,
+        modelMemoryBytes: Int?,
+        peakMemoryBytes: Int?,
+        activeMemoryBytes: Int? = nil,
+        cacheMemoryBytes: Int? = nil,
+        speculativeAcceptanceRate: Double?,
+        completedAt: Date,
+        performanceProfile: MLXPerformanceProfile = .balanced,
+        loadDuration: TimeInterval? = nil,
+        decodeDuration: TimeInterval? = nil,
+        wallDecodeDuration: TimeInterval? = nil,
+        totalDuration: TimeInterval? = nil,
+        isWarmRun: Bool = true,
+        isDebugBuild: Bool = {
+            #if DEBUG
+            return true
+            #else
+            return false
+            #endif
+        }(),
+        thermalStateLabel: String = "Nominal"
+    ) {
+        self.modelName = modelName
+        self.timeToFirstToken = timeToFirstToken
+        self.firstVisibleTokenTime = firstVisibleTokenTime
+        self.prefillTokensPerSecond = prefillTokensPerSecond
+        self.generationTokensPerSecond = generationTokensPerSecond
+        self.wallGenerationTokensPerSecond = wallGenerationTokensPerSecond
+        self.promptTokenCount = promptTokenCount
+        self.generatedTokenCount = generatedTokenCount
+        self.reasoningTokenCount = reasoningTokenCount
+        self.modelMemoryBytes = modelMemoryBytes
+        self.peakMemoryBytes = peakMemoryBytes
+        self.activeMemoryBytes = activeMemoryBytes
+        self.cacheMemoryBytes = cacheMemoryBytes
+        self.speculativeAcceptanceRate = speculativeAcceptanceRate
+        self.completedAt = completedAt
+        self.performanceProfile = performanceProfile
+        self.loadDuration = loadDuration
+        self.decodeDuration = decodeDuration
+        self.wallDecodeDuration = wallDecodeDuration
+        self.totalDuration = totalDuration
+        self.isWarmRun = isWarmRun
+        self.isDebugBuild = isDebugBuild
+        self.thermalStateLabel = thermalStateLabel
+    }
+}
+
+nonisolated struct BenchmarkSuiteSummary: Equatable, Sendable {
+    let runs: [ModelBenchmarkResult]
+    let medianGenerationTPS: Double?
+    let peakGenerationTPS: Double?
+    let medianPrefillTPS: Double?
+    let medianTTFT: TimeInterval?
+    let peakMemoryBytes: Int?
+
+    static func summarize(_ runs: [ModelBenchmarkResult]) -> BenchmarkSuiteSummary {
+        let genRates = runs.compactMap(\.generationTokensPerSecond).filter { $0.isFinite && $0 > 0 }
+        let prefillRates = runs.compactMap(\.prefillTokensPerSecond).filter { $0.isFinite && $0 > 0 }
+        let ttfts = runs.compactMap(\.timeToFirstToken).filter { $0.isFinite && $0 >= 0 }
+        let peaks = runs.compactMap(\.peakMemoryBytes).filter { $0 > 0 }
+        return BenchmarkSuiteSummary(
+            runs: runs,
+            medianGenerationTPS: median(genRates),
+            peakGenerationTPS: genRates.max(),
+            medianPrefillTPS: median(prefillRates),
+            medianTTFT: median(ttfts),
+            peakMemoryBytes: peaks.max()
+        )
+    }
+
+    private static func median(_ values: [Double]) -> Double? {
+        guard !values.isEmpty else { return nil }
+        let sorted = values.sorted()
+        let mid = sorted.count / 2
+        if sorted.count.isMultiple(of: 2) {
+            return (sorted[mid - 1] + sorted[mid]) / 2.0
+        }
+        return sorted[mid]
+    }
+}
+
+nonisolated enum LocalGenerationFinishReason: String, Equatable, Sendable {
+    case stop
+    case stopSequence = "stop_sequence"
+    case length
+    case cancelled
+}
+
+nonisolated enum LocalExternalCompletionEvent: Sendable {
+    case text(String)
+    case completed(finishReason: String, promptTokens: Int?, completionTokens: Int?)
+}
+
+/// Stateful cross-chunk stop sequence filter that holds back potential partial stop-sequence
+/// suffixes until either a full match is confirmed (suppressing it) or a mismatch proves safety.
+nonisolated struct StopSequenceFilter: Sendable {
+    private let stopSequences: [String]
+    private let maxStopLength: Int
+    private var pendingBuffer = ""
+    private(set) var didHitStop = false
+
+    init(stopSequences: [String]) {
+        var unique: [String] = []
+        var seen: Set<String> = []
+        for seq in stopSequences where !seq.isEmpty {
+            if seen.insert(seq).inserted {
+                unique.append(seq)
+            }
+        }
+        self.stopSequences = unique
+        self.maxStopLength = unique.map(\.count).max() ?? 0
+    }
+
+    mutating func push(_ chunk: String) -> (emitted: String, didHitStop: Bool) {
+        if didHitStop { return ("", true) }
+        guard !stopSequences.isEmpty else { return (chunk, false) }
+        guard !chunk.isEmpty else { return ("", false) }
+
+        pendingBuffer.append(contentsOf: chunk)
+
+        var earliestRange: Range<String.Index>?
+        for stop in stopSequences {
+            if let range = pendingBuffer.range(of: stop) {
+                if let current = earliestRange {
+                    if range.lowerBound < current.lowerBound {
+                        earliestRange = range
+                    }
+                } else {
+                    earliestRange = range
+                }
+            }
+        }
+
+        if let earliestRange {
+            let emitted = String(pendingBuffer[..<earliestRange.lowerBound])
+            pendingBuffer.removeAll(keepingCapacity: false)
+            didHitStop = true
+            return (emitted, true)
+        }
+
+        let maxHoldback = min(pendingBuffer.count, max(maxStopLength - 1, 0))
+        var holdback = 0
+        if maxHoldback > 0 {
+            for length in stride(from: maxHoldback, through: 1, by: -1) {
+                let suffixStart = pendingBuffer.index(pendingBuffer.endIndex, offsetBy: -length)
+                let suffix = pendingBuffer[suffixStart...]
+                if stopSequences.contains(where: { $0.hasPrefix(suffix) }) {
+                    holdback = length
+                    break
+                }
+            }
+        }
+
+        if holdback == 0 {
+            let emitted = pendingBuffer
+            pendingBuffer.removeAll(keepingCapacity: true)
+            return (emitted, false)
+        }
+
+        let splitIndex = pendingBuffer.index(pendingBuffer.endIndex, offsetBy: -holdback)
+        let emitted = String(pendingBuffer[..<splitIndex])
+        pendingBuffer = String(pendingBuffer[splitIndex...])
+        return (emitted, false)
+    }
+
+    mutating func flush() -> String {
+        guard !didHitStop else {
+            pendingBuffer.removeAll(keepingCapacity: false)
+            return ""
+        }
+        let tail = pendingBuffer
+        pendingBuffer.removeAll(keepingCapacity: false)
+        return tail
+    }
 }
 
 /// Owns one model container and one conversation session.
@@ -70,22 +268,49 @@ actor LocalChatEngine {
     private var lastModelLoadDuration: TimeInterval?
     private var loadedModelBytes: Int?
     private var generationTask: Task<Void, Never>?
+    private var isSessionCacheDirty = false
 
-    /// Computes a safe Metal wired-memory budget for the active Apple Silicon / iPhone hardware and profile.
+    /// Computes a safe, model-aware Metal wired-memory budget for the active Apple Silicon / iPhone hardware and profile.
     nonisolated static func wiredLimitBytes(
         for profile: MLXPerformanceProfile,
         recommendedMaxBytes: Int? = GPU.maxRecommendedWorkingSetBytes(),
-        hardwareProfile: AppleSiliconHardwareProfile = .current
+        hardwareProfile: AppleSiliconHardwareProfile = .current,
+        loadedModelBytes: Int? = nil
     ) -> Int {
+        let resolvedProfile = profile.resolved(hardware: hardwareProfile)
         let rawMax = recommendedMaxBytes.flatMap { $0 > 0 ? $0 : nil }
             ?? Int(min(hardwareProfile.physicalMemoryBytes, UInt64(Int.max)))
         let fraction = AppleSiliconHardwareProfile.recommendedWiredFraction(
-            for: profile,
+            for: resolvedProfile,
             isMobile: hardwareProfile.isMobileDevice,
             physicalMemoryBytes: hardwareProfile.physicalMemoryBytes
         )
-        let target = Int(Double(rawMax) * fraction)
+        let profileCap = Int(Double(rawMax) * fraction)
         let minimumFloor = hardwareProfile.isMobileDevice ? 256 * 1_024 * 1_024 : 512 * 1_024 * 1_024
+
+        let target: Int
+        if let loadedModelBytes, loadedModelBytes > 0 {
+            let kvHeadroomBytes: Int
+            if hardwareProfile.isMobileDevice {
+                kvHeadroomBytes = (resolvedProfile == .maxPerformance || resolvedProfile == .balanced)
+                    ? 256 * 1_024 * 1_024
+                    : 128 * 1_024 * 1_024
+            } else {
+                switch resolvedProfile {
+                case .maxPerformance:
+                    kvHeadroomBytes = 1_536 * 1_024 * 1_024
+                case .balanced:
+                    kvHeadroomBytes = 1_024 * 1_024 * 1_024
+                case .energyEfficient, .lowMemory, .automatic:
+                    kvHeadroomBytes = 512 * 1_024 * 1_024
+                }
+            }
+            let modelBudget = Int(Double(loadedModelBytes) * 1.45) + kvHeadroomBytes
+            target = min(profileCap, max(modelBudget, min(minimumFloor, rawMax)))
+        } else {
+            target = profileCap
+        }
+
         return min(max(target, min(minimumFloor, rawMax)), rawMax)
     }
 
@@ -93,7 +318,11 @@ actor LocalChatEngine {
         for profile: MLXPerformanceProfile,
         _ body: () async throws -> R
     ) async rethrows -> R {
-        var wiredBytes = Self.wiredLimitBytes(for: profile)
+        let resolvedProfile = profile.resolved()
+        var wiredBytes = Self.wiredLimitBytes(
+            for: resolvedProfile,
+            loadedModelBytes: loadedModelBytes
+        )
         if PlatformRuntimeMonitor.isConstrainedThermalState(ProcessInfo.processInfo.thermalState) {
             wiredBytes = max(wiredBytes / 2, 128 * 1_024 * 1_024)
         }
@@ -115,8 +344,9 @@ actor LocalChatEngine {
 
     /// Applies an MLX GPU cache limit aligned with the selected performance profile and device RAM.
     func applyMemoryPolicy(for profile: MLXPerformanceProfile) {
+        let resolvedProfile = profile.resolved()
         if let maxRecommended = GPU.maxRecommendedWorkingSetBytes(), maxRecommended > 0 {
-            let target = Int(Double(maxRecommended) * profile.cacheLimitFraction)
+            let target = Int(Double(maxRecommended) * resolvedProfile.cacheLimitFraction)
             let floor = AppleSiliconHardwareProfile.current.isMobileDevice ? 128 * 1_024 * 1_024 : 256 * 1_024 * 1_024
             let bounded = min(max(target, min(floor, maxRecommended)), maxRecommended)
             Memory.cacheLimit = bounded
@@ -149,6 +379,7 @@ actor LocalChatEngine {
         lastProcessedPromptTokenCount = nil
         loadedModelBytes = nil
         lastModelLoadDuration = nil
+        isSessionCacheDirty = false
         Memory.clearCache()
         applyMemoryPolicy(for: performanceProfile)
 
@@ -262,6 +493,7 @@ actor LocalChatEngine {
         lastModelLoadDuration = nil
         loadedModelBytes = nil
         generationTask = nil
+        isSessionCacheDirty = false
         Memory.clearCache()
         return true
     }
@@ -318,16 +550,25 @@ actor LocalChatEngine {
         currentSessionInstructions = nil
         lastProcessedPromptTokenCount = nil
         generationTask = nil
+        isSessionCacheDirty = false
     }
 
     /// Rehydrates a saved transcript without regenerating its existing replies,
-    /// reusing the live session's common-prefix KV cache whenever instructions match.
+    /// reusing the live session's common-prefix KV cache whenever instructions match
+    /// and the session cache was not dirtied by cancellation, error, or early stop.
     func restore(history: [ChatMessage], instructions: String? = nil) async throws {
         guard case .idle = operation else {
             throw LocalChatEngineError.operationInProgress
         }
         guard let modelContainer else {
             throw LocalChatEngineError.modelNotLoaded
+        }
+
+        operation = .resetting
+        defer {
+            if case .resetting = operation {
+                operation = .idle
+            }
         }
 
         let parameters = session?.generateParameters ?? modelContainer.defaultGenerateParameters
@@ -343,7 +584,8 @@ actor LocalChatEngine {
         let rawTrimmed = instructions?.trimmingCharacters(in: .whitespacesAndNewlines)
         let normalizedInstructions = (rawTrimmed?.isEmpty == false) ? rawTrimmed : nil
 
-        if let existingSession = session,
+        if !isSessionCacheDirty,
+           let existingSession = session,
            currentSessionInstructions == normalizedInstructions {
             let forked = await existingSession.fork(history: restoredMessages)
             forked.generateParameters = parameters
@@ -359,6 +601,7 @@ actor LocalChatEngine {
             )
             currentSessionInstructions = normalizedInstructions
         }
+        isSessionCacheDirty = false
         lastProcessedPromptTokenCount = nil
     }
 
@@ -403,7 +646,10 @@ actor LocalChatEngine {
     func runBenchmark(
         modelName: String,
         settings: GenerationSettings,
-        targetTokens: Int = 96
+        targetTokens: Int = 96,
+        isWarmRun: Bool = true,
+        prompt: String? = nil,
+        instructions: String? = nil
     ) async throws -> ModelBenchmarkResult {
         guard case .idle = operation else {
             throw LocalChatEngineError.operationInProgress
@@ -420,6 +666,69 @@ actor LocalChatEngine {
             generationTask = nil
         }
 
+        return try await executeBenchmark(
+            modelContainer: modelContainer,
+            modelName: modelName,
+            settings: settings,
+            targetTokens: targetTokens,
+            isWarmRun: isWarmRun,
+            prompt: prompt,
+            instructions: instructions
+        )
+    }
+
+    /// Runs a multi-iteration benchmark suite (cold/warm runs) and computes median and peak statistics.
+    func runBenchmarkSuite(
+        modelName: String,
+        settings: GenerationSettings,
+        runs: Int = 3,
+        targetTokens: Int = 96,
+        prompt: String? = nil,
+        instructions: String? = nil
+    ) async throws -> BenchmarkSuiteSummary {
+        guard case .idle = operation else {
+            throw LocalChatEngineError.operationInProgress
+        }
+        guard let modelContainer else {
+            throw LocalChatEngineError.modelNotLoaded
+        }
+
+        operation = .benchmarking
+        defer {
+            if case .benchmarking = operation {
+                operation = .idle
+            }
+            generationTask = nil
+        }
+
+        let count = min(max(runs, 1), 10)
+        var results: [ModelBenchmarkResult] = []
+        results.reserveCapacity(count)
+        for index in 0..<count {
+            try Task.checkCancellation()
+            let runResult = try await executeBenchmark(
+                modelContainer: modelContainer,
+                modelName: modelName,
+                settings: settings,
+                targetTokens: targetTokens,
+                isWarmRun: index > 0,
+                prompt: prompt,
+                instructions: instructions
+            )
+            results.append(runResult)
+        }
+        return BenchmarkSuiteSummary.summarize(results)
+    }
+
+    private func executeBenchmark(
+        modelContainer: ModelContainer,
+        modelName: String,
+        settings: GenerationSettings,
+        targetTokens: Int,
+        isWarmRun: Bool,
+        prompt: String? = nil,
+        instructions: String? = nil
+    ) async throws -> ModelBenchmarkResult {
         let sanitized = settings.sanitized
         applyMemoryPolicy(for: sanitized.performanceProfile)
         var benchParams = Self.makeGenerateParameters(
@@ -428,47 +737,62 @@ actor LocalChatEngine {
         )
         benchParams.temperature = 0
         benchParams.seed = 42
-        benchParams.maxTokens = min(max(targetTokens, 32), 256)
+        benchParams.maxTokens = min(max(targetTokens, 32), 2_048)
 
         Memory.peakMemory = 0
 
         let benchSession = ChatSession(
             modelContainer,
-            instructions: "Be concise and technical.",
+            instructions: instructions ?? "Be concise and technical.",
             speculativeDecoding: speculativeConfig,
             generateParameters: benchParams,
             additionalContext: ["enable_thinking": sanitized.enableThinking]
         )
-        let benchmarkPrompt = """
+        let benchmarkPrompt = prompt ?? """
         Summarize the architectural advantages of unified memory on Apple Silicon for quantized local language model inference, covering memory bandwidth, KV-cache quantization, and token streaming latency in a clear technical paragraph.
         """
 
         let clock = ContinuousClock()
         let startedAt = clock.now
+        var firstOutputInstant: ContinuousClock.Instant?
         var firstOutputTime: TimeInterval?
+        var firstVisibleTokenTime: TimeInterval?
+        var lastTokenInstant: ContinuousClock.Instant?
         var promptTokenCount = 0
         var promptDuration: TimeInterval = 0
         var generatedTokenCount = 0
+        var reasoningTokenCount: Int?
         var generateDuration: TimeInterval = 0
         var acceptanceRate: Double?
 
         try await withWiredBudget(for: sanitized.performanceProfile) {
             for try await event in benchSession.streamDetails(to: benchmarkPrompt) {
                 try Task.checkCancellation()
+                let now = clock.now
                 switch event {
                 case .chunk(let chunk) where !chunk.isEmpty:
-                    if firstOutputTime == nil {
-                        firstOutputTime = Self.seconds(from: startedAt.duration(to: clock.now))
+                    if firstOutputInstant == nil {
+                        firstOutputInstant = now
+                        firstOutputTime = Self.seconds(from: startedAt.duration(to: now))
                     }
+                    if firstVisibleTokenTime == nil {
+                        firstVisibleTokenTime = Self.seconds(from: startedAt.duration(to: now))
+                    }
+                    lastTokenInstant = now
                 case .reasoning(let thought) where !thought.isEmpty:
-                    if firstOutputTime == nil {
-                        firstOutputTime = Self.seconds(from: startedAt.duration(to: clock.now))
+                    if firstOutputInstant == nil {
+                        firstOutputInstant = now
+                        firstOutputTime = Self.seconds(from: startedAt.duration(to: now))
                     }
+                    lastTokenInstant = now
                 case .info(let info):
                     promptTokenCount += info.promptTokenCount
                     promptDuration += info.promptTime
                     generatedTokenCount += info.generationTokenCount
                     generateDuration += info.generateTime
+                    if let rTokens = info.reasoningTokenCount {
+                        reasoningTokenCount = (reasoningTokenCount ?? 0) + rTokens
+                    }
                     if let telemetry = info.speculativeDecodingTelemetry {
                         acceptanceRate = telemetry.acceptanceRate
                     }
@@ -477,27 +801,69 @@ actor LocalChatEngine {
                 }
             }
         }
+        await benchSession.synchronize()
 
+        let finishedAt = clock.now
+        let totalDuration = Self.seconds(from: startedAt.duration(to: finishedAt))
+        let wallDecodeDuration: TimeInterval? = firstOutputInstant.map {
+            Self.seconds(from: $0.duration(to: lastTokenInstant ?? finishedAt))
+        }
         let peakMemoryBytes = Memory.peakMemory
+        let activeMemoryBytes = Memory.activeMemory
+        let cacheMemoryBytes = Memory.cacheMemory
         let prefillTPS = promptTokenCount > 0 && promptDuration > 0
             ? Double(promptTokenCount) / promptDuration
             : nil
         let genTPS = generatedTokenCount > 0 && generateDuration > 0
             ? Double(generatedTokenCount) / generateDuration
             : nil
+        let wallGenTPS: Double? = if let wallDecodeDuration, wallDecodeDuration > 0, generatedTokenCount > 0 {
+            Double(generatedTokenCount) / wallDecodeDuration
+        } else {
+            nil
+        }
+
+        #if DEBUG
+        let debugBuild = true
+        #else
+        let debugBuild = false
+        #endif
 
         return ModelBenchmarkResult(
             modelName: modelName,
             timeToFirstToken: firstOutputTime ?? (promptDuration > 0 ? promptDuration : nil),
+            firstVisibleTokenTime: firstVisibleTokenTime,
             prefillTokensPerSecond: prefillTPS,
             generationTokensPerSecond: genTPS,
+            wallGenerationTokensPerSecond: wallGenTPS,
             promptTokenCount: promptTokenCount,
             generatedTokenCount: generatedTokenCount,
+            reasoningTokenCount: reasoningTokenCount,
             modelMemoryBytes: loadedModelBytes,
             peakMemoryBytes: peakMemoryBytes > 0 ? peakMemoryBytes : nil,
+            activeMemoryBytes: activeMemoryBytes > 0 ? activeMemoryBytes : nil,
+            cacheMemoryBytes: cacheMemoryBytes > 0 ? cacheMemoryBytes : nil,
             speculativeAcceptanceRate: acceptanceRate,
-            completedAt: .now
+            completedAt: .now,
+            performanceProfile: sanitized.performanceProfile.resolved(),
+            loadDuration: lastModelLoadDuration,
+            decodeDuration: generateDuration > 0 ? generateDuration : nil,
+            wallDecodeDuration: wallDecodeDuration,
+            totalDuration: totalDuration,
+            isWarmRun: isWarmRun,
+            isDebugBuild: debugBuild,
+            thermalStateLabel: Self.thermalStateLabel(ProcessInfo.processInfo.thermalState)
         )
+    }
+
+    nonisolated static func thermalStateLabel(_ state: ProcessInfo.ThermalState) -> String {
+        switch state {
+        case .nominal: return "Nominal"
+        case .fair: return "Fair"
+        case .serious: return "Serious"
+        case .critical: return "Critical"
+        @unknown default: return "Unknown"
+        }
     }
 
     /// Cancels the active response and waits until it stops using the session.
@@ -586,6 +952,7 @@ actor LocalChatEngine {
                 images: userImages,
                 performanceProfile: settings.performanceProfile,
                 stopSequences: settings.stopSequences,
+                maxOutputTokens: settings.maxOutputTokens,
                 continuation: continuation,
                 clock: clock,
                 startedAt: generationStartedAt
@@ -608,6 +975,33 @@ actor LocalChatEngine {
         messages: [LocalAPIMessage],
         settings: GenerationSettings
     ) async throws -> AsyncThrowingStream<String, Error> {
+        let events = try await streamExternalCompletionEvents(messages: messages, settings: settings)
+        let (stream, continuation) = AsyncThrowingStream<String, Error>.makeStream()
+        let task = Task {
+            do {
+                for try await event in events {
+                    if case .text(let chunk) = event {
+                        continuation.yield(chunk)
+                    }
+                }
+                continuation.finish()
+            } catch {
+                continuation.finish(throwing: error)
+            }
+        }
+        continuation.onTermination = { @Sendable termination in
+            if case .cancelled = termination {
+                task.cancel()
+            }
+        }
+        return stream
+    }
+
+    /// Generates a response for the localhost API with finish reasons and exact token usage when available.
+    func streamExternalCompletionEvents(
+        messages: [LocalAPIMessage],
+        settings: GenerationSettings
+    ) async throws -> AsyncThrowingStream<LocalExternalCompletionEvent, Error> {
         guard case .idle = operation else {
             throw LocalChatEngineError.operationInProgress
         }
@@ -616,6 +1010,14 @@ actor LocalChatEngine {
         }
         guard !messages.isEmpty else {
             throw LocalChatEngineError.invalidExternalMessages
+        }
+
+        operation = .externalGenerating
+        var handedOffToTask = false
+        defer {
+            if !handedOffToTask, case .externalGenerating = operation {
+                operation = .idle
+            }
         }
 
         var instructionParts = [String]()
@@ -662,7 +1064,6 @@ actor LocalChatEngine {
         let prefixConversation = Array(normalizedConversation.dropLast())
 
         let apiSession: ChatSession
-        var priorExactEntry: CachedExternalSession?
         if let exactIndex = externalSessions.firstIndex(where: {
             $0.modelContainerID == containerID
                 && $0.instructions == joinedInstructions
@@ -672,7 +1073,6 @@ actor LocalChatEngine {
             cached.session.generateParameters = generateParameters
             cached.session.additionalContext = ["enable_thinking": parameters.enableThinking]
             apiSession = cached.session
-            priorExactEntry = cached
         } else if let prefixMatch = externalSessions.last(where: {
             $0.modelContainerID == containerID && $0.instructions == joinedInstructions
         }) {
@@ -691,11 +1091,10 @@ actor LocalChatEngine {
             )
         }
 
-        let (stream, continuation) = AsyncThrowingStream<String, Error>.makeStream()
-        operation = .externalGenerating
+        let (stream, continuation) = AsyncThrowingStream<LocalExternalCompletionEvent, Error>.makeStream()
         let stopSequences = parameters.stopSequences
+        let maxOutputTokens = parameters.maxOutputTokens
         let task = Task {
-            var shouldRestoreExact = priorExactEntry != nil
             defer {
                 if case .externalGenerating = operation {
                     operation = .idle
@@ -704,31 +1103,45 @@ actor LocalChatEngine {
             }
             do {
                 var replyBuffer = ""
+                var promptTokens: Int?
+                var generatedTokens: Int?
+                var didHitStop = false
+                var stopFilter = StopSequenceFilter(stopSequences: stopSequences)
+
                 try await self.withWiredBudget(for: parameters.performanceProfile) {
-                    var streamCompletedNaturally = true
-                    for try await chunk in apiSession.streamResponse(to: lastPrompt) {
+                    for try await event in apiSession.streamDetails(to: lastPrompt) {
                         try Task.checkCancellation()
-                        if !stopSequences.isEmpty {
-                            let step = Self.applyStopSequences(
-                                chunk: chunk,
-                                accumulated: &replyBuffer,
-                                stopSequences: stopSequences
-                            )
-                            if !step.emittedText.isEmpty {
-                                continuation.yield(step.emittedText)
+                        switch event {
+                        case .chunk(let chunk) where !chunk.isEmpty:
+                            let step = stopFilter.push(chunk)
+                            if !step.emitted.isEmpty {
+                                replyBuffer.append(contentsOf: step.emitted)
+                                continuation.yield(.text(step.emitted))
                             }
                             if step.didHitStop {
-                                streamCompletedNaturally = false
-                                break
+                                didHitStop = true
                             }
-                        } else {
-                            replyBuffer.append(contentsOf: chunk)
-                            continuation.yield(chunk)
+                        case .info(let info):
+                            promptTokens = (promptTokens ?? 0) + info.promptTokenCount
+                            generatedTokens = (generatedTokens ?? 0) + info.generationTokenCount
+                        default:
+                            break
+                        }
+                        if didHitStop {
+                            break
                         }
                     }
+
+                    if !didHitStop {
+                        let tail = stopFilter.flush()
+                        if !tail.isEmpty {
+                            replyBuffer.append(contentsOf: tail)
+                            continuation.yield(.text(tail))
+                        }
+                    }
+
                     await apiSession.synchronize()
-                    if streamCompletedNaturally {
-                        shouldRestoreExact = false
+                    if !didHitStop {
                         let assistantTurn = LocalAPIMessage(role: "assistant", content: replyBuffer)
                         self.externalSessions.append(
                             CachedExternalSession(
@@ -741,21 +1154,30 @@ actor LocalChatEngine {
                         if self.externalSessions.count > Self.maxCachedExternalSessions {
                             self.externalSessions.removeFirst(self.externalSessions.count - Self.maxCachedExternalSessions)
                         }
-                    } else if let priorExactEntry {
-                        shouldRestoreExact = false
-                        self.externalSessions.append(priorExactEntry)
                     }
                 }
+
+                let finishReason: String
+                if didHitStop {
+                    finishReason = "stop"
+                } else if let generatedTokens, generatedTokens >= maxOutputTokens {
+                    finishReason = "length"
+                } else {
+                    finishReason = "stop"
+                }
+                continuation.yield(.completed(
+                    finishReason: finishReason,
+                    promptTokens: promptTokens,
+                    completionTokens: generatedTokens
+                ))
                 continuation.finish()
             } catch {
                 await apiSession.synchronize()
-                if shouldRestoreExact, let priorExactEntry {
-                    self.externalSessions.append(priorExactEntry)
-                }
                 continuation.finish(throwing: error)
             }
         }
         generationTask = task
+        handedOffToTask = true
         continuation.onTermination = { @Sendable termination in
             if case .cancelled = termination {
                 task.cancel()
@@ -771,15 +1193,25 @@ actor LocalChatEngine {
     ) -> (emittedText: String, didHitStop: Bool) {
         let previousCount = accumulated.count
         accumulated.append(contentsOf: chunk)
+        var earliestRange: Range<String.Index>?
         for stop in stopSequences where !stop.isEmpty {
             if let range = accumulated.range(of: stop) {
-                let clipped = String(accumulated[..<range.lowerBound])
-                accumulated = clipped
-                let emitted = clipped.count > previousCount
-                    ? String(clipped.dropFirst(previousCount))
-                    : ""
-                return (emitted, true)
+                if let current = earliestRange {
+                    if range.lowerBound < current.lowerBound {
+                        earliestRange = range
+                    }
+                } else {
+                    earliestRange = range
+                }
             }
+        }
+        if let earliestRange {
+            let clipped = String(accumulated[..<earliestRange.lowerBound])
+            accumulated = clipped
+            let emitted = clipped.count > previousCount
+                ? String(clipped.dropFirst(previousCount))
+                : ""
+            return (emitted, true)
         }
         return (chunk, false)
     }
@@ -829,6 +1261,7 @@ actor LocalChatEngine {
         images: [UserInput.Image],
         performanceProfile: MLXPerformanceProfile,
         stopSequences: [String],
+        maxOutputTokens: Int,
         continuation: AsyncThrowingStream<LocalChatEngineUpdate, Error>.Continuation,
         clock: ContinuousClock,
         startedAt generationStartedAt: ContinuousClock.Instant
@@ -859,6 +1292,7 @@ actor LocalChatEngine {
         var receivedModelMetrics = false
         var processedPromptTokenCount: Int?
         var generatedText = ""
+        generatedText.reserveCapacity(min(maxOutputTokens * 4, 16_384))
 
         func buildMetrics(endedAt: ContinuousClock.Instant) async -> GenerationMetrics? {
             let peakMemoryBytes = Memory.peakMemory
@@ -889,9 +1323,14 @@ actor LocalChatEngine {
             return nil
         }
 
+        let useStopFilter = !stopSequences.isEmpty
+        var stopFilter = StopSequenceFilter(stopSequences: stopSequences)
+        var didHitStop = false
+
+        Memory.peakMemory = 0
+
         do {
             try await withWiredBudget(for: performanceProfile) {
-                var didHitStop = false
                 for try await generation in session.streamDetails(to: prompt, images: images) {
                     try Task.checkCancellation()
                     switch generation {
@@ -902,14 +1341,11 @@ actor LocalChatEngine {
                                     from: generationStartedAt.duration(to: clock.now)
                                 )
                             }
-                            if !stopSequences.isEmpty {
-                                let step = Self.applyStopSequences(
-                                    chunk: chunk,
-                                    accumulated: &generatedText,
-                                    stopSequences: stopSequences
-                                )
-                                if !step.emittedText.isEmpty {
-                                    continuation.yield(.text(step.emittedText))
+                            if useStopFilter {
+                                let step = stopFilter.push(chunk)
+                                if !step.emitted.isEmpty {
+                                    generatedText.append(contentsOf: step.emitted)
+                                    continuation.yield(.text(step.emitted))
                                 }
                                 if step.didHitStop {
                                     didHitStop = true
@@ -959,8 +1395,20 @@ actor LocalChatEngine {
                         break
                     }
                 }
+                if useStopFilter && !didHitStop {
+                    let tail = stopFilter.flush()
+                    if !tail.isEmpty {
+                        generatedText.append(contentsOf: tail)
+                        continuation.yield(.text(tail))
+                    }
+                }
             }
             try Task.checkCancellation()
+
+            if didHitStop {
+                isSessionCacheDirty = true
+                await session.synchronize()
+            }
 
             if let metrics = await buildMetrics(endedAt: clock.now) {
                 continuation.yield(.metrics(metrics))
@@ -969,8 +1417,19 @@ actor LocalChatEngine {
                 lastProcessedPromptTokenCount = count
                 continuation.yield(.contextTokens(count))
             }
+            let finishReason: LocalGenerationFinishReason
+            if didHitStop {
+                finishReason = .stopSequence
+            } else if receivedModelMetrics, modelTokenCount >= maxOutputTokens {
+                finishReason = .length
+            } else {
+                finishReason = .stop
+            }
+            continuation.yield(.finished(finishReason))
             continuation.finish()
         } catch {
+            isSessionCacheDirty = true
+            await session.synchronize()
             if let metrics = await buildMetrics(endedAt: clock.now) {
                 continuation.yield(.metrics(metrics))
             }
@@ -1040,6 +1499,7 @@ nonisolated enum LocalChatEngineUpdate: Sendable {
     case prefillProgress(processed: Int, total: Int)
     case metrics(GenerationMetrics)
     case contextTokens(Int)
+    case finished(LocalGenerationFinishReason)
 }
 
 private enum LocalChatEngineError: LocalizedError, Sendable {

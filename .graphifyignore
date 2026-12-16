@@ -1,0 +1,14 @@
+.git/
+.build/
+DerivedData/
+.serena/
+graphify-out/
+*.xcuserstate
+xcuserdata/
+*.xcresult
+*.p12
+*.cer
+*.key
+*.mobileprovision
+*.provisionprofile
+website/assets/

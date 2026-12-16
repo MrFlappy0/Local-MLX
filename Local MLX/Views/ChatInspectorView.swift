@@ -34,6 +34,7 @@ struct ChatInspectorView: View {
     @State private var showAdvancedSampling = false
     @State private var stopSequencesDraft = ""
     @State private var seedDraft = ""
+    @State private var isPerformanceDashboardPresented = false
 
     private var isModelBusy: Bool { viewModel.isBusy }
 
@@ -73,7 +74,12 @@ struct ChatInspectorView: View {
                     contextTokenCount: viewModel.contextTokenCount,
                     maxContextTokens: generationSettings.settings.effectiveMaxKVSize ?? 32_768,
                     memorySnapshot: viewModel.gpuMemorySnapshot,
-                    hardwareProfile: .current
+                    hardwareProfile: .current,
+                    performanceProfile: generationSettings.settings.performanceProfile,
+                    lastMetrics: viewModel.messages.last(where: { $0.role == .assistant })?.generationMetrics,
+                    loadDuration: viewModel.lastModelLoadDuration,
+                    thermalState: PlatformRuntimeMonitor.shared.thermalState,
+                    onOpenDashboard: { isPerformanceDashboardPresented = true }
                 )
                 thinkingAndSamplingSection
                 performanceSection
@@ -132,6 +138,29 @@ struct ChatInspectorView: View {
             .frame(minWidth: 340, minHeight: 190)
             #endif
             .presentationDetents([.height(250)])
+        }
+        .sheet(isPresented: $isPerformanceDashboardPresented) {
+            PerformanceDashboardSheet(
+                throughputSamples: viewModel.liveThroughputSamples,
+                currentTokensPerSecond: viewModel.liveTokensPerSecond,
+                contextTokenCount: viewModel.contextTokenCount,
+                maxContextTokens: generationSettings.settings.effectiveMaxKVSize ?? 32_768,
+                memorySnapshot: viewModel.gpuMemorySnapshot,
+                hardwareProfile: .current,
+                performanceProfile: generationSettings.settings.performanceProfile,
+                lastMetrics: viewModel.messages.last(where: { $0.role == .assistant })?.generationMetrics,
+                loadDuration: viewModel.lastModelLoadDuration,
+                thermalState: PlatformRuntimeMonitor.shared.thermalState,
+                canRunBenchmark: viewModel.loadedModelID != nil && !isModelBusy,
+                isBenchmarking: viewModel.isBenchmarking,
+                benchmarkProgressText: viewModel.benchmarkProgressText,
+                onRunBenchmark: {
+                    _ = await viewModel.runModelBenchmark(settings: generationSettings.settings)
+                },
+                onRunProfileSuite: {
+                    _ = await viewModel.runReproducibleBenchmarkSuite(settings: generationSettings.settings)
+                }
+            )
         }
     }
 
@@ -420,11 +449,16 @@ struct ChatInspectorView: View {
                 get: { generationSettings.settings.performanceProfile },
                 set: generationSettings.setPerformanceProfile
             )) {
-                Text("Balanced").tag(MLXPerformanceProfile.balanced)
-                Text("Max Speed").tag(MLXPerformanceProfile.maxPerformance)
-                Text("Low Memory").tag(MLXPerformanceProfile.lowMemory)
+                ForEach(MLXPerformanceProfile.allCases) { profile in
+                    Text(profile.displayTitle).tag(profile)
+                }
             }
             .pickerStyle(.menu)
+
+            Text(generationSettings.settings.performanceProfile.summaryDescription)
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
 
             Picker("KV-Cache Quantization", selection: Binding(
                 get: { generationSettings.settings.kvCacheBits ?? 0 },

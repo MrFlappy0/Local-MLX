@@ -292,8 +292,8 @@ struct ChatReadyState: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
-                VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: 6) {
                     HStack(spacing: 8) {
                         Label(
                             isModelLoaded ? "Ready on this device" : "Model will load when you send",
@@ -313,11 +313,11 @@ struct ChatReadyState: View {
                     }
 
                     Text("What would you like to work on?")
-                        .font(.largeTitle.weight(.semibold))
+                        .font(.title.weight(.semibold))
                         .fixedSize(horizontal: false, vertical: true)
 
                     Text("Start with a shortcut or write your own request.")
-                        .font(.body)
+                        .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -325,7 +325,7 @@ struct ChatReadyState: View {
                 LazyVGrid(
                     columns: gridColumns,
                     alignment: .leading,
-                    spacing: 12
+                    spacing: 10
                 ) {
                     ForEach(starterTemplates) { template in
                         Button {
@@ -338,7 +338,7 @@ struct ChatReadyState: View {
                                     .frame(width: 24, height: 24)
                                     .background(LocalMLXTheme.accentWash, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
 
-                                VStack(alignment: .leading, spacing: 4) {
+                                VStack(alignment: .leading, spacing: 3) {
                                     Text(template.title)
                                         .font(.subheadline.weight(.medium))
                                         .foregroundStyle(.primary)
@@ -350,9 +350,13 @@ struct ChatReadyState: View {
                                 Spacer(minLength: 0)
                             }
                             .padding(.horizontal, 14)
-                            .padding(.vertical, 13)
-                            .frame(maxWidth: .infinity, minHeight: 68, alignment: .leading)
-                            .localMLXSurface(cornerRadius: LocalMLXTheme.mediumCornerRadius)
+                            .padding(.vertical, 12)
+                            .frame(maxWidth: .infinity, minHeight: 62, alignment: .leading)
+                            .background(LocalMLXTheme.subtleFill, in: RoundedRectangle(cornerRadius: LocalMLXTheme.mediumCornerRadius, style: .continuous))
+                            .overlay {
+                                RoundedRectangle(cornerRadius: LocalMLXTheme.mediumCornerRadius, style: .continuous)
+                                    .strokeBorder(LocalMLXTheme.outline, lineWidth: 0.75)
+                            }
                             .contentShape(RoundedRectangle(cornerRadius: LocalMLXTheme.mediumCornerRadius, style: .continuous))
                         }
                         .buttonStyle(.plain)
@@ -362,16 +366,17 @@ struct ChatReadyState: View {
 
                 HStack(spacing: 12) {
                     Button(action: onShowSlashHelp) {
-                        Label("Type /offthink, /onthink, /temp, or /help in the composer", systemImage: "apple.terminal")
+                        Label("Type /skill, /offthink, /temp, or /help in the composer", systemImage: "apple.terminal")
                             .font(.caption.weight(.medium))
                             .foregroundStyle(.secondary)
                     }
                     .buttonStyle(.plain)
                 }
             }
-            .padding(28)
-            .frame(maxWidth: 760, alignment: .leading)
-            .frame(maxWidth: .infinity, minHeight: 360, alignment: .center)
+            .padding(.horizontal, 28)
+            .padding(.vertical, 24)
+            .frame(maxWidth: 740, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: 420, alignment: .center)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }

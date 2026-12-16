@@ -1,5 +1,51 @@
 import SwiftUI
 
+private enum ModelCuratedSection: String, CaseIterable, Identifiable {
+    case all
+    case recommended
+    case coding
+    case reasoning
+    case lightweight
+    case highPerformance
+
+    var id: String { rawValue }
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .all: "All Models"
+        case .recommended: "Recommended"
+        case .coding: "Best for Coding"
+        case .reasoning: "Reasoning"
+        case .lightweight: "Lightweight"
+        case .highPerformance: "High Performance"
+        }
+    }
+
+    func matches(_ model: ModelCatalogEntry, physicalMemoryBytes: UInt64) -> Bool {
+        let lower = model.id.lowercased()
+        let fit = ModelCenterCatalogPolicy.memoryFit(
+            weightBytes: model.estimatedWeightBytes,
+            physicalMemoryBytes: physicalMemoryBytes
+        )
+        let size = model.estimatedSizeBytes ?? model.estimatedWeightBytes ?? 0
+
+        switch self {
+        case .all:
+            return true
+        case .recommended:
+            return fit == .likelyFits
+        case .coding:
+            return lower.contains("coder") || lower.contains("code") || lower.contains("devstral") || lower.contains("qwen")
+        case .reasoning:
+            return lower.contains("think") || lower.contains("r1") || lower.contains("reason") || lower.contains("qwq") || lower.contains("deepseek")
+        case .lightweight:
+            return size > 0 && size <= 4_200_000_000
+        case .highPerformance:
+            return size >= 7_500_000_000 && (fit == .likelyFits || fit == .tight)
+        }
+    }
+}
+
 private enum ModelQuantizationFilter: String, CaseIterable, Identifiable {
     case all
     case bit4
@@ -58,6 +104,7 @@ struct ModelCenterView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.locale) private var locale
     @State private var viewModel: ModelCenterViewModel
+    @State private var selectedCuratedSection: ModelCuratedSection = .all
     @State private var selectedFamilyChip: String = ""
     @State private var quantizationFilter: ModelQuantizationFilter = .all
     @State private var sortOrder: ModelCatalogSortOrder = .downloads
@@ -89,19 +136,31 @@ struct ModelCenterView: View {
         initialSearchText: String = "",
         initialKind: LocalModelKind = .text,
         isPresentedAsSheet: Bool = true,
+        previewModels: [ModelCatalogEntry]? = nil,
         onSelectInstalledModel: ((LocalModel) -> Void)? = nil
     ) {
         self.library = library
         self.isPresentedAsSheet = isPresentedAsSheet
         self.onSelectInstalledModel = onSelectInstalledModel
-        _viewModel = State(
-            initialValue: ModelCenterViewModel(searchText: initialSearchText, kind: initialKind)
-        )
+        if let previewModels {
+            _viewModel = State(
+                initialValue: ModelCenterViewModel(
+                    previewModels: previewModels,
+                    searchText: initialSearchText,
+                    kind: initialKind
+                )
+            )
+        } else {
+            _viewModel = State(
+                initialValue: ModelCenterViewModel(searchText: initialSearchText, kind: initialKind)
+            )
+        }
     }
 
     private var filteredAndSortedModels: [ModelCatalogEntry] {
         let physicalMemory = ProcessInfo.processInfo.physicalMemory
         let filtered = viewModel.models.filter { entry in
+            guard selectedCuratedSection.matches(entry, physicalMemoryBytes: physicalMemory) else { return false }
             guard quantizationFilter.matches(entry) else { return false }
             if onlyCompatibleRAM {
                 let fit = ModelCenterCatalogPolicy.memoryFit(
@@ -277,6 +336,36 @@ struct ModelCenterView: View {
                     searchField(viewModel: viewModel)
                 }
             }
+
+            ScrollView(.horizontal) {
+                HStack(spacing: 8) {
+                    ForEach(ModelCuratedSection.allCases) { section in
+                        let isSelected = selectedCuratedSection == section
+                        Button {
+                            selectedCuratedSection = section
+                        } label: {
+                            Text(section.title)
+                                .font(.caption.weight(.medium))
+                                .padding(.horizontal, 11)
+                                .padding(.vertical, 5)
+                                .background(
+                                    isSelected ? LocalMLXTheme.accentWash : LocalMLXTheme.cardBackground,
+                                    in: Capsule()
+                                )
+                                .overlay {
+                                    Capsule().strokeBorder(
+                                        isSelected ? LocalMLXTheme.accentOutline : LocalMLXTheme.outline,
+                                        lineWidth: 1
+                                    )
+                                }
+                        }
+                        .buttonStyle(.plain)
+                        .foregroundStyle(isSelected ? LocalMLXTheme.accent : .secondary)
+                    }
+                }
+                .padding(.vertical, 2)
+            }
+            .scrollIndicators(.hidden)
 
             ScrollView(.horizontal) {
                 HStack(spacing: 8) {
@@ -487,8 +576,9 @@ struct ModelCenterView: View {
                     ? "Try adjusting your filters or search query for public MLX vision repositories."
                     : "Try adjusting your filters or search query for public MLX text repositories.")
             } actions: {
-                if quantizationFilter != .all || onlyCompatibleRAM || maxSizeGB > 0 || !viewModel.selectedOrganization.isEmpty || !viewModel.searchText.isEmpty {
+                if selectedCuratedSection != .all || quantizationFilter != .all || onlyCompatibleRAM || maxSizeGB > 0 || !viewModel.selectedOrganization.isEmpty || !viewModel.searchText.isEmpty {
                     Button("Reset Filters") {
+                        selectedCuratedSection = .all
                         quantizationFilter = .all
                         onlyCompatibleRAM = false
                         maxSizeGB = 0
@@ -606,4 +696,49 @@ struct ModelCenterView: View {
             .padding(.horizontal, 24)
             .padding(.vertical, 8)
     }
+}
+
+#Preview("Model Catalog") {
+    let previewModels = [
+        ModelCatalogEntry(
+            id: "mlx-community/Qwen3-0.6B-4bit",
+            kind: .text,
+            author: "mlx-community",
+            revision: "main",
+            downloadFiles: ["config.json", "model.safetensors", "tokenizer.json"],
+            estimatedSizeBytes: 350_000_000,
+            estimatedWeightBytes: 335_000_000,
+            parameterCount: 600_000_000,
+            license: "apache-2.0",
+            maximumContextTokens: 32_768,
+            estimatedKVCacheBytesPerToken: nil,
+            downloads: 125_400,
+            likes: 410
+        ),
+        ModelCatalogEntry(
+            id: "mlx-community/Qwen3-4B-4bit",
+            kind: .text,
+            author: "mlx-community",
+            revision: "main",
+            downloadFiles: ["config.json", "model.safetensors", "tokenizer.json"],
+            estimatedSizeBytes: 2_350_000_000,
+            estimatedWeightBytes: 2_300_000_000,
+            parameterCount: 4_000_000_000,
+            license: "apache-2.0",
+            maximumContextTokens: 32_768,
+            estimatedKVCacheBytesPerToken: nil,
+            downloads: 42_500,
+            likes: 180
+        ),
+    ]
+    NavigationStack {
+        ModelCenterView(
+            library: LocalModelLibrary(previewModels: []),
+            isPresentedAsSheet: false,
+            previewModels: previewModels
+        )
+    }
+    #if os(macOS)
+    .frame(width: 960, height: 680)
+    #endif
 }

@@ -12,6 +12,7 @@ final class LocalModelLibrary {
     private(set) var errorMessage: String?
 
     private let repository = ModelLibraryRepository()
+    private let isPreviewOnly: Bool
     private var repositoryOperation: Task<Void, Never>?
     private var pendingSelectionRequestID: UUID?
 
@@ -21,6 +22,7 @@ final class LocalModelLibrary {
     }
 
     init() {
+        self.isPreviewOnly = false
         enqueueRepositoryOperation { [weak self] in
             guard let self else { return }
             do {
@@ -34,6 +36,13 @@ final class LocalModelLibrary {
             }
             self.isLoading = false
         }
+    }
+
+    init(previewModels: [LocalModel], selectedModelID: UUID? = nil) {
+        self.isPreviewOnly = true
+        self.models = previewModels
+        self.selectedModelID = selectedModelID ?? previewModels.first?.id
+        self.isLoading = false
     }
 
     func importModel(from url: URL) {
@@ -86,6 +95,10 @@ final class LocalModelLibrary {
         pendingSelectionRequestID = requestID
         selectedModelID = model.id
         errorMessage = nil
+        if isPreviewOnly {
+            pendingSelectionRequestID = nil
+            return
+        }
 
         enqueueRepositoryOperation { [weak self] in
             guard let self else { return }

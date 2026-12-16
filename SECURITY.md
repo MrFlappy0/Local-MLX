@@ -1,27 +1,30 @@
-# Politique de sécurité et de confidentialité — Local MLX
+# Security & Privacy Policy — Local MLX
 
-## Modèle de confidentialité
+## Privacy & Security Model
 
-Local MLX est conçu pour exécuter des LLM localement sur appareils Apple en limitant strictement la surface réseau :
+Local MLX is engineered to run Large Language Models and Vision-Language Models locally on Apple Silicon while strictly minimizing network and execution surfaces:
 
-- **Inférence locale** : les prompts, réponses et traces de raisonnement sont calculés sur l’appareil via MLX.
-- **Documents & espaces documentaires** : les PDF, images, textes, Markdown et CSV sont extraits localement (PDFKit / Vision). Les extraits sont encapsulés comme données de référence non fiables dans les prompts.
-- **Accès réseau explicites uniquement** :
-  - Découverte et téléchargement de modèles depuis Hugging Face sur action explicite de l’utilisateur.
-  - Synchronisation iCloud Drive des conversations strictement opt-in (désactivée par défaut, sans envoi des modèles ni des fichiers sources).
-- **Serveur API locale (`LocalAPIServer`)** :
-  - Désactivé au démarrage.
-  - Écoute uniquement sur `127.0.0.1` (loopback IPv4).
-  - Exige un jeton Bearer éphémère régénéré à chaque démarrage et limite la taille des en-têtes (16 Ko) et du corps (1 Mo).
-  - Ne sauvegarde aucune requête API dans l’historique de chat.
-- **Entrées non fiables** : les imports de modèles vérifient les liens symboliques, la traversée de chemins et les index de fragments ; les historiques corrompus sont mis en quarantaine avant toute récupération.
+- **On-Device Inference**: Prompts, reasoning traces, completions, and hardware telemetry execute locally via `mlx-swift` and `mlx-swift-lm`.
+- **Documents & Local RAG**: PDF (`PDFKit`), image OCR (`Vision`), Markdown, text, and CSV extraction runs completely on-device. Retrieved chunks are framed strictly as untrusted reference content.
+- **Explicit Network Boundaries**:
+  - Hugging Face Hub discovery and model downloads occur only on explicit user action.
+  - Opt-in iCloud Drive conversation sync is disabled by default and syncs only conversations, branches, titles, projects, pinned flags, and custom prompt presets. Model weights, Metal/KV caches, API keys, MCP secrets, and local source documents never leave the device.
+- **Imported Skills (`SKILL.md` / Folders / `.zip` / GitHub)**:
+  - Imported skills stay local by default and act strictly as bounded prompt instructions.
+  - `.zip` archives are inspected prior to extraction to reject path traversal (`..`), symlinks, oversized payloads (`> 15 MB`), and excessive entry counts (`> 64`).
+  - Bundled executable scripts (`.sh`, `.py`, `.js`, etc.) are never executed and never grant shell, filesystem, network, or MCP permissions.
+- **MCP Integrations & Local API (`LocalAPIServer`)**:
+  - Both start disabled by default.
+  - The Local API binds strictly to IPv4 loopback (`127.0.0.1`), enforces constant-time Bearer token validation, limits header (`16 KB`) and body (`1 MB`) sizes, and never writes API calls to user chat history.
+  - MCP HTTP transports are restricted to loopback (`127.0.0.1` / `localhost`) with `3xx` redirects blocked; side-effecting MCP calls require explicit user approval; configuration exports redact secret-like tokens by default and always import disabled.
+- **Model Imports & History Integrity**: Model imports validate against symlinks, path escapes, and missing shard manifests; corrupted JSON stores are quarantined prior to recovery.
 
 ---
 
-## Signaler une vulnérabilité
+## Reporting a Vulnerability
 
-Si vous identifiez une faille de sécurité, une fuite de données ou un contournement d’isolation :
+If you discover a security vulnerability, data leak, archive traversal, or sandbox escape:
 
-1. **N’ouvrez pas d’issue publique** contenant des détails exploitables.
-2. Utilisez l’onglet **Security Advisories** du dépôt GitHub (ou contactez directement le mainteneur `@MrFlappy0`).
-3. Décrivez les étapes de reproduction, les versions macOS/iOS concernées et l’impact estimé.
+1. **Do not open a public GitHub issue** with exploit details.
+2. Report privately via **GitHub Security Advisories** on `MrFlappy0/Local-MLX` or email **LocalMLX@mrflappy.com**.
+3. Include reproduction steps, affected macOS/iOS versions, and estimated impact.

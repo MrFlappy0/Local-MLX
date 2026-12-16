@@ -166,7 +166,7 @@ nonisolated enum LocalToolCallParser {
             return "- \(tool.name): \(tool.description)"
         }.joined(separator: "\n")
         return """
-        You also have access to opt-in local MCP tools (executed only after explicit user confirmation):
+        You also have access to opt-in local MCP tools (you may chain up to 4 tool calls in sequence before answering):
         \(toolList)
         When one of these tools is needed, emit a single block and stop immediately:
         <tool_call>{"name":"mcp:<tool_name>","arguments":{}}</tool_call>

@@ -1,156 +1,131 @@
-# Audit complet, architecture et optimisations — Local MLX
+# Local MLX — Engineering Audit, Architecture & Validation Ledger
 
-Ce document synthétise l’audit technique réalisé sur **Local MLX**, l’ensemble des améliorations apportées au moteur d’inférence MLX, à l’interface SwiftUI (Liquid Glass macOS 26+ / iOS 26+), aux intégrations natives Apple, à la synchronisation iCloud opt-in, à l’identité visuelle (`AppIcon`) et au kit open-source.
-
----
-
-## 1. Audit approfondi de l’existant et bugs corrigés
-
-Avant cette mise à niveau, le dépôt disposait déjà d’une base solide en Swift 6 :
-- Acteur `LocalChatEngine` isolant `ModelContainer` et `ChatSession` (`mlx-swift-lm` 3.33.0).
-- Extraction locale de documents (PDF, images OCR/vision, texte, Markdown, CSV), espaces documentaires BM25, serveur API loopback `127.0.0.1` opt-in, dictée locale et synthèse vocale système.
-- Stockage atomique des conversations avec quarantaine et sauvegarde JSON versionnée.
-
-### Limites et bugs critiques identifiés lors de l’audit
-1. **Goulots I/O et invalidations SwiftUI pendant le streaming** :
-   - `LocalChatViewModel.saveCurrentConversationIfNeeded()` appelait `conversationStore.load()`, puis `conversationStore.save()`, puis `refreshRecentConversations()`, provoquant jusqu’à **3 relectures et décodages JSON complets de tout l’historique** toutes les 2 secondes pendant la génération.
-   - `recordLiveThroughputSample()` mutait `liveGeneratedCharacters` et `liveTokensPerSecond` à chaque token reçu (50–150+ Hz) au lieu de les regrouper dans le flush 35 ms.
-2. **Goulot O(N²) et double lecture dans `LocalDocumentWorkspaceStore`** :
-   - `chunks(in:)` allouait `String(characters[..<start])` à chaque bloc de 1 000 caractères pour compter les sauts de ligne, et `retrievedAttachments` décodait deux fois l’archive JSON de l’espace documentaire.
-   - Absence de cache d’indexation BM25 en mémoire.
-3. **Duplication du tour utilisateur lors de l’édition/régénération** :
-   - `editLatestPrompt` et `regenerateLatestResponse` passaient le dernier message utilisateur dans `engine.restore(history:)` tout en le renvoyant ensuite via `engine.streamResponse(to:)`.
-4. **Deux bugs bloquants dans `LocalAPIServer`** (détectés par les nouveaux tests d’intégration loopback) :
-   - `NWListener(using: parameters, on: endpointPort)` échouait avec `NWError error 22 - Invalid argument` car `parameters.requiredLocalEndpoint` spécifiait déjà le port.
-   - `sendStreaming` envoyait les en-têtes et les chunks SSE avec `isComplete: false` dans `NWConnection.send`, bloquant la complétion de la trame avant le marqueur final `0\r\n\r\n`.
-   - `LocalAPIChatRequest.stream` était obligatoire alors que les clients OpenAI standard l’omettent par défaut (`false`).
-5. **Boucle KVO `MenuBarExtra` sous macOS 27.2** :
-   - La liaison directe `isInserted: $showMenuBarExtra` sur `@AppStorage` déclenchait une boucle `MenuBarExtraController.observeValue` → `ScalarUserDefaultsValueTransform.writeValue` → `AppGraph.graphDidChange()`.
+**Baseline Commit**: `8c59a79` (`main`)
+**Environment**: Apple M5 Pro (24 GB Unified Memory), macOS 27.2.1 (`26B131`), Xcode 27.2 (`27B52`), Swift 6.4.2
+**Key Dependencies**: `mlx-swift` `0.33.1`, `mlx-swift-lm` `3.33.0`, `swift-huggingface` `1.0.2`, `swift-jinja` `3.4.0`, `EventSource` `1.6.1`
 
 ---
 
-## 2. Moteur MLX & optimisations de performance
+## 1. Confirmed Defects & Security Hardening (P0–P1)
 
-### 2.1 Profils MLX et paramètres bas niveau (`GenerationSettings.swift` & `GenerationSettingsStore.swift`)
-Ajout du type `MLXPerformanceProfile` avec trois profils adaptés à Apple Silicon :
-- **`maxPerformance` (Vitesse max)** : `cacheLimit = 75 %` de `GPU.maxRecommendedWorkingSetBytes()`, `prefillStepSize = 1024`, KV-cache non quantifié et sans plafond par défaut.
-- **`balanced` (Équilibré — défaut macOS)** : `cacheLimit = 50 %`, `prefillStepSize = 512`, `maxKVSize = 8192`.
-- **`lowMemory` (Mémoire réduite — défaut iOS)** : `cacheLimit = 30 %`, `prefillStepSize = 256`, quantification KV `8 bits`, `maxKVSize = 4096`.
-
-Les utilisateurs peuvent également surcharger explicitement dans **Réglages → Génération → Performance MLX** :
-- **Quantification du cache KV** : Défaut du profil / `8 bits` / `4 bits`.
-- **Fenêtre KV maximale** (`512` à `131 072` jetons).
-- **Taille de bloc de pré-remplissage** (`64` à `4 096` jetons).
-
-Tous les anciens fichiers JSON de réglages restent compatibles grâce aux valeurs par défaut dans `init(from:)`.
-
-### 2.2 Gestion mémoire GPU, Speculative Decoding & Benchmark (`LocalChatEngine.swift`)
-- **Purge et politique mémoire GPU** : `Memory.clearCache()` est appelé avant chargement et lors du déchargement ; `applyMemoryPolicy(for:)` borne `Memory.cacheLimit` proportionnellement à `GPU.maxRecommendedWorkingSetBytes()`.
-- **Mesures matérielles exactes** : temps de chargement (`lastModelLoadDuration`), taille réelle des tenseurs (`container.memory().total`) et cliché mémoire GPU `MLXMemorySnapshot` (`activeBytes`, `cacheBytes`, `peakBytes`, `recommendedMaxBytes`, `modelBytes`).
-- **Support du décodage spéculatif (`SpeculativeDecodingConfig`)** : chargement différé d’un modèle brouillon (`draftModelBytes`, `memoryPolicy: .recommendedWorkingSet`) pour les modèles texte, avec remontée de `speculativeAcceptanceRate` dans `GenerationMetrics`.
-- **Benchmark intégré déterministe (`runBenchmark`)** : s’exécute dans un `ChatSession` jetable (`temperature = 0`, `seed = 42`, prompt fixe) sans altérer la conversation active, et mesure TTFT, `prefill tok/s`, `generation tok/s`, empreinte modèle et pic mémoire GPU.
-- **Mode Réflexion (`enableThinking`) & préservation du cache KV (`LocalChatEngine.swift`, `GenerationSettings.swift`)** : réglage `enableThinking` transmis via `session.additionalContext["enable_thinking"]` (dans `streamResponse`, `runBenchmark` et `streamExternalCompletion`, avec bascule **Réflexion activée / Mode rapide** dans l’en-tête et l’inspecteur) ; garde `guard session.instructions != normalized else { return }` dans `setInstructions(_:)` pour éviter d’invalider le préfixe de cache KV entre deux tours quand le prompt système n’a pas changé.
-- **Warm-up silencieux & Keep-Alive configurable (`LocalChatEngine.swift`, `LocalChatViewModel.swift`, `ChatInspectorView.swift`)** : passe de pré-échauffement 1 jeton `warmUpLoadedModel()` exécutée silencieusement après chaque chargement de modèle ; durée de rétention en mémoire réglable (`5 min`, `15 min`, `30 min`, `1 h`, `Jamais`) depuis l’inspecteur ou `/keepalive`.
-- **Appels d’outils structurés (`LocalToolCall.swift`, `LocalChatViewModel.swift`, `ChatInspectorView.swift`)** : activation opt-in par espace documentaire ; lorsque le modèle émet `<tool_call>{"name":"search_workspace","arguments":{"query":"..."}}</tool_call>`, `LocalChatViewModel` recherche localement via `LocalDocumentWorkspaceStore`, injecte les extraits bornés en citations et relance la réponse finale (limité à 1 aller-retour).
-- **Branches de conversation réelles (`ChatMessage.swift`, `LocalChatViewModel.swift`, `ChatTranscriptView.swift`)** : chaque régénération conserve les réponses précédentes dans `ChatMessage.versions` (décodage rétrocompatible) avec sélecteur `< 1/2 >` (`selectMessageVersion`) resynchronisant la session MLX active.
-- **Comparaison A/B côte à côte (`ModelComparisonView.swift`, `AppCoordinator.swift`)** : section dédiée `Comparer` (`Cmd+6`) exécutant séquentiellement deux modèles/quantifications sur un même prompt (pour préserver la mémoire unifiée) avec affichage côte à côte du Markdown, TTFT, débit `tok/s`, pic mémoire et badge « Plus rapide ».
-- **Commandes slash interactives (`SlashCommand.swift`, `ChatComposerView.swift`, `ChatView.swift`)** :
-  - 15 commandes dédiées (`/offthink`, `/onthink`, `/new`, `/clear`, `/model`, `/discover`, `/bench`, `/unload`, `/system`, `/temp`, `/profile`, `/keepalive`, `/export`, `/inspector`, `/help`), alias (`/nothink`, `/no_think`, `/fast`, `/think on`, `/think off`, `/?`) et échappement `//` pour envoyer un `/` littéral.
-  - Exécution en préfixe sur un tour (`/offthink <prompt>` / `/onthink <prompt>`) sans écraser le réglage persistant de l’utilisateur, autocomplétion flottante navigable au clavier (flèches, `Tab`, `Entrée`, `Échap`), suggestions dynamiques pour `/model <nom>`, `/profile <nom>` et `/keepalive <durée>`, bannière de confirmation temporaire non bloquante (`ChatFeedbackBannerView`) et feuille `/help`.
-- **Corrections d’état dans `ChatView.swift` & `LocalChatViewModel.swift`** : nettoyage effectif de `errorMessage` et `library.errorMessage` à la fermeture de l’alerte d’erreur, indicateur unifié `isBusy` (incluant `isBenchmarking`), déclencheur de focus externe sur le champ de saisie et export Markdown en mémoire via `currentConversationSnapshot()`.
-
-### 2.3 Stockage, streaming coalescé et cache Hugging Face
-- **`LocalConversationStore.swift`** : ajout de `readConversation(id:)` et mise à jour incrémentale de l’index dans `save(_:)` sans décoder les autres conversations du disque.
-- **`LocalChatViewModel.swift`** :
-  - Coalescence complète (texte, `.reasoning`, `liveGeneratedCharacters`, `liveTokensPerSecond` et `liveActivityManager.update`) dans le flush 35 ms.
-  - Mise à jour en mémoire de `recentConversations` lors de la sauvegarde (zéro relecture complète pendant la génération).
-  - Édition et régénération sur **n’importe quel tour** (`editPrompt(messageID:...)`, `regenerateResponse(forAssistantMessageID:...)`) en réhydratant `ChatSession` strictement avec les tours antérieurs à l’index cible.
-- **`LocalDocumentWorkspaceStore.swift`** : comptage incrémental des sauts de ligne en O(1) amorti, suppression de la double lecture JSON dans `retrievedAttachments`, et cache BM25 en mémoire indexé par `(workspaceID, updatedAt)`.
-- **`ModelCenterService.swift` & `AppSettingsView.swift`** : inspection de la taille réelle du cache `HubCache.default.cacheDirectory` (en ignorant les liens symboliques pour éviter le double comptage) et nettoyage opt-in avec confirmation sans toucher aux modèles installés sous `Application Support/Local MLX/Models`.
-
----
-
-## 3. Refonte UI/UX moderne & Liquid Glass
-
-- **Système visuel Liquid Glass & hiérarchie de surfaces (`LocalMLXTheme.swift`)** : surfaces sémantiques adaptatives (`canvasBackground`, `cardBackground`, `subtleFill`, `outline`), rayons unifiés (`10 / 14 / 18 pt`), modificateur `.localMLXSurface` avec ombre douce, et helper `localizedString(_:locale:)` respectant `@Environment(\.locale)`. L’effet `.localMLXGlass` (`GlassEffectContainer` `#available(iOS 26, macOS 26, *)`) est strictement réservé aux éléments flottants (compositeur, pop-up des commandes `/`, bouton de retour en bas) sans verre sur verre ni cartes plates blanches.
-- **Refonte des états vides et hiérarchie d’actions (`ModelLibraryView.swift`, `ChatView.swift`, `DocumentWorkspaceView.swift`, `ConversationHistoryView.swift`)** :
-  - État vide « Aucun modèle installé » repensé en carte centrée sur `canvasBackground` avec badge icône teinté, bouton principal unique (`Parcourir le catalogue`) et actions secondaires adaptatives via `ViewThatFits` (supprimant la troncature `Parcourir Hugging F...` et le texte en anglais).
-  - Masquage de `ChatHeaderView` tant qu’aucun modèle n’est installé, refonte de `ChatEmptyState` et grille à 2 colonnes équilibrée dans `ChatReadyState` avec astuce sur les commandes slash.
-  - Suppression du `NavigationSplitView` imbriqué dans `DocumentWorkspaceView.swift` (remplacé par une mise en page adaptative maître/détail macOS/iOS), bouton `Restore Backup` sur l’historique vide, et garde `#if os(macOS)` sur les largeurs minimales de feuilles modales.
-- **Panneau Découvrir Hugging Face avancé (`AppleSiliconHardware.swift`, `ModelCenterService.swift`, `ModelCenterView.swift`)** : hub dédié inspiré de LM Studio / Ollama (section principale `Découvrir` ou feuille modale) avec bascule Texte/Vision compacte (`.labelsHidden()`), puces de familles, **filtre par organisation** (`mlx-community`, `lmstudio-community`, `Qwen`, `prism-ml`), **budget taille max** (presets `≤ 4..32 Go` + curseur `2–64 Go`), filtre de quantification, filtre `Compatible RAM (<mémoire>)`, **pagination infinie « Charger plus de modèles »** (tranches de 60 jusqu’à 240), **détection de reprise** dans `HubCache` (`Reprendre (X Go)`), pastilles de **licence** (`cardData`) et **estimation de débit théorique** Apple Silicon (bande passante M1/M2/M3/M4 Base/Pro/Max/Ultra via `sysctlbyname`). L’hydratation en arrière-plan (`?blobs=true&cardData=true` avec cache mémoire et concurrence bornée à 6) renseigne tailles exactes, poids `.safetensors`, paramètres et compatibilité RAM réelle.
-- **Inspecteur droit, barre latérale & réglages (`ChatInspectorView.swift`, `ContentView.swift`, `CommandPaletteView.swift`, `MenuBarPopoverView.swift`, `FirstLaunchPresentationView.swift`, `GenerationSettingsView.swift`, `LocalAPIServerSettingsView.swift`, `AppSettingsView.swift`, `ModelSetupWizardView.swift`)** :
-  - Inspecteur droit (`Cmd+I`) avec menus déroulants natifs (évitant la troncature des segments en français), barre latérale macOS à translucidité native (`List(selection:)`), bouton flottant de bas de discussion conditionnel via `onScrollGeometryChange`, et masquage de la boîte mémoire vide dans `MenuBarPopoverView`.
-
----
-
-## 4. Intégrations natives macOS, iOS, App Intents, Handoff & iCloud
-
-- **macOS (`MyApp.swift`, `MenuBarPopoverView.swift`)** : `MenuBarExtra` (`.window`) avec mémoire GPU, débit, prompt rapide ; scène `Settings` native (`Cmd+,`) ; menus étendus **Fichier**, **Présentation** (`Cmd+1..6` pour Discussion / Découvrir / Modèles / Documents / Historique / Comparer, `Cmd+I` pour l’inspecteur) et **Modèle** (`Cmd+Shift+T` mode Réflexion, `Cmd+Shift+B` benchmark, `Cmd+Shift+M` gestionnaire de modèles, `Cmd+Shift+U` déchargement, `Cmd+.` arrêt de génération).
-- **API locale (`LocalAPIServer.swift`, `LocalAPIServerSettingsView.swift`)** : jeton statique persistant optionnel stocké dans le Trousseau (`LocalAPIKeychainStore`) avec bouton de régénération, et **préréglages d’intégration 1 clic** pour **Continue**, **Cursor**, **Zed** et **Claude Code**.
-- **Widgets & Dynamic Island (`LocalMLXWidgets/`, `LocalMLXShared/`, `Local MLX.xcodeproj/project.xcproj`)** : ajout de la cible `LocalMLXWidgets` (`app-extension`, iOS & macOS) partageant `LocalMLXShared` et le groupe d’apps `group.com.theonoel.LocalMLX` dans les entitlements (code prêt pour intégration en phase d’incorporation Xcode *Embed Foundation Extensions*).
-- **Synchronisation iCloud opt-in (`iCloudConversationSyncService.swift`)** : désactivée par défaut, fusion non destructive par `updatedAt` via `NSFileCoordinator`.
-
----
-
-## 5. Icône d’application & Kit Open-Source
-
-- **`AppIcon.appiconset`** (`Local MLX/Assets.xcassets/AppIcon.appiconset/`) : icône carrée 1024×1024 sobre à la Apple en style **Liquid Glass** (« MLX » sculpté dans une tuile en verre dépoli sur fond graphite sombre) déclinée pour iOS et macOS.
-- **Kit Open-Source & CI** :
-  - [LICENSE](LICENSE) (MIT — Théo Noël / `@MrFlappy0`)
-  - [README.md](README.md) (présentation, fonctionnalités, architecture, guide des modèles, build/tests)
-  - [CONTRIBUTING.md](CONTRIBUTING.md) et [SECURITY.md](SECURITY.md)
-  - [.github/workflows/ci.yml](.github/workflows/ci.yml) (tests macOS + build iOS Simulator avec `CODE_SIGNING_ALLOWED=NO`)
-- **Localisation (`Local MLX/Localizable.xcstrings`)** : catalogue complet EN/FR porté à **898 clés**, suppression de tous les contournements `String(localized:)` dans les vues UI au profit de `LocalizedStringKey` ou `localizedString(_:locale:)`, ajout des traductions manquantes (accueil `FirstLaunchPresentationView`, réglages `GenerationSettingsView`, `LocalAPIServerSettingsView`, métriques, commandes slash, badges RAM/poids/paramètres/licences, comparaison A/B, télémétrie, artifacts, projets/épinglage, prompts personnalisés, MCP local et états vides) et prévention des collisions de symboles Swift.
-
----
-
-## 6. Moteur Haute Performance Multi-Puces (M1–M5 & iPhone A17–A19) & Fonctionnalités Leader
-
-### 6.1 Schéma Release, Wired Memory & KV-Cache adaptatif
-- **Schéma `Local MLX (Performance).xcscheme`** : lancement en configuration **Release** (`-O3`, sans LLDB ni shader debug Metal) pour éliminer la perte 3×–10× liée au mode `Debug` (`-O0` / `-Onone` / `assert()` dans `Cmlx`). Un bandeau d’alerte `#if DEBUG` prévient l’utilisateur dans l’inspecteur et les réglages.
-- **Profils matériels Apple Silicon & iPhone (`AppleSiliconHardware.swift`)** :
-  - Détection complète **M1 à M5** (Base / Pro / Max / Ultra, dont **M5 Pro 307 Go/s**, **M5 Max 614 Go/s**) via `machdep.cpu.brand_string` sur macOS.
-  - Détection **iPhone / iPad** via `hw.machine` (**A16 Bionic**, **A17 Pro**, **A18 / A18 Pro**, **A19 / A19 Pro**, iPad M1/M2/M4).
-  - Budgets adaptatifs selon la plateforme et la RAM unifiée (`recommendedWiredFraction`, `recommendedCacheLimitFraction`, `recommendedPrefillStepSize`, `recommendedMaxKVSize`), avec plafonds conservateurs anti-Jetsam sur iOS (`≤ 62 %` wired sur ≥ 8 Go, `≤ 50 %` sur < 8 Go).
-- **Épinglage mémoire Metal (`LocalChatEngine.swift`)** :
-  - Encapsulation de `streamResponse`, `runBenchmark`, `warmUpLoadedModel` et `streamExternalCompletion` via `WiredMemoryTicket` (`WiredFixedPolicy`), sans `Memory.clearCache()` destructeur à la sortie du warm-up ou du benchmark.
-  - `balanced.defaultMaxKVSize = nil` sur macOS (`KVCacheSimple` au lieu de `RotatingKVCache`), `initialSettings` transmis dès `load(...)`, cache de session préfixe KV pour les requêtes API `/v1/chat/completions`, et correction de `ModelCenterCatalogPolicy.kind(from:)` / `ModelLibraryRepository` pour ne plus router `gemma3_text` / `gemma4_text` vers `VLMModelFactory`.
-
-### 6.2 Refonte Markdown O(L), Chat Fluide & Télémétrie Swift Charts
-- **`MarkdownMessageView.swift`** : colorateur syntaxique `MarkdownSyntaxHighlighter` réécrit en **O(L)** (`String.Index` incrémental + `NSCache` borné 256 entrées + 12+ langages : Swift, Python, JS/TS, Rust, Go, C/C++/Metal, SQL, JSON, Shell, HTML/SVG, CSS, YAML), différé sur les longs blocs ouverts pendant le streaming ; support des titres (`#`–`####`), listes, citations, séparateurs, formules LaTeX (`$$...$$` / `\[...\]`), numéros de ligne et bouton **Aperçu**.
-- **`TelemetryChartView.swift` & `ChatInspectorView.swift`** : courbe temps réel Swift Charts (`tok/s`), jauge fenêtre de contexte, barre segmentée Mémoire Unifiée (Poids · KV/Cache · Libre), plus réglages complets (`Top-p`, `Min-P`, `Repetition penalty`, `Seed`, `Stop Sequences`, `Structured JSON Mode`).
-- **Ergonomie Chat (`LocalChatViewModel.swift`, `ChatTranscriptView.swift`, `ChatComposerView.swift`, `ChatView.swift`)** : sauvegarde espacée à 12 s pendant le streaming, changement de modèle non destructif conservant la conversation, chargement de modèle en bannière non bloquante, auto-ouverture/repliage du bloc Réflexion, nom du modèle réel sur les bulles, barre d’actions au survol sous macOS, bouton « Aller en bas » actif pendant la génération, glisser-déposer + miniatures d’images et saisie anticipée pendant la génération.
-- **Correctifs UI** : suppression du `Label` de vitesse dupliqué dans `ModelCenterView.swift` et redirection de `FirstLaunchPresentationView` vers `.discover` dans `ContentView.swift`.
-
-### 6.3 Artifacts Hors-Ligne, Projets, Prompts, JSON Structuré & MCP Local
-- **`ArtifactPreviewSheet.swift`** : prévisualisation `WKWebView` isolée hors-ligne (CSP stricte + navigation externe bloquée) pour `html`, `svg` et `mermaid`, avec bascule Aperçu / Source, copie et export.
-- **Projets, Épinglage & Prompts (`LocalConversation.swift`, `ContentView.swift`, `CustomPromptLibraryStore.swift`)** : épinglage de conversations, assignation/filtrage par projet dans la barre latérale, et bibliothèque locale de prompts système personnalisés.
-- **Sorties JSON structurées (`LocalAPIServer.swift`)** : prise en charge de `response_format` (`json_object` / `json_schema`) et `stop` sur `/v1/chat/completions`, plus mode JSON dans l’inspecteur.
-- **Client MCP Local (`LocalMCPClientService.swift`, `AppSettingsView.swift`, `ChatTranscriptView.swift`)** : client JSON-RPC 2.0 opt-in (désactivé par défaut) via stdio (macOS) ou HTTP loopback strict (`127.0.0.1`/`localhost`), test `tools/list`, confirmation explicite avant exécution à effets de bord, et cartes visuelles repliables `<tool_call>` / `<tool_result>`.
-
----
-
-## 7. Résultats de validation vérifiés
-
-| Contrôle | Commande / Cible | Résultat observé |
+| Component | Severity | Root Cause & Fix Implemented |
 |---|---|---|
-| Tests unitaires macOS | `xcodebuild -project "Local MLX.xcodeproj" -scheme "Local MLX" -destination "platform=macOS" test` | **TEST SUCCEEDED** — 13 suites, **71 cas de test passés** (0 échec, 0 ignoré) |
-| Compilation iOS | `xcodebuild -project "Local MLX.xcodeproj" -scheme "Local MLX" -destination "generic/platform=iOS Simulator" build` | **BUILD SUCCEEDED** (cibles `Local MLX` + `LocalMLXWidgets`) |
-| Compilation Release macOS | `xcodebuild -project "Local MLX.xcodeproj" -scheme "Local MLX (Performance)" -configuration Release -destination "platform=macOS" build` | **BUILD SUCCEEDED** (`-O3`, sans LLDB) |
-| Propreté du patch | `git diff --check` | Sortie `0` sans erreur d’espacement |
+| `LocalChatEngine.swift` | P1 | **Cross-chunk stop sequences**: Added stateful `StopSequenceFilter` holding back partial stop-sequence prefixes across chunks, selecting earliest match, and flushing safe tails on natural stream completion. |
+| `LocalChatEngine.swift` | P1 | **Actor reentrancy & KV cache integrity**: Added `.resetting` / `.externalGenerating` guards before `await ...fork(...)`, tracked `isSessionCacheDirty` + `ChatSession.synchronize()` on stop/cancellation/error, stopped re-inserting mutated `priorExactEntry` in external session cache, and emitted `LocalGenerationFinishReason` + `LocalExternalCompletionEvent` token usage. |
+| `LocalAPIServer.swift` & `LocalAPIModels.swift` | P0/P1 | **Streaming error masking & HTTP hardening**: Replaced `[DONE]` on stream failure with SSE `{"error":...}` events, added `NWConnection` disconnect cancellation, fixed single-chunk >16 KB header bypass (`431`), added constant-time Bearer token validation (`constantTimeEquals`), 15s request read timeout (`408`), honest JSON-mode validation (`502` on invalid JSON), `LocalAPIUsage` reporting, and authenticated `GET /v1/health`. |
+| `LocalMCPClientService.swift` | P0/P1 | **HTTP redirect & stdio lifecycle**: Blocked `3xx` redirects off loopback via `LoopbackNoRedirectDelegate`, added 2 MB response cap, `Mcp-Session-Id` & `MCP-Protocol-Version: 2025-03-26`, SSE response extraction, concurrent `stderr` draining, `Task` cancellation cleanup, `SIGKILL` fallback, and removed dead `runStdioJSONRPC`. |
+| `ArtifactPreviewSheet.swift` | P0 | **Offline CSP & SVG/Mermaid isolation**: Injected strict CSP into `<head ...>`, `<html>` without `<head>`, and fragments; stripped `<meta http-equiv="refresh">`; enforced `script-src 'none'` + script stripping + `allowsContentJavaScript = false` on SVG previews; HTML-escaped Mermaid labels; restricted `WKWebView` navigation strictly to `about:blank`. |
+| `LocalChatViewModel.swift` | P1 | **State & MCP approval lifecycle**: Scoped `PendingMCPToolApproval` to `conversationID`, added rollback + guard to `selectMessageVersion`, cleared pending approvals on resets/branches, executed auto-approved MCP tools inline without premature `finishGeneration()`, removed dead pre-coalescer buffers, and wired `streamExternalCompletionEvents` in `AppCoordinator.swift`. |
 
-### Suites de tests couvertes (`Local MLXTests/`)
-- `PerformanceAndFeaturesTests` (6 tests : profils M1–M5 & iPhone A16–A19 et budgets adaptatifs wired/cache/prefill, surlignage O(L) 20 000 chars + blocs Markdown riches, décodage `GenerationSettings`, `wiredLimitBytes`, `applyStopSequences`, classification `gemma3_text` vs vision, `response_format` & `stop` API, CRUD `CustomPromptLibraryStore`, codec JSON-RPC `LocalMCPClientService` & garde loopback)
-- `LocalToolCallParserTests` (5 tests : parsing `<tool_call>` et suppression des balises, bande passante Apple Silicon & débit théorique, formatage de licence, préréglages API Continue/Cursor/Zed/Claude Code, décodage rétrocompatible `ChatMessageVersion`)
-- `SlashCommandParserTests` (8 tests : commandes autonomes et alias, préfixes en ligne `/offthink` et `/onthink`, échappement `//`, commandes inconnues, température `.` / `,`, profils EN/FR, `/keepalive`, autocomplétion)
-- `GenerationSettingsTests` (5 tests : bornes, décodage legacy incluant `enableThinking`, persistance, métriques & taux spéculatif)
-- `MarkdownMessageParserTests` (4 tests : blocs de code, streaming non fermé, tableaux GFM alignés, coloration syntaxique)
-- `LocalAPIServerTests` (3 tests : parseur HTTP, limites taille/chunked, endpoints loopback `GET /v1/models` & `POST /v1/chat/completions` streaming SSE et non-streaming)
-- `LocalDocumentWorkspaceStoreTests` (3 tests : cycle de vie & déduplication, classement BM25 & citations de lignes, intégrité & symlinks)
-- `iCloudConversationSyncTests` (2 tests : fusion non destructive, synchro sur dossiers isolés)
-- `ModelCenterServiceTests` (8 tests : validation d’identifiants Hub, visibilité publique, sélection `downloadFiles`, filtrage snapshots, estimation de tailles, estimation `memoryFit`, enregistrement dans la bibliothèque, extraction quantification/paramètres/RAM)
-- `LocalConversationStoreTests`, `LocalDocumentExtractorTests`, `DocumentPromptBuilderTests`, `ModelLibraryRepositoryTests`
+---
 
-### Points non exécutés / nécessitant un appareil physique ou compte Apple configuré
-- L’inférence réelle sur modèle Hugging Face téléchargé n’a pas été lancée durant la suite automatisée (conformément aux règles du dépôt).
-- Le rendu visuel interactif sur iPhone/Mac physique (Dynamic Island, Live Activity active, widgets avec App Group `group.com.theonoel.LocalMLX` incorporés via la phase *Embed Foundation Extensions* de Xcode Signing & Capabilities) et la synchronisation sur un conteneur iCloud Drive réel nécessitent un appareil configuré avec ces capacités signées.
+## 2. MLX Performance Engine & Swift Charts Dashboard
+
+- **Dynamic Hardware Detection (`AppleSiliconHardware.swift`)**: Added Metal `MTLCreateSystemDefaultDevice()` working-set size, device name, Apple GPU family 9 check, P-core count (`hw.perflevel0.physicalcpu`), `AppleDeviceFormFactor` (`.mac`, `.iPad`, `.iPhone`, `.other`), and safe tier-based fallbacks for future unknown Apple Silicon processors.
+- **Five Adaptive Profiles (`GenerationSettings.swift`, `SlashCommand.swift`)**: Added `.automatic` (resolves dynamically from RAM, `thermalState`, and `isLowPowerModeEnabled`) and `.energyEfficient` alongside `.balanced`, `.maxPerformance`, and `.lowMemory`.
+- **Reproducible Benchmark Suite (`LocalChatEngine.swift`, `BenchmarkHistoryStore.swift`)**: Added `BenchmarkSuiteSummary` (median vs. peak throughput, cold/warm tracking, thermal label) and `runBenchmarkSuite`, plus backward-compatible `BenchmarkHistoryEntry` JSON/CSV export.
+- **Swift Charts Dashboard (`TelemetryChartView.swift`, `ChatInspectorView.swift`)**: Upgraded live telemetry with avg/peak decode badges, Measured vs. Estimated tags, TTFT/prefill/load/gen stats, thermal indicator, and `PerformanceDashboardSheet` with `BarMark` historical comparisons and `.fileExporter` JSON/CSV export.
+
+---
+
+## 3. Hugging Face Model Center, MCP, iCloud Sync & English-First Transition
+
+- **Reliable Download Progress (`ModelCatalogModels.swift`, `ModelCenterService.swift`, `ModelCenterViewModel.swift`, `ModelCatalogRow.swift`, `ModelCatalogDetailSheet.swift`)**: Implemented `ModelDownloadStage` and `ModelDownloadProgressTracker` with file-count vs. byte detection, monotonic progress clamping (97% max until verification/finalization), honest indeterminate states, speed/ETA, and curated discovery sections (*All Models*, *Recommended*, *Best for Coding*, *Reasoning*, *Lightweight*, *High Performance*).
+- **MCP Center & Local API DX**: Expanded `LocalMCPServerPreset` with `sqliteLocal`, permission scopes, summaries, and platform checks; fixed `LocalAPIServerSettingsView` snippet `modelID` (`server.currentModel?.id`) and added `cURL` preset.
+- **iCloud Sync Foundation (`iCloudConversationSyncService.swift`, `CustomPromptLibraryStore.swift`)**: Added versioned timestamped tombstones (backward-compatible with legacy `[UUID]`), non-destructive `syncCustomPrompts`, and retry-with-backoff `coordinatedWriteWithRetry`.
+- **English-First Transition**: Switched default `interfaceLanguage` to `"en"` in `MyApp.swift` and `AppSettingsView.swift`, updated `AGENTS.md` and `Agent.md`, rewrote `README.md`, and upgraded `website/` (`index.html`, `docs.html`, `privacy.html`, `app.js`) to English-first with accurate metrics.
+
+---
+
+## 4. Phase 2 Engineering, UI, MCP, iCloud, Localization & Toolchain Validation
+
+### Toolchain Verification Matrix
+| Tool / Integration | Version / Status | Verification Result |
+|---|---|---|
+| Global & Repo Rules | `GEMINI.md` / `AGENTS.md` / `Agent.md` | Verified active; aligned `.agents/skills/local-mlx-interface-design/SKILL.md` with English-first (`interfaceLanguage = "en"`). |
+| On-Demand Skills | `swiftui-pro`, `swift-concurrency-pro`, `swift-testing-pro`, `macos-swiftui-patterns`, `graphify`, `local-mlx-*` | Loaded via `read_file`; note symlinked `.codex` skills are readable by `read_file` even when hidden from sandboxed shell `test -e`. |
+| Serena MCP | Active (`swift` LSP) | `find_symbol` and `get_symbols_overview` succeeded; `find_referencing_symbols` returned `[]` for Swift (`.xcodeproj` lacks `buildServer.json`). |
+| Graphify | `0.9.130` (local AST-only) | Built `graphify-out/graph.json` across 119 code files: **2,554 nodes, 6,251 edges, 135 communities, 0 LLM tokens, 0 import cycles**. |
+| RTK | `1.3.0` | `PreToolUse` hook active. `rtk gain` requires `BypassSandbox: true` (`history.db` outside workspace sandbox). **Before**: 114 cmds, 34.9K -> 22.8K (12.1K saved, 34.7%). **After**: 143 cmds, 37.2K -> 25.0K (12.3K saved, 33.1%, 4 oversized outputs excluded). |
+| Sosumi MCP | Active | Verified `searchAppleDocumentation` (`MTLDevice.recommendedMaxWorkingSetSize`). |
+| SwiftLint | CLI | Read-only lint on `Local MLX`: 401 diagnostics (no auto-fix run). |
+| SwiftFormat | CLI | Dry-run `--lint` on `Local MLX` + `Local MLXTests`: 76/91 files unformatted (no auto-fix run). |
+| Periphery | CLI | Blocked by Xcode 27.2 `.xcproj` format (`The project doesn't contain a .pbxproj file`). |
+| Xcode MCP | Active (`workspace-eBqqoo45hW`) | Verified `XcodeListRunDestinations`, `GetTargetBuildSettings`, `RunAllTests`, `BuildProject`, `RunProject`, `StopProject`, `GetConsoleOutput`, `RenderPreview`. |
+
+### Key Phase 2 Additions & Defect Fixes
+- **iCloud Timestamp Preservation Fix (`LocalConversationStore.swift`, `iCloudConversationSyncService.swift`)**: Added `preserveTimestamp: Bool = false` to `LocalConversationStore.save(_:preserveTimestamp:)` and passed `preserveTimestamp: true` during iCloud sync import so remote `updatedAt` timestamps are preserved during multi-device conflict resolution.
+- **Model-Aware Wired Memory & Hot-Loop Cleanup (`LocalChatEngine.swift`, `AppleSiliconHardware.swift`)**: Added `loadedModelBytes`-aware Metal wired-memory capping, per-turn `Memory.peakMemory = 0` reset in `generate(...)`, `generatedText` capacity preallocation, zero-overhead `stopSequences.isEmpty` fast path, and differentiated `.energyEfficient` vs `.lowMemory` budgets.
+- **Honest Download Progress (`ModelCatalogModels.swift`, `ModelCatalogRow.swift`, `ModelCatalogDetailSheet.swift`)**: Removed `0.97` / `0.98` / `0.99` percentage caps; `.downloading` reports real `fractionCompleted`, while `.verifying` and `.finalizing` render as explicit indeterminate stages before `.completed` (`1.0`).
+- **Categorized Settings, MCP Center & iCloud Preferences (`AppSettingsView.swift`, `LocalMCPClientService.swift`, `iCloudConversationSyncService.swift`)**: Redesigned Settings into 6 categories (`General`, `Performance`, `Models & Storage`, `iCloud Sync`, `MCP & Tools`, `Privacy & About`), added `appleDocsLocal` preset + `requirementsSummary`/`privacyNote`/`platformBadge`, per-server connection test status, `iCloudSyncedPreferences` (`schemaVersion = 1`), and English-first cleanup (`LocalMLXAppIntents.swift`).
+- **Visual Previews & Website Showcase (`website/index.html`, `website/styles.css`, `README.md`)**: Added self-contained `#Preview` blocks, captured 4 macOS `RenderPreview` screenshots (`preview-telemetry.png`, `preview-settings.png`, `preview-model-catalog.png`, `preview-onboarding.png`), fixed iOS `#Preview` width clipping caught during `iPhone 18 Pro` preview inspection, and embedded the screenshots + SVG architecture diagram in `website/` and `README.md`.
+
+---
+
+## 5. Verified Build & Test Results
+
+| Check | Tool / Command | Observed Result |
+|---|---|---|
+| macOS Unit Tests (Debug) | Xcode MCP `RunAllTests` (`Local MLX`, `My Mac`) | **89 passed, 0 failed, 0 skipped** (13 Swift Testing suites) |
+| macOS Build | Xcode MCP `BuildProject` (`Local MLX`, `My Mac`) | **Build Succeeded** (0 errors, 111.2s) |
+| iOS Simulator Build | Xcode MCP `BuildProject` (`Local MLX` + `LocalMLXWidgets`, `iPhone 18 Pro`, iOS 27.2 Simulator) | **Build Succeeded** (0 errors, 118.6s) |
+| SwiftUI Previews | Xcode MCP `RenderPreview` (`AppSettingsView`, `TelemetryChartView`, `FirstLaunchPresentationView`, `ModelCatalogRow`) | **4 macOS PNGs rendered & inspected** (plus `iPhone 18 Pro` `AppSettingsView` layout check) |
+| App Launch | Xcode MCP `RunProject` + `GetConsoleOutput` (`My Mac`, PID 80229) | **Launched cleanly**, stopped via `StopProject` |
+| Patch Whitespace Check | `git diff --check` | Exit code **0** |
+
+### Explicitly Unexecuted / Hardware-Dependent Checks
+- `screencapture` of the live window failed (`could not create image from window` due to missing Screen Recording TCC permission / secondary-display bounds); SwiftUI visuals were verified via Xcode MCP `RenderPreview` instead.
+- Physical iPhone/iPad runtime behavior, Live Activities on hardware, and live signed multi-device iCloud Drive container sync require physical devices with signed Apple Developer entitlements.
+
+---
+
+## 6. Phase 3: Targeted Final Validation
+
+### Verified Improvements & Root-Cause Findings
+1. **Serena Swift Reference Indexing**: Confirmed `find_referencing_symbols` returns `{}`; `xcode-build-server` is not installed and Xcode 27.2 uses `.xcproj` (no `.pbxproj`), so standalone `sourcekit-lsp` lacks per-file compiler flags (`-module-name`, SwiftPM `-I` paths) needed to resolve USRs against the index store. Compatible workflow without modifying the build architecture: `graphify-out/graph.json`, Xcode MCP `XcodeGrep`, and Periphery `--generic-project-config` against DerivedData `Index.noindex/DataStore`.
+2. **Startup Layout & Glass Diagnostics (`LocalMLXTheme.swift`, `ContentView.swift`)**: Simplified `LocalMLXGlassModifier` (`content.glassEffect(baseGlass, in: shape)`) and refactored `ContentView.appSidebar` from `VStack` wrapping `List` to `List` with `.safeAreaInset(edge: .bottom)`. Captured a 75-frame `lldb` backtrace on `_NSDetectedLayoutRecursion` confirming all frames originate inside macOS 27.2.1 (`26B131`) AppKit (`FBSScene` -> `NSStatusItemVariantSceneDelegate` -> `NSSceneStatusItem._setupVariantScene:` -> `NSStatusItem._setDisplayIdentifier:`) for `MenuBarExtra`, with zero Local MLX frames in the stack.
+3. **App Group `CFPrefsPlistSource` Warning (`LocalMLXWidgetSnapshot.swift`)**: Verified `Local MLX.entitlements`, `LocalMLXWidgets.entitlements`, and `REGISTER_APP_GROUPS = YES` match on `group.com.theonoel.LocalMLX`. Added a `FileManager.default.containerURL(forSecurityApplicationGroupIdentifier:)` guard before calling `UserDefaults(suiteName:)` without altering production entitlements. Because `containerURL` resolves non-nil while macOS `cfprefsd` expects `$(TeamIdentifierPrefix)` on macOS App Group suite names, `cfprefsd` logs the detachment warning without crashing or corrupting user data.
+4. **High-Signal SwiftLint Fixes (`LocalAPIServer.swift`, `LocalMCPClientService.swift`, `LocalAPIServerTests.swift`)**: Removed UTF-8 `String(decoding:)` round-trips in `LocalAPIServer` SSE streaming hot paths (direct `Data` framing), enforced strict `String(bytes: headerData, encoding: .utf8)` validation returning `400 Bad Request` on invalid UTF-8 HTTP headers (covered by new test `invalidUTF8HTTPHeadersReturnBadRequest`), and simplified `LocalMCPClientService` SSE line loop with `where`.
+5. **Periphery Alternative on Xcode 27.2**: Verified `periphery scan` (`3.8.0`) works cleanly with `--generic-project-config` + `--skip-build` against DerivedData `Index.noindex/DataStore` without downgrading Xcode or converting `.xcproj`: reported 51 findings (42 `unused`, 9 `assignOnlyProperty`, including expected SwiftUI/AppIntents/delegate false positives and unused helpers like `LocalMLXGlassContainer`).
+6. **UI & Accessibility Inspection (`ChatView.swift`, `ChatTranscriptView.swift`, `ModelCenterView.swift`, `TelemetryChartView.swift`, `DebugPerformanceBanner.swift`, `ModelCatalogRow.swift`, `Localizable.xcstrings`)**: Added self-contained `#Preview` blocks for `ChatView` (`Main Chat`) and `ModelCenterView` (`Model Catalog`), rendered all 4 macOS previews (`ChatView`, `AppSettingsView`, `ModelCenterView`, `TelemetryChartView`), and fixed:
+   - Clipped `"M"` segmented picker label in `TelemetryChartView` `Benchmark History` (`.labelsHidden()` + `.accessibilityLabel("Benchmark Metric")`).
+   - Spurious floating scroll-to-bottom button over short chats in `ChatTranscriptView` (`isNearBottom = true` when `contentSize.height <= containerSize.height + 1`).
+   - Inaccurate scheme wording in `DebugPerformanceBanner` (`"Switch the active scheme's Run configuration to Release..."` + EN/FR `Localizable.xcstrings`).
+   - Card container accessibility grouping in `ModelCatalogRow` (`.accessibilityElement(children: .contain)`).
+7. **Website vs `MrFlappy0/Local-MLX-site`**: Confirmed `https://github.com/MrFlappy0/Local-MLX-site.git` exists (`refs/heads/main` at `6b2bd52`), while `Local MLX` has no submodule, remote, or workflow deploying `website/` to it. Local CI `website-check` passed against `website/`.
+
+### Measured Performance (Authorized Live HF + M5 Pro 24 GB)
+- **Authorized Model**: `mlx-community/Qwen3-0.6B-4bit` (`596,049,920` params, `9` files, `351,383,618` bytes total / `335,450,584` weight bytes, rev `73e3e38d981303bc594367cd910ea6eb48349da8`).
+- **HF Download / Cancel / Retry**: Mid-flight cancellation threw `CancellationError` cleanly (`didCancelCleanly: true`), retry progressed through `.preparing` -> `.resolvingFiles` -> `.downloading` (`351,383,618` bytes) -> `.verifying`, registered in an isolated temp repository, and loaded into `LocalChatEngine` in **0.485 s** (`335.38 MB` model weights, `597.74 MB` active Metal memory -> `262.36 MB` after `unload()`).
+- **M5 Pro MLX Benchmarks (`LocalChatEngine.runBenchmarkSuite`, 3 runs/profile, seed `42`, `61` prompt -> `43` output tokens, `Nominal` thermal state, Debug `-Onone` test host)**:
+  - `.balanced`: median **27.7 tok/s** decode (peak **27.7 tok/s**), median **684.1 tok/s** prefill (warm peak **785.1 tok/s**), median **92.4 ms** TTFT (warm min **79.8 ms**), peak Metal **665.7 MB**.
+  - `.maxPerformance`: median **28.4 tok/s** decode (peak **28.8 tok/s**), median **763.0 tok/s** prefill (warm peak **792.6 tok/s**), median **82.0 ms** TTFT (warm min **79.5 ms**), peak Metal **680.7 MB**.
+
+### Final Phase 3 Verification
+| Check | Tool / Command | Observed Result |
+|---|---|---|
+| macOS Unit Tests (Debug) | Xcode MCP `RunAllTests` (`Local MLX`, `My Mac`) | **90 passed, 0 failed, 0 skipped** (89 baseline + 1 new HTTP UTF-8 test) |
+| macOS Release Build | Xcode MCP `BuildProject` (`Local MLX`, `My Mac`) | **Build Succeeded** (0 errors, 109.4s) |
+| iOS Simulator Release Build | Xcode MCP `BuildProject` (`Local MLX` + `LocalMLXWidgets`, `iPhone 18 Pro`) | **Build Succeeded** (0 errors, 41.6s) |
+| Website Static Integrity | CI Python check on `website/` | **Passed** |
+| Patch Whitespace Check | `git diff --check` | Exit code **0** |
+
+---
+
+## 7. Final Phase 4: Architecture Decoupling, Download Pipeline, Benchmarks, Skills Center & Native UI
+
+### Root Causes & Fixes Implemented
+1. **Model-Independent Conversation Access (`LocalChatViewModel.swift`, `AppCoordinator.swift`, `LocalModelLibrary.swift`, `ChatHeaderView.swift`, `ChatView.swift`)**:
+   - Root cause: Opening a conversation checked `loadedModelID != conversation.modelID` and threw `"Load the conversation's local model before restoring this history."`, while `ChatView` eagerly loaded models on selection change and replaced the transcript with `"Couldn't Load Model"` + a duplicate modal `.alert`.
+   - Fix: Separated persisted conversation selection (`conversationModelID` / `conversationModelName`) from engine loaded state (`loadedModelID`), defaulted `autoLoadsSelectedModel = false`, deferred engine rehydration until `send` / `regenerate`, added `conversationSwitchGeneration` cancellation/staleness protection, and replaced blocking errors with non-destructive inline status banners (`Model Not Installed`, load retry, compatible model switcher). Covered by 8 new Swift Testing cases in `Local MLXTests/ConversationDecouplingTests.swift`.
+2. **Hugging Face Download Progress (`ModelCatalogModels.swift`, `ModelCenterService.swift`, `ModelCatalogRow.swift`, `ModelCatalogDetailSheet.swift`)**:
+   - Root cause: `ModelCenterDownloadRateSampler` forwarded raw SDK counter strings (`"Downloading 15947370 of 4623782544"`) as `currentFileName`, integer formatting rounded `0.345%` down to `0%`, and gaps between callbacks cleared speed/ETA to `nil` with no `"Calculating speed..."` feedback.
+   - Fix: Added `sanitizeCurrentFileName(_:)`, decimal percentage formatting below `1%` (`0.3%`), a 10s sliding window with EMA smoothing (`alpha = 0.35`), honest `"Calculating speed..."` state, and unified `ModelDownloadProgressSection` across rows and detail sheets.
+3. **Debug vs. Release Discrepancy & Permanent Benchmark Suite (`LocalChatEngine.swift`, `GenerationMetrics.swift`, `BenchmarkHistoryStore.swift`, `TelemetryChartView.swift`, `MLXBenchmarkHarnessTests.swift`, `docs/BENCHMARKS.md`)**:
+   - Confirmed `Local MLX.xcscheme` runs `TestAction` in `Debug` (`-Onone`) while `LaunchAction` runs `Release` (`-O`), and documented the macOS App Sandbox TCC container boundary for `~/Library/Containers/com.theonoel.LocalMLX/`. Lifted `executeBenchmark` 256-token cap to `2048`, added wall-clock `ContinuousClock` decode speed, `firstVisibleTokenTime`, `reasoningTokenCount`, active/cache Metal memory, `isDebugBuild` labeling, in-app **Run 5-Profile Suite**, and permanent gated CLI harness `MLXBenchmarkHarnessTests`.
+4. **Native Skills Center (`LocalSkill.swift`, `LocalSkillStore.swift`, `SkillsCenterView.swift`, `docs/SKILLS.md`)**:
+   - Built a portable user-facing `SKILL.md` skills ecosystem with 10 MIT-licensed built-in skills, safe import of `.md` files, directories, macOS `.zip` archives (pre-extraction path-traversal, entry-count, size, and symlink checks), explicit user-approved GitHub `SKILL.md` URL preview, progressive `LocalSkillContextBudget` injection, `/skill` command, and static detection (non-execution) of bundled scripts. Covered by 7 regression tests in `Local MLXTests/LocalSkillStoreTests.swift`.
+5. **Apple-Native System Settings & MCP Ecosystem (`AppSettingsView.swift`, `MCPIntegrationsView.swift`, `LocalMCPClientService.swift`, `ContentView.swift`, `ChatSupportViews.swift`, `Localizable.xcstrings`)**:
+   - Redesigned Settings into a searchable macOS System Settings-style split grouped `Form` (`HSplitView` + `LazyVStack` navigation on macOS 27.2), added 8 categorized disabled-by-default MCP presets (`Files & Documents`, `Development`, `Productivity`, `Research`, `Data`), `LocalModelToolCallingSupport` model compatibility classification, secret-redacted config export/import, and 74 new EN/FR entries in `Localizable.xcstrings`.
+6. **Code Quality, Security & Open-Source Polish (`LocalMLXTheme.swift`, `.gitignore`, `.graphifyignore`, `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CHANGELOG.md`, `website/`)**:
+   - Removed genuinely unused `LocalMLXGlassContainer`; replaced `String(decoding:as:)` with failable UTF-8 decoding in `SkillsCenterView` & `LocalSkillStore`; cleaned `Local MLXTests` lint/test fixture strings; protected `.serena/`, `graphify-out/`, and signing material in `.gitignore`; added MIT `docs/SKILLS.md` & `CHANGELOG.md`; updated international English docs and `website/`.
