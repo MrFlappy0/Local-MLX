@@ -180,6 +180,50 @@ struct iCloudConversationSyncTests {
         #expect(Set(promptsA.map(\.title)) == Set(["Code Audit", "Writer"]))
     }
 
+    @Test("does not resurrect a tombstoned deterministic conflict copy")
+    func doesNotResurrectTombstonedConflictCopy() async throws {
+        let baseDir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("iCloudSyncTombstonedConflict-\(UUID().uuidString)", isDirectory: true)
+        let localDir = baseDir.appendingPathComponent("Local", isDirectory: true)
+        let remoteDir = baseDir.appendingPathComponent("Remote", isDirectory: true)
+        try FileManager.default.createDirectory(at: localDir, withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: remoteDir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: baseDir) }
+
+        let conversationID = UUID()
+        let originalDate = Date(timeIntervalSince1970: 1_000)
+        let localVersion = LocalConversation(
+            id: conversationID,
+            title: "Older local version",
+            createdAt: originalDate,
+            updatedAt: originalDate,
+            messages: [ChatMessage(id: UUID(), role: .user, content: "Local edit")]
+        )
+        let remoteVersion = LocalConversation(
+            id: conversationID,
+            title: "Newer remote version",
+            createdAt: originalDate,
+            updatedAt: Date(timeIntervalSince1970: 2_000),
+            messages: [ChatMessage(id: UUID(), role: .user, content: "Remote edit")]
+        )
+        let conflictCopyID = try #require(
+            ConversationSyncMerger.merge(local: [localVersion], remote: [remoteVersion])
+                .conflictCopies.first?.id
+        )
+        let localStore = LocalConversationStore(rootURL: localDir)
+        let syncService = iCloudConversationSyncService(remoteDirectory: remoteDir)
+        try await localStore.save(localVersion, preserveTimestamp: true)
+        try await syncService.pushConversation(remoteVersion)
+        try await syncService.deleteRemoteConversation(id: conflictCopyID)
+
+        _ = try await syncService.sync(with: localStore)
+
+        #expect(try await localStore.load().conversations.allSatisfy { $0.id != conflictCopyID })
+        #expect(!FileManager.default.fileExists(
+            atPath: remoteDir.appendingPathComponent("\(conflictCopyID.uuidString).json").path
+        ))
+    }
+
     @Test("does not remove a remote conversation when its tombstone cannot be saved")
     func preservesRemoteConversationWhenTombstoneWriteFails() async throws {
         let remoteDir = FileManager.default.temporaryDirectory

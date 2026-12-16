@@ -231,6 +231,9 @@ actor iCloudConversationSyncService {
         )
 
         for conflictCopy in mergeResult.conflictCopies {
+            if let deletedAt = tombstones[conflictCopy.id], conflictCopy.updatedAt <= deletedAt {
+                continue
+            }
             _ = try await localStore.save(conflictCopy, preserveTimestamp: true)
             try await writeRemoteConversation(conflictCopy, into: remoteDir)
         }
