@@ -15,6 +15,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Trust the pinned Swift macro
+        run: |
+          mkdir -p "$HOME/Library/org.swift.swiftpm/security"
+          cp ci_scripts/macros.json "$HOME/Library/org.swift.swiftpm/security/macros.json"
+
       - name: Show Xcode version
         run: |
           xcodebuild -version
@@ -69,6 +74,11 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Trust the pinned Swift macro
+        run: |
+          mkdir -p "$HOME/Library/org.swift.swiftpm/security"
+          cp ci_scripts/macros.json "$HOME/Library/org.swift.swiftpm/security/macros.json"
 
       - name: Build for iOS Simulator
         run: |
