@@ -13,6 +13,7 @@ nonisolated struct LocalConversation: Codable, Equatable, Identifiable, Sendable
     var isPinned: Bool?
     var projectName: String?
     var activeSkillIDs: [UUID]?
+    var syncConflictOriginalID: UUID?
     var messages: [ChatMessage]
 
     var pinned: Bool {
@@ -35,6 +36,7 @@ nonisolated struct LocalConversation: Codable, Equatable, Identifiable, Sendable
         isPinned: Bool? = nil,
         projectName: String? = nil,
         activeSkillIDs: [UUID]? = nil,
+        syncConflictOriginalID: UUID? = nil,
         messages: [ChatMessage] = []
     ) {
         self.id = id
@@ -48,6 +50,7 @@ nonisolated struct LocalConversation: Codable, Equatable, Identifiable, Sendable
         let trimmedProject = projectName?.trimmingCharacters(in: .whitespacesAndNewlines)
         self.projectName = trimmedProject?.isEmpty == false ? trimmedProject : nil
         self.activeSkillIDs = activeSkillIDs?.isEmpty == false ? activeSkillIDs : nil
+        self.syncConflictOriginalID = syncConflictOriginalID
         self.messages = messages
     }
 

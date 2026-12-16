@@ -8,11 +8,12 @@ struct GenerationSettingsView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 22) {
+            VStack(alignment: .leading, spacing: 0) {
                 Text("Adjust how Local MLX samples and writes each response.")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
+                    .padding(.bottom, 16)
 
                 settingsSection("MLX Performance", subtitle: "Tune Apple Silicon memory cache, prefill throughput, and KV-cache quantization.") {
                     performanceProfileControl
@@ -59,8 +60,13 @@ struct GenerationSettingsView: View {
                             .foregroundStyle(.tertiary)
                     }
                 }
-                .padding(20)
-                .localMLXSurface(cornerRadius: 18)
+                .padding(.vertical, 18)
+                .overlay(alignment: .top) {
+                    LocalMLXTheme.outline.frame(height: 1)
+                }
+                .overlay(alignment: .bottom) {
+                    LocalMLXTheme.outline.frame(height: 1)
+                }
 
                 HStack {
                     Label("Applied to new replies", systemImage: "checkmark.circle")
@@ -73,6 +79,7 @@ struct GenerationSettingsView: View {
                     .buttonStyle(.borderless)
                 }
                 .padding(.horizontal, 4)
+                .padding(.top, 16)
             }
             .frame(maxWidth: 760, alignment: .leading)
             .padding(28)
@@ -407,8 +414,10 @@ struct GenerationSettingsView: View {
             }
             content()
         }
-        .padding(20)
-        .localMLXSurface(cornerRadius: 18)
+        .padding(.vertical, 18)
+        .overlay(alignment: .bottom) {
+            LocalMLXTheme.outline.frame(height: 1)
+        }
     }
 
     private func controlLabel(_ title: LocalizedStringKey, value: String) -> some View {

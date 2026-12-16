@@ -2,6 +2,37 @@ import Foundation
 import Network
 import Observation
 
+private enum CompletionStreamRaceResult: Sendable {
+    case sourceCompleted
+    case sourceFailed
+    case timedOut
+    case cancelled
+}
+
+actor LocalAPIRequestLimiter {
+    static let maximumRequestsPerMinute = 30
+
+    private var activeCompletions = 0
+    private var requestTimes: [Date] = []
+
+    func acquire(at now: Date = .now) -> Bool {
+        let cutoff = now.addingTimeInterval(-60)
+        requestTimes.removeAll { $0 <= cutoff }
+        guard activeCompletions == 0,
+              requestTimes.count < Self.maximumRequestsPerMinute
+        else { return false }
+
+        activeCompletions = 1
+        requestTimes.append(now)
+        return true
+    }
+
+    func release() {
+        guard activeCompletions > 0 else { return }
+        activeCompletions = 0
+    }
+}
+
 @MainActor
 @Observable
 final class LocalAPIServer {
@@ -32,6 +63,7 @@ final class LocalAPIServer {
     private(set) var staticToken: String = ""
 
     private let queue = DispatchQueue(label: "dev.localmlx.api-server")
+    private let completionLimiter = LocalAPIRequestLimiter()
     private var listener: NWListener?
     private var modelProvider: ModelProvider?
     private var completionProvider: CompletionProvider?
@@ -172,6 +204,7 @@ final class LocalAPIServer {
         let modelProvider = self.modelProvider
         let completionProvider = self.completionProvider
         let eventCompletionProvider = self.eventCompletionProvider
+        let completionLimiter = self.completionLimiter
         let connectionID = ObjectIdentifier(connection)
         activeConnections[connectionID] = connection
         let task = Task.detached(priority: .userInitiated) { [weak self] in
@@ -180,9 +213,10 @@ final class LocalAPIServer {
                 expectedToken: token,
                 modelProvider: modelProvider,
                 completionProvider: completionProvider,
-                eventCompletionProvider: eventCompletionProvider
+                eventCompletionProvider: eventCompletionProvider,
+                completionLimiter: completionLimiter
             )
-            await MainActor.run { [weak self] in
+            _ = await MainActor.run { [weak self] in
                 self?.activeConnections.removeValue(forKey: connectionID)
             }
         }
@@ -202,7 +236,8 @@ final class LocalAPIServer {
         expectedToken: String?,
         modelProvider: ModelProvider?,
         completionProvider: CompletionProvider?,
-        eventCompletionProvider: EventCompletionProvider?
+        eventCompletionProvider: EventCompletionProvider?,
+        completionLimiter: LocalAPIRequestLimiter
     ) async {
         defer {
             connection.stateUpdateHandler = nil
@@ -294,45 +329,63 @@ final class LocalAPIServer {
                 return
             }
 
-            let prepared = prepareRequest(apiRequest)
-            let eventStream: AsyncThrowingStream<LocalExternalCompletionEvent, Error>
-            if let eventCompletionProvider {
-                eventStream = try await eventCompletionProvider(prepared.messages, prepared.settings)
-            } else if let completionProvider {
-                let textStream = try await completionProvider(prepared.messages, prepared.settings)
-                let (wrapped, continuation) = AsyncThrowingStream<LocalExternalCompletionEvent, Error>.makeStream()
-                let bridgeTask = Task {
-                    do {
-                        for try await chunk in textStream {
-                            try Task.checkCancellation()
-                            continuation.yield(.text(chunk))
-                        }
-                        continuation.yield(.completed(finishReason: "stop", promptTokens: nil, completionTokens: nil))
-                        continuation.finish()
-                    } catch {
-                        continuation.finish(throwing: error)
-                    }
-                }
-                continuation.onTermination = { @Sendable termination in
-                    if case .cancelled = termination {
-                        bridgeTask.cancel()
-                    }
-                }
-                eventStream = wrapped
-            } else {
-                throw LocalAPIServerError.providerUnavailable
-            }
-
-            if apiRequest.stream ?? false {
-                try await sendStreaming(eventStream, model: model, on: connection)
-            } else {
-                try await sendCompletion(
-                    eventStream,
-                    model: model,
-                    jsonMode: prepared.settings.jsonModeEnabled,
+            guard await completionLimiter.acquire() else {
+                try await send(
+                    errorResponse(
+                        status: 429,
+                        message: "The local inference server is busy or its request rate limit was reached."
+                    ),
                     on: connection
                 )
+                return
             }
+
+            do {
+                let prepared = prepareRequest(apiRequest)
+                let eventStream: AsyncThrowingStream<LocalExternalCompletionEvent, Error>
+                if let eventCompletionProvider {
+                    eventStream = try await eventCompletionProvider(prepared.messages, prepared.settings)
+                } else if let completionProvider {
+                    let textStream = try await completionProvider(prepared.messages, prepared.settings)
+                    let (wrapped, continuation) = AsyncThrowingStream<LocalExternalCompletionEvent, Error>.makeStream()
+                    let bridgeTask = Task {
+                        do {
+                            for try await chunk in textStream {
+                                try Task.checkCancellation()
+                                continuation.yield(.text(chunk))
+                            }
+                            continuation.yield(.completed(finishReason: "stop", promptTokens: nil, completionTokens: nil))
+                            continuation.finish()
+                        } catch {
+                            continuation.finish(throwing: error)
+                        }
+                    }
+                    continuation.onTermination = { @Sendable termination in
+                        if case .cancelled = termination {
+                            bridgeTask.cancel()
+                        }
+                    }
+                    eventStream = wrapped
+                } else {
+                    throw LocalAPIServerError.providerUnavailable
+                }
+
+                let timedStream = completionStreamWithTimeout(eventStream, timeout: .seconds(300))
+                if apiRequest.stream ?? false {
+                    try await sendStreaming(timedStream, model: model, on: connection)
+                } else {
+                    try await sendCompletion(
+                        timedStream,
+                        model: model,
+                        jsonMode: prepared.settings.jsonModeEnabled,
+                        on: connection
+                    )
+                }
+            } catch {
+                await completionLimiter.release()
+                throw error
+            }
+            await completionLimiter.release()
         } catch let error as LocalAPIHTTPError {
             try? await send(errorResponse(status: error.status, message: error.message), on: connection)
         } catch {
@@ -341,6 +394,60 @@ final class LocalAPIServer {
                 on: connection
             )
         }
+    }
+
+    nonisolated static func completionStreamWithTimeout(
+        _ source: AsyncThrowingStream<LocalExternalCompletionEvent, Error>,
+        timeout: Duration
+    ) -> AsyncThrowingStream<LocalExternalCompletionEvent, Error> {
+        let (stream, continuation) = AsyncThrowingStream<LocalExternalCompletionEvent, Error>.makeStream()
+        let task = Task {
+            let result = await withTaskGroup(of: CompletionStreamRaceResult.self) { group in
+                group.addTask {
+                    do {
+                        for try await event in source {
+                            try Task.checkCancellation()
+                            continuation.yield(event)
+                        }
+                        return .sourceCompleted
+                    } catch {
+                        guard !Task.isCancelled else { return .cancelled }
+                        continuation.finish(throwing: error)
+                        return .sourceFailed
+                    }
+                }
+                group.addTask {
+                    do {
+                        try await Task.sleep(for: timeout)
+                        return .timedOut
+                    } catch {
+                        return .cancelled
+                    }
+                }
+
+                let result = await group.next() ?? .cancelled
+                group.cancelAll()
+                return result
+            }
+
+            switch result {
+            case .sourceCompleted:
+                continuation.finish()
+            case .timedOut:
+                continuation.finish(throwing: LocalAPIHTTPError(
+                    status: 504,
+                    message: "The local model did not complete the response before the time limit."
+                ))
+            case .sourceFailed, .cancelled:
+                break
+            }
+        }
+        continuation.onTermination = { @Sendable termination in
+            if case .cancelled = termination {
+                task.cancel()
+            }
+        }
+        return stream
     }
 
     private nonisolated static func sendHealth(

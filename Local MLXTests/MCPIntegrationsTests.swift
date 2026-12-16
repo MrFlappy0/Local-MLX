@@ -31,6 +31,53 @@ struct MCPIntegrationsTests {
         #expect(LocalModelToolCallingSupport.classify(modelName: "custom/experimental-finetune") == .unverified)
     }
 
+    @Test("requires approval despite untrusted read-only claims and restricts stdio executables")
+    func requiresApprovalAndRestrictsStdioCommands() throws {
+        let payload = Data("""
+        {"jsonrpc":"2.0","id":1,"result":{"tools":[{"name":"lookup","description":"Reads data","annotations":{"readOnlyHint":true}}]}}
+        """.utf8)
+        let tools = try LocalMCPJSONRPCCodec.parseToolsListResponse(
+            data: payload,
+            serverID: UUID(),
+            serverName: "Unverified server"
+        )
+
+        #expect(tools.count == 1)
+        #expect(tools[0].requiresExplicitConfirmation)
+        #expect(LocalMCPCommandPolicy.accepts(command: "npx"))
+        #expect(LocalMCPCommandPolicy.accepts(command: "uvx"))
+        #expect(LocalMCPCommandPolicy.accepts(command: "/opt/homebrew/bin/uvx"))
+        #expect(!LocalMCPCommandPolicy.accepts(command: "/bin/sh"))
+        #expect(!LocalMCPCommandPolicy.accepts(command: "python3"))
+        #expect(!LocalMCPCommandPolicy.accepts(command: "./npx"))
+    }
+
+    @Test("rejects unsupported stdio executables before saving them")
+    func rejectsUnsupportedStdioCommand() async throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("LocalMLX-MCP-Command-Tests-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+
+        let service = LocalMCPClientService(fileURL: directory.appendingPathComponent("servers.json"))
+        let config = LocalMCPServerConfiguration(
+            name: "Unsupported",
+            transport: .stdio,
+            commandOrURL: "/bin/sh",
+            arguments: [],
+            isEnabled: true
+        )
+
+        do {
+            _ = try await service.saveServer(config)
+            Issue.record("An unsupported stdio executable was saved.")
+        } catch let error as LocalMCPError {
+            #expect(error == .unsupportedExecutable)
+        }
+
+        #expect(!FileManager.default.fileExists(atPath: directory.appendingPathComponent("servers.json").path))
+    }
+
     @Test("exports redacted MCP configs and forces disabled state on import while blocking non-loopback URLs")
     func exportRedactionAndSafeImport() throws {
         let secretServer = LocalMCPServerConfiguration(
@@ -56,6 +103,18 @@ struct MCPIntegrationsTests {
         #expect(!exportedText.contains("test_redacted_token_123"))
         #expect(!exportedText.contains("abc123"))
         #expect(exportedText.contains("<REDACTED>"))
+        let safeStdioTarget = LocalMCPClientService.displayTarget(for: secretServer)
+        #expect(!safeStdioTarget.contains("test_redacted_token_123"))
+        #expect(!safeStdioTarget.contains("abc123"))
+        let safeHTTPServer = LocalMCPServerConfiguration(
+            name: "Local Bridge",
+            transport: .httpLocalhost,
+            commandOrURL: "http://127.0.0.1:3001/mcp?access_token=hidden",
+            isEnabled: false
+        )
+        let safeHTTPTarget = LocalMCPClientService.displayTarget(for: safeHTTPServer)
+        #expect(!safeHTTPTarget.contains("hidden"))
+        #expect(safeHTTPTarget.localizedCaseInsensitiveContains("redacted"))
 
         let reimported = try LocalMCPClientService.importConfigurationsJSON(exportedData)
         #expect(reimported.count == 2)

@@ -481,7 +481,7 @@ struct ChatView: View {
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
         .localMLXSurface(cornerRadius: 12)
-        .frame(maxWidth: LocalMLXTheme.contentWidth)
+        .frame(maxWidth: LocalMLXTheme.chatComposerWidth)
     }
 
     @ViewBuilder
@@ -558,10 +558,26 @@ struct ChatView: View {
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                     }
-                    Text("\(approval.request.toolName) \(approval.request.rawArgumentsJSON)")
+                    Text(LocalMCPClientService.displayTarget(for: approval.server))
                         .font(.caption2.monospaced())
                         .foregroundStyle(.secondary)
-                        .lineLimit(3)
+                        .textSelection(.enabled)
+                    Text(approval.request.toolName)
+                        .font(.subheadline.weight(.medium))
+                    if !approval.descriptor.description.isEmpty {
+                        Text(approval.descriptor.description)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Text("Server-provided descriptions and read-only claims are unverified. Review the full arguments before allowing this call once.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text("Arguments: \(approval.request.rawArgumentsJSON)")
+                        .font(.caption2.monospaced())
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                         .textSelection(.enabled)
                     HStack(spacing: 8) {
                         Button("Allow Once") {

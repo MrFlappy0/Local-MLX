@@ -2,45 +2,50 @@ import SwiftUI
 
 private enum ModelCuratedSection: String, CaseIterable, Identifiable {
     case all
-    case recommended
+    case likelyFit
     case coding
     case reasoning
     case lightweight
-    case highPerformance
+    case largerModels
 
     var id: String { rawValue }
 
     var title: LocalizedStringKey {
         switch self {
         case .all: "All Models"
-        case .recommended: "Recommended"
+        case .likelyFit: "Likely fits"
         case .coding: "Best for Coding"
         case .reasoning: "Reasoning"
         case .lightweight: "Lightweight"
-        case .highPerformance: "High Performance"
+        case .largerModels: "Larger Models"
         }
     }
 
     func matches(_ model: ModelCatalogEntry, physicalMemoryBytes: UInt64) -> Bool {
-        let lower = model.id.lowercased()
         let fit = ModelCenterCatalogPolicy.memoryFit(
             weightBytes: model.estimatedWeightBytes,
             physicalMemoryBytes: physicalMemoryBytes
         )
-        let size = model.estimatedSizeBytes ?? model.estimatedWeightBytes ?? 0
+        let size = ModelCenterCatalogPolicy.downloadSortSize(
+            estimatedSizeBytes: model.estimatedSizeBytes,
+            estimatedWeightBytes: model.estimatedWeightBytes
+        ) ?? 0
 
         switch self {
         case .all:
             return true
-        case .recommended:
+        case .likelyFit:
             return fit == .likelyFits
         case .coding:
-            return lower.contains("coder") || lower.contains("code") || lower.contains("devstral") || lower.contains("qwen")
+            return ModelCenterCatalogPolicy.isCodingModel(repositoryID: model.id, tags: model.tags)
         case .reasoning:
-            return lower.contains("think") || lower.contains("r1") || lower.contains("reason") || lower.contains("qwq") || lower.contains("deepseek")
+            return ModelCenterCatalogPolicy.isReasoningModel(repositoryID: model.id, tags: model.tags)
         case .lightweight:
-            return size > 0 && size <= 4_200_000_000
-        case .highPerformance:
+            return ModelCenterCatalogPolicy.isLightweightModel(
+                parameterCount: model.parameterCount,
+                weightBytes: model.estimatedWeightBytes ?? model.estimatedSizeBytes
+            )
+        case .largerModels:
             return size >= 7_500_000_000 && (fit == .likelyFits || fit == .tight)
         }
     }
@@ -105,7 +110,6 @@ struct ModelCenterView: View {
     @Environment(\.locale) private var locale
     @State private var viewModel: ModelCenterViewModel
     @State private var selectedCuratedSection: ModelCuratedSection = .all
-    @State private var selectedFamilyChip: String = ""
     @State private var quantizationFilter: ModelQuantizationFilter = .all
     @State private var sortOrder: ModelCatalogSortOrder = .downloads
     @State private var onlyCompatibleRAM = false
@@ -170,7 +174,10 @@ struct ModelCenterView: View {
                 guard fit == .likelyFits || fit == .tight else { return false }
             }
             if maxSizeGB > 0 {
-                guard let knownBytes = entry.estimatedSizeBytes ?? entry.estimatedWeightBytes, knownBytes > 0 else {
+                guard let knownBytes = ModelCenterCatalogPolicy.downloadSortSize(
+                    estimatedSizeBytes: entry.estimatedSizeBytes,
+                    estimatedWeightBytes: entry.estimatedWeightBytes
+                ) else {
                     return false
                 }
                 let limitBytes = Int64(maxSizeGB * 1_000_000_000)
@@ -186,7 +193,15 @@ struct ModelCenterView: View {
             case .likes:
                 return (lhs.likes ?? 0) > (rhs.likes ?? 0)
             case .smallest:
-                switch (lhs.estimatedSizeBytes, rhs.estimatedSizeBytes) {
+                let lhsSize = ModelCenterCatalogPolicy.downloadSortSize(
+                    estimatedSizeBytes: lhs.estimatedSizeBytes,
+                    estimatedWeightBytes: lhs.estimatedWeightBytes
+                )
+                let rhsSize = ModelCenterCatalogPolicy.downloadSortSize(
+                    estimatedSizeBytes: rhs.estimatedSizeBytes,
+                    estimatedWeightBytes: rhs.estimatedWeightBytes
+                )
+                switch (lhsSize, rhsSize) {
                 case let (l?, r?):
                     return l < r
                 case (_?, nil):
@@ -236,6 +251,24 @@ struct ModelCenterView: View {
                     .controlSize(.small)
                     .padding(.horizontal, 24)
                     .padding(.bottom, 10)
+            }
+
+            if let searchError = viewModel.searchError, !viewModel.models.isEmpty {
+                HStack(alignment: .top, spacing: 10) {
+                    Label(searchError, systemImage: "exclamationmark.triangle")
+                        .font(.caption)
+                        .foregroundStyle(.orange)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 4)
+                    Button("Retry") { viewModel.loadMore() }
+                        .disabled(
+                            viewModel.isLoadingMore
+                                || viewModel.isHydratingSizes
+                                || viewModel.downloadingModelID != nil
+                        )
+                }
+                .padding(.horizontal, 24)
+                .padding(.vertical, 8)
             }
 
             if let downloadMessage = viewModel.downloadMessage {
@@ -370,9 +403,8 @@ struct ModelCenterView: View {
             ScrollView(.horizontal) {
                 HStack(spacing: 8) {
                     ForEach(familyChips, id: \.label) { chip in
-                        let isSelected = selectedFamilyChip == chip.query
+                        let isSelected = viewModel.searchText.localizedCaseInsensitiveCompare(chip.query) == .orderedSame
                         Button {
-                            selectedFamilyChip = chip.query
                             viewModel.searchText = chip.query
                         } label: {
                             Group {
@@ -549,6 +581,15 @@ struct ModelCenterView: View {
                     : "Looking for public text models with MLX weights and supported architectures.")
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else if items.isEmpty, viewModel.isLoadingMore {
+            VStack(spacing: 12) {
+                ProgressView()
+                    .controlSize(.large)
+                Text("Loading more models…")
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else if let searchError = viewModel.searchError, viewModel.models.isEmpty {
             ContentUnavailableView {
                 Label("Hugging Face Unavailable", systemImage: "wifi.exclamationmark")
@@ -583,7 +624,6 @@ struct ModelCenterView: View {
                         onlyCompatibleRAM = false
                         maxSizeGB = 0
                         viewModel.selectedOrganization = ""
-                        selectedFamilyChip = ""
                         viewModel.searchText = ""
                     }
                     .buttonStyle(.bordered)
@@ -592,7 +632,7 @@ struct ModelCenterView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
             ScrollView {
-                LazyVStack(spacing: 12) {
+                LazyVStack(spacing: 0) {
                     ForEach(items) { model in
                         let installed = library.models.first(where: { $0.name == model.id })
                         ModelCatalogRow(
@@ -624,11 +664,10 @@ struct ModelCenterView: View {
                                     viewModel.loadMore()
                                 }
                                 .buttonStyle(.bordered)
-                                .onAppear {
-                                    if !viewModel.isHydratingSizes {
-                                        viewModel.loadMore()
-                                    }
-                                }
+                                .disabled(
+                                    viewModel.isHydratingSizes
+                                        || viewModel.downloadingModelID != nil
+                                )
                             }
                             Spacer()
                         }
@@ -644,27 +683,20 @@ struct ModelCenterView: View {
     }
 
     private func searchField(viewModel: ModelCenterViewModel) -> some View {
-        HStack(spacing: 8) {
+        @Bindable var viewModel = viewModel
+
+        return HStack(spacing: 8) {
             Image(systemName: "magnifyingglass")
                 .foregroundStyle(.secondary)
             TextField(
                 viewModel.kind == .vision ? "Search MLX vision models" : "Search MLX text models",
-                text: Binding(
-                    get: { viewModel.searchText },
-                    set: {
-                        viewModel.searchText = $0
-                        if selectedFamilyChip != $0 {
-                            selectedFamilyChip = ""
-                        }
-                    }
-                )
+                text: $viewModel.searchText
             )
             .textFieldStyle(.plain)
             .onSubmit { viewModel.search() }
 
             if !viewModel.searchText.isEmpty {
                 Button {
-                    selectedFamilyChip = ""
                     viewModel.searchText = ""
                     viewModel.search()
                 } label: {

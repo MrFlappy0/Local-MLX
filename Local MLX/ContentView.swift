@@ -229,21 +229,17 @@ struct ContentView: View {
                     isCompactDrawerPresented = false
                     Task { await coordinator.startNewConversation() }
                 } label: {
-                    Label("New Conversation", systemImage: "square.and.pencil")
+                    Label("New Chat", systemImage: "square.and.pencil")
                         .font(.subheadline.weight(.medium))
                         .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 9)
+                        .background(LocalMLXTheme.accentWash, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                        .contentShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
                 }
                 .buttonStyle(.plain)
                 .disabled(chatViewModel.isLoadingModel || chatViewModel.isResettingConversation)
             }
-
-            #if os(macOS)
-            workspaceSidebarSection
-            #else
-            if horizontalSizeClass != .compact {
-                workspaceSidebarSection
-            }
-            #endif
 
             if !pinnedConversations.isEmpty {
                 Section("Pinned") {
@@ -280,19 +276,30 @@ struct ContentView: View {
                 HStack {
                     Text("Recent Chats")
                     Spacer()
-                    Button {
-                        coordinator.isFirstLaunchPresentationPresented = true
-                        isCompactDrawerPresented = false
+                    Menu {
+                        Button("Show the introduction", systemImage: "questionmark.circle") {
+                            coordinator.isFirstLaunchPresentationPresented = true
+                            isCompactDrawerPresented = false
+                        }
                     } label: {
-                        Image(systemName: "questionmark.circle")
-                            .font(.caption)
+                        Image(systemName: "ellipsis")
+                            .font(.caption.weight(.semibold))
                             .foregroundStyle(.secondary)
+                            .frame(width: 28, height: 28)
+                            .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
-                    .help("Show the introduction")
-                    .accessibilityLabel("Show the introduction")
+                    .menuStyle(.borderlessButton)
+                    .accessibilityLabel("Actions")
                 }
             }
+
+            #if os(macOS)
+            workspaceSidebarSection
+            #else
+            if horizontalSizeClass != .compact {
+                workspaceSidebarSection
+            }
+            #endif
         }
         .listStyle(.sidebar)
         .searchable(text: $sidebarSearch, placement: .sidebar, prompt: "Search")
@@ -305,7 +312,7 @@ struct ContentView: View {
                 .padding(.top, 8)
                 .padding(.bottom, 12)
         }
-        .navigationSplitViewColumnWidth(min: 240, ideal: 264, max: 320)
+        .navigationSplitViewColumnWidth(min: 224, ideal: 248, max: 292)
     }
 
     @ViewBuilder
@@ -340,9 +347,19 @@ struct ContentView: View {
                             : (conversation.pinned ? .orange : .secondary)
                     )
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(conversation.title)
-                        .font(.subheadline)
-                        .lineLimit(1)
+                    HStack(spacing: 6) {
+                        Text(conversation.title)
+                            .font(.subheadline)
+                            .lineLimit(1)
+                        if conversation.syncConflictOriginalID != nil {
+                            Text("Conflict copy")
+                                .font(.caption2.weight(.medium))
+                                .foregroundStyle(.secondary)
+                                .padding(.horizontal, 6)
+                                .padding(.vertical, 2)
+                                .background(.quaternary, in: Capsule())
+                        }
+                    }
                     HStack(spacing: 6) {
                         if let project = conversation.normalizedProjectName {
                             Text(project)

@@ -2,6 +2,10 @@ import Foundation
 import HuggingFace
 
 nonisolated enum ModelCenterCatalogPolicy {
+    static let initialSearchLimit = 60
+    private static let searchPageSize = 60
+    private static let maximumSearchResults = 240
+
     private static let metadataFiles: Set<String> = [
         "config.json",
         "generation_config.json",
@@ -58,8 +62,17 @@ nonisolated enum ModelCenterCatalogPolicy {
 
     static func estimateSizes(from files: [ModelFileSize], selectedFiles: [String]) -> ModelFileSizeEstimate {
         let selected = Set(selectedFiles)
-        let includedFiles = files.filter { selected.contains($0.name) }
+        var seenFiles = Set<String>()
+        let includedFiles = files.filter { file in
+            selected.contains(file.name) && seenFiles.insert(file.name).inserted
+        }
         let weights = includedFiles.filter { $0.name.hasSuffix(".safetensors") }
+        var fileSizes: [String: Int64] = [:]
+        for file in includedFiles {
+            if let sizeBytes = file.sizeBytes, sizeBytes >= 0 {
+                fileSizes[file.name] = sizeBytes
+            }
+        }
 
         func exactTotal(_ values: [ModelFileSize]) -> Int64? {
             guard !values.isEmpty, values.allSatisfy({ ($0.sizeBytes ?? -1) >= 0 }) else {
@@ -70,13 +83,35 @@ nonisolated enum ModelCenterCatalogPolicy {
 
         return ModelFileSizeEstimate(
             totalBytes: exactTotal(includedFiles),
-            weightBytes: exactTotal(weights)
+            weightBytes: exactTotal(weights),
+            fileSizes: fileSizes
         )
     }
 
     static func estimatedRequiredRAMBytes(weightBytes: Int64?) -> Int64? {
         guard let weightBytes, weightBytes > 0 else { return nil }
         return Int64(Double(weightBytes) * 1.5)
+    }
+
+    static func nextSearchLimit(after currentLimit: Int) -> Int? {
+        guard currentLimit >= initialSearchLimit,
+              currentLimit < maximumSearchResults
+        else { return nil }
+        return min(currentLimit + searchPageSize, maximumSearchResults)
+    }
+
+    static func shouldOfferNextPage(hasMore: Bool, searchLimit: Int) -> Bool {
+        hasMore && searchLimit < maximumSearchResults
+    }
+
+    static func downloadSortSize(estimatedSizeBytes: Int64?, estimatedWeightBytes: Int64?) -> Int64? {
+        if let estimatedSizeBytes, estimatedSizeBytes > 0 {
+            return estimatedSizeBytes
+        }
+        if let estimatedWeightBytes, estimatedWeightBytes > 0 {
+            return estimatedWeightBytes
+        }
+        return nil
     }
 
     static func quantizationLabel(for modelID: String) -> String? {
@@ -91,6 +126,25 @@ nonisolated enum ModelCenterCatalogPolicy {
         if containsToken("int8", in: lowercased) { return "INT8" }
         if containsToken("int4", in: lowercased) { return "INT4" }
         return nil
+    }
+
+    static func isCodingModel(repositoryID: String, tags: [String]) -> Bool {
+        hasAnyToken(
+            ["coder", "coding", "code", "codestral", "starcoder", "devstral", "codeqwen", "codellama"],
+            in: [repositoryID] + tags
+        )
+    }
+
+    static func isReasoningModel(repositoryID: String, tags: [String]) -> Bool {
+        hasAnyToken(["reasoning", "thinking", "qwq", "r1", "mathstral"], in: [repositoryID] + tags)
+    }
+
+    static func isLightweightModel(parameterCount: Int64?, weightBytes: Int64?) -> Bool {
+        if let parameterCount, parameterCount > 0 {
+            return parameterCount <= 4_000_000_000
+        }
+        guard let weightBytes, weightBytes > 0 else { return false }
+        return weightBytes <= 2_500_000_000
     }
 
     private static func containsToken(_ token: String, in text: String) -> Bool {
@@ -130,13 +184,17 @@ nonisolated enum ModelCenterCatalogPolicy {
         }
     }
 
-    static func memoryFit(weightBytes: Int64?, physicalMemoryBytes: UInt64) -> ModelMemoryFit {
+    static func memoryFit(
+        weightBytes: Int64?,
+        physicalMemoryBytes: UInt64,
+        platform: ModelExecutionPlatform = .current
+    ) -> ModelMemoryFit {
         guard let weightBytes, weightBytes > 0, physicalMemoryBytes > 0 else { return .unknown }
 
         // The rough working-set multiplier leaves headroom for converted tensors and
         // some KV cache; actual use changes with the model, context, and other apps.
         let estimatedWorkingSet = Double(weightBytes) * 1.5
-        let conservativeBudget = Double(physicalMemoryBytes) * 0.55
+        let conservativeBudget = Double(physicalMemoryBytes) * platform.workingMemoryFraction
         if estimatedWorkingSet <= conservativeBudget * 0.70 { return .likelyFits }
         if estimatedWorkingSet <= conservativeBudget { return .tight }
         return .mayExceed
@@ -262,13 +320,15 @@ nonisolated enum ModelCenterCatalogPolicy {
 
     static func estimatedContextTokens(
         for model: ModelCatalogEntry,
-        physicalMemoryBytes: UInt64 = ProcessInfo.processInfo.physicalMemory
+        physicalMemoryBytes: UInt64 = ProcessInfo.processInfo.physicalMemory,
+        platform: ModelExecutionPlatform = .current
     ) -> Int? {
         ModelSetupAdvisor.estimatedUsableContextTokens(
             maximumContextTokens: model.maximumContextTokens,
             weightBytes: model.estimatedWeightBytes,
             kvCacheBytesPerToken: model.estimatedKVCacheBytesPerToken,
-            physicalMemoryBytes: physicalMemoryBytes
+            physicalMemoryBytes: physicalMemoryBytes,
+            platform: platform
         )
     }
 
@@ -317,6 +377,55 @@ nonisolated enum ModelCenterCatalogPolicy {
         return nil
     }
 
+    static func metadataStrings(fromCardData cardData: [String: Value]?, key: String) -> [String] {
+        guard let value = cardData?[key] else { return [] }
+        let candidates: [String]
+        switch value {
+        case .string(let string):
+            candidates = [string]
+        case .array(let values):
+            candidates = values.compactMap { item in
+                if case .string(let string) = item { return string }
+                return nil
+            }
+        default:
+            candidates = []
+        }
+        return normalizedMetadataValues(candidates)
+    }
+
+    static func languages(fromCardData cardData: [String: Value]?, tags: [String]?) -> [String] {
+        let taggedLanguages = (tags ?? []).compactMap { tag -> String? in
+            guard tag.lowercased().hasPrefix("language:") else { return nil }
+            return String(tag.dropFirst("language:".count))
+        }
+        return normalizedMetadataValues(metadataStrings(fromCardData: cardData, key: "language") + taggedLanguages)
+    }
+
+    static func baseModels(fromCardData cardData: [String: Value]?, tags: [String]?) -> [String] {
+        let taggedModels = (tags ?? []).compactMap { tag -> String? in
+            guard tag.lowercased().hasPrefix("base_model:") else { return nil }
+            return String(tag.dropFirst("base_model:".count))
+        }
+        return normalizedMetadataValues(metadataStrings(fromCardData: cardData, key: "base_model") + taggedModels)
+    }
+
+    static func catalogTags(from tags: [String]?) -> [String] {
+        let genericTags: Set<String> = ["mlx", "safetensors", "transformers", "pytorch"]
+        return normalizedMetadataValues((tags ?? []).filter { tag in
+            let normalized = tag.lowercased()
+            return !genericTags.contains(normalized)
+                && !normalized.hasPrefix("language:")
+                && !normalized.hasPrefix("base_model:")
+                && !normalized.hasPrefix("license:")
+        })
+    }
+
+    static func safeMetadataLabel(_ value: String?) -> String? {
+        guard let value else { return nil }
+        return normalizedMetadataValues([value]).first
+    }
+
     static func formattedLicense(from raw: String) -> String? {
         let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return nil }
@@ -352,5 +461,28 @@ nonisolated enum ModelCenterCatalogPolicy {
                 || scalar == "_"
                 || scalar == "."
         }
+    }
+
+    private static func hasAnyToken(_ terms: [String], in values: [String]) -> Bool {
+        values.contains { value in
+            terms.contains { containsToken($0, in: value.lowercased()) }
+        }
+    }
+
+    private static func normalizedMetadataValues(_ values: [String]) -> [String] {
+        var seen = Set<String>()
+        return values.compactMap { value in
+            let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !trimmed.isEmpty,
+                  trimmed.count <= 64,
+                  !trimmed.unicodeScalars.contains(where: { CharacterSet.controlCharacters.contains($0) }),
+                  seen.insert(trimmed.lowercased()).inserted
+            else {
+                return nil
+            }
+            return trimmed
+        }
+        .prefix(12)
+        .map { $0 }
     }
 }

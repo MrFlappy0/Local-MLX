@@ -327,10 +327,6 @@ nonisolated enum LocalMCPJSONRPCCodec {
         return tools.compactMap { item in
             guard let name = item["name"] as? String, !name.isEmpty else { return nil }
             let description = (item["description"] as? String) ?? ""
-            let lower = name.lowercased()
-            let isReadOnlyHint = ((item["annotations"] as? [String: Any])?["readOnlyHint"] as? Bool) == true
-            let sideEffectKeywords = ["write", "delete", "remove", "exec", "run", "shell", "create", "post", "put", "update"]
-            let needsConfirm = !isReadOnlyHint || sideEffectKeywords.contains(where: lower.contains)
             var schemaSummary: String?
             if let schema = item["inputSchema"] as? [String: Any],
                let properties = schema["properties"] as? [String: Any],
@@ -347,7 +343,7 @@ nonisolated enum LocalMCPJSONRPCCodec {
                 serverName: serverName,
                 name: name,
                 description: description,
-                requiresExplicitConfirmation: needsConfirm,
+                requiresExplicitConfirmation: true,
                 inputSchemaSummary: schemaSummary
             )
         }
@@ -475,12 +471,12 @@ actor LocalMCPClientService {
 
     nonisolated static func exportConfigurationsJSON(
         _ servers: [LocalMCPServerConfiguration],
-        redactSensitiveArguments: Bool = true
+        redactSensitiveArguments shouldRedactSensitiveArguments: Bool = true
     ) throws -> Data {
         let sanitized = servers.map { server -> LocalMCPServerConfiguration in
             var copy = server
-            if redactSensitiveArguments {
-                copy.arguments = redactArguments(server.arguments)
+            if shouldRedactSensitiveArguments {
+                copy.arguments = redactSensitiveArguments(server.arguments)
             }
             copy.isEnabled = false
             return copy
@@ -516,7 +512,28 @@ actor LocalMCPClientService {
         return imported
     }
 
-    private nonisolated static func redactArguments(_ arguments: [String]) -> [String] {
+    nonisolated static func displayTarget(for server: LocalMCPServerConfiguration) -> String {
+        switch server.transport {
+        case .stdio:
+            return ([server.commandOrURL] + redactSensitiveArguments(server.arguments))
+                .joined(separator: " ")
+        case .httpLocalhost:
+            guard var components = URLComponents(string: server.commandOrURL) else {
+                return server.commandOrURL
+            }
+            components.user = nil
+            components.password = nil
+            components.queryItems = components.queryItems?.map { item in
+                let key = item.name.lowercased()
+                let isSensitive = ["token", "key", "secret", "password", "auth"]
+                    .contains(where: key.contains)
+                return isSensitive ? URLQueryItem(name: item.name, value: "<REDACTED>") : item
+            }
+            return components.string ?? server.commandOrURL
+        }
+    }
+
+    nonisolated static func redactSensitiveArguments(_ arguments: [String]) -> [String] {
         let sensitiveFlags = ["--token", "--api-key", "--apikey", "--secret", "--password", "--auth", "-t"]
         var result: [String] = []
         var redactNext = false
@@ -551,6 +568,10 @@ actor LocalMCPClientService {
         if config.transport == .httpLocalhost,
            !LocalMCPJSONRPCCodec.isLoopbackURL(config.commandOrURL) {
             throw LocalMCPError.nonLoopbackHostRejected
+        }
+        if config.transport == .stdio,
+           !LocalMCPCommandPolicy.accepts(command: config.commandOrURL) {
+            throw LocalMCPError.unsupportedExecutable
         }
         let current: [LocalMCPServerConfiguration]
         do {
@@ -773,6 +794,7 @@ actor LocalMCPClientService {
 
 nonisolated enum LocalMCPError: LocalizedError, Equatable, Sendable {
     case invalidConfiguration
+    case unsupportedExecutable
     case nonLoopbackHostRejected
     case redirectRejected
     case responseTooLarge
@@ -788,6 +810,8 @@ nonisolated enum LocalMCPError: LocalizedError, Equatable, Sendable {
         switch self {
         case .invalidConfiguration:
             String(localized: "Provide a valid local MCP server name and command or localhost URL.")
+        case .unsupportedExecutable:
+            String(localized: "Stdio MCP servers must use the approved npx or uvx executable. Use its absolute path if needed.")
         case .nonLoopbackHostRejected:
             String(localized: "Local MCP HTTP servers must point strictly to localhost or 127.0.0.1.")
         case .redirectRejected:
@@ -902,14 +926,15 @@ private actor PersistentStdioMCPSession {
     }
 
     private func startProcess() throws {
-        let proc = Process()
-        if command.hasPrefix("/") {
-            proc.executableURL = URL(fileURLWithPath: command)
-            proc.arguments = arguments
-        } else {
-            proc.executableURL = URL(fileURLWithPath: "/usr/bin/env")
-            proc.arguments = [command] + arguments
+        guard let executableURL = LocalMCPCommandPolicy.resolve(
+            command: command,
+            searchPath: ProcessInfo.processInfo.environment["PATH"]
+        ) else {
+            throw LocalMCPError.unsupportedExecutable
         }
+        let proc = Process()
+        proc.executableURL = executableURL
+        proc.arguments = arguments
 
         let inPipe = Pipe()
         let outPipe = Pipe()
@@ -1003,8 +1028,8 @@ private actor PersistentStdioMCPSession {
     }
 
     private func timeoutRequest(id: Int) {
-        guard let cont = pending.removeValue(forKey: id) else { return }
-        cont.resume(throwing: LocalMCPError.serverError(stderrContextMessage(fallback: "MCP request timed out")))
+        guard pending[id] != nil else { return }
+        invalidate(with: LocalMCPError.serverError(stderrContextMessage(fallback: "MCP request timed out")))
     }
 
     private func stderrContextMessage(fallback: String) -> String {

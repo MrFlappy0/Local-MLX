@@ -9,6 +9,7 @@ struct MacOSRootView<SidebarContent: View, DetailContent: View>: View {
     var body: some View {
         NavigationSplitView {
             sidebarContent()
+                .navigationTitle("Local MLX")
         } detail: {
             detailContent(coordinator.selectedSection)
         }

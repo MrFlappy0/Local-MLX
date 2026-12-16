@@ -110,9 +110,11 @@ struct FirstLaunchPresentationView: View {
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(18)
+            .padding(.vertical, 16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .localMLXSurface(cornerRadius: LocalMLXTheme.mediumCornerRadius)
+            .overlay(alignment: .top) {
+                LocalMLXTheme.outline.frame(height: 1)
+            }
         }
     }
 
@@ -173,9 +175,11 @@ struct FirstLaunchPresentationView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(14)
+        .padding(.vertical, 12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .localMLXSurface(cornerRadius: LocalMLXTheme.mediumCornerRadius)
+        .overlay(alignment: .bottom) {
+            LocalMLXTheme.outline.frame(height: 1)
+        }
     }
 
     private var footer: some View {

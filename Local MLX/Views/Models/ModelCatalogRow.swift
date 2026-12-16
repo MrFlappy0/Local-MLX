@@ -26,10 +26,16 @@ struct ModelCatalogRow: View {
 
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 6) {
-                        Text(model.title)
-                            .font(.headline)
-                            .lineLimit(1)
-                            .truncationMode(.middle)
+                        Button(action: onSelectCard) {
+                            Text(model.title)
+                                .font(.headline)
+                                .lineLimit(1)
+                                .truncationMode(.middle)
+                                .foregroundStyle(.primary)
+                        }
+                        .buttonStyle(.plain)
+                        .help("View model details")
+                        .accessibilityHint("Opens model details.")
 
                         if let quant = ModelCenterCatalogPolicy.quantizationLabel(for: model.id) {
                             specBadge(quant, tint: LocalMLXTheme.accent, wash: LocalMLXTheme.accentWash)
@@ -120,11 +126,12 @@ struct ModelCatalogRow: View {
                 downloadProgressView
             }
         }
-        .padding(16)
-        .localMLXSurface(cornerRadius: LocalMLXTheme.mediumCornerRadius)
-        .contentShape(RoundedRectangle(cornerRadius: LocalMLXTheme.mediumCornerRadius, style: .continuous))
+        .padding(.vertical, 14)
+        .overlay(alignment: .bottom) {
+            LocalMLXTheme.outline
+                .frame(height: 1)
+        }
         .accessibilityElement(children: .contain)
-        .onTapGesture(perform: onSelectCard)
     }
 
     @ViewBuilder
@@ -173,6 +180,11 @@ struct ModelCatalogRow: View {
         if let downloads = model.downloads {
             let formattedDownloads = downloads.formatted(.number.notation(.compactName).locale(locale))
             Label(formattedDownloads, systemImage: "arrow.down")
+        }
+
+        if let likes = model.likes {
+            let formattedLikes = likes.formatted(.number.notation(.compactName).locale(locale))
+            Label(formattedLikes, systemImage: "heart")
         }
     }
 

@@ -15,8 +15,9 @@ struct LocalAPIServerSettingsView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: 0) {
                 pageHeading
+                    .padding(.bottom, 14)
                 connectionCard
                 securityCard
                 presetsCard
@@ -77,6 +78,10 @@ struct LocalAPIServerSettingsView: View {
                         .font(.callout)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
+                    Text("The server handles one generation at a time, allows up to 30 requests per minute, and ends a generation after five minutes.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
 
                 Spacer(minLength: 8)
@@ -94,8 +99,7 @@ struct LocalAPIServerSettingsView: View {
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(12)
-                    .background(LocalMLXTheme.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .padding(.vertical, 8)
             }
 
             serverControls
@@ -115,8 +119,10 @@ struct LocalAPIServerSettingsView: View {
                     .foregroundStyle(LocalMLXTheme.accent)
             }
         }
-        .padding(22)
-        .localMLXSurface(cornerRadius: LocalMLXTheme.cardCornerRadius)
+        .padding(.vertical, 18)
+        .overlay(alignment: .bottom) {
+            LocalMLXTheme.outline.frame(height: 1)
+        }
     }
 
     private var securityCard: some View {
@@ -179,9 +185,11 @@ struct LocalAPIServerSettingsView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(22)
+        .padding(.vertical, 18)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .localMLXSurface(cornerRadius: LocalMLXTheme.cardCornerRadius)
+        .overlay(alignment: .bottom) {
+            LocalMLXTheme.outline.frame(height: 1)
+        }
     }
 
     private var presetsCard: some View {
@@ -244,9 +252,11 @@ struct LocalAPIServerSettingsView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(LocalMLXTheme.subtleFill, in: RoundedRectangle(cornerRadius: LocalMLXTheme.compactCornerRadius, style: .continuous))
         }
-        .padding(22)
+        .padding(.vertical, 18)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .localMLXSurface(cornerRadius: LocalMLXTheme.cardCornerRadius)
+        .overlay(alignment: .bottom) {
+            LocalMLXTheme.outline.frame(height: 1)
+        }
     }
 
     private var serverControls: some View {
@@ -304,9 +314,11 @@ struct LocalAPIServerSettingsView: View {
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(22)
+        .padding(.vertical, 18)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .localMLXSurface(cornerRadius: LocalMLXTheme.cardCornerRadius)
+        .overlay(alignment: .bottom) {
+            LocalMLXTheme.outline.frame(height: 1)
+        }
     }
 
     private func credentialRow(title: LocalizedStringKey, value: String, copyLabel: LocalizedStringKey) -> some View {

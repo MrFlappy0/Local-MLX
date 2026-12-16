@@ -75,12 +75,58 @@ struct ModelCenterServiceTests {
                 ModelFileSize(name: "model.safetensors", sizeBytes: 1_000),
                 ModelFileSize(name: "tokenizer.json", sizeBytes: 250),
                 ModelFileSize(name: "README.md", sizeBytes: 10_000),
+                ModelFileSize(name: "model.safetensors", sizeBytes: 99_000),
             ],
             selectedFiles: ["config.json", "model.safetensors", "tokenizer.json"]
         )
 
         #expect(estimate.totalBytes == 1_300)
         #expect(estimate.weightBytes == 1_000)
+        #expect(
+            estimate.fileSizes == [
+                "config.json": 50,
+                "model.safetensors": 1_000,
+                "tokenizer.json": 250,
+            ]
+        )
+    }
+
+    @Test("prefers exact download size and falls back to known weight size")
+    func choosesDownloadSortSize() {
+        #expect(
+            ModelCenterCatalogPolicy.downloadSortSize(
+                estimatedSizeBytes: 1_300,
+                estimatedWeightBytes: 1_000
+            ) == 1_300
+        )
+        #expect(
+            ModelCenterCatalogPolicy.downloadSortSize(
+                estimatedSizeBytes: nil,
+                estimatedWeightBytes: 1_000
+            ) == 1_000
+        )
+        #expect(
+            ModelCenterCatalogPolicy.downloadSortSize(
+                estimatedSizeBytes: 0,
+                estimatedWeightBytes: 1_000
+            ) == 1_000
+        )
+        #expect(
+            ModelCenterCatalogPolicy.downloadSortSize(
+                estimatedSizeBytes: nil,
+                estimatedWeightBytes: 0
+            ) == nil
+        )
+    }
+
+    @Test("caps catalog pagination and preserves the same limit for retries")
+    func boundsCatalogPagination() {
+        #expect(ModelCenterCatalogPolicy.nextSearchLimit(after: 60) == 120)
+        #expect(ModelCenterCatalogPolicy.nextSearchLimit(after: 180) == 240)
+        #expect(ModelCenterCatalogPolicy.nextSearchLimit(after: 240) == nil)
+        #expect(ModelCenterCatalogPolicy.shouldOfferNextPage(hasMore: true, searchLimit: 180))
+        #expect(!ModelCenterCatalogPolicy.shouldOfferNextPage(hasMore: true, searchLimit: 240))
+        #expect(!ModelCenterCatalogPolicy.shouldOfferNextPage(hasMore: false, searchLimit: 60))
     }
 
     @Test("returns a cautious fit estimate for the current device memory")
@@ -111,6 +157,74 @@ struct ModelCenterServiceTests {
                 physicalMemoryBytes: physicalMemory
             ) == .unknown
         )
+    }
+
+    @Test("uses a more conservative memory budget and search size for iOS devices")
+    func adaptsModelRecommendationsToPlatform() {
+        let physicalMemory: UInt64 = 32_000_000_000
+        let iosWeightLimit = ModelSetupAdvisor.conservativeWeightLimitBytes(
+            physicalMemoryBytes: physicalMemory,
+            platform: .iOS
+        )
+        let macOSWeightLimit = ModelSetupAdvisor.conservativeWeightLimitBytes(
+            physicalMemoryBytes: physicalMemory,
+            platform: .macOS
+        )
+
+        #expect(iosWeightLimit != nil)
+        #expect(macOSWeightLimit != nil)
+        if let iosWeightLimit, let macOSWeightLimit {
+            #expect(iosWeightLimit < macOSWeightLimit)
+        }
+        #expect(
+            ModelSetupAdvisor.searchQuery(
+                for: .coding,
+                physicalMemoryBytes: physicalMemory,
+                platform: .macOS
+            ) == "7B coder"
+        )
+        #expect(
+            ModelSetupAdvisor.searchQuery(
+                for: .coding,
+                physicalMemoryBytes: physicalMemory,
+                platform: .iOS
+            ) == "3B coder"
+        )
+        #expect(
+            ModelCenterCatalogPolicy.memoryFit(
+                weightBytes: 4_000_000_000,
+                physicalMemoryBytes: 16_000_000_000,
+                platform: .macOS
+            ) == .likelyFits
+        )
+        #expect(
+            ModelCenterCatalogPolicy.memoryFit(
+                weightBytes: 4_000_000_000,
+                physicalMemoryBytes: 16_000_000_000,
+                platform: .iOS
+            ) == .tight
+        )
+
+        let macOSContext = ModelSetupAdvisor.estimatedUsableContextTokens(
+            maximumContextTokens: 131_072,
+            weightBytes: 4_000_000_000,
+            kvCacheBytesPerToken: 65_536,
+            physicalMemoryBytes: 16_000_000_000,
+            platform: .macOS
+        )
+        let iOSContext = ModelSetupAdvisor.estimatedUsableContextTokens(
+            maximumContextTokens: 131_072,
+            weightBytes: 4_000_000_000,
+            kvCacheBytesPerToken: 65_536,
+            physicalMemoryBytes: 16_000_000_000,
+            platform: .iOS
+        )
+
+        #expect(macOSContext != nil)
+        #expect(iOSContext != nil)
+        if let macOSContext, let iOSContext {
+            #expect(iOSContext < macOSContext)
+        }
     }
 
     @Test("registers a downloaded snapshot into UUID-owned model storage")
@@ -148,6 +262,109 @@ struct ModelCenterServiceTests {
         #expect(ModelCenterCatalogPolicy.quantizationLabel(for: "prism-ml/Ternary-Bonsai-27B-mlx-2bit") == "2-bit")
         #expect(ModelCenterCatalogPolicy.quantizationLabel(for: "mlx-community/Llama-3.2-3B-Instruct-bf16") == "BF16")
         #expect(ModelCenterCatalogPolicy.quantizationLabel(for: "mlx-community/gemma-4-26B-A4B") == nil)
+    }
+
+    @Test("curated catalog filters use explicit capabilities rather than broad family names")
+    func curatedFiltersAvoidFamilyFalsePositives() {
+        #expect(
+            ModelCenterCatalogPolicy.isCodingModel(
+                repositoryID: "mlx-community/Qwen3-8B-4bit",
+                tags: ["mlx", "text-generation"]
+            ) == false
+        )
+        #expect(
+            ModelCenterCatalogPolicy.isCodingModel(
+                repositoryID: "mlx-community/Qwen3-Coder-8B-4bit",
+                tags: []
+            )
+        )
+        #expect(
+            ModelCenterCatalogPolicy.isCodingModel(
+                repositoryID: "mlx-community/General-8B",
+                tags: ["code-generation"]
+            )
+        )
+        #expect(
+            ModelCenterCatalogPolicy.isReasoningModel(
+                repositoryID: "mlx-community/DeepSeek-V3-8B-4bit",
+                tags: []
+            ) == false
+        )
+        #expect(
+            ModelCenterCatalogPolicy.isReasoningModel(
+                repositoryID: "mlx-community/DeepSeek-R1-Distill-8B",
+                tags: []
+            )
+        )
+        #expect(
+            ModelCenterCatalogPolicy.isReasoningModel(
+                repositoryID: "mlx-community/General-8B",
+                tags: ["reasoning"]
+            )
+        )
+        #expect(
+            ModelCenterCatalogPolicy.isLightweightModel(
+                parameterCount: 3_000_000_000,
+                weightBytes: 4_500_000_000
+            )
+        )
+        #expect(
+            ModelCenterCatalogPolicy.isLightweightModel(
+                parameterCount: 8_000_000_000,
+                weightBytes: 2_000_000_000
+            ) == false
+        )
+        #expect(
+            ModelCenterCatalogPolicy.isLightweightModel(parameterCount: nil, weightBytes: nil) == false
+        )
+    }
+
+    @Test("sanitizes catalog metadata and preserves it when file sizes are hydrated")
+    func catalogMetadataSurvivesHydration() {
+        let tags = ModelCenterCatalogPolicy.catalogTags(from: [
+            "mlx",
+            "safetensors",
+            "chat",
+            "chat",
+            "instruction-tuned",
+            "invalid\nvalue",
+        ])
+        #expect(tags == ["chat", "instruction-tuned"])
+        #expect(ModelCenterCatalogPolicy.safeMetadataLabel("text-generation") == "text-generation")
+        #expect(ModelCenterCatalogPolicy.safeMetadataLabel("invalid\nvalue") == nil)
+
+        let entry = ModelCatalogEntry(
+            id: "mlx-community/Qwen3-Coder-4B-4bit",
+            kind: .text,
+            author: "mlx-community",
+            revision: "0123456789abcdef",
+            downloadFiles: ["config.json", "model.safetensors", "tokenizer.json"],
+            selectedFileSizes: ["config.json": 512],
+            estimatedSizeBytes: nil,
+            estimatedWeightBytes: nil,
+            maximumContextTokens: 32_768,
+            estimatedKVCacheBytesPerToken: nil,
+            downloads: 100,
+            likes: 10,
+            pipelineTag: "text-generation",
+            architecture: "Qwen3ForCausalLM",
+            languages: ["en"],
+            baseModels: ["Qwen/Qwen3-4B"],
+            tags: tags
+        )
+        let hydrated = entry.withHydratedMetadata(
+            estimatedSizeBytes: 2_000_000_000,
+            estimatedWeightBytes: 1_900_000_000,
+            parameterCount: 4_000_000_000,
+            license: "Apache 2.0"
+        )
+
+        #expect(hydrated.pipelineTag == "text-generation")
+        #expect(hydrated.architecture == "Qwen3ForCausalLM")
+        #expect(hydrated.languages == ["en"])
+        #expect(hydrated.baseModels == ["Qwen/Qwen3-4B"])
+        #expect(hydrated.tags == tags)
+        #expect(hydrated.selectedFileSizes == ["config.json": 512])
     }
 
     @Test("formats parameter counts and estimates required RAM from weights")

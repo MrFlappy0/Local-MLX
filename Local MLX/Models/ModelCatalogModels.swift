@@ -6,6 +6,7 @@ nonisolated struct ModelCatalogEntry: Identifiable, Hashable, Sendable {
     let author: String?
     let revision: String
     let downloadFiles: [String]
+    let selectedFileSizes: [String: Int64]
     let estimatedSizeBytes: Int64?
     let estimatedWeightBytes: Int64?
     let parameterCount: Int64?
@@ -15,6 +16,11 @@ nonisolated struct ModelCatalogEntry: Identifiable, Hashable, Sendable {
     let estimatedKVCacheBytesPerToken: Int64?
     let downloads: Int?
     let likes: Int?
+    let pipelineTag: String?
+    let architecture: String?
+    let languages: [String]
+    let baseModels: [String]
+    let tags: [String]
 
     init(
         id: String,
@@ -22,6 +28,7 @@ nonisolated struct ModelCatalogEntry: Identifiable, Hashable, Sendable {
         author: String?,
         revision: String,
         downloadFiles: [String],
+        selectedFileSizes: [String: Int64] = [:],
         estimatedSizeBytes: Int64?,
         estimatedWeightBytes: Int64?,
         parameterCount: Int64? = nil,
@@ -30,13 +37,19 @@ nonisolated struct ModelCatalogEntry: Identifiable, Hashable, Sendable {
         maximumContextTokens: Int?,
         estimatedKVCacheBytesPerToken: Int64?,
         downloads: Int?,
-        likes: Int?
+        likes: Int?,
+        pipelineTag: String? = nil,
+        architecture: String? = nil,
+        languages: [String] = [],
+        baseModels: [String] = [],
+        tags: [String] = []
     ) {
         self.id = id
         self.kind = kind
         self.author = author
         self.revision = revision
         self.downloadFiles = downloadFiles
+        self.selectedFileSizes = selectedFileSizes
         self.estimatedSizeBytes = estimatedSizeBytes
         self.estimatedWeightBytes = estimatedWeightBytes
         self.parameterCount = parameterCount
@@ -46,6 +59,11 @@ nonisolated struct ModelCatalogEntry: Identifiable, Hashable, Sendable {
         self.estimatedKVCacheBytesPerToken = estimatedKVCacheBytesPerToken
         self.downloads = downloads
         self.likes = likes
+        self.pipelineTag = pipelineTag
+        self.architecture = architecture
+        self.languages = languages
+        self.baseModels = baseModels
+        self.tags = tags
     }
 
     func withHydratedMetadata(
@@ -53,7 +71,8 @@ nonisolated struct ModelCatalogEntry: Identifiable, Hashable, Sendable {
         estimatedWeightBytes: Int64?,
         parameterCount: Int64?,
         license: String? = nil,
-        cachedPartialBytes: Int64? = nil
+        cachedPartialBytes: Int64? = nil,
+        selectedFileSizes: [String: Int64]? = nil
     ) -> ModelCatalogEntry {
         ModelCatalogEntry(
             id: id,
@@ -61,6 +80,7 @@ nonisolated struct ModelCatalogEntry: Identifiable, Hashable, Sendable {
             author: author,
             revision: revision,
             downloadFiles: downloadFiles,
+            selectedFileSizes: selectedFileSizes ?? self.selectedFileSizes,
             estimatedSizeBytes: estimatedSizeBytes ?? self.estimatedSizeBytes,
             estimatedWeightBytes: estimatedWeightBytes ?? self.estimatedWeightBytes,
             parameterCount: parameterCount ?? self.parameterCount,
@@ -69,7 +89,12 @@ nonisolated struct ModelCatalogEntry: Identifiable, Hashable, Sendable {
             maximumContextTokens: maximumContextTokens,
             estimatedKVCacheBytesPerToken: estimatedKVCacheBytesPerToken,
             downloads: downloads,
-            likes: likes
+            likes: likes,
+            pipelineTag: pipelineTag,
+            architecture: architecture,
+            languages: languages,
+            baseModels: baseModels,
+            tags: tags
         )
     }
 
@@ -453,6 +478,7 @@ nonisolated struct ModelFileSize: Sendable {
 nonisolated struct ModelFileSizeEstimate: Sendable {
     let totalBytes: Int64?
     let weightBytes: Int64?
+    let fileSizes: [String: Int64]
 }
 
 nonisolated enum ModelMemoryFit: Hashable, Sendable {

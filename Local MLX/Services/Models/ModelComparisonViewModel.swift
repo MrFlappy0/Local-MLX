@@ -23,8 +23,6 @@ final class ModelComparisonViewModel {
 
     func cancel() {
         comparisonTask?.cancel()
-        comparisonTask = nil
-        isRunningComparison = false
     }
 
     func startComparison(

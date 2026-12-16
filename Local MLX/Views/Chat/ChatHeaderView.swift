@@ -122,9 +122,10 @@ struct ChatHeaderView: View {
                 }
                 .padding(.horizontal, 12)
                 .padding(.vertical, 6)
-                .background(LocalMLXTheme.cardBackground, in: Capsule())
+                .background(LocalMLXTheme.subtleFill, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
                 .overlay {
-                    Capsule().strokeBorder(LocalMLXTheme.outline, lineWidth: 1)
+                    RoundedRectangle(cornerRadius: 9, style: .continuous)
+                        .strokeBorder(LocalMLXTheme.outline, lineWidth: 1)
                 }
             }
             .menuStyle(.borderlessButton)
@@ -161,6 +162,8 @@ struct ChatHeaderView: View {
             }
             .buttonStyle(.plain)
             .disabled(isDisabled)
+            .accessibilityLabel(isThinkingEnabled ? "Thinking On" : "Fast Mode")
+            .accessibilityHint("Toggle reasoning trace.")
             .help("Toggle reasoning trace (or use /offthink and /onthink)")
 
             if let liveTokensPerSecond, (isGenerating || liveTokensPerSecond > 0) {
@@ -216,8 +219,8 @@ struct ChatHeaderView: View {
                 .accessibilityLabel("Load Model")
             }
         }
-        .padding(.horizontal, 18)
-        .padding(.vertical, 10)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
     }
 
     @ViewBuilder

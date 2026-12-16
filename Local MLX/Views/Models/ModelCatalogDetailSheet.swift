@@ -3,6 +3,7 @@ import SwiftUI
 struct ModelCatalogDetailSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.locale) private var locale
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     let model: ModelCatalogEntry
     let installedModel: LocalModel?
@@ -27,13 +28,25 @@ struct ModelCatalogDetailSheet: View {
                             .textSelection(.enabled)
                     }
 
-                    VStack(alignment: .leading, spacing: 10) {
+                    VStack(alignment: .leading, spacing: 0) {
                         detailRow(
                             "Model type",
                             value: localizedString(String.LocalizationValue(model.kind.titleKey), locale: locale)
                         )
                         if let author = model.author {
                             detailRow("Author", value: author)
+                        }
+                        if let pipelineTag = model.pipelineTag {
+                            detailRow("Pipeline", value: pipelineTag)
+                        }
+                        if let architecture = model.architecture {
+                            detailRow("Architecture", value: architecture)
+                        }
+                        if !model.languages.isEmpty {
+                            detailRow("Languages", value: model.languages.joined(separator: ", "))
+                        }
+                        if !model.baseModels.isEmpty {
+                            detailRow("Base models", value: model.baseModels.joined(separator: ", "))
                         }
                         if let license = model.license {
                             detailRow("License", value: license)
@@ -62,6 +75,13 @@ struct ModelCatalogDetailSheet: View {
                             detailRow("Estimated context", value: "\(contextTokens.formatted()) tokens")
                         }
                         detailRow("Files selected", value: "\(model.downloadFiles.count)")
+                        if let downloads = model.downloads {
+                            detailRow("Downloads", value: downloads.formatted(.number.notation(.compactName).locale(locale)))
+                        }
+                        if let likes = model.likes {
+                            detailRow("Likes", value: likes.formatted(.number.notation(.compactName).locale(locale)))
+                        }
+                        detailRow("Revision", value: model.revision)
                         let memoryFit = ModelCenterCatalogPolicy.memoryFit(
                             weightBytes: model.estimatedWeightBytes,
                             physicalMemoryBytes: ProcessInfo.processInfo.physicalMemory
@@ -71,9 +91,42 @@ struct ModelCatalogDetailSheet: View {
                             value: localizedString(String.LocalizationValue(memoryFit.titleKey), locale: locale)
                         )
                     }
-                    .padding(16)
-                    .localMLXSurface(cornerRadius: 14)
-
+                    if !model.tags.isEmpty {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text("Repository tags")
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                            Text(model.tags.joined(separator: " · "))
+                                .font(.caption)
+                                .textSelection(.enabled)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .padding(.vertical, 10)
+                        .overlay(alignment: .bottom) {
+                            LocalMLXTheme.outline.frame(height: 1)
+                        }
+                    }
+                    DisclosureGroup("Download files") {
+                        VStack(alignment: .leading, spacing: 6) {
+                            ForEach(model.downloadFiles, id: \.self) { file in
+                                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                                    Text(file)
+                                        .font(.caption.monospaced())
+                                        .lineLimit(1)
+                                        .truncationMode(.middle)
+                                        .textSelection(.enabled)
+                                    Spacer(minLength: 8)
+                                    if let size = model.selectedFileSizes[file] {
+                                        Text(size.formatted(.byteCount(style: .file)))
+                                            .font(.caption.monospacedDigit())
+                                            .foregroundStyle(.secondary)
+                                    }
+                                }
+                            }
+                        }
+                        .padding(.vertical, 8)
+                    }
+                    .font(.subheadline)
                     HStack(spacing: 12) {
                         if let installedModel {
                             Button {
@@ -141,13 +194,34 @@ struct ModelCatalogDetailSheet: View {
     }
 
     private func detailRow(_ label: LocalizedStringKey, value: String) -> some View {
-        HStack {
-            Text(label)
-                .foregroundStyle(.secondary)
-            Spacer()
-            Text(value)
-                .monospacedDigit()
+        Group {
+            if horizontalSizeClass == .compact {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(label)
+                        .foregroundStyle(.secondary)
+                    valueText(value)
+                }
+            } else {
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    Text(label)
+                        .foregroundStyle(.secondary)
+                    Spacer(minLength: 8)
+                    valueText(value)
+                        .multilineTextAlignment(.trailing)
+                }
+            }
         }
         .font(.subheadline)
+        .padding(.vertical, 10)
+        .overlay(alignment: .bottom) {
+            LocalMLXTheme.outline.frame(height: 1)
+        }
+    }
+
+    private func valueText(_ value: String) -> some View {
+        Text(value)
+            .monospacedDigit()
+            .fixedSize(horizontal: false, vertical: true)
+            .textSelection(.enabled)
     }
 }

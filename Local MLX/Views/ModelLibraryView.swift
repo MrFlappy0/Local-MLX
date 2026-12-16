@@ -369,8 +369,12 @@ private struct LocalModelRow: View {
                 }
             }
         }
-        .padding(16)
-        .localMLXSurface(cornerRadius: 16)
+        .padding(.horizontal, 4)
+        .padding(.vertical, 14)
+        .overlay(alignment: .bottom) {
+            LocalMLXTheme.outline
+                .frame(height: 1)
+        }
         .task(id: model.id) {
             storageDetails = await library.storageDetails(for: model)
         }

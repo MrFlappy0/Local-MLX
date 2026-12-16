@@ -8,17 +8,18 @@ enum LocalMLXTheme {
     static let canvasBackground = Color(nsColor: .windowBackgroundColor)
     static let cardBackground = Color(nsColor: .controlBackgroundColor)
 #else
-    static let canvasBackground = Color(uiColor: .systemGroupedBackground)
-    static let cardBackground = Color(uiColor: .secondarySystemGroupedBackground)
+    static let canvasBackground = Color(uiColor: .systemBackground)
+    static let cardBackground = Color(uiColor: .secondarySystemBackground)
 #endif
     static let subtleFill = Color.primary.opacity(0.045)
     static let surface = Color.primary.opacity(0.035)
     static let raisedSurface = Color.primary.opacity(0.06)
     static let outline = Color.primary.opacity(0.10)
-    static let compactCornerRadius: CGFloat = 10
-    static let mediumCornerRadius: CGFloat = 14
-    static let cardCornerRadius: CGFloat = 18
-    static let contentWidth: CGFloat = 860
+    static let compactCornerRadius: CGFloat = 8
+    static let mediumCornerRadius: CGFloat = 12
+    static let cardCornerRadius: CGFloat = 16
+    static let contentWidth: CGFloat = 820
+    static let chatComposerWidth: CGFloat = 820
 }
 
 func localizedString(_ key: String.LocalizationValue, locale: Locale) -> String {
@@ -35,7 +36,6 @@ private struct LocalMLXSurfaceModifier: ViewModifier {
                 RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
                     .strokeBorder(LocalMLXTheme.outline, lineWidth: 1)
             }
-            .shadow(color: .black.opacity(0.04), radius: 6, y: 2)
     }
 }
 

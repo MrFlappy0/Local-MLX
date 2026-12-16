@@ -171,7 +171,7 @@ struct PerformanceAndFeaturesTests {
         """.utf8)
         let tools = try LocalMCPJSONRPCCodec.parseToolsListResponse(data: toolsPayload, serverID: serverID, serverName: "FS")
         #expect(tools.count == 2)
-        #expect(tools[0].requiresExplicitConfirmation == false)
+        #expect(tools[0].requiresExplicitConfirmation)
         #expect(tools[1].requiresExplicitConfirmation == true)
 
         #expect(LocalMCPJSONRPCCodec.isLoopbackURL("http://127.0.0.1:3000/mcp"))
@@ -280,7 +280,7 @@ struct PerformanceAndFeaturesTests {
             serverName: "TestMCP"
         )
         #expect(parsedTools.count == 1)
-        #expect(parsedTools[0].requiresExplicitConfirmation == false)
+        #expect(parsedTools[0].requiresExplicitConfirmation)
         #expect(parsedTools[0].inputSchemaSummary?.contains("query:string*") == true)
 
         // 4. iCloud deletion tombstone prevents resurrection

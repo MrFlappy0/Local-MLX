@@ -79,7 +79,11 @@ struct MCPIntegrationsView: View {
         .formStyle(.grouped)
         .task {
             if servers.isEmpty {
-                servers = (try? await service.servers()) ?? []
+                do {
+                    servers = try await service.servers()
+                } catch {
+                    errorMessage = error.localizedDescription
+                }
             }
         }
         .sheet(isPresented: $isAddSheetPresented) {
@@ -124,7 +128,13 @@ struct MCPIntegrationsView: View {
             document: exportDocument,
             contentType: .json,
             defaultFilename: "local-mlx-mcp-config.json"
-        ) { _ in
+        ) { result in
+            if case .failure(let error) = result {
+                let nsError = error as NSError
+                if nsError.domain != NSCocoaErrorDomain || nsError.code != NSUserCancelledError {
+                    errorMessage = error.localizedDescription
+                }
+            }
             exportDocument = nil
         }
     }
@@ -204,7 +214,7 @@ struct MCPIntegrationsView: View {
                             .background(LocalMLXTheme.subtleFill, in: Capsule())
                         statusBadge(status)
                     }
-                    Text(([server.commandOrURL] + server.arguments).joined(separator: " "))
+                    Text(LocalMCPClientService.displayTarget(for: server))
                         .font(.caption2.monospaced())
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
@@ -510,6 +520,13 @@ private struct MCPServerEditorSheet: View {
                     )
                     if transport == .stdio {
                         TextField("Arguments (space-separated)", text: $argumentsText)
+                        Text("Stdio launches are limited to npx and uvx. Every tool invocation requires your one-time approval.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    } else {
+                        Text("Every tool invocation requires your one-time approval because server-declared effects are unverified.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
                     }
                     Toggle("Enable immediately", isOn: $isEnabled)
                 }

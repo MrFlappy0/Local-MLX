@@ -8,6 +8,7 @@ final class ResponseSpeechCoordinator {
     static let shared = ResponseSpeechCoordinator()
 
     private(set) var activeMessageID: String?
+    private(set) var errorMessage: String?
     private let synthesizer = AVSpeechSynthesizer()
     private let delegate = ResponseSpeechPlaybackDelegate()
 
@@ -32,8 +33,15 @@ final class ResponseSpeechCoordinator {
 
         #if os(iOS)
         let session = AVAudioSession.sharedInstance()
-        try? session.setCategory(.playback, mode: .spokenAudio, options: .duckOthers)
-        try? session.setActive(true)
+        do {
+            try session.setCategory(.playback, mode: .spokenAudio, options: .duckOthers)
+            try session.setActive(true)
+        } catch {
+            errorMessage = String(
+                localized: "Speech playback could not be started: \(error.localizedDescription)"
+            )
+            return
+        }
         #endif
 
         synthesizer.stopSpeaking(at: .immediate)
@@ -47,6 +55,10 @@ final class ResponseSpeechCoordinator {
         if let id, activeMessageID != id { return }
         synthesizer.stopSpeaking(at: .immediate)
         activeMessageID = nil
+    }
+
+    func dismissError() {
+        errorMessage = nil
     }
 
     nonisolated static func plainSpeechText(from markdown: String) -> String {
@@ -102,6 +114,21 @@ struct ResponseSpeechPlaybackControls: View {
         }
         .onDisappear {
             coordinator.stop(id: controlID)
+        }
+        .alert(
+            "Error",
+            isPresented: Binding(
+                get: { coordinator.errorMessage != nil },
+                set: { if !$0 { coordinator.dismissError() } }
+            )
+        ) {
+            Button("OK", role: .cancel) {
+                coordinator.dismissError()
+            }
+        } message: {
+            if let errorMessage = coordinator.errorMessage {
+                Text(errorMessage)
+            }
         }
     }
 }

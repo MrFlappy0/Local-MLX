@@ -35,12 +35,46 @@ struct ChatInspectorView: View {
     @State private var stopSequencesDraft = ""
     @State private var seedDraft = ""
     @State private var isPerformanceDashboardPresented = false
+    @State private var inspectorError: String?
 
     private var isModelBusy: Bool { viewModel.isBusy }
 
+    private func loadInspectorData() async {
+        var errors: [String] = []
+        do {
+            availableWorkspaces = try await LocalDocumentWorkspaceStore.shared.workspaces()
+        } catch {
+            errors.append(error.localizedDescription)
+        }
+        do {
+            customPrompts = try await CustomPromptLibraryStore.shared.prompts()
+        } catch {
+            errors.append(error.localizedDescription)
+        }
+        if !errors.isEmpty {
+            inspectorError = errors.joined(separator: "\n")
+        }
+    }
+
+    private func saveCustomPrompt(title: String, content: String) async {
+        do {
+            customPrompts = try await CustomPromptLibraryStore.shared.add(title: title, content: content)
+        } catch {
+            inspectorError = error.localizedDescription
+        }
+    }
+
+    private func deleteCustomPrompt(_ prompt: CustomSystemPrompt) async {
+        do {
+            customPrompts = try await CustomPromptLibraryStore.shared.delete(id: prompt.id)
+        } catch {
+            inspectorError = error.localizedDescription
+        }
+    }
+
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 0) {
                 #if DEBUG
                 debugPerformanceBanner
                 #endif
@@ -90,8 +124,7 @@ struct ChatInspectorView: View {
         }
         .scrollIndicators(.hidden)
         .task {
-            availableWorkspaces = (try? await LocalDocumentWorkspaceStore.shared.workspaces()) ?? []
-            customPrompts = (try? await CustomPromptLibraryStore.shared.prompts()) ?? []
+            await loadInspectorData()
         }
         .onAppear {
             if !didSyncInitialInstructions {
@@ -103,6 +136,21 @@ struct ChatInspectorView: View {
         }
         .onChange(of: viewModel.currentSystemInstruction) { _, updated in
             draftInstructions = updated
+        }
+        .alert(
+            "Error",
+            isPresented: Binding(
+                get: { inspectorError != nil },
+                set: { if !$0 { inspectorError = nil } }
+            )
+        ) {
+            Button("OK", role: .cancel) {
+                inspectorError = nil
+            }
+        } message: {
+            if let inspectorError {
+                Text(inspectorError)
+            }
         }
         .sheet(isPresented: $isSavePromptSheetPresented) {
             NavigationStack {
@@ -124,11 +172,7 @@ struct ChatInspectorView: View {
                             let title = newPromptTitle
                             let content = draftInstructions
                             isSavePromptSheetPresented = false
-                            Task {
-                                if let updated = try? await CustomPromptLibraryStore.shared.add(title: title, content: content) {
-                                    customPrompts = updated
-                                }
-                            }
+                            Task { await saveCustomPrompt(title: title, content: content) }
                         }
                         .disabled(newPromptTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || draftInstructions.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     }
@@ -257,8 +301,10 @@ struct ChatInspectorView: View {
                     .controlSize(.small)
             }
         }
-        .padding(14)
-        .localMLXSurface(cornerRadius: 14)
+        .padding(.vertical, 14)
+        .overlay(alignment: .bottom) {
+            LocalMLXTheme.outline.frame(height: 1)
+        }
     }
 
     private var thinkingAndSamplingSection: some View {
@@ -435,8 +481,10 @@ struct ChatInspectorView: View {
             }
             .font(.caption.weight(.semibold))
         }
-        .padding(14)
-        .localMLXSurface(cornerRadius: 14)
+        .padding(.vertical, 14)
+        .overlay(alignment: .bottom) {
+            LocalMLXTheme.outline.frame(height: 1)
+        }
     }
 
     private var performanceSection: some View {
@@ -515,8 +563,10 @@ struct ChatInspectorView: View {
             }
             .pickerStyle(.menu)
         }
-        .padding(14)
-        .localMLXSurface(cornerRadius: 14)
+        .padding(.vertical, 14)
+        .overlay(alignment: .bottom) {
+            LocalMLXTheme.outline.frame(height: 1)
+        }
     }
 
     private var toolSection: some View {
@@ -570,8 +620,10 @@ struct ChatInspectorView: View {
             }
             .disabled(isModelBusy)
         }
-        .padding(14)
-        .localMLXSurface(cornerRadius: 14)
+        .padding(.vertical, 14)
+        .overlay(alignment: .bottom) {
+            LocalMLXTheme.outline.frame(height: 1)
+        }
     }
 
     private var instructionsSection: some View {
@@ -602,11 +654,7 @@ struct ChatInspectorView: View {
                         Menu("Delete Custom Prompt") {
                             ForEach(customPrompts) { item in
                                 Button(item.title, role: .destructive) {
-                                    Task {
-                                        if let remaining = try? await CustomPromptLibraryStore.shared.delete(id: item.id) {
-                                            customPrompts = remaining
-                                        }
-                                    }
+                                    Task { await deleteCustomPrompt(item) }
                                 }
                             }
                         }
@@ -654,8 +702,10 @@ struct ChatInspectorView: View {
                 )
             }
         }
-        .padding(14)
-        .localMLXSurface(cornerRadius: 14)
+        .padding(.vertical, 14)
+        .overlay(alignment: .bottom) {
+            LocalMLXTheme.outline.frame(height: 1)
+        }
     }
 
     private func metricRow(_ label: LocalizedStringKey, value: String) -> some View {

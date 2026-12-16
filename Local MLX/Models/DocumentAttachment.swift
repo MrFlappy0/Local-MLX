@@ -78,7 +78,14 @@ nonisolated struct DocumentSourceReference: Codable, Equatable, Sendable {
         } else if let imageRegion {
             details.append(String(localized: "OCR region \(imageRegion.index)"))
         }
-        return details.joined(separator: ", ")
+        var scalars = String.UnicodeScalarView()
+        for scalar in details.joined(separator: ", ").unicodeScalars {
+            scalars.append(CharacterSet.controlCharacters.contains(scalar) ? " " : scalar)
+        }
+        let normalized = String(scalars)
+            .split(whereSeparator: \.isWhitespace)
+            .joined(separator: " ")
+        return String(normalized.prefix(160))
     }
 }
 
