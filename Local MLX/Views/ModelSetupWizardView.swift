@@ -36,14 +36,18 @@ struct ModelSetupWizardView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
-                    pageHeading
+                VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.xl) {
+                    LocalMLXPageHeader(
+                        "Find a Model for Your Device",
+                        subtitle: "Pick what you want to do. Local MLX prepares a focused Hugging Face catalog search using your unified memory as a rough planning guide."
+                    )
+
                     deviceSummary
                     useCasePicker
                     recommendationSummary
                 }
-                .frame(maxWidth: 820, alignment: .leading)
-                .padding(28)
+                .frame(maxWidth: LocalMLXTheme.contentWidth, alignment: .leading)
+                .padding(24)
                 .frame(maxWidth: .infinity, alignment: .top)
             }
             .scrollIndicators(.hidden)
@@ -54,6 +58,7 @@ struct ModelSetupWizardView: View {
                 }
             }
             .background(LocalMLXTheme.canvasBackground)
+            .navigationTitle("Model Finder")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Close") { dismiss() }
@@ -61,57 +66,37 @@ struct ModelSetupWizardView: View {
             }
         }
         #if os(macOS)
-        .frame(minWidth: 600, idealWidth: 780, minHeight: 600, idealHeight: 720)
+        .frame(minWidth: 560, idealWidth: 740, minHeight: 560, idealHeight: 680)
         #endif
     }
 
-    private var pageHeading: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Label("MODEL FINDER", systemImage: "sparkles.rectangle.stack")
-                .font(.caption.weight(.semibold))
-                .tracking(1.1)
-                .foregroundStyle(LocalMLXTheme.accent)
-            Text("Find a model for your device")
-                .font(.largeTitle.weight(.bold))
-                .fixedSize(horizontal: false, vertical: true)
-            Text("Tell us what you want to do. We’ll prepare a focused catalog search using your device’s memory as a rough guide.")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
     private var deviceSummary: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Label("This Device", systemImage: "memorychip")
-                .font(.headline)
+        VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.md) {
+            LocalMLXSectionHeader("This Device", subtitle: "Unified memory and conservative planning estimates")
 
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 28) {
-                    LabeledContent("Unified memory", value: memoryLabel)
-                    LabeledContent("Suggested weight size", value: weightLimitLabel)
-                }
-                VStack(alignment: .leading, spacing: 8) {
-                    LabeledContent("Unified memory", value: memoryLabel)
-                    LabeledContent("Suggested weight size", value: weightLimitLabel)
-                }
+            LocalMLXFlowLayout(spacing: 8, lineSpacing: 8) {
+                LocalMLXMetricBadge(
+                    text: "\(localizedString("Unified memory", locale: locale)): \(memoryLabel)",
+                    symbol: "memorychip"
+                )
+                LocalMLXMetricBadge(
+                    text: "\(localizedString("Suggested max weights (est.)", locale: locale)): \(weightLimitLabel)",
+                    symbol: "internaldrive",
+                    tint: LocalMLXTheme.accent
+                )
             }
 
-            Text("These are planning estimates, not a guarantee. A model’s architecture, context length, and other open apps affect whether it loads comfortably.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(.vertical, 16)
-        .overlay(alignment: .bottom) {
-            LocalMLXTheme.outline.frame(height: 1)
+            LocalMLXInlineNotice(
+                tone: .info,
+                title: "Planning Estimate Only",
+                message: String(localized: "Memory limits are planning estimates, not an MLX load guarantee. Model architecture, context length, and other running apps determine actual memory headroom.")
+            )
         }
     }
 
     private var useCasePicker: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("What will you use it for?")
-                .font(.headline)
+        VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.md) {
+            LocalMLXSectionHeader("What Will You Use It For?")
 
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 220), spacing: 12)], spacing: 12) {
                 ForEach(ModelSetupUseCase.allCases) { useCase in
@@ -130,36 +115,55 @@ struct ModelSetupWizardView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Suggested context goal: \(selectedUseCase.suggestedContextTokens.formatted()) tokens")
                     .font(.subheadline.weight(.semibold))
-                Text("The actual context limit comes from each model. We’ll show an estimate only when the model configuration provides enough information.")
+                Text("Actual context limits come from each model's configuration. An estimate is shown in the catalog only when the repository provides enough metadata.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(.horizontal, 4)
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .localMLXSurface(cornerRadius: LocalMLXTheme.mediumCornerRadius)
     }
 
     private var actionBar: some View {
-        HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 3) {
-                Text("Search suggestion")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                Text(recommendedSearchQuery)
-                    .font(.subheadline.weight(.medium).monospaced())
-                    .textSelection(.enabled)
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 12) {
+                suggestionLabel
+                Spacer(minLength: 12)
+                findButton
             }
-            Spacer(minLength: 12)
-            Button("Find Compatible Models") {
-                onFindModels(selectedUseCase.modelKind, recommendedSearchQuery)
+
+            VStack(alignment: .leading, spacing: 10) {
+                suggestionLabel
+                findButton
+                    .frame(maxWidth: .infinity, alignment: .trailing)
             }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.large)
-            .keyboardShortcut(.defaultAction)
         }
-        .padding(.horizontal, 28)
-        .padding(.vertical, 16)
+        .padding(.horizontal, 24)
+        .padding(.vertical, 14)
         .background(LocalMLXTheme.cardBackground)
+    }
+
+    private var suggestionLabel: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text("Search suggestion")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            Text(recommendedSearchQuery)
+                .font(.subheadline.weight(.medium).monospaced())
+                .textSelection(.enabled)
+        }
+    }
+
+    private var findButton: some View {
+        Button("Find Compatible Models") {
+            onFindModels(selectedUseCase.modelKind, recommendedSearchQuery)
+        }
+        .buttonStyle(.borderedProminent)
+        .tint(LocalMLXTheme.accent)
+        .controlSize(.large)
+        .keyboardShortcut(.defaultAction)
     }
 
     private func useCaseCard(_ useCase: ModelSetupUseCase) -> some View {
@@ -187,10 +191,10 @@ struct ModelSetupWizardView: View {
             }
             .padding(15)
             .frame(maxWidth: .infinity, minHeight: 94, alignment: .leading)
-            .background(isSelected ? LocalMLXTheme.accentWash : LocalMLXTheme.surface, in: RoundedRectangle(cornerRadius: 15, style: .continuous))
+            .background(isSelected ? LocalMLXTheme.accentWash : LocalMLXTheme.cardBackground, in: RoundedRectangle(cornerRadius: LocalMLXTheme.cardCornerRadius, style: .continuous))
             .overlay {
-                RoundedRectangle(cornerRadius: 15, style: .continuous)
-                    .strokeBorder(isSelected ? LocalMLXTheme.accent.opacity(0.55) : LocalMLXTheme.outline, lineWidth: 1)
+                RoundedRectangle(cornerRadius: LocalMLXTheme.cardCornerRadius, style: .continuous)
+                    .strokeBorder(isSelected ? LocalMLXTheme.accentOutline : LocalMLXTheme.outline, lineWidth: 1)
             }
         }
         .buttonStyle(.plain)

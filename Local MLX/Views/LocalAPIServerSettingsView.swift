@@ -15,9 +15,15 @@ struct LocalAPIServerSettingsView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                pageHeading
-                    .padding(.bottom, 14)
+            VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.lg) {
+                LocalMLXPageHeader(
+                    "Local API",
+                    subtitle: "Connect local editors, scripts, and CLI tools to the model loaded in Local MLX over 127.0.0.1.",
+                    statusTitle: server.isRunning ? "Running" : "Stopped",
+                    statusSymbol: server.isRunning ? "checkmark.circle.fill" : "pause.circle",
+                    statusTint: server.isRunning ? LocalMLXTheme.successTint : .secondary
+                )
+
                 connectionCard
                 securityCard
                 presetsCard
@@ -25,7 +31,7 @@ struct LocalAPIServerSettingsView: View {
             }
             .frame(maxWidth: LocalMLXTheme.contentWidth, alignment: .leading)
             .padding(.horizontal, 28)
-            .padding(.vertical, 30)
+            .padding(.vertical, 24)
             .frame(maxWidth: .infinity, alignment: .top)
         }
         .scrollIndicators(.hidden)
@@ -40,95 +46,51 @@ struct LocalAPIServerSettingsView: View {
         }
     }
 
-    private var pageHeading: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .center, spacing: 12) {
-                Image(systemName: "network")
-                    .font(.system(size: 20, weight: .semibold))
-                    .foregroundStyle(LocalMLXTheme.accent)
-                    .frame(width: 44, height: 44)
-                    .background(LocalMLXTheme.accentWash, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-
-                VStack(alignment: .leading, spacing: 3) {
-                    Text("Local API")
-                        .font(.largeTitle.weight(.bold))
-                    Text("Connect coding tools and scripts to the model loaded in Local MLX.")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                }
-            }
-        }
-        .padding(.bottom, 2)
-    }
-
     private var connectionCard: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            HStack(alignment: .top, spacing: 12) {
-                Image(systemName: server.isRunning ? "checkmark.circle.fill" : "lock.shield")
-                    .font(.title2)
-                    .foregroundStyle(server.isRunning ? LocalMLXTheme.accent : Color.secondary)
-                    .frame(width: 42, height: 42)
-                    .background(LocalMLXTheme.surface, in: RoundedRectangle(cornerRadius: 13, style: .continuous))
-                    .accessibilityHidden(true)
-
-                VStack(alignment: .leading, spacing: 5) {
-                    Text(server.isRunning ? "Server running on this device" : "Server is off")
-                        .font(.headline)
-                    Text("Requests are accepted through 127.0.0.1 only. The server stops when you turn it off or quit the app.")
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text("The server handles one generation at a time, allows up to 30 requests per minute, and ends a generation after five minutes.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-
-                Spacer(minLength: 8)
-            }
-
-            Rectangle()
-                .fill(LocalMLXTheme.outline)
-                .frame(height: 1)
+        VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.md) {
+            LocalMLXSectionHeader(
+                server.isRunning ? "Server running on this device" : "Server is off",
+                subtitle: "Accepts requests through 127.0.0.1 only, serialized one completion at a time (up to 30 requests/min, 5 min max per turn)."
+            )
 
             if let model = server.currentModel {
                 LabeledContent("Loaded model", value: model.name)
                     .font(.subheadline)
             } else {
-                Label("Load a model in Chat before starting the server.", systemImage: "cpu")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.vertical, 8)
+                LocalMLXInlineNotice(
+                    tone: .warning,
+                    message: String(localized: "Load a model in Chat before starting the local API server.")
+                )
             }
 
             serverControls
 
             if let error = server.lastError {
-                Label(error, systemImage: "exclamationmark.triangle.fill")
-                    .font(.callout)
-                    .foregroundStyle(.red)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(12)
-                    .background(Color.red.opacity(0.08), in: RoundedRectangle(cornerRadius: 12))
+                LocalMLXInlineNotice(
+                    tone: .error,
+                    title: "Local API Error",
+                    message: error
+                )
             }
 
             if let copiedMessage {
-                Label(copiedMessage, systemImage: "checkmark.circle.fill")
-                    .font(.caption.weight(.medium))
-                    .foregroundStyle(LocalMLXTheme.accent)
+                LocalMLXInlineNotice(
+                    tone: .success,
+                    message: copiedMessage,
+                    onDismiss: { self.copiedMessage = nil }
+                )
             }
         }
-        .padding(.vertical, 18)
-        .overlay(alignment: .bottom) {
-            LocalMLXTheme.outline.frame(height: 1)
-        }
+        .padding(16)
+        .localMLXSurface(cornerRadius: LocalMLXTheme.cardCornerRadius)
     }
 
     private var securityCard: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Label("Connection details", systemImage: "key.horizontal")
-                .font(.headline)
+        VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.md) {
+            LocalMLXSectionHeader(
+                "Connection & Authentication",
+                subtitle: "Every request requires a Bearer token on loopback HTTP."
+            )
 
             Toggle(isOn: $server.useStaticToken) {
                 VStack(alignment: .leading, spacing: 2) {
@@ -174,7 +136,7 @@ struct LocalAPIServerSettingsView: View {
                 }
 
                 if !server.useStaticToken {
-                    Text("The token is temporary and changes each time you start the server.")
+                    Text("The token is temporary and rotates each time you start the server.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -185,11 +147,9 @@ struct LocalAPIServerSettingsView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(.vertical, 18)
+        .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay(alignment: .bottom) {
-            LocalMLXTheme.outline.frame(height: 1)
-        }
+        .localMLXSurface(cornerRadius: LocalMLXTheme.cardCornerRadius)
     }
 
     private var presetsCard: some View {
@@ -201,11 +161,8 @@ struct LocalAPIServerSettingsView: View {
             token: token
         )
 
-        return VStack(alignment: .leading, spacing: 14) {
-            HStack {
-                Label("Quick Integration Presets", systemImage: "wrench.and.screwdriver")
-                    .font(.headline)
-                Spacer()
+        return VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.md) {
+            LocalMLXSectionHeader("Quick Integration Presets") {
                 Button {
                     LocalMLXClipboard.copy(snippet)
                     copiedMessage = localizedString("Copied \(selectedPreset.displayName) snippet.", locale: locale)
@@ -216,47 +173,31 @@ struct LocalAPIServerSettingsView: View {
                 .controlSize(.small)
             }
 
-            ScrollView(.horizontal) {
-                HStack(spacing: 8) {
-                    ForEach(LocalAPIIntegrationPreset.allCases) { preset in
-                        let isSelected = selectedPreset == preset
-                        Button {
-                            selectedPreset = preset
-                        } label: {
-                            Label(preset.displayName, systemImage: preset.symbol)
-                                .font(.caption.weight(.medium))
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 6)
-                                .background(
-                                    isSelected ? LocalMLXTheme.accentWash : LocalMLXTheme.subtleFill,
-                                    in: Capsule()
-                                )
-                                .overlay {
-                                    Capsule().strokeBorder(
-                                        isSelected ? LocalMLXTheme.accentOutline : LocalMLXTheme.outline,
-                                        lineWidth: 1
-                                    )
-                                }
-                        }
-                        .buttonStyle(.plain)
-                        .foregroundStyle(isSelected ? LocalMLXTheme.accent : .primary)
+            LocalMLXFlowLayout(spacing: 8, lineSpacing: 8) {
+                ForEach(LocalAPIIntegrationPreset.allCases) { preset in
+                    LocalMLXFilterChip(
+                        verbatim: preset.displayName,
+                        symbol: preset.symbol,
+                        isSelected: selectedPreset == preset
+                    ) {
+                        selectedPreset = preset
                     }
                 }
             }
-            .scrollIndicators(.hidden)
 
             Text(snippet)
                 .font(.caption.monospaced())
                 .textSelection(.enabled)
                 .padding(12)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(LocalMLXTheme.subtleFill, in: RoundedRectangle(cornerRadius: LocalMLXTheme.compactCornerRadius, style: .continuous))
+                .background(
+                    LocalMLXTheme.subtleFill,
+                    in: RoundedRectangle(cornerRadius: LocalMLXTheme.compactCornerRadius, style: .continuous)
+                )
         }
-        .padding(.vertical, 18)
+        .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay(alignment: .bottom) {
-            LocalMLXTheme.outline.frame(height: 1)
-        }
+        .localMLXSurface(cornerRadius: LocalMLXTheme.cardCornerRadius)
     }
 
     private var serverControls: some View {
@@ -306,19 +247,16 @@ struct LocalAPIServerSettingsView: View {
     }
 
     private var routesCard: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Label("Supported routes", systemImage: "point.3.connected.trianglepath.dotted")
-                .font(.headline)
+        VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.sm) {
+            LocalMLXSectionHeader("Supported Routes")
             Text("GET /v1/health, GET /v1/models, and POST /v1/chat/completions. Text messages and streaming responses use the model already loaded in Local MLX.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.vertical, 18)
+        .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay(alignment: .bottom) {
-            LocalMLXTheme.outline.frame(height: 1)
-        }
+        .localMLXSurface(cornerRadius: LocalMLXTheme.cardCornerRadius)
     }
 
     private func credentialRow(title: LocalizedStringKey, value: String, copyLabel: LocalizedStringKey) -> some View {
@@ -335,7 +273,10 @@ struct LocalAPIServerSettingsView: View {
                 copyButton(value: value, label: copyLabel)
             }
             .padding(12)
-            .background(LocalMLXTheme.subtleFill, in: RoundedRectangle(cornerRadius: LocalMLXTheme.compactCornerRadius, style: .continuous))
+            .background(
+                LocalMLXTheme.subtleFill,
+                in: RoundedRectangle(cornerRadius: LocalMLXTheme.compactCornerRadius, style: .continuous)
+            )
         }
     }
 

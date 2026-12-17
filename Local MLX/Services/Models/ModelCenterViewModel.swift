@@ -34,6 +34,10 @@ final class ModelCenterViewModel {
         failedDownloadModel != nil && downloadTask == nil
     }
 
+    var failedDownloadModelID: String? {
+        downloadTask == nil ? failedDownloadModel?.id : nil
+    }
+
     init(searchText: String = "", kind: LocalModelKind = .text) {
         self.searchText = searchText
         self.kind = kind

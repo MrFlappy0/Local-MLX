@@ -119,6 +119,12 @@ final class OnDeviceSpeechInput {
     /// Requests the two permissions only when called, normally after the user taps the microphone button.
     func requestAuthorization() async -> LocalSpeechAuthorization {
         state = .requestingAuthorization
+        let result = await performAuthorizationRequest()
+        state = .idle
+        return result
+    }
+
+    private func performAuthorizationRequest() async -> LocalSpeechAuthorization {
         let speechPermission = await requestSpeechPermission()
         let microphonePermission: LocalSpeechPermission
         if speechPermission == .authorized {
@@ -131,7 +137,6 @@ final class OnDeviceSpeechInput {
             speech: speechPermission,
             microphone: microphonePermission
         )
-        state = .idle
         return authorization
     }
 
@@ -160,7 +165,7 @@ final class OnDeviceSpeechInput {
         existingDraft = existingText
         transcriptHandler = onTextChange
         state = .requestingAuthorization
-        authorization = await requestAuthorization()
+        authorization = await performAuthorizationRequest()
         guard !Task.isCancelled, state == .requestingAuthorization else {
             state = .idle
             return

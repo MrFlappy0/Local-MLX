@@ -159,6 +159,7 @@ final class LocalChatViewModel {
     }
 
     var onConversationSaved: (@Sendable (LocalConversation) async -> Void)?
+    var onConversationDeleted: (@Sendable (UUID) async throws -> Void)?
 
     private let engine: LocalChatEngine
     private let conversationStore: LocalConversationStore
@@ -959,9 +960,9 @@ final class LocalChatViewModel {
             let updatedSnapshot = try await conversationStore.delete(id: conversation.id)
             recentConversations = updatedSnapshot.conversations
             var syncError: String?
-            if UserDefaults.standard.bool(forKey: "localMLX.iCloudSyncEnabled") {
+            if let onConversationDeleted {
                 do {
-                    try await iCloudConversationSyncService().deleteRemoteConversation(id: conversation.id)
+                    try await onConversationDeleted(conversation.id)
                 } catch {
                     syncError = String(
                         localized: "The conversation was deleted on this device, but its deletion could not be synced to iCloud: \(error.localizedDescription)"
@@ -990,6 +991,9 @@ final class LocalChatViewModel {
             }
             upsertRecentConversation(updated)
             publishWidgetSnapshot()
+            if let onConversationSaved {
+                await onConversationSaved(updated)
+            }
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -1000,6 +1004,9 @@ final class LocalChatViewModel {
             let updated = try await conversationStore.setPinned(!conversation.pinned, id: conversation.id)
             upsertRecentConversation(updated)
             publishWidgetSnapshot()
+            if let onConversationSaved {
+                await onConversationSaved(updated)
+            }
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -1010,6 +1017,22 @@ final class LocalChatViewModel {
             let updated = try await conversationStore.setProjectName(projectName, id: conversation.id)
             upsertRecentConversation(updated)
             publishWidgetSnapshot()
+            if let onConversationSaved {
+                await onConversationSaved(updated)
+            }
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    func resolveConflictCopy(_ conversation: LocalConversation) async {
+        do {
+            let updated = try await conversationStore.clearSyncConflictMarker(id: conversation.id)
+            upsertRecentConversation(updated)
+            publishWidgetSnapshot()
+            if let onConversationSaved {
+                await onConversationSaved(updated)
+            }
         } catch {
             errorMessage = error.localizedDescription
         }

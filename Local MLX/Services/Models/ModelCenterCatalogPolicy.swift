@@ -128,6 +128,104 @@ nonisolated enum ModelCenterCatalogPolicy {
         return nil
     }
 
+    nonisolated enum ModelQuantizationCategory: String, CaseIterable, Identifiable, Sendable {
+        case all
+        case bit4
+        case bit8
+        case compact
+        case float16
+
+        var id: String { rawValue }
+
+        var title: String {
+            switch self {
+            case .all:
+                return String(localized: "All Quants")
+            case .bit4:
+                return String(localized: "4-bit")
+            case .bit8:
+                return String(localized: "8-bit")
+            case .compact:
+                return String(localized: "Compact (2–3 / 5–6 bit)")
+            case .float16:
+                return String(localized: "FP16 / BF16")
+            }
+        }
+
+        func matches(repositoryID: String) -> Bool {
+            switch self {
+            case .all:
+                return true
+            case .bit4:
+                guard let label = ModelCenterCatalogPolicy.quantizationLabel(for: repositoryID) else {
+                    return false
+                }
+                return label == "4-bit" || label == "INT4" || label == "MXFP4"
+            case .bit8:
+                guard let label = ModelCenterCatalogPolicy.quantizationLabel(for: repositoryID) else {
+                    return false
+                }
+                return label == "8-bit" || label == "INT8" || label == "FP8"
+            case .compact:
+                guard let label = ModelCenterCatalogPolicy.quantizationLabel(for: repositoryID) else {
+                    return false
+                }
+                return label == "2-bit" || label == "3-bit" || label == "5-bit" || label == "6-bit"
+            case .float16:
+                guard let label = ModelCenterCatalogPolicy.quantizationLabel(for: repositoryID) else {
+                    return false
+                }
+                return label == "FP16" || label == "BF16"
+            }
+        }
+    }
+
+    static func fileFormatSummary(for files: [String]) -> String {
+        let trimmed = files
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+        guard !trimmed.isEmpty else {
+            return String(localized: "Pending file list")
+        }
+
+        let lowercased = trimmed.map { $0.lowercased() }
+        let safetensorsCount = lowercased.filter { $0.hasSuffix(".safetensors") }.count
+        let npzCount = lowercased.filter { $0.hasSuffix(".npz") }.count
+        let ggufCount = lowercased.filter { $0.hasSuffix(".gguf") }.count
+        let hasConfig = lowercased.contains { $0 == "config.json" || $0.hasSuffix("/config.json") }
+        let hasTokenizer = lowercased.contains {
+            $0.contains("tokenizer") || $0.hasSuffix(".tiktoken") || $0 == "vocab.json" || $0.hasSuffix("/vocab.json")
+        }
+
+        var parts: [String] = []
+        if safetensorsCount > 1 {
+            parts.append("Safetensors (\(safetensorsCount))")
+        } else if safetensorsCount == 1 {
+            parts.append("Safetensors")
+        }
+        if npzCount > 1 {
+            parts.append("NPZ (\(npzCount))")
+        } else if npzCount == 1 {
+            parts.append("NPZ")
+        }
+        if ggufCount > 1 {
+            parts.append("GGUF (\(ggufCount))")
+        } else if ggufCount == 1 {
+            parts.append("GGUF")
+        }
+        if hasConfig {
+            parts.append(String(localized: "Config"))
+        }
+        if hasTokenizer {
+            parts.append(String(localized: "Tokenizer"))
+        }
+
+        if parts.isEmpty {
+            return String(localized: "\(trimmed.count) repo files")
+        }
+        return parts.joined(separator: " · ")
+    }
+
     static func isCodingModel(repositoryID: String, tags: [String]) -> Bool {
         hasAnyToken(
             ["coder", "coding", "code", "codestral", "starcoder", "devstral", "codeqwen", "codellama"],

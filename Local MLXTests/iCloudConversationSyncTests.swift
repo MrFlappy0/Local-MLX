@@ -394,4 +394,195 @@ struct iCloudConversationSyncTests {
         let afterPrefSync = try await syncA.sync(with: storeA)
         #expect(afterPrefSync.importedCount == 0)
     }
+
+    @Test("fast-forwards clean linear continuation without creating a conflict copy, unless instructions diverged")
+    func fastForwardsCleanLinearContinuationWithoutConflictCopy() throws {
+        let convID = UUID()
+        let msg1 = ChatMessage(id: UUID(), role: .user, content: "Hello")
+        let msg2 = ChatMessage(id: UUID(), role: .assistant, content: "Hi there!")
+        let t1 = Date(timeIntervalSince1970: 1_000)
+        let t2 = Date(timeIntervalSince1970: 2_000)
+
+        let older = LocalConversation(
+            id: convID,
+            title: "Greeting",
+            createdAt: t1,
+            updatedAt: t1,
+            systemInstruction: nil,
+            messages: [msg1]
+        )
+        let newer = LocalConversation(
+            id: convID,
+            title: "Greeting",
+            createdAt: t1,
+            updatedAt: t2,
+            systemInstruction: nil,
+            messages: [msg1, msg2]
+        )
+
+        let forward = try ConversationSyncMerger.merge(local: [older], remote: [newer])
+        #expect(forward.conflictCopies.isEmpty)
+        #expect(forward.merged == [newer])
+        #expect(forward.updatedFromRemote == [newer])
+        #expect(forward.toUploadToRemote.isEmpty)
+
+        let reverse = try ConversationSyncMerger.merge(local: [newer], remote: [older])
+        #expect(reverse.conflictCopies.isEmpty)
+        #expect(reverse.merged == [newer])
+        #expect(reverse.updatedFromRemote.isEmpty)
+        #expect(reverse.toUploadToRemote == [newer])
+
+        // Divergent custom instructions on the older version must still be preserved as a conflict copy.
+        let olderWithCustomPrompt = LocalConversation(
+            id: convID,
+            title: "Greeting",
+            createdAt: t1,
+            updatedAt: t1,
+            systemInstruction: "Be brief.",
+            messages: [msg1]
+        )
+        let instructionConflict = try ConversationSyncMerger.merge(local: [olderWithCustomPrompt], remote: [newer])
+        #expect(instructionConflict.conflictCopies.count == 1)
+        #expect(instructionConflict.conflictCopies.first?.systemInstruction == "Be brief.")
+    }
+
+    @Test("propagates remote tombstone to older local copy while preserving newer local edits")
+    func propagatesRemoteTombstoneToOlderLocalCopyAndPreservesNewerLocalEdit() async throws {
+        let baseDir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("iCloudSyncTombstoneProp-\(UUID().uuidString)", isDirectory: true)
+        let localDir = baseDir.appendingPathComponent("Local", isDirectory: true)
+        let remoteDir = baseDir.appendingPathComponent("Remote", isDirectory: true)
+        try FileManager.default.createDirectory(at: localDir, withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: remoteDir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: baseDir) }
+
+        let localStore = LocalConversationStore(rootURL: localDir)
+        let syncService = iCloudConversationSyncService(remoteDirectory: remoteDir)
+
+        let olderConv = LocalConversation(
+            title: "Deleted on other device",
+            createdAt: Date(timeIntervalSince1970: 1_000),
+            updatedAt: Date(timeIntervalSince1970: 1_000),
+            messages: [ChatMessage(id: UUID(), role: .user, content: "Old note")]
+        )
+        let newerLocalConv = LocalConversation(
+            title: "Edited offline after delete",
+            createdAt: Date(timeIntervalSince1970: 1_000),
+            updatedAt: Date.now.addingTimeInterval(3_600),
+            messages: [ChatMessage(id: UUID(), role: .user, content: "Fresh edit")]
+        )
+
+        try await localStore.save(olderConv, preserveTimestamp: true)
+        try await localStore.save(newerLocalConv, preserveTimestamp: true)
+
+        try await syncService.pushConversation(olderConv)
+        try await syncService.deleteRemoteConversation(id: olderConv.id)
+        try await syncService.deleteRemoteConversation(id: newerLocalConv.id)
+
+        let summary = try await syncService.sync(with: localStore)
+        #expect(summary.deletedCount == 1)
+        #expect(summary.uploadedCount == 1)
+
+        let surviving = try await localStore.load().conversations
+        #expect(!surviving.contains(where: { $0.id == olderConv.id }))
+        #expect(surviving.contains(where: { $0.id == newerLocalConv.id }))
+    }
+
+    @Test("fails safely when tombstone metadata is downloading or unreadable")
+    func failsSafelyWhenTombstoneFileIsDownloadingOrCorrupt() async throws {
+        let baseDir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("iCloudSyncTombstoneGuard-\(UUID().uuidString)", isDirectory: true)
+        let localDir = baseDir.appendingPathComponent("Local", isDirectory: true)
+        let remoteDir = baseDir.appendingPathComponent("Remote", isDirectory: true)
+        try FileManager.default.createDirectory(at: localDir, withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: remoteDir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: baseDir) }
+
+        let localStore = LocalConversationStore(rootURL: localDir)
+        let syncService = iCloudConversationSyncService(remoteDirectory: remoteDir)
+        let conv = LocalConversation(
+            title: "Protected local thread",
+            messages: [ChatMessage(id: UUID(), role: .user, content: "Do not lose")]
+        )
+        try await localStore.save(conv, preserveTimestamp: true)
+
+        let placeholderURL = remoteDir.appendingPathComponent(".deleted-ids.json.icloud")
+        try Data().write(to: placeholderURL)
+
+        var sawDownloadingError = false
+        do {
+            _ = try await syncService.sync(with: localStore)
+        } catch iCloudSyncError.remoteConversationsDownloading {
+            sawDownloadingError = true
+        }
+        #expect(sawDownloadingError)
+        #expect(try await localStore.load().conversations.map(\.id) == [conv.id])
+
+        try FileManager.default.removeItem(at: placeholderURL)
+        let tombstonesURL = remoteDir.appendingPathComponent("deleted-ids.json")
+        let corruptData = Data("{not-json".utf8)
+        try corruptData.write(to: tombstonesURL)
+
+        var sawMetadataError = false
+        do {
+            _ = try await syncService.sync(with: localStore)
+        } catch iCloudSyncError.remoteMetadataUnreadable {
+            sawMetadataError = true
+        }
+        #expect(sawMetadataError)
+        #expect(try Data(contentsOf: tombstonesURL) == corruptData)
+        #expect(try await localStore.load().conversations.map(\.id) == [conv.id])
+    }
+
+    @Test("prunes expired tombstones only when the remote conversation file is absent")
+    func prunesExpiredTombstonesOnlyWhenRemoteFileIsAbsent() {
+        let now = Date(timeIntervalSince1970: 200 * 86_400)
+        let expiredAbsentID = UUID()
+        let expiredExistingID = UUID()
+        let recentAbsentID = UUID()
+        let legacyID = UUID()
+
+        let tombstones: [UUID: Date] = [
+            expiredAbsentID: now.addingTimeInterval(-95 * 86_400),
+            expiredExistingID: now.addingTimeInterval(-95 * 86_400),
+            recentAbsentID: now.addingTimeInterval(-10 * 86_400),
+            legacyID: .distantFuture,
+        ]
+
+        let pruned = iCloudConversationSyncService.prunedTombstones(
+            tombstones,
+            existingRemoteIDs: [expiredExistingID],
+            now: now
+        )
+
+        #expect(pruned[expiredAbsentID] == nil)
+        #expect(pruned[expiredExistingID] != nil)
+        #expect(pruned[recentAbsentID] != nil)
+        #expect(pruned[legacyID] == .distantFuture)
+    }
+
+    @Test("clears conflict copy marker cleanly without losing conversation data")
+    func resolvesConflictCopyByClearingMarker() async throws {
+        let dir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("iCloudSyncResolveConflict-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+
+        let store = LocalConversationStore(rootURL: dir)
+        let originalID = UUID()
+        let copy = LocalConversation(
+            title: "Branch Copy",
+            syncConflictOriginalID: originalID,
+            messages: [ChatMessage(id: UUID(), role: .user, content: "Kept edit")]
+        )
+        _ = try await store.save(copy)
+        #expect(try await store.readConversation(id: copy.id)?.syncConflictOriginalID == originalID)
+
+        let resolved = try await store.clearSyncConflictMarker(id: copy.id)
+        #expect(resolved.syncConflictOriginalID == nil)
+        #expect(resolved.messages.count == 1)
+
+        let reloaded = try await store.readConversation(id: copy.id)
+        #expect(reloaded?.syncConflictOriginalID == nil)
+    }
 }

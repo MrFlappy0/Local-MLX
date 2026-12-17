@@ -8,111 +8,78 @@ struct ModelCatalogRow: View {
     let isFinalizingDownload: Bool
     let isHydratingMetadata: Bool
     let progress: ModelCenterDownloadProgress?
+    var hasDownloadFailed: Bool = false
     let onSelectCard: () -> Void
     let onUseInstalled: (LocalModel) -> Void
     let onDownload: () -> Void
     let onCancel: () -> Void
+    var onRetry: (() -> Void)? = nil
 
     @Environment(\.locale) private var locale
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .top, spacing: 14) {
-                Image(systemName: model.kind == .vision ? "eye.fill" : "cpu.fill")
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(LocalMLXTheme.accent)
-                    .frame(width: 40, height: 40)
-                    .background(LocalMLXTheme.accentWash, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack(spacing: 6) {
-                        Button(action: onSelectCard) {
-                            Text(model.title)
-                                .font(.headline)
-                                .lineLimit(1)
-                                .truncationMode(.middle)
-                                .foregroundStyle(.primary)
-                        }
-                        .buttonStyle(.plain)
-                        .help("View model details")
-                        .accessibilityHint("Opens model details.")
-
-                        if let quant = ModelCenterCatalogPolicy.quantizationLabel(for: model.id) {
-                            specBadge(quant, tint: LocalMLXTheme.accent, wash: LocalMLXTheme.accentWash)
-                        }
-
-                        if let paramCount = model.parameterCount {
-                            specBadge(
-                                ModelCenterCatalogPolicy.formattedParameterCount(paramCount),
-                                tint: .secondary,
-                                wash: LocalMLXTheme.subtleFill
-                            )
-                        }
-
-                        if let license = model.license {
-                            specBadge(
-                                license,
-                                tint: .secondary,
-                                wash: LocalMLXTheme.subtleFill
-                            )
-                        }
-                    }
-
-                    Text(model.id)
-                        .font(.caption.monospaced())
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
+        VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.md) {
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .top, spacing: 14) {
+                    rowIdentity
+                    Spacer(minLength: LocalMLXTheme.Spacing.md)
+                    actionControl
                 }
 
-                Spacer(minLength: 12)
+                VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.sm) {
+                    rowIdentity
+                    HStack {
+                        Spacer()
+                        actionControl
+                    }
+                }
+            }
 
-                if let installedModel {
-                    Button {
-                        onUseInstalled(installedModel)
-                    } label: {
-                        Label("Use in Chat", systemImage: "bubble.left.and.bubble.right")
-                    }
-                    .buttonStyle(.bordered)
-                    .controlSize(.small)
-                } else if isDownloading {
-                    if isFinalizingDownload {
-                        LocalMLXStatusPill(title: "Installing Model", symbol: "arrow.down.circle")
-                    } else {
-                        Button("Cancel", action: onCancel)
-                            .buttonStyle(.bordered)
-                            .controlSize(.small)
-                    }
-                } else if model.cachedPartialBytes > 0 {
-                    Button(action: onDownload) {
-                        Label(
-                            "Resume (\(model.cachedPartialBytes.formatted(.byteCount(style: .file))))",
-                            systemImage: "arrow.clockwise.circle"
-                        )
-                    }
-                    .buttonStyle(.bordered)
-                    .tint(.orange)
-                    .controlSize(.small)
-                    .disabled(isAnyDownloadInProgress)
-                } else {
-                    Button(action: onDownload) {
-                        Label("Download", systemImage: "arrow.down.circle")
-                    }
-                    .buttonStyle(.bordered)
-                    .tint(LocalMLXTheme.accent)
-                    .controlSize(.small)
-                    .disabled(isAnyDownloadInProgress)
+            LocalMLXFlowLayout(spacing: 6, lineSpacing: 6) {
+                specBadge(
+                    localizedString(String.LocalizationValue(model.kind.titleKey), locale: locale),
+                    tint: .secondary,
+                    wash: LocalMLXTheme.subtleFill
+                )
+
+                if let quant = ModelCenterCatalogPolicy.quantizationLabel(for: model.id) {
+                    specBadge(quant, tint: LocalMLXTheme.accent, wash: LocalMLXTheme.accentWash)
+                }
+
+                if let paramCount = model.parameterCount {
+                    specBadge(
+                        ModelCenterCatalogPolicy.formattedParameterCount(paramCount),
+                        tint: .secondary,
+                        wash: LocalMLXTheme.subtleFill
+                    )
+                }
+
+                if let architecture = model.architecture {
+                    specBadge(architecture, tint: .secondary, wash: LocalMLXTheme.subtleFill)
+                }
+
+                specBadge(
+                    ModelCenterCatalogPolicy.fileFormatSummary(for: model.downloadFiles),
+                    tint: .secondary,
+                    wash: LocalMLXTheme.subtleFill
+                )
+
+                if let license = model.license {
+                    specBadge(license, tint: .secondary, wash: LocalMLXTheme.subtleFill)
                 }
             }
 
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 12) {
-                    metadataItems
-                    Spacer(minLength: 0)
+                HStack(alignment: .center, spacing: 12) {
+                    LocalMLXFlowLayout(spacing: 12, lineSpacing: 6) {
+                        metadataItems
+                    }
+                    Spacer(minLength: 8)
                     hubLinkView
                 }
 
                 VStack(alignment: .leading, spacing: 6) {
-                    HStack(spacing: 10) {
+                    LocalMLXFlowLayout(spacing: 10, lineSpacing: 6) {
                         metadataItems
                     }
                     hubLinkView
@@ -120,18 +87,113 @@ struct ModelCatalogRow: View {
             }
             .font(.caption)
             .foregroundStyle(.secondary)
-            .lineLimit(1)
+
+            if hasDownloadFailed && !isDownloading {
+                LocalMLXInlineNotice(
+                    tone: .error,
+                    title: "Download Failed",
+                    message: String(localized: "This download did not finish. Cached files can be reused when you retry."),
+                    actionTitle: onRetry != nil ? "Retry Download" : nil,
+                    onAction: onRetry
+                )
+            }
 
             if isDownloading {
-                downloadProgressView
+                ModelDownloadProgressSection(
+                    progress: progress,
+                    isFinalizingDownload: isFinalizingDownload,
+                    locale: locale
+                )
             }
         }
         .padding(.vertical, 14)
         .overlay(alignment: .bottom) {
-            LocalMLXTheme.outline
+            LocalMLXTheme.hairline
                 .frame(height: 1)
         }
         .accessibilityElement(children: .contain)
+    }
+
+    private var rowIdentity: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: model.kind == .vision ? "eye.fill" : "cpu.fill")
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(LocalMLXTheme.accent)
+                .frame(width: 40, height: 40)
+                .background(LocalMLXTheme.accentWash, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .strokeBorder(LocalMLXTheme.accentOutline, lineWidth: 1)
+                }
+                .accessibilityHidden(true)
+
+            VStack(alignment: .leading, spacing: 4) {
+                Button(action: onSelectCard) {
+                    Text(model.title)
+                        .font(.headline)
+                        .lineLimit(2)
+                        .multilineTextAlignment(.leading)
+                        .foregroundStyle(.primary)
+                }
+                .buttonStyle(.plain)
+                .help("View model details")
+                .accessibilityHint("Opens model details.")
+
+                Text(model.id)
+                    .font(.caption.monospaced())
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var actionControl: some View {
+        if let installedModel {
+            Button {
+                onUseInstalled(installedModel)
+            } label: {
+                Label("Use in Chat", systemImage: "bubble.left.and.bubble.right")
+            }
+            .buttonStyle(.bordered)
+            .controlSize(.small)
+        } else if isDownloading {
+            if isFinalizingDownload {
+                LocalMLXStatusPill(title: "Installing Model", symbol: "arrow.down.circle")
+            } else {
+                Button("Cancel", action: onCancel)
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
+            }
+        } else if hasDownloadFailed, let onRetry {
+            Button(action: onRetry) {
+                Label("Retry Download", systemImage: "arrow.clockwise")
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(LocalMLXTheme.warningTint)
+            .controlSize(.small)
+            .disabled(isAnyDownloadInProgress)
+        } else if model.cachedPartialBytes > 0 {
+            Button(action: onDownload) {
+                Label(
+                    "Resume (\(model.cachedPartialBytes.formatted(.byteCount(style: .file))))",
+                    systemImage: "arrow.clockwise.circle"
+                )
+            }
+            .buttonStyle(.bordered)
+            .tint(.orange)
+            .controlSize(.small)
+            .disabled(isAnyDownloadInProgress)
+        } else {
+            Button(action: onDownload) {
+                Label("Download", systemImage: "arrow.down.circle")
+            }
+            .buttonStyle(.bordered)
+            .tint(LocalMLXTheme.accent)
+            .controlSize(.small)
+            .disabled(isAnyDownloadInProgress)
+        }
     }
 
     @ViewBuilder
@@ -141,13 +203,18 @@ struct ModelCatalogRow: View {
                 .fontWeight(.medium)
                 .foregroundStyle(.primary)
         } else if isHydratingMetadata {
-            ProgressView()
-                .controlSize(.mini)
+            HStack(spacing: 4) {
+                ProgressView()
+                    .controlSize(.mini)
+                Text("Checking size…")
+            }
+        } else {
+            Label("Size unknown", systemImage: "internaldrive")
         }
 
         if let requiredRAM = ModelCenterCatalogPolicy.estimatedRequiredRAMBytes(weightBytes: model.estimatedWeightBytes) {
             let formattedRAM = requiredRAM.formatted(.byteCount(style: .memory))
-            Label("~\(formattedRAM) RAM", systemImage: "memorychip")
+            Label("Est. RAM ~\(formattedRAM)", systemImage: "memorychip")
                 .monospacedDigit()
         }
 
@@ -163,19 +230,17 @@ struct ModelCatalogRow: View {
 
         if let estimatedTPS = AppleSiliconHardwareProfile.estimatedDecodeTokensPerSecond(weightBytes: model.estimatedWeightBytes) {
             let formattedTPS = estimatedTPS.formatted(.number.precision(.fractionLength(0)).locale(locale))
-            Label("~\(formattedTPS) tok/s", systemImage: "bolt")
-                .help("Rough theoretical decode ceiling from unified memory bandwidth (\(AppleSiliconHardwareProfile.current.chipName)).")
+            Label("Est. ~\(formattedTPS) tok/s", systemImage: "bolt")
+                .help("Rough theoretical decode ceiling from unified memory bandwidth (\(AppleSiliconHardwareProfile.current.chipName)). Actual performance varies.")
         }
 
         if let contextTokens = ModelCenterCatalogPolicy.estimatedContextTokens(for: model) {
             let formattedContext = contextTokens.formatted(.number.notation(.compactName).locale(locale))
-            Label("\(formattedContext) tok", systemImage: "arrow.left.and.right")
+            Label("Est. \(formattedContext) ctx", systemImage: "arrow.left.and.right")
+        } else if let maxContext = model.maximumContextTokens {
+            let formattedMax = maxContext.formatted(.number.notation(.compactName).locale(locale))
+            Label("Max \(formattedMax) ctx", systemImage: "arrow.left.and.right")
         }
-
-        Label(
-            localizedString(String.LocalizationValue(model.kind.titleKey), locale: locale),
-            systemImage: model.kind == .vision ? "eye" : "text.alignleft"
-        )
 
         if let downloads = model.downloads {
             let formattedDownloads = downloads.formatted(.number.notation(.compactName).locale(locale))
@@ -192,8 +257,9 @@ struct ModelCatalogRow: View {
         Text(text)
             .font(.caption2.weight(.semibold).monospacedDigit())
             .foregroundStyle(tint)
+            .lineLimit(1)
             .padding(.horizontal, 7)
-            .padding(.vertical, 2)
+            .padding(.vertical, 3)
             .background(wash, in: Capsule())
     }
 
@@ -204,15 +270,6 @@ struct ModelCatalogRow: View {
                 Label("Hugging Face", systemImage: "arrow.up.right.square")
             }
         }
-    }
-
-    @ViewBuilder
-    private var downloadProgressView: some View {
-        ModelDownloadProgressSection(
-            progress: progress,
-            isFinalizingDownload: isFinalizingDownload,
-            locale: locale
-        )
     }
 
     private func memoryFitSymbol(for fit: ModelMemoryFit) -> String {
@@ -226,9 +283,9 @@ struct ModelCatalogRow: View {
 
     private func memoryFitColor(for fit: ModelMemoryFit) -> Color {
         switch fit {
-        case .likelyFits: .green
-        case .tight: .orange
-        case .mayExceed: .red
+        case .likelyFits: LocalMLXTheme.successTint
+        case .tight: LocalMLXTheme.warningTint
+        case .mayExceed: LocalMLXTheme.dangerTint
         case .unknown: .secondary
         }
     }
@@ -249,7 +306,8 @@ struct ModelCatalogRow: View {
             maximumContextTokens: 32_768,
             estimatedKVCacheBytesPerToken: nil,
             downloads: 42_500,
-            likes: 180
+            likes: 180,
+            architecture: "qwen3"
         ),
         installedModel: nil,
         isDownloading: true,
@@ -409,6 +467,8 @@ struct ModelDownloadProgressSection: View {
                     .foregroundStyle(.secondary)
                 }
             }
+            .padding(12)
+            .localMLXSurface(cornerRadius: LocalMLXTheme.mediumCornerRadius)
         } else if isFinalizingDownload {
             ProgressView("Installing model…")
                 .controlSize(.small)
@@ -418,4 +478,3 @@ struct ModelDownloadProgressSection: View {
         }
     }
 }
-

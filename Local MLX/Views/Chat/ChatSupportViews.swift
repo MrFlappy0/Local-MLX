@@ -245,6 +245,7 @@ struct ChatEmptyState: View {
                             Label("Manage Models", systemImage: "square.stack.3d.up")
                         }
                         .buttonStyle(.bordered)
+                        .controlSize(.large)
                     }
                 }
             }
@@ -352,11 +353,7 @@ struct ChatReadyState: View {
                             .padding(.horizontal, 14)
                             .padding(.vertical, 12)
                             .frame(maxWidth: .infinity, minHeight: 62, alignment: .leading)
-                            .background(LocalMLXTheme.subtleFill, in: RoundedRectangle(cornerRadius: LocalMLXTheme.mediumCornerRadius, style: .continuous))
-                            .overlay {
-                                RoundedRectangle(cornerRadius: LocalMLXTheme.mediumCornerRadius, style: .continuous)
-                                    .strokeBorder(LocalMLXTheme.outline, lineWidth: 0.75)
-                            }
+                            .localMLXSurface(cornerRadius: LocalMLXTheme.mediumCornerRadius)
                             .contentShape(RoundedRectangle(cornerRadius: LocalMLXTheme.mediumCornerRadius, style: .continuous))
                         }
                         .buttonStyle(.plain)

@@ -21,6 +21,8 @@ struct SkillsCenterView: View {
     @State private var isGitHubImportPresented = false
     @State private var gitHubURLDraft = ""
     @State private var isLoadingGitHubImport = false
+    @State private var gitHubImportError: String?
+    @State private var gitHubFetchTask: Task<Void, Never>?
 
     @State private var editingSkill: LocalSkill?
     @State private var isNewSkillSheetPresented = false
@@ -104,6 +106,7 @@ struct SkillsCenterView: View {
                     }
                     Button {
                         gitHubURLDraft = ""
+                        gitHubImportError = nil
                         isGitHubImportPresented = true
                     } label: {
                         Label("Import from GitHub URL…", systemImage: "link")
@@ -134,6 +137,10 @@ struct SkillsCenterView: View {
                 guard let url = urls.first else { return }
                 Task { await prepareImportPreview(from: url) }
             case .failure(let error):
+                let nsError = error as NSError
+                guard !(nsError.domain == NSCocoaErrorDomain && nsError.code == NSUserCancelledError) else {
+                    return
+                }
                 errorMessage = error.localizedDescription
             }
         }
@@ -160,14 +167,18 @@ struct SkillsCenterView: View {
                 }
             )
         }
-        .sheet(isPresented: $isGitHubImportPresented) {
+        .sheet(isPresented: $isGitHubImportPresented, onDismiss: {
+            cancelGitHubFetch()
+        }) {
             GitHubSkillImportSheet(
                 urlText: $gitHubURLDraft,
                 isLoading: isLoadingGitHubImport,
+                errorMessage: gitHubImportError,
                 onFetchPreview: { url in
-                    Task { await fetchGitHubPreview(url) }
+                    startGitHubFetch(url)
                 },
                 onCancel: {
+                    cancelGitHubFetch()
                     isGitHubImportPresented = false
                 }
             )
@@ -200,13 +211,19 @@ struct SkillsCenterView: View {
 
     private var splitWorkspaceLayout: some View {
         #if os(macOS)
-        HSplitView {
-            skillsListColumn
-                .frame(minWidth: 260, idealWidth: 310, maxWidth: 380)
+        ViewThatFits(in: .horizontal) {
+            HSplitView {
+                skillsListColumn
+                    .frame(minWidth: 260, idealWidth: 310, maxWidth: 380)
 
-            skillDetailColumn
-                .frame(minWidth: 360, maxWidth: .infinity, maxHeight: .infinity)
+                skillDetailColumn
+                    .frame(minWidth: 360, maxWidth: .infinity, maxHeight: .infinity)
+            }
+
+            embeddedListLayout
+                .padding(16)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(LocalMLXTheme.canvasBackground)
         #else
         NavigationSplitView {
@@ -218,18 +235,26 @@ struct SkillsCenterView: View {
     }
 
     private var embeddedListLayout: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.md) {
+            permissionsSafetyNotice
+
             skillsFilterBar
+
             if let errorMessage {
-                inlineBanner(errorMessage, isWarning: true) {
-                    self.errorMessage = nil
-                }
+                LocalMLXInlineNotice(
+                    tone: .warning,
+                    message: errorMessage,
+                    onDismiss: { self.errorMessage = nil }
+                )
             }
             if let statusBanner {
-                inlineBanner(statusBanner, isWarning: false) {
-                    self.statusBanner = nil
-                }
+                LocalMLXInlineNotice(
+                    tone: .success,
+                    message: statusBanner,
+                    onDismiss: { self.statusBanner = nil }
+                )
             }
+
             List {
                 if !customSkills.isEmpty {
                     Section("Installed & Custom Skills") {
@@ -250,11 +275,19 @@ struct SkillsCenterView: View {
         }
     }
 
+    private var permissionsSafetyNotice: some View {
+        LocalMLXInlineNotice(
+            tone: .info,
+            title: "Permissions & Execution Limits",
+            message: String(localized: "Skills inject Markdown instructions into prompts within your context budget. They cannot run scripts, touch files, or access the network. Any executable script detected in an imported folder or ZIP archive is skipped and never executed.")
+        )
+    }
+
     private var skillsListColumn: some View {
         VStack(spacing: 0) {
             skillsFilterBar
                 .padding(.horizontal, 12)
-                .padding(.vertical, 8)
+                .padding(.vertical, 10)
 
             Divider()
 
@@ -293,35 +326,25 @@ struct SkillsCenterView: View {
     }
 
     private var skillsFilterBar: some View {
-        ScrollView(.horizontal) {
-            HStack(spacing: 6) {
-                filterChip("All", filter: .all)
-                filterChip("Favorites", filter: .favorites)
-                filterChip("Enabled", filter: .enabled)
-                ForEach(LocalSkillCategory.allCases) { category in
-                    filterChip(LocalizedStringKey(category.displayTitle), filter: .category(category))
+        LocalMLXFlowLayout(spacing: 6, lineSpacing: 6) {
+            LocalMLXFilterChip(title: "All", isSelected: selectedFilter == .all) {
+                selectedFilter = .all
+            }
+            LocalMLXFilterChip(title: "Favorites", isSelected: selectedFilter == .favorites) {
+                selectedFilter = .favorites
+            }
+            LocalMLXFilterChip(title: "Enabled", isSelected: selectedFilter == .enabled) {
+                selectedFilter = .enabled
+            }
+            ForEach(LocalSkillCategory.allCases) { category in
+                LocalMLXFilterChip(
+                    verbatim: category.displayTitle,
+                    isSelected: selectedFilter == .category(category)
+                ) {
+                    selectedFilter = .category(category)
                 }
             }
         }
-        .scrollIndicators(.hidden)
-    }
-
-    private func filterChip(_ title: LocalizedStringKey, filter: SkillFilter) -> some View {
-        let isSelected = selectedFilter == filter
-        return Button {
-            selectedFilter = filter
-        } label: {
-            Text(title)
-                .font(.caption.weight(isSelected ? .semibold : .regular))
-                .padding(.horizontal, 10)
-                .padding(.vertical, 4)
-                .background(
-                    isSelected ? LocalMLXTheme.accentWash : LocalMLXTheme.subtleFill,
-                    in: Capsule()
-                )
-                .foregroundStyle(isSelected ? LocalMLXTheme.accent : .secondary)
-        }
-        .buttonStyle(.plain)
     }
 
     private func selectableSkillRow(_ skill: LocalSkill) -> some View {
@@ -428,11 +451,16 @@ struct SkillsCenterView: View {
         if let skill = selectedSkill {
             skillDetailContent(skill)
         } else {
-            ContentUnavailableView(
-                "Select a Skill",
-                systemImage: "sparkles.rectangle.stack",
-                description: Text("Choose a built-in or imported skill to inspect its instructions, context budget, and security status.")
-            )
+            VStack(spacing: LocalMLXTheme.Spacing.lg) {
+                permissionsSafetyNotice
+                    .frame(maxWidth: 580)
+                ContentUnavailableView(
+                    "Select a Skill",
+                    systemImage: "sparkles.rectangle.stack",
+                    description: Text("Choose a built-in or imported skill to inspect its instructions, context budget, and security status.")
+                )
+            }
+            .padding(24)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
@@ -442,16 +470,20 @@ struct SkillsCenterView: View {
         return Form {
             if let errorMessage {
                 Section {
-                    inlineBanner(errorMessage, isWarning: true) {
-                        self.errorMessage = nil
-                    }
+                    LocalMLXInlineNotice(
+                        tone: .warning,
+                        message: errorMessage,
+                        onDismiss: { self.errorMessage = nil }
+                    )
                 }
             }
             if let statusBanner {
                 Section {
-                    inlineBanner(statusBanner, isWarning: false) {
-                        self.statusBanner = nil
-                    }
+                    LocalMLXInlineNotice(
+                        tone: .success,
+                        message: statusBanner,
+                        onDismiss: { self.statusBanner = nil }
+                    )
                 }
             }
 
@@ -469,30 +501,21 @@ struct SkillsCenterView: View {
                     }
                 }
 
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 8) {
-                        skillActionButtons(for: skill, isAttached: isAttached)
-                    }
-                    .fixedSize(horizontal: true, vertical: false)
-
-                    LazyVGrid(
-                        columns: [GridItem(.adaptive(minimum: 140), alignment: .leading)],
-                        alignment: .leading,
-                        spacing: 8
-                    ) {
-                        skillActionButtons(for: skill, isAttached: isAttached)
-                    }
+                LocalMLXFlowLayout(spacing: 8, lineSpacing: 8) {
+                    skillActionButtons(for: skill, isAttached: isAttached)
                 }
             }
 
-            if !skill.unsupportedScripts.isEmpty {
-                Section("Security Warning") {
-                    Label(
-                        "Unsupported scripts ignored (never executed): \(skill.unsupportedScripts.joined(separator: ", "))",
-                        systemImage: "exclamationmark.triangle.fill"
+            Section("Permissions & Safety") {
+                permissionsSafetyNotice
+                if !skill.unsupportedScripts.isEmpty {
+                    LocalMLXInlineNotice(
+                        tone: .warning,
+                        title: "Scripts Ignored",
+                        message: String(
+                            localized: "Unsupported scripts ignored (never executed): \(skill.unsupportedScripts.joined(separator: ", "))"
+                        )
                     )
-                    .font(.caption)
-                    .foregroundStyle(.orange)
                 }
             }
 
@@ -548,16 +571,12 @@ struct SkillsCenterView: View {
                 .background(LocalMLXTheme.accentWash, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
 
             VStack(alignment: .leading, spacing: 4) {
-                HStack(spacing: 8) {
+                LocalMLXFlowLayout(spacing: 8, lineSpacing: 4) {
                     Text(skill.name)
                         .font(.title3.weight(.semibold))
                         .fixedSize(horizontal: false, vertical: true)
                     if skill.isBuiltIn {
-                        Text("Built-In")
-                            .font(.caption2.weight(.medium))
-                            .padding(.horizontal, 7)
-                            .padding(.vertical, 2)
-                            .background(LocalMLXTheme.subtleFill, in: Capsule())
+                        LocalMLXStatusPill(title: "Built-In", symbol: "checkmark.seal", tint: .secondary)
                     }
                 }
                 Text(skill.summary)
@@ -623,24 +642,6 @@ struct SkillsCenterView: View {
             }
             .buttonStyle(.bordered)
         }
-    }
-
-    private func inlineBanner(_ text: String, isWarning: Bool, onDismiss: @escaping () -> Void) -> some View {
-        HStack(spacing: 8) {
-            Image(systemName: isWarning ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
-                .foregroundStyle(isWarning ? .orange : .green)
-            Text(text)
-                .font(.caption)
-            Spacer()
-            Button(action: onDismiss) {
-                Image(systemName: "xmark")
-                    .font(.caption.weight(.semibold))
-            }
-            .buttonStyle(.plain)
-        }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
-        .localMLXSurface(cornerRadius: 10)
     }
 
     private func reloadSkills() async {
@@ -718,16 +719,32 @@ struct SkillsCenterView: View {
         }
     }
 
-    private func fetchGitHubPreview(_ url: URL) async {
+    private func startGitHubFetch(_ url: URL) {
+        gitHubFetchTask?.cancel()
+        gitHubImportError = nil
         isLoadingGitHubImport = true
-        defer { isLoadingGitHubImport = false }
-        do {
-            let preview = try await skillStore.importPreview(fromGitHubURL: url)
-            isGitHubImportPresented = false
-            pendingImportPreview = preview
-        } catch {
-            errorMessage = error.localizedDescription
+        gitHubFetchTask = Task { @MainActor in
+            defer {
+                isLoadingGitHubImport = false
+                gitHubFetchTask = nil
+            }
+            do {
+                let preview = try await skillStore.importPreview(fromGitHubURL: url)
+                guard !Task.isCancelled else { return }
+                isGitHubImportPresented = false
+                pendingImportPreview = preview
+            } catch is CancellationError {
+                return
+            } catch {
+                gitHubImportError = error.localizedDescription
+            }
         }
+    }
+
+    private func cancelGitHubFetch() {
+        gitHubFetchTask?.cancel()
+        gitHubFetchTask = nil
+        isLoadingGitHubImport = false
     }
 
     private func commitImport(_ preview: LocalSkillImportPreview) async {
@@ -751,13 +768,35 @@ struct SkillsCenterView: View {
 }
 
 private struct SkillImportPreviewSheet: View {
-    @State var preview: LocalSkillImportPreview
+    @State private var preview: LocalSkillImportPreview
     let onConfirm: (LocalSkillImportPreview) -> Void
     let onCancel: () -> Void
+
+    init(
+        preview: LocalSkillImportPreview,
+        onConfirm: @escaping (LocalSkillImportPreview) -> Void,
+        onCancel: @escaping () -> Void
+    ) {
+        _preview = State(initialValue: preview)
+        self.onConfirm = onConfirm
+        self.onCancel = onCancel
+    }
 
     var body: some View {
         NavigationStack {
             Form {
+                Section("Safety Check") {
+                    LocalMLXInlineNotice(
+                        tone: preview.proposedSkill.unsupportedScripts.isEmpty ? .info : .warning,
+                        title: preview.proposedSkill.unsupportedScripts.isEmpty
+                            ? "Markdown Instructions Only"
+                            : "Unsupported Scripts Detected & Blocked",
+                        message: preview.proposedSkill.unsupportedScripts.isEmpty
+                            ? String(localized: "Imported skills add Markdown instructions to chat prompts only. Scripts are never executed automatically and no OS permissions are granted.")
+                            : String(localized: "Executable scripts (\(preview.proposedSkill.unsupportedScripts.joined(separator: ", "))) are excluded from import and will never be executed.")
+                    )
+                }
+
                 Section("Skill Metadata") {
                     TextField("Name", text: $preview.proposedSkill.name)
                     LabeledContent("Summary", value: preview.proposedSkill.summary)
@@ -769,7 +808,7 @@ private struct SkillImportPreviewSheet: View {
                 }
 
                 if !preview.warnings.isEmpty {
-                    Section("Security & Validation Warnings") {
+                    Section("Validation Warnings") {
                         ForEach(preview.warnings, id: \.self) { warning in
                             Label(warning, systemImage: "exclamationmark.triangle.fill")
                                 .font(.caption)
@@ -789,6 +828,7 @@ private struct SkillImportPreviewSheet: View {
                     Text(preview.proposedSkill.instructions)
                         .font(.caption.monospaced())
                         .lineLimit(12)
+                        .textSelection(.enabled)
                 }
             }
             .formStyle(.grouped)
@@ -806,7 +846,7 @@ private struct SkillImportPreviewSheet: View {
             }
         }
         #if os(macOS)
-        .frame(minWidth: 520, minHeight: 480)
+        .frame(minWidth: 540, minHeight: 500)
         #endif
     }
 }
@@ -814,8 +854,13 @@ private struct SkillImportPreviewSheet: View {
 private struct GitHubSkillImportSheet: View {
     @Binding var urlText: String
     let isLoading: Bool
+    let errorMessage: String?
     let onFetchPreview: (URL) -> Void
     let onCancel: () -> Void
+
+    private var validURL: URL? {
+        URL(string: urlText.trimmingCharacters(in: .whitespacesAndNewlines))
+    }
 
     var body: some View {
         NavigationStack {
@@ -823,9 +868,36 @@ private struct GitHubSkillImportSheet: View {
                 Section("Public GitHub SKILL.md URL") {
                     TextField("https://github.com/owner/repo/blob/main/SKILL.md", text: $urlText)
                         .textFieldStyle(.roundedBorder)
-                    Text("Local MLX downloads only the Markdown file for inspection before importing. Scripts are never executed.")
+                        .disabled(isLoading)
+                    Text("Local MLX fetches only the Markdown file for preview before saving. No scripts are downloaded or executed.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
+                }
+
+                if isLoading {
+                    Section {
+                        HStack(spacing: 10) {
+                            ProgressView()
+                                .controlSize(.small)
+                            Text("Fetching SKILL.md from GitHub…")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
+
+                if let errorMessage {
+                    Section {
+                        LocalMLXInlineNotice(
+                            tone: .error,
+                            title: "Couldn't Fetch Skill",
+                            message: errorMessage,
+                            actionTitle: validURL != nil ? "Retry" : nil,
+                            onAction: validURL.map { target in
+                                { onFetchPreview(target) }
+                            }
+                        )
+                    }
                 }
             }
             .formStyle(.grouped)
@@ -836,16 +908,16 @@ private struct GitHubSkillImportSheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(isLoading ? "Fetching…" : "Preview") {
-                        if let url = URL(string: urlText.trimmingCharacters(in: .whitespacesAndNewlines)) {
-                            onFetchPreview(url)
+                        if let validURL {
+                            onFetchPreview(validURL)
                         }
                     }
-                    .disabled(isLoading || URL(string: urlText.trimmingCharacters(in: .whitespacesAndNewlines)) == nil)
+                    .disabled(isLoading || validURL == nil)
                 }
             }
         }
         #if os(macOS)
-        .frame(minWidth: 480, minHeight: 220)
+        .frame(minWidth: 500, minHeight: 280)
         #endif
     }
 }

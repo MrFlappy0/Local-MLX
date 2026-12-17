@@ -11,176 +11,25 @@ struct ModelCatalogDetailSheet: View {
     let isAnyDownloadInProgress: Bool
     let isFinalizingDownload: Bool
     let progress: ModelCenterDownloadProgress?
+    var hasDownloadFailed: Bool = false
     let onDownload: () -> Void
     let onCancel: () -> Void
+    var onRetry: (() -> Void)? = nil
     let onUseInstalled: (LocalModel) -> Void
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(model.title)
-                            .font(.title2.weight(.bold))
-                        Text(model.id)
-                            .font(.caption.monospaced())
-                            .foregroundStyle(.secondary)
-                            .textSelection(.enabled)
-                    }
-
-                    VStack(alignment: .leading, spacing: 0) {
-                        detailRow(
-                            "Model type",
-                            value: localizedString(String.LocalizationValue(model.kind.titleKey), locale: locale)
-                        )
-                        if let author = model.author {
-                            detailRow("Author", value: author)
-                        }
-                        if let pipelineTag = model.pipelineTag {
-                            detailRow("Pipeline", value: pipelineTag)
-                        }
-                        if let architecture = model.architecture {
-                            detailRow("Architecture", value: architecture)
-                        }
-                        if !model.languages.isEmpty {
-                            detailRow("Languages", value: model.languages.joined(separator: ", "))
-                        }
-                        if !model.baseModels.isEmpty {
-                            detailRow("Base models", value: model.baseModels.joined(separator: ", "))
-                        }
-                        if let license = model.license {
-                            detailRow("License", value: license)
-                        }
-                        if let quant = ModelCenterCatalogPolicy.quantizationLabel(for: model.id) {
-                            detailRow("Quantization", value: quant)
-                        }
-                        if let paramCount = model.parameterCount {
-                            detailRow("Parameters", value: ModelCenterCatalogPolicy.formattedParameterCount(paramCount))
-                        }
-                        if let size = model.estimatedSizeBytes, size > 0 {
-                            detailRow("Download size", value: size.formatted(.byteCount(style: .file)))
-                        }
-                        if let weightBytes = model.estimatedWeightBytes, weightBytes > 0 {
-                            detailRow("Weights size", value: weightBytes.formatted(.byteCount(style: .file)))
-                        }
-                        if let requiredRAM = ModelCenterCatalogPolicy.estimatedRequiredRAMBytes(weightBytes: model.estimatedWeightBytes) {
-                            detailRow("Estimated RAM", value: "~\(requiredRAM.formatted(.byteCount(style: .memory)))")
-                        }
-                        if let estimatedTPS = AppleSiliconHardwareProfile.estimatedDecodeTokensPerSecond(weightBytes: model.estimatedWeightBytes) {
-                            let formattedTPS = estimatedTPS.formatted(.number.precision(.fractionLength(0)).locale(locale))
-                            detailRow("Theoretical speed", value: "~\(formattedTPS) tok/s (\(AppleSiliconHardwareProfile.current.chipName))")
-                        }
-
-                        if let contextTokens = ModelCenterCatalogPolicy.estimatedContextTokens(for: model) {
-                            detailRow("Estimated context", value: "\(contextTokens.formatted()) tokens")
-                        }
-                        detailRow("Files selected", value: "\(model.downloadFiles.count)")
-                        if let downloads = model.downloads {
-                            detailRow("Downloads", value: downloads.formatted(.number.notation(.compactName).locale(locale)))
-                        }
-                        if let likes = model.likes {
-                            detailRow("Likes", value: likes.formatted(.number.notation(.compactName).locale(locale)))
-                        }
-                        detailRow("Revision", value: model.revision)
-                        let memoryFit = ModelCenterCatalogPolicy.memoryFit(
-                            weightBytes: model.estimatedWeightBytes,
-                            physicalMemoryBytes: ProcessInfo.processInfo.physicalMemory
-                        )
-                        detailRow(
-                            "Estimated memory fit",
-                            value: localizedString(String.LocalizationValue(memoryFit.titleKey), locale: locale)
-                        )
-                    }
-                    if !model.tags.isEmpty {
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text("Repository tags")
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
-                            Text(model.tags.joined(separator: " · "))
-                                .font(.caption)
-                                .textSelection(.enabled)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                        .padding(.vertical, 10)
-                        .overlay(alignment: .bottom) {
-                            LocalMLXTheme.outline.frame(height: 1)
-                        }
-                    }
-                    DisclosureGroup("Download files") {
-                        VStack(alignment: .leading, spacing: 6) {
-                            ForEach(model.downloadFiles, id: \.self) { file in
-                                HStack(alignment: .firstTextBaseline, spacing: 12) {
-                                    Text(file)
-                                        .font(.caption.monospaced())
-                                        .lineLimit(1)
-                                        .truncationMode(.middle)
-                                        .textSelection(.enabled)
-                                    Spacer(minLength: 8)
-                                    if let size = model.selectedFileSizes[file] {
-                                        Text(size.formatted(.byteCount(style: .file)))
-                                            .font(.caption.monospacedDigit())
-                                            .foregroundStyle(.secondary)
-                                    }
-                                }
-                            }
-                        }
-                        .padding(.vertical, 8)
-                    }
-                    .font(.subheadline)
-                    HStack(spacing: 12) {
-                        if let installedModel {
-                            Button {
-                                onUseInstalled(installedModel)
-                            } label: {
-                                Label("Use in Chat", systemImage: "bubble.left.and.bubble.right")
-                                    .frame(maxWidth: .infinity)
-                            }
-                            .buttonStyle(.borderedProminent)
-                            .tint(LocalMLXTheme.accent)
-                            .controlSize(.large)
-                        } else if isDownloading {
-                            if isFinalizingDownload {
-                                LocalMLXStatusPill(title: "Installing Model", symbol: "arrow.down.circle")
-                            } else {
-                                Button("Cancel", action: onCancel)
-                                    .buttonStyle(.bordered)
-                                    .controlSize(.large)
-                            }
-                        } else {
-                            Button(action: onDownload) {
-                                Label(
-                                    model.cachedPartialBytes > 0
-                                        ? "Resume (\(model.cachedPartialBytes.formatted(.byteCount(style: .file))))"
-                                        : "Download",
-                                    systemImage: model.cachedPartialBytes > 0 ? "arrow.clockwise.circle" : "arrow.down.circle"
-                                )
-                                .frame(maxWidth: .infinity)
-                            }
-                            .buttonStyle(.borderedProminent)
-                            .tint(LocalMLXTheme.accent)
-                            .controlSize(.large)
-                            .disabled(isAnyDownloadInProgress)
-                        }
-
-                        if let url = model.hubURL {
-                            Link(destination: url) {
-                                Label("View on Hugging Face", systemImage: "safari")
-                            }
-                            .buttonStyle(.bordered)
-                            .controlSize(.large)
-                        }
-                    }
-
-                    if isDownloading {
-                        ModelDownloadProgressSection(
-                            progress: progress,
-                            isFinalizingDownload: isFinalizingDownload,
-                            locale: locale
-                        )
-                    }
+                VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.lg) {
+                    headerSection
+                    actionsAndProgressSection
+                    compatibilitySection
+                    repositoryMetadataSection
+                    filesSection
                 }
                 .padding(24)
             }
+            .background(LocalMLXTheme.canvasBackground)
             .navigationTitle("Model Details")
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
@@ -189,8 +38,307 @@ struct ModelCatalogDetailSheet: View {
             }
         }
         #if os(macOS)
-        .frame(minWidth: 480, minHeight: 400)
+        .frame(minWidth: 520, idealWidth: 640, minHeight: 480, idealHeight: 620)
         #endif
+    }
+
+    private var headerSection: some View {
+        VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.sm) {
+            Text(model.title)
+                .font(.title2.weight(.bold))
+                .fixedSize(horizontal: false, vertical: true)
+
+            Text(model.id)
+                .font(.caption.monospaced())
+                .foregroundStyle(.secondary)
+                .textSelection(.enabled)
+
+            LocalMLXFlowLayout(spacing: 6, lineSpacing: 6) {
+                summaryChip(
+                    localizedString(String.LocalizationValue(model.kind.titleKey), locale: locale),
+                    tint: LocalMLXTheme.accent,
+                    wash: LocalMLXTheme.accentWash
+                )
+                if let quant = ModelCenterCatalogPolicy.quantizationLabel(for: model.id) {
+                    summaryChip(quant, tint: LocalMLXTheme.accent, wash: LocalMLXTheme.accentWash)
+                }
+                if let paramCount = model.parameterCount {
+                    summaryChip(
+                        ModelCenterCatalogPolicy.formattedParameterCount(paramCount),
+                        tint: .secondary,
+                        wash: LocalMLXTheme.subtleFill
+                    )
+                }
+                if let architecture = model.architecture {
+                    summaryChip(architecture, tint: .secondary, wash: LocalMLXTheme.subtleFill)
+                }
+                if let license = model.license {
+                    summaryChip(license, tint: .secondary, wash: LocalMLXTheme.subtleFill)
+                }
+            }
+        }
+    }
+
+    private var actionsAndProgressSection: some View {
+        VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.md) {
+            if hasDownloadFailed && !isDownloading {
+                LocalMLXInlineNotice(
+                    tone: .error,
+                    title: "Download Failed",
+                    message: String(localized: "The previous download attempt did not complete. Cached files remain reusable when you retry."),
+                    actionTitle: onRetry != nil ? "Retry Download" : nil,
+                    onAction: onRetry
+                )
+            }
+
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 12) {
+                    primaryActionButton
+                    hubLinkButton
+                }
+                VStack(alignment: .leading, spacing: 10) {
+                    primaryActionButton
+                    hubLinkButton
+                }
+            }
+
+            if isDownloading {
+                ModelDownloadProgressSection(
+                    progress: progress,
+                    isFinalizingDownload: isFinalizingDownload,
+                    locale: locale
+                )
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var primaryActionButton: some View {
+        if let installedModel {
+            Button {
+                onUseInstalled(installedModel)
+            } label: {
+                Label("Use in Chat", systemImage: "bubble.left.and.bubble.right")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(LocalMLXTheme.accent)
+            .controlSize(.large)
+        } else if isDownloading {
+            if isFinalizingDownload {
+                LocalMLXStatusPill(title: "Installing Model", symbol: "arrow.down.circle")
+            } else {
+                Button("Cancel", action: onCancel)
+                    .buttonStyle(.bordered)
+                    .controlSize(.large)
+            }
+        } else if hasDownloadFailed, let onRetry {
+            Button(action: onRetry) {
+                Label("Retry Download", systemImage: "arrow.clockwise")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(LocalMLXTheme.warningTint)
+            .controlSize(.large)
+            .disabled(isAnyDownloadInProgress)
+        } else {
+            Button(action: onDownload) {
+                Label(
+                    model.cachedPartialBytes > 0
+                        ? "Resume (\(model.cachedPartialBytes.formatted(.byteCount(style: .file))))"
+                        : "Download",
+                    systemImage: model.cachedPartialBytes > 0 ? "arrow.clockwise.circle" : "arrow.down.circle"
+                )
+                .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(LocalMLXTheme.accent)
+            .controlSize(.large)
+            .disabled(isAnyDownloadInProgress)
+        }
+    }
+
+    @ViewBuilder
+    private var hubLinkButton: some View {
+        if let url = model.hubURL {
+            Link(destination: url) {
+                Label("View on Hugging Face", systemImage: "safari")
+            }
+            .buttonStyle(.bordered)
+            .controlSize(.large)
+        }
+    }
+
+    private var compatibilitySection: some View {
+        VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.sm) {
+            LocalMLXSectionHeader(
+                "Compatibility & Hardware Estimates",
+                subtitle: "Pre-checks inspect repository metadata only. Loadability is validated by MLX when loaded."
+            )
+
+            LocalMLXInlineNotice(
+                tone: .info,
+                title: "Pre-Check Estimates Only",
+                message: String(localized: "Repository checks verify config.json, tokenizer, and safetensors weights. They cannot promise that MLX will load this model cleanly until loading runs on this device.")
+            )
+
+            VStack(alignment: .leading, spacing: 0) {
+                let memoryFit = ModelCenterCatalogPolicy.memoryFit(
+                    weightBytes: model.estimatedWeightBytes,
+                    physicalMemoryBytes: ProcessInfo.processInfo.physicalMemory
+                )
+                detailRow(
+                    "Estimated memory fit",
+                    value: localizedString(String.LocalizationValue(memoryFit.titleKey), locale: locale)
+                )
+
+                if let requiredRAM = ModelCenterCatalogPolicy.estimatedRequiredRAMBytes(weightBytes: model.estimatedWeightBytes) {
+                    detailRow("Estimated RAM", value: "~\(requiredRAM.formatted(.byteCount(style: .memory)))")
+                } else {
+                    detailRow("Estimated RAM", value: localizedString("Unknown", locale: locale))
+                }
+
+                if let estimatedTPS = AppleSiliconHardwareProfile.estimatedDecodeTokensPerSecond(weightBytes: model.estimatedWeightBytes) {
+                    let formattedTPS = estimatedTPS.formatted(.number.precision(.fractionLength(0)).locale(locale))
+                    detailRow("Estimated decode ceiling", value: "~\(formattedTPS) tok/s (\(AppleSiliconHardwareProfile.current.chipName))")
+                }
+
+                if let contextTokens = ModelCenterCatalogPolicy.estimatedContextTokens(for: model) {
+                    detailRow("Estimated usable context", value: "\(contextTokens.formatted()) tokens")
+                }
+
+                if let maxContext = model.maximumContextTokens {
+                    detailRow("Model max context", value: "\(maxContext.formatted()) tokens")
+                }
+
+                if model.cachedPartialBytes > 0 {
+                    detailRow(
+                        "Cached partial download",
+                        value: model.cachedPartialBytes.formatted(.byteCount(style: .file))
+                    )
+                }
+            }
+            .padding(.horizontal, 14)
+            .localMLXSurface(cornerRadius: LocalMLXTheme.mediumCornerRadius)
+        }
+    }
+
+    private var repositoryMetadataSection: some View {
+        VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.sm) {
+            LocalMLXSectionHeader("Repository & Formats")
+
+            VStack(alignment: .leading, spacing: 0) {
+                detailRow(
+                    "Model type",
+                    value: localizedString(String.LocalizationValue(model.kind.titleKey), locale: locale)
+                )
+                if let author = model.author {
+                    detailRow("Author", value: author)
+                }
+                if let pipelineTag = model.pipelineTag {
+                    detailRow("Pipeline", value: pipelineTag)
+                }
+                if let architecture = model.architecture {
+                    detailRow("Architecture", value: architecture)
+                }
+                if !model.languages.isEmpty {
+                    detailRow("Languages", value: model.languages.joined(separator: ", "))
+                }
+                if !model.baseModels.isEmpty {
+                    detailRow("Base models", value: model.baseModels.joined(separator: ", "))
+                }
+                if let license = model.license {
+                    detailRow("License", value: license)
+                }
+                if let quant = ModelCenterCatalogPolicy.quantizationLabel(for: model.id) {
+                    detailRow("Quantization", value: quant)
+                }
+                if let paramCount = model.parameterCount {
+                    detailRow("Parameters", value: ModelCenterCatalogPolicy.formattedParameterCount(paramCount))
+                }
+                detailRow(
+                    "Formats",
+                    value: ModelCenterCatalogPolicy.fileFormatSummary(for: model.downloadFiles)
+                )
+                detailRow(
+                    "Download size",
+                    value: (model.estimatedSizeBytes ?? 0) > 0
+                        ? (model.estimatedSizeBytes ?? 0).formatted(.byteCount(style: .file))
+                        : localizedString("Unknown", locale: locale)
+                )
+                detailRow(
+                    "Weights size",
+                    value: (model.estimatedWeightBytes ?? 0) > 0
+                        ? (model.estimatedWeightBytes ?? 0).formatted(.byteCount(style: .file))
+                        : localizedString("Unknown", locale: locale)
+                )
+                detailRow("Files selected", value: "\(model.downloadFiles.count)")
+                if let downloads = model.downloads {
+                    detailRow("Downloads", value: downloads.formatted(.number.notation(.compactName).locale(locale)))
+                }
+                if let likes = model.likes {
+                    detailRow("Likes", value: likes.formatted(.number.notation(.compactName).locale(locale)))
+                }
+                detailRow("Revision", value: model.revision)
+            }
+            .padding(.horizontal, 14)
+            .localMLXSurface(cornerRadius: LocalMLXTheme.mediumCornerRadius)
+
+            if !model.tags.isEmpty {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Repository tags")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                    LocalMLXFlowLayout(spacing: 6, lineSpacing: 6) {
+                        ForEach(model.tags, id: \.self) { tag in
+                            summaryChip(tag, tint: .secondary, wash: LocalMLXTheme.subtleFill)
+                        }
+                    }
+                }
+                .padding(14)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .localMLXSurface(cornerRadius: LocalMLXTheme.mediumCornerRadius)
+            }
+        }
+    }
+
+    private var filesSection: some View {
+        DisclosureGroup("Download files (\(model.downloadFiles.count))") {
+            VStack(alignment: .leading, spacing: 8) {
+                ForEach(model.downloadFiles, id: \.self) { file in
+                    HStack(alignment: .firstTextBaseline, spacing: 12) {
+                        Text(file)
+                            .font(.caption.monospaced())
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                            .textSelection(.enabled)
+                        Spacer(minLength: 8)
+                        if let size = model.selectedFileSizes[file] {
+                            Text(size.formatted(.byteCount(style: .file)))
+                                .font(.caption.monospacedDigit())
+                                .foregroundStyle(.secondary)
+                        } else {
+                            Text("Size unknown")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
+            }
+            .padding(.top, 8)
+        }
+        .font(.subheadline.weight(.medium))
+        .padding(14)
+        .localMLXSurface(cornerRadius: LocalMLXTheme.mediumCornerRadius)
+    }
+
+    private func summaryChip(_ text: String, tint: Color, wash: Color) -> some View {
+        Text(text)
+            .font(.caption2.weight(.semibold))
+            .foregroundStyle(tint)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 3)
+            .background(wash, in: Capsule())
     }
 
     private func detailRow(_ label: LocalizedStringKey, value: String) -> some View {
@@ -214,7 +362,7 @@ struct ModelCatalogDetailSheet: View {
         .font(.subheadline)
         .padding(.vertical, 10)
         .overlay(alignment: .bottom) {
-            LocalMLXTheme.outline.frame(height: 1)
+            LocalMLXTheme.hairline.frame(height: 1)
         }
     }
 

@@ -4,37 +4,73 @@ struct GenerationSettingsView: View {
     let store: GenerationSettingsStore
 
     @Environment(\.locale) private var locale
-    @State private var showsAdvancedSettings = false
+    @State private var showsAdvancedEngine = false
+    @State private var showsAdvancedSampling = false
+    @State private var stopSequencesText: String
+
+    private let hardwareProfile = AppleSiliconHardwareProfile.current
+
+    init(store: GenerationSettingsStore) {
+        self.store = store
+        _stopSequencesText = State(initialValue: store.settings.stopSequences.joined(separator: ", "))
+    }
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                Text("Adjust how Local MLX samples and writes each response.")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.bottom, 16)
-
-                settingsSection("MLX Performance", subtitle: "Tune Apple Silicon memory cache, prefill throughput, and KV-cache quantization.") {
-                    performanceProfileControl
-                    Divider()
-                    kvCacheBitsControl
-                    Divider()
-                    maxKVSizeControl
-                    Divider()
-                    prefillStepSizeControl
+            VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.lg) {
+                LocalMLXPageHeader(
+                    "Generation",
+                    subtitle: "Adjust default sampling, response length, and optional advanced MLX engine parameters.",
+                    statusTitle: "Applied to new replies",
+                    statusSymbol: "checkmark.circle",
+                    statusTint: LocalMLXTheme.successTint
+                ) {
+                    Button("Reset Defaults") {
+                        store.update(.default)
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
                 }
 
-                settingsSection("Essentials", subtitle: "Tune the style and length of every reply.") {
+                settingsCard(
+                    "Essentials",
+                    subtitle: "Everyday controls for creativity, focus, length, and reasoning visibility."
+                ) {
                     temperatureControl
                     Divider()
                     topPControl
                     Divider()
                     outputLengthControl
+                    Divider()
+                    thinkingControl
                 }
 
-                DisclosureGroup(isExpanded: $showsAdvancedSettings) {
-                    VStack(alignment: .leading, spacing: 20) {
+                disclosureCard(
+                    isExpanded: $showsAdvancedEngine,
+                    title: "Advanced MLX Engine",
+                    subtitle: "Memory profile, KV-cache quantization, context rotation window, and prefill batching."
+                ) {
+                    VStack(alignment: .leading, spacing: 18) {
+                        hardwareSummaryRow
+                        Divider()
+                        performanceProfileControl
+                        Divider()
+                        kvCacheBitsControl
+                        Divider()
+                        maxKVSizeControl
+                        Divider()
+                        prefillStepSizeControl
+                    }
+                    .padding(.top, 14)
+                }
+
+                disclosureCard(
+                    isExpanded: $showsAdvancedSampling,
+                    title: "Advanced Sampling & Structured Output",
+                    subtitle: "Top-k, min-p, penalties, reproducible seeds, stop sequences, and JSON mode.",
+                    note: "When an override is off, the model's own generation config is preserved."
+                ) {
+                    VStack(alignment: .leading, spacing: 18) {
                         topKControl
                         Divider()
                         minPControl
@@ -46,42 +82,15 @@ struct GenerationSettingsView: View {
                         frequencyPenaltyControl
                         Divider()
                         seedControl
+                        Divider()
+                        stopSequencesControl
+                        Divider()
+                        jsonModeControl
                     }
-                    .padding(.top, 16)
-                } label: {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Advanced Sampling")
-                            .font(.headline)
-                        Text("Fine-tune token selection, repetition, and reproducibility.")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                        Text("When an override is off, the model’s own generation setting is kept.")
-                            .font(.caption2)
-                            .foregroundStyle(.tertiary)
-                    }
+                    .padding(.top, 14)
                 }
-                .padding(.vertical, 18)
-                .overlay(alignment: .top) {
-                    LocalMLXTheme.outline.frame(height: 1)
-                }
-                .overlay(alignment: .bottom) {
-                    LocalMLXTheme.outline.frame(height: 1)
-                }
-
-                HStack {
-                    Label("Applied to new replies", systemImage: "checkmark.circle")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                    Spacer()
-                    Button("Reset to Defaults") {
-                        store.update(.default)
-                    }
-                    .buttonStyle(.borderless)
-                }
-                .padding(.horizontal, 4)
-                .padding(.top, 16)
             }
-            .frame(maxWidth: 760, alignment: .leading)
+            .frame(maxWidth: LocalMLXTheme.contentWidth, alignment: .leading)
             .padding(28)
             .frame(maxWidth: .infinity, alignment: .top)
         }
@@ -89,6 +98,26 @@ struct GenerationSettingsView: View {
         .background(LocalMLXTheme.canvasBackground)
         .navigationTitle("Generation")
         .tint(LocalMLXTheme.accent)
+        .onChange(of: store.settings.stopSequences) { _, next in
+            let joined = next.joined(separator: ", ")
+            if parseStopSequences(stopSequencesText) != next {
+                stopSequencesText = joined
+            }
+        }
+    }
+
+    private var hardwareSummaryRow: some View {
+        LocalMLXFlowLayout(spacing: 8, lineSpacing: 6) {
+            LocalMLXMetricBadge(text: hardwareProfile.chipName, symbol: "cpu")
+            LocalMLXMetricBadge(
+                text: ByteCountFormatter.string(fromByteCount: Int64(hardwareProfile.physicalMemoryBytes), countStyle: .memory),
+                symbol: "memorychip"
+            )
+            LocalMLXMetricBadge(
+                text: "\(Int(hardwareProfile.memoryBandwidthGBPerSecond)) GB/s",
+                symbol: "speedometer"
+            )
+        }
     }
 
     private var performanceProfileControl: some View {
@@ -112,7 +141,7 @@ struct GenerationSettingsView: View {
     }
 
     private var kvCacheBitsControl: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 10) {
             Text("KV-Cache Quantization")
                 .font(.subheadline.weight(.semibold))
             Picker("KV-Cache Quantization", selection: Binding(
@@ -128,6 +157,12 @@ struct GenerationSettingsView: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
+            if store.settings.kvCacheBits != nil {
+                LocalMLXInlineNotice(
+                    tone: .warning,
+                    message: String(localized: "Some model architectures require the standard unquantized cache (Profile Default) and may fail to load or degrade with KV-cache quantization.")
+                )
+            }
         }
     }
 
@@ -209,6 +244,22 @@ struct GenerationSettingsView: View {
             set: store.setMaxOutputTokens
         ), in: GenerationSettings.maxOutputTokensRange, step: 64) {
             controlLabel("Maximum output", value: "\(store.settings.maxOutputTokens.formatted()) tokens")
+        }
+    }
+
+    private var thinkingControl: some View {
+        Toggle(isOn: Binding(
+            get: { store.settings.enableThinking },
+            set: store.setEnableThinking
+        )) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text("Show reasoning / thinking process")
+                    .font(.subheadline.weight(.semibold))
+                Text("For reasoning models, enables thinking tags so step-by-step reasoning appears in collapsible sections.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
     }
 
@@ -298,7 +349,7 @@ struct GenerationSettingsView: View {
     private var frequencyPenaltyControl: some View {
         penaltyControl(
             title: "Frequency penalty",
-            detail: "Adjusts a token’s score based on how often it appeared.",
+            detail: "Adjusts a token's score based on how often it appeared.",
             value: store.settings.frequencyPenalty,
             range: GenerationSettings.additivePenaltyRange,
             contextSize: store.settings.frequencyContextSize,
@@ -333,6 +384,60 @@ struct GenerationSettingsView: View {
                     .accessibilityLabel("Random seed")
             }
         }
+    }
+
+    private var stopSequencesControl: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Stop sequences")
+                .font(.subheadline.weight(.semibold))
+            TextField("Comma-separated stop tokens (up to 8)", text: $stopSequencesText)
+                .textFieldStyle(.roundedBorder)
+                .onChange(of: stopSequencesText) { _, next in
+                    store.setStopSequences(parseStopSequences(next))
+                }
+            Text("Stops generation immediately if any specified sequence is produced.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    private var jsonModeControl: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Toggle(isOn: Binding(
+                get: { store.settings.jsonModeEnabled },
+                set: store.setJSONModeEnabled
+            )) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Structured JSON guidance")
+                        .font(.subheadline.weight(.semibold))
+                    Text("Instructs compatible models to format replies as valid JSON.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+
+            if store.settings.jsonModeEnabled {
+                TextField(
+                    "Optional JSON Schema (e.g. {\"type\":\"object\"})",
+                    text: Binding(
+                        get: { store.settings.jsonSchema },
+                        set: store.setJSONSchema
+                    ),
+                    axis: .vertical
+                )
+                .lineLimit(2...5)
+                .font(.caption.monospaced())
+                .textFieldStyle(.roundedBorder)
+            }
+        }
+    }
+
+    private func parseStopSequences(_ raw: String) -> [String] {
+        raw
+            .split(separator: ",")
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
     }
 
     private func scalarControl(
@@ -399,25 +504,45 @@ struct GenerationSettingsView: View {
         }
     }
 
-    private func settingsSection<Content: View>(
+    private func settingsCard<Content: View>(
         _ title: LocalizedStringKey,
         subtitle: LocalizedStringKey,
         @ViewBuilder content: () -> Content
     ) -> some View {
         VStack(alignment: .leading, spacing: 16) {
-            VStack(alignment: .leading, spacing: 4) {
+            LocalMLXSectionHeader(title, subtitle: subtitle)
+            content()
+        }
+        .padding(16)
+        .localMLXSurface(cornerRadius: LocalMLXTheme.cardCornerRadius)
+    }
+
+    private func disclosureCard<Content: View>(
+        isExpanded: Binding<Bool>,
+        title: LocalizedStringKey,
+        subtitle: LocalizedStringKey,
+        note: LocalizedStringKey? = nil,
+        @ViewBuilder content: @escaping () -> Content
+    ) -> some View {
+        DisclosureGroup(isExpanded: isExpanded) {
+            content()
+        } label: {
+            VStack(alignment: .leading, spacing: 3) {
                 Text(title)
                     .font(.headline)
                 Text(subtitle)
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let note {
+                    Text(note)
+                        .font(.caption2)
+                        .foregroundStyle(.tertiary)
+                }
             }
-            content()
         }
-        .padding(.vertical, 18)
-        .overlay(alignment: .bottom) {
-            LocalMLXTheme.outline.frame(height: 1)
-        }
+        .padding(16)
+        .localMLXSurface(cornerRadius: LocalMLXTheme.cardCornerRadius)
     }
 
     private func controlLabel(_ title: LocalizedStringKey, value: String) -> some View {

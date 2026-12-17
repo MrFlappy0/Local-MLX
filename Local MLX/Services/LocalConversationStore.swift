@@ -313,6 +313,15 @@ actor LocalConversationStore {
         return try save(conversation)
     }
 
+    @discardableResult
+    func clearSyncConflictMarker(id: UUID) throws -> LocalConversation {
+        guard var conversation = try readConversation(id: id) else {
+            throw StoreError.conversationNotFound
+        }
+        conversation.syncConflictOriginalID = nil
+        return try save(conversation)
+    }
+
     func delete(id: UUID) throws -> LocalConversationSnapshot {
         let rootURL = try historyRootURL()
         let snapshot = try load()

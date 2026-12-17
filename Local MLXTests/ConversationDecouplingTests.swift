@@ -397,4 +397,82 @@ struct ConversationDecouplingTests {
         #expect(viewModel.errorMessage == nil)
         #expect(viewModel.conversationModelID == nil)
     }
+
+    @Test("invokes sync hooks on rename, pin, project assignment, conflict resolution, and delete")
+    func invokesInjectedSyncHooksOnRenamePinProjectAndDelete() async throws {
+        let (store, root) = try makeTempStore()
+        defer { try? FileManager.default.removeItem(at: root) }
+
+        let first = LocalConversation(
+            title: "Original Title",
+            syncConflictOriginalID: UUID(),
+            messages: [ChatMessage(id: UUID(), role: .user, content: "First")]
+        )
+        let second = LocalConversation(
+            title: "Second Thread",
+            messages: [ChatMessage(id: UUID(), role: .user, content: "Second")]
+        )
+        _ = try await store.save(first)
+        _ = try await store.save(second)
+
+        let recorder = RecordedSyncEvents()
+        let viewModel = LocalChatViewModel(conversationStore: store)
+        viewModel.onConversationSaved = { conversation in
+            await recorder.recordSave(conversation)
+        }
+        viewModel.onConversationDeleted = { id in
+            try await recorder.recordDelete(id)
+        }
+
+        await viewModel.renameConversation(first, to: "Renamed Thread")
+        let loadedAfterRename = try await store.readConversation(id: first.id)
+        let afterRename = try #require(loadedAfterRename)
+        await viewModel.togglePin(for: afterRename)
+        let loadedAfterPin = try await store.readConversation(id: first.id)
+        let afterPin = try #require(loadedAfterPin)
+        await viewModel.setProjectName("MLX Notes", for: afterPin)
+        let loadedAfterProject = try await store.readConversation(id: first.id)
+        let afterProject = try #require(loadedAfterProject)
+        await viewModel.resolveConflictCopy(afterProject)
+        let loadedAfterResolve = try await store.readConversation(id: first.id)
+        let afterResolve = try #require(loadedAfterResolve)
+
+        let savedTitles = await recorder.savedTitles
+        #expect(savedTitles == ["Renamed Thread", "Renamed Thread", "Renamed Thread", "Renamed Thread"])
+        #expect(afterResolve.pinned)
+        #expect(afterResolve.normalizedProjectName == "MLX Notes")
+        #expect(afterResolve.syncConflictOriginalID == nil)
+
+        await viewModel.deleteConversation(afterResolve)
+        #expect(await recorder.deletedIDs == [first.id])
+        #expect(try await store.readConversation(id: first.id) == nil)
+        #expect(viewModel.errorMessage == nil)
+
+        // When remote delete sync fails, local deletion persists and surfaces an actionable error.
+        await recorder.setShouldFailDelete(true)
+        await viewModel.deleteConversation(second)
+        #expect(try await store.readConversation(id: second.id) == nil)
+        #expect(viewModel.errorMessage != nil)
+    }
+}
+
+private actor RecordedSyncEvents {
+    private(set) var savedTitles: [String] = []
+    private(set) var deletedIDs: [UUID] = []
+    private var shouldFailDelete = false
+
+    func recordSave(_ conversation: LocalConversation) {
+        savedTitles.append(conversation.title)
+    }
+
+    func setShouldFailDelete(_ fail: Bool) {
+        shouldFailDelete = fail
+    }
+
+    func recordDelete(_ id: UUID) throws {
+        if shouldFailDelete {
+            throw iCloudSyncError.containerUnavailable
+        }
+        deletedIDs.append(id)
+    }
 }

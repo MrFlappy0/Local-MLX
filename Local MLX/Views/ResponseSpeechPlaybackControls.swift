@@ -92,10 +92,15 @@ private final class ResponseSpeechPlaybackDelegate: NSObject, AVSpeechSynthesize
 /// A shared control for reading an assistant response aloud on device (stopping any prior utterance and stripping Markdown).
 struct ResponseSpeechPlaybackControls: View {
     let text: String
-    var locale: Locale = .current
+    var localeOverride: Locale? = nil
 
+    @Environment(\.locale) private var environmentLocale
     @State private var controlID = UUID().uuidString
     private let coordinator = ResponseSpeechCoordinator.shared
+
+    private var activeLocale: Locale {
+        localeOverride ?? environmentLocale
+    }
 
     private var isSpeaking: Bool {
         coordinator.activeMessageID == controlID
@@ -106,7 +111,7 @@ struct ResponseSpeechPlaybackControls: View {
             isSpeaking ? "Stop Reading" : "Read Response",
             systemImage: isSpeaking ? "stop.fill" : "speaker.wave.2"
         ) {
-            coordinator.toggleSpeaking(id: controlID, markdownText: text, locale: locale)
+            coordinator.toggleSpeaking(id: controlID, markdownText: text, locale: activeLocale)
         }
         .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !isSpeaking)
         .onChange(of: text) {

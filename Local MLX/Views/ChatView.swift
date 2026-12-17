@@ -105,6 +105,7 @@ struct ChatView: View {
                     isServingExternalRequest: viewModel.isServingExternalRequest,
                     isUnloadingModel: viewModel.isUnloadingModel,
                     isResettingConversation: viewModel.isResettingConversation,
+                    hasModelLoadError: viewModel.modelLoadError != nil,
                     liveTokensPerSecond: viewModel.liveTokensPerSecond,
                     loadedModelMemoryBytes: viewModel.loadedModelMemoryBytes,
                     isThinkingEnabled: generationSettings.settings.enableThinking,
@@ -132,7 +133,8 @@ struct ChatView: View {
                     onUnloadModel: {
                         Task { _ = await viewModel.unloadModel() }
                     },
-                    onOpenModels: onOpenModels
+                    onOpenModels: onOpenModels,
+                    onOpenDiscover: onOpenDiscover
                 )
             }
 
@@ -341,6 +343,7 @@ struct ChatView: View {
             .padding(.horizontal, 14)
             .padding(.vertical, 8)
             .localMLXSurface(cornerRadius: 12)
+            .frame(maxWidth: LocalMLXTheme.chatComposerWidth)
             .padding(.horizontal, 16)
             .padding(.top, 8)
         }
@@ -445,42 +448,21 @@ struct ChatView: View {
 
     @ViewBuilder
     private func inlineModelLoadErrorBanner(_ message: String, retryModel: LocalModel?) -> some View {
-        HStack(alignment: .top, spacing: 10) {
-            Image(systemName: "exclamationmark.triangle.fill")
-                .foregroundStyle(.orange)
-                .padding(.top, 2)
-            VStack(alignment: .leading, spacing: 3) {
-                Text("Couldn't Load Model")
-                    .font(.caption.weight(.semibold))
-                Text(message)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Spacer(minLength: 8)
-            if let retryModel {
-                Button("Retry") {
-                    Task { await loadModel(retryModel) }
-                }
-                .buttonStyle(.bordered)
-                .controlSize(.small)
-            }
-            Button("Models", action: onOpenModels)
-                .buttonStyle(.bordered)
-                .controlSize(.small)
-            Button {
+        LocalMLXInlineNotice(
+            tone: .warning,
+            title: "Couldn't Load Model",
+            message: message,
+            actionTitle: retryModel != nil ? "Retry" : nil,
+            onAction: retryModel.map { target in
+                { Task { await loadModel(target) } }
+            },
+            secondaryActionTitle: "Models",
+            onSecondaryAction: onOpenModels,
+            onDismiss: {
                 viewModel.clearModelLoadError()
                 library.clearError()
-            } label: {
-                Image(systemName: "xmark")
-                    .font(.caption.weight(.semibold))
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Dismiss model error")
-        }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
-        .localMLXSurface(cornerRadius: 12)
+        )
         .frame(maxWidth: LocalMLXTheme.chatComposerWidth)
     }
 
@@ -498,6 +480,7 @@ struct ChatView: View {
             }
             .font(.caption)
             .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 8)
             if !library.models.isEmpty && selectedModel == nil {
                 Menu("Select Model") {
@@ -522,25 +505,11 @@ struct ChatView: View {
     }
 
     private func inlineChatErrorBanner(_ message: String) -> some View {
-        HStack(spacing: 10) {
-            Image(systemName: "exclamationmark.circle.fill")
-                .foregroundStyle(.orange)
-            Text(message)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-            Spacer(minLength: 8)
-            Button {
-                viewModel.clearError()
-            } label: {
-                Image(systemName: "xmark")
-                    .font(.caption.weight(.semibold))
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Dismiss error")
-        }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 8)
-        .localMLXSurface(cornerRadius: 12)
+        LocalMLXInlineNotice(
+            tone: .warning,
+            message: message,
+            onDismiss: { viewModel.clearError() }
+        )
         .frame(maxWidth: LocalMLXTheme.contentWidth)
     }
 
@@ -596,7 +565,11 @@ struct ChatView: View {
                 }
                 .padding(12)
                 .frame(maxWidth: LocalMLXTheme.contentWidth, alignment: .leading)
-                .localMLXSurface(cornerRadius: 14)
+                .background(Color.orange.opacity(0.06), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .strokeBorder(Color.orange.opacity(0.28), lineWidth: 1)
+                }
                 .padding(.horizontal, 16)
             }
 
@@ -615,7 +588,7 @@ struct ChatView: View {
             VStack(alignment: .leading, spacing: 8) {
                 let activeSkills = viewModel.activeSkillsForCurrentConversation()
                 let skillBudget = viewModel.skillContextBudget()
-                if viewModel.contextTokenCount != nil || !viewModel.currentSystemInstruction.isEmpty || !activeSkills.isEmpty || !viewModel.installedSkills.isEmpty || (!selectedAttachments.isEmpty && (model?.kind ?? .text) == .text) || isExtractingAttachments {
+                if viewModel.contextTokenCount != nil || !viewModel.currentSystemInstruction.isEmpty || !activeSkills.isEmpty || !viewModel.installedSkills.isEmpty || viewModel.activeToolWorkspaceName != nil || (!selectedAttachments.isEmpty && (model?.kind ?? .text) == .text) || isExtractingAttachments {
                     ScrollView(.horizontal) {
                         HStack(spacing: 10) {
                             if !viewModel.installedSkills.isEmpty {
@@ -662,7 +635,23 @@ struct ChatView: View {
                                 .help("Prompt tokens reported by the model for the most recent reply. This is not the model's total context limit.")
                             }
                             if !viewModel.currentSystemInstruction.isEmpty {
-                                Label("Custom Instructions", systemImage: "text.badge.star")
+                                Button {
+                                    draftSystemInstruction = viewModel.currentSystemInstruction
+                                    isInstructionsPresented = true
+                                } label: {
+                                    Label("Custom Instructions", systemImage: "text.badge.star")
+                                        .foregroundStyle(LocalMLXTheme.accent)
+                                }
+                                .buttonStyle(.plain)
+                            }
+                            if let workspaceName = viewModel.activeToolWorkspaceName {
+                                Button {
+                                    isInspectorPresented = true
+                                } label: {
+                                    Label(workspaceName, systemImage: "folder")
+                                        .foregroundStyle(LocalMLXTheme.accent)
+                                }
+                                .buttonStyle(.plain)
                             }
                             if let imageAttachment = selectedAttachments.first(where: { $0.format == .image && $0.imageData != nil }),
                                (model?.kind ?? .text) == .text {

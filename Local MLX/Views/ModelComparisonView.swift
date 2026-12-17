@@ -52,12 +52,18 @@ struct ModelComparisonView: View {
                 insufficientModelsState
             } else {
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 20) {
+                    VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.lg) {
+                        LocalMLXPageHeader(
+                            "Compare Models",
+                            subtitle: "Run the same prompt sequentially across two installed models and inspect responses, latency, and throughput side by side."
+                        )
+
                         controlsCard
+                        noticesSection
                         comparisonGrid
                     }
                     .padding(24)
-                    .frame(maxWidth: 1_160, alignment: .leading)
+                    .frame(maxWidth: LocalMLXTheme.wideContentWidth, alignment: .leading)
                     .frame(maxWidth: .infinity)
                 }
             }
@@ -95,6 +101,21 @@ struct ModelComparisonView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
+    @ViewBuilder
+    private var noticesSection: some View {
+        if chatViewModel.isBusy && !isRunningComparison {
+            LocalMLXInlineNotice(
+                tone: .info,
+                message: String(localized: "Chat is currently busy. Comparison starts once the active model operation completes.")
+            )
+        } else if let modelAID, modelAID == modelBID {
+            LocalMLXInlineNotice(
+                tone: .info,
+                message: String(localized: "Model A and Model B point to the same installed model. Pick a second model or quantization to compare differences.")
+            )
+        }
+    }
+
     private var controlsCard: some View {
         VStack(alignment: .leading, spacing: 14) {
             ViewThatFits(in: .horizontal) {
@@ -109,39 +130,51 @@ struct ModelComparisonView: View {
                 }
             }
 
-            HStack(spacing: 10) {
-                TextField("Enter a prompt to test on both models…", text: $prompt, axis: .vertical)
-                    .lineLimit(1...4)
-                    .textFieldStyle(.roundedBorder)
-                    .disabled(isRunningComparison)
-                    .onSubmit {
-                        if canRun { startComparison() }
-                    }
-
-                if isRunningComparison {
-                    Button(role: .destructive) {
-                        comparisonModel.cancel()
-                    } label: {
-                        Label("Stop", systemImage: "stop.fill")
-                    }
-                    .buttonStyle(.bordered)
-                } else {
-                    Button(action: startComparison) {
-                        Label("Run Comparison", systemImage: "play.fill")
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .tint(LocalMLXTheme.accent)
-                    .disabled(!canRun)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 10) {
+                    promptField
+                    runOrStopButton
+                }
+                VStack(alignment: .trailing, spacing: 10) {
+                    promptField
+                    runOrStopButton
                 }
             }
 
-            Text("Models run sequentially on unified memory to keep GPU peak usage safe.")
+            Text("Models run sequentially on unified memory to keep GPU peak usage within safe limits.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
-        .padding(.vertical, 18)
-        .overlay(alignment: .bottom) {
-            LocalMLXTheme.outline.frame(height: 1)
+        .padding(16)
+        .localMLXSurface(cornerRadius: LocalMLXTheme.cardCornerRadius)
+    }
+
+    private var promptField: some View {
+        TextField("Enter a prompt to test on both models…", text: $prompt, axis: .vertical)
+            .lineLimit(1...4)
+            .textFieldStyle(.roundedBorder)
+            .disabled(isRunningComparison)
+            .onSubmit {
+                if canRun { startComparison() }
+            }
+    }
+
+    @ViewBuilder
+    private var runOrStopButton: some View {
+        if isRunningComparison {
+            Button(role: .destructive) {
+                comparisonModel.cancel()
+            } label: {
+                Label("Stop", systemImage: "stop.fill")
+            }
+            .buttonStyle(.bordered)
+        } else {
+            Button(action: startComparison) {
+                Label("Run Comparison", systemImage: "play.fill")
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(LocalMLXTheme.accent)
+            .disabled(!canRun)
         }
     }
 
@@ -190,7 +223,7 @@ struct ModelComparisonView: View {
                 Text(slot)
                     .font(.caption.weight(.bold).monospacedDigit())
                     .foregroundStyle(LocalMLXTheme.accent)
-                    .frame(width: 22, height: 22)
+                    .frame(width: 24, height: 24)
                     .background(LocalMLXTheme.accentWash, in: Circle())
 
                 Text(title)
@@ -201,12 +234,11 @@ struct ModelComparisonView: View {
                 Spacer()
 
                 if isFaster {
-                    Label("Faster", systemImage: "bolt.fill")
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(.green)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 3)
-                        .background(Color.green.opacity(0.12), in: Capsule())
+                    LocalMLXStatusPill(
+                        title: "Faster",
+                        symbol: "bolt.fill",
+                        tint: LocalMLXTheme.successTint
+                    )
                 } else if result.isRunning {
                     ProgressView()
                         .controlSize(.small)
@@ -224,9 +256,12 @@ struct ModelComparisonView: View {
             Divider()
 
             if let errorMessage = result.errorMessage {
-                Label(errorMessage, systemImage: "exclamationmark.triangle")
-                    .font(.callout)
-                    .foregroundStyle(.orange)
+                LocalMLXInlineNotice(
+                    tone: .warning,
+                    message: errorMessage,
+                    actionTitle: canRun ? "Retry" : nil,
+                    onAction: canRun ? { startComparison() } : nil
+                )
             } else if result.text.isEmpty && result.reasoning.isEmpty {
                 Text(result.isRunning ? "Generating…" : "Run a prompt above to compare output and speed.")
                     .font(.callout)
@@ -257,32 +292,40 @@ struct ModelComparisonView: View {
     }
 
     private func metricsSummary(_ metrics: GenerationMetrics, peakOverride: Int?) -> some View {
-        HStack(spacing: 12) {
+        LocalMLXFlowLayout(spacing: 8, lineSpacing: 6) {
             if let tps = metrics.tokensPerSecond {
-                Label(
-                    "\(tps.formatted(.number.precision(.fractionLength(1)).locale(locale))) tok/s",
-                    systemImage: "bolt.fill"
+                LocalMLXMetricBadge(
+                    text: "\(tps.formatted(.number.precision(.fractionLength(1)).locale(locale))) tok/s",
+                    symbol: "bolt.fill",
+                    tint: LocalMLXTheme.accent
                 )
-                .foregroundStyle(LocalMLXTheme.accent)
             }
             if let ttft = metrics.timeToFirstToken {
-                Label(
-                    "TTFT \(ttft.formatted(.number.precision(.fractionLength(2)).locale(locale))) s",
-                    systemImage: "clock"
+                LocalMLXMetricBadge(
+                    text: "TTFT \(ttft.formatted(.number.precision(.fractionLength(2)).locale(locale))) s",
+                    symbol: "clock"
                 )
             }
             if let count = metrics.generatedTokenCount {
-                Label("\(count) tok", systemImage: "number")
-            }
-            if let peak = metrics.peakMemoryBytes ?? peakOverride {
-                Label(
-                    ByteCountFormatter.string(fromByteCount: Int64(peak), countStyle: .memory),
-                    systemImage: "memorychip"
+                LocalMLXMetricBadge(
+                    text: "\(count) tok",
+                    symbol: "number"
                 )
             }
+            if let peak = metrics.peakMemoryBytes ?? peakOverride {
+                LocalMLXMetricBadge(
+                    text: ByteCountFormatter.string(fromByteCount: Int64(peak), countStyle: .memory),
+                    symbol: "memorychip"
+                )
+            }
+            LocalMLXMetricBadge(
+                text: metrics.usesEstimatedTokenCount
+                    ? localizedString("Estimated", locale: locale)
+                    : localizedString("Measured", locale: locale),
+                symbol: metrics.usesEstimatedTokenCount ? "sparkles" : "checkmark.seal",
+                tint: metrics.usesEstimatedTokenCount ? LocalMLXTheme.warningTint : .secondary
+            )
         }
-        .font(.caption.monospacedDigit())
-        .foregroundStyle(.secondary)
     }
 
     private func seedDefaultSelections() {

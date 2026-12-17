@@ -51,38 +51,6 @@ private enum ModelCuratedSection: String, CaseIterable, Identifiable {
     }
 }
 
-private enum ModelQuantizationFilter: String, CaseIterable, Identifiable {
-    case all
-    case bit4
-    case bit8
-    case compact
-
-    var id: String { rawValue }
-
-    var title: LocalizedStringKey {
-        switch self {
-        case .all: "All quantizations"
-        case .bit4: "4-bit"
-        case .bit8: "8-bit"
-        case .compact: "2/3-bit"
-        }
-    }
-
-    func matches(_ model: ModelCatalogEntry) -> Bool {
-        let name = model.id.lowercased()
-        switch self {
-        case .all:
-            return true
-        case .bit4:
-            return name.contains("4bit") || name.contains("4-bit") || name.contains("q4")
-        case .bit8:
-            return name.contains("8bit") || name.contains("8-bit") || name.contains("q8")
-        case .compact:
-            return name.contains("2bit") || name.contains("2-bit") || name.contains("3bit") || name.contains("3-bit")
-        }
-    }
-}
-
 private enum ModelCatalogSortOrder: String, CaseIterable, Identifiable {
     case downloads
     case likes
@@ -107,14 +75,14 @@ struct ModelCenterView: View {
     let onSelectInstalledModel: ((LocalModel) -> Void)?
 
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.locale) private var locale
     @State private var viewModel: ModelCenterViewModel
     @State private var selectedCuratedSection: ModelCuratedSection = .all
-    @State private var quantizationFilter: ModelQuantizationFilter = .all
+    @State private var quantizationFilter: ModelCenterCatalogPolicy.ModelQuantizationCategory = .all
     @State private var sortOrder: ModelCatalogSortOrder = .downloads
     @State private var onlyCompatibleRAM = false
     @State private var maxSizeGB: Double = 0
     @State private var selectedCatalogModel: ModelCatalogEntry?
+    @State private var isSetupGuidePresented = false
 
     private let organizationOptions: [(label: String, author: String)] = [
         ("All organizations", ""),
@@ -161,11 +129,20 @@ struct ModelCenterView: View {
         }
     }
 
+    private var hasActiveFilters: Bool {
+        selectedCuratedSection != .all
+            || quantizationFilter != .all
+            || onlyCompatibleRAM
+            || maxSizeGB > 0
+            || !viewModel.selectedOrganization.isEmpty
+            || !viewModel.searchText.isEmpty
+    }
+
     private var filteredAndSortedModels: [ModelCatalogEntry] {
         let physicalMemory = ProcessInfo.processInfo.physicalMemory
         let filtered = viewModel.models.filter { entry in
             guard selectedCuratedSection.matches(entry, physicalMemoryBytes: physicalMemory) else { return false }
-            guard quantizationFilter.matches(entry) else { return false }
+            guard quantizationFilter.matches(repositoryID: entry.id) else { return false }
             if onlyCompatibleRAM {
                 let fit = ModelCenterCatalogPolicy.memoryFit(
                     weightBytes: entry.estimatedWeightBytes,
@@ -247,41 +224,22 @@ struct ModelCenterView: View {
             filterHeader(viewModel: viewModel)
 
             if viewModel.isSearching {
-                ProgressView("Searching Hugging Face")
-                    .controlSize(.small)
-                    .padding(.horizontal, 24)
-                    .padding(.bottom, 10)
-            }
-
-            if let searchError = viewModel.searchError, !viewModel.models.isEmpty {
-                HStack(alignment: .top, spacing: 10) {
-                    Label(searchError, systemImage: "exclamationmark.triangle")
+                HStack(spacing: LocalMLXTheme.Spacing.sm) {
+                    ProgressView()
+                        .controlSize(.small)
+                    Text("Searching Hugging Face…")
                         .font(.caption)
-                        .foregroundStyle(.orange)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 4)
-                    Button("Retry") { viewModel.loadMore() }
-                        .disabled(
-                            viewModel.isLoadingMore
-                                || viewModel.isHydratingSizes
-                                || viewModel.downloadingModelID != nil
-                        )
+                        .foregroundStyle(.secondary)
                 }
                 .padding(.horizontal, 24)
-                .padding(.vertical, 8)
+                .padding(.bottom, 10)
             }
 
-            if let downloadMessage = viewModel.downloadMessage {
-                statusBanner(
-                    downloadMessage,
-                    symbol: viewModel.wasLastDownloadCancelled ? "xmark.circle" : "checkmark.circle",
-                    isError: viewModel.wasLastDownloadCancelled
-                )
-            }
+            statusNotices(viewModel: viewModel)
 
             catalogContent
         }
-        .frame(maxWidth: 1_060, maxHeight: .infinity, alignment: .topLeading)
+        .frame(maxWidth: LocalMLXTheme.wideContentWidth, maxHeight: .infinity, alignment: .topLeading)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(LocalMLXTheme.canvasBackground)
         .task {
@@ -307,8 +265,13 @@ struct ModelCenterView: View {
                 isAnyDownloadInProgress: viewModel.downloadingModelID != nil,
                 isFinalizingDownload: viewModel.isFinalizingDownload,
                 progress: viewModel.downloadProgress,
+                hasDownloadFailed: viewModel.failedDownloadModelID == liveModel.id,
                 onDownload: { viewModel.download(liveModel, into: library) },
                 onCancel: { viewModel.cancelDownload() },
+                onRetry: {
+                    viewModel.dismissDownloadError()
+                    viewModel.retryDownload(into: library)
+                },
                 onUseInstalled: { installed in
                     selectedCatalogModel = nil
                     library.selectModel(installed)
@@ -316,48 +279,94 @@ struct ModelCenterView: View {
                 }
             )
         }
-        .alert(
-            "Model Download Failed",
-            isPresented: Binding(
-                get: { viewModel.downloadError != nil },
-                set: { if !$0 { viewModel.dismissDownloadError() } }
-            )
-        ) {
-            if viewModel.canRetryDownload {
-                Button("Retry Download", systemImage: "arrow.clockwise") {
-                    viewModel.dismissDownloadError()
-                    viewModel.retryDownload(into: library)
-                }
-            }
-            Button("OK", role: .cancel) { viewModel.dismissDownloadError() }
-        } message: {
-            if let downloadError = viewModel.downloadError {
-                Text(downloadError)
-            } else {
-                Text("An unexpected error occurred.")
+        .sheet(isPresented: $isSetupGuidePresented) {
+            ModelSetupWizardView { kind, query in
+                selectedCuratedSection = .all
+                quantizationFilter = .all
+                onlyCompatibleRAM = false
+                maxSizeGB = 0
+                viewModel.selectedOrganization = ""
+                viewModel.kind = kind
+                viewModel.searchText = query
+                viewModel.search()
+                isSetupGuidePresented = false
             }
         }
+    }
+
+    @ViewBuilder
+    private func statusNotices(viewModel: ModelCenterViewModel) -> some View {
+        VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.sm) {
+            if let downloadError = viewModel.downloadError {
+                LocalMLXInlineNotice(
+                    tone: .error,
+                    title: "Model Download Failed",
+                    message: downloadError,
+                    actionTitle: viewModel.canRetryDownload ? "Retry Download" : nil,
+                    onAction: viewModel.canRetryDownload ? {
+                        viewModel.dismissDownloadError()
+                        viewModel.retryDownload(into: library)
+                    } : nil,
+                    onDismiss: { viewModel.dismissDownloadError() }
+                )
+            } else if let downloadMessage = viewModel.downloadMessage {
+                LocalMLXInlineNotice(
+                    tone: viewModel.wasLastDownloadCancelled ? .info : .success,
+                    title: viewModel.wasLastDownloadCancelled ? "Download Cancelled" : "Download Complete",
+                    message: downloadMessage
+                )
+            }
+
+            if let searchError = viewModel.searchError, !viewModel.models.isEmpty {
+                let canRetryMore = !viewModel.isLoadingMore
+                    && !viewModel.isHydratingSizes
+                    && viewModel.downloadingModelID == nil
+                LocalMLXInlineNotice(
+                    tone: .warning,
+                    title: "Couldn't Load More Models",
+                    message: searchError,
+                    actionTitle: canRetryMore ? "Retry" : nil,
+                    onAction: canRetryMore ? { viewModel.loadMore() } : nil
+                )
+            }
+        }
+        .padding(.horizontal, 24)
+        .padding(.bottom, (viewModel.downloadError != nil || viewModel.downloadMessage != nil || (viewModel.searchError != nil && !viewModel.models.isEmpty)) ? 10 : 0)
     }
 
     private func filterHeader(viewModel: ModelCenterViewModel) -> some View {
         @Bindable var viewModel = viewModel
 
-        return VStack(alignment: .leading, spacing: 12) {
+        return VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.md) {
+            LocalMLXPageHeader(
+                "Discover Models",
+                subtitle: "Browse public MLX repositories on Hugging Face. Pre-checks inspect files and metadata; final loadability is validated by MLX on load."
+            ) {
+                Button {
+                    isSetupGuidePresented = true
+                } label: {
+                    Label("Help Me Choose", systemImage: "wand.and.stars")
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+                .disabled(viewModel.downloadingModelID != nil)
+            }
+
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 12) {
+                HStack(spacing: LocalMLXTheme.Spacing.md) {
                     Picker("Model Type", selection: $viewModel.kind) {
                         Text("Text").tag(LocalModelKind.text)
                         Text("Vision").tag(LocalModelKind.vision)
                     }
                     .labelsHidden()
                     .pickerStyle(.segmented)
-                    .frame(width: 190)
+                    .frame(minWidth: 140, maxWidth: 210)
                     .disabled(viewModel.downloadingModelID != nil)
 
                     searchField(viewModel: viewModel)
                 }
 
-                VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.sm) {
                     Picker("Model Type", selection: $viewModel.kind) {
                         Text("Text").tag(LocalModelKind.text)
                         Text("Vision").tag(LocalModelKind.vision)
@@ -370,96 +379,62 @@ struct ModelCenterView: View {
                 }
             }
 
-            ScrollView(.horizontal) {
-                HStack(spacing: 8) {
-                    ForEach(ModelCuratedSection.allCases) { section in
-                        let isSelected = selectedCuratedSection == section
-                        Button {
-                            selectedCuratedSection = section
-                        } label: {
-                            Text(section.title)
-                                .font(.caption.weight(.medium))
-                                .padding(.horizontal, 11)
-                                .padding(.vertical, 5)
-                                .background(
-                                    isSelected ? LocalMLXTheme.accentWash : LocalMLXTheme.cardBackground,
-                                    in: Capsule()
-                                )
-                                .overlay {
-                                    Capsule().strokeBorder(
-                                        isSelected ? LocalMLXTheme.accentOutline : LocalMLXTheme.outline,
-                                        lineWidth: 1
-                                    )
-                                }
-                        }
-                        .buttonStyle(.plain)
-                        .foregroundStyle(isSelected ? LocalMLXTheme.accent : .secondary)
+            LocalMLXFlowLayout(spacing: 8, lineSpacing: 6) {
+                ForEach(ModelCuratedSection.allCases) { section in
+                    LocalMLXFilterChip(
+                        title: section.title,
+                        isSelected: selectedCuratedSection == section
+                    ) {
+                        selectedCuratedSection = section
                     }
                 }
-                .padding(.vertical, 2)
             }
-            .scrollIndicators(.hidden)
 
-            ScrollView(.horizontal) {
-                HStack(spacing: 8) {
-                    ForEach(familyChips, id: \.label) { chip in
-                        let isSelected = viewModel.searchText.localizedCaseInsensitiveCompare(chip.query) == .orderedSame
-                        Button {
+            LocalMLXFlowLayout(spacing: 8, lineSpacing: 6) {
+                ForEach(ModelCenterCatalogPolicy.ModelQuantizationCategory.allCases) { category in
+                    LocalMLXFilterChip(
+                        verbatim: category.title,
+                        isSelected: quantizationFilter == category
+                    ) {
+                        quantizationFilter = category
+                    }
+                }
+            }
+
+            LocalMLXFlowLayout(spacing: 8, lineSpacing: 6) {
+                ForEach(familyChips, id: \.label) { chip in
+                    let isSelected = viewModel.searchText.localizedCaseInsensitiveCompare(chip.query) == .orderedSame
+                    if chip.query.isEmpty {
+                        LocalMLXFilterChip(title: "All", isSelected: isSelected) {
                             viewModel.searchText = chip.query
-                        } label: {
-                            Group {
-                                if chip.query.isEmpty {
-                                    Text("All")
-                                } else {
-                                    Text(chip.label)
-                                }
-                            }
-                            .font(.caption.weight(.medium))
-                            .padding(.horizontal, 11)
-                            .padding(.vertical, 5)
-                            .background(
-                                isSelected ? LocalMLXTheme.accentWash : LocalMLXTheme.cardBackground,
-                                in: Capsule()
-                            )
-                            .overlay {
-                                Capsule().strokeBorder(
-                                    isSelected ? LocalMLXTheme.accentOutline : LocalMLXTheme.outline,
-                                    lineWidth: 1
-                                )
-                            }
                         }
-                        .buttonStyle(.plain)
-                        .foregroundStyle(isSelected ? LocalMLXTheme.accent : .secondary)
+                    } else {
+                        LocalMLXFilterChip(verbatim: chip.label, isSelected: isSelected) {
+                            viewModel.searchText = chip.query
+                        }
                     }
                 }
-                .padding(.vertical, 2)
             }
-            .scrollIndicators(.hidden)
             .disabled(viewModel.downloadingModelID != nil)
 
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 12) {
+                HStack(spacing: LocalMLXTheme.Spacing.md) {
                     organizationPicker(viewModel: viewModel)
-                    quantizationPicker
                     maxSizeMenu
                     sortPicker
                     fitsRAMToggle
-                    Spacer()
+                    Spacer(minLength: 0)
                     modelCountLabel
                 }
 
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack(spacing: 10) {
+                VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.sm) {
+                    LocalMLXFlowLayout(spacing: 10, lineSpacing: 6) {
                         organizationPicker(viewModel: viewModel)
-                        quantizationPicker
                         maxSizeMenu
-                    }
-                    HStack(spacing: 10) {
                         sortPicker
                         fitsRAMToggle
-                        Spacer()
-                        modelCountLabel
                     }
+                    modelCountLabel
                 }
             }
             .font(.caption)
@@ -481,7 +456,7 @@ struct ModelCenterView: View {
         }
         .padding(.horizontal, 24)
         .padding(.top, 16)
-        .padding(.bottom, 10)
+        .padding(.bottom, 12)
     }
 
     private func organizationPicker(viewModel: ModelCenterViewModel) -> some View {
@@ -496,6 +471,7 @@ struct ModelCenterView: View {
             }
         }
         .pickerStyle(.menu)
+        .disabled(viewModel.downloadingModelID != nil)
     }
 
     private var maxSizeMenu: some View {
@@ -516,15 +492,6 @@ struct ModelCenterView: View {
         .menuStyle(.borderlessButton)
     }
 
-    private var quantizationPicker: some View {
-        Picker("Quantization", selection: $quantizationFilter) {
-            ForEach(ModelQuantizationFilter.allCases) { option in
-                Text(option.title).tag(option)
-            }
-        }
-        .pickerStyle(.menu)
-    }
-
     private var sortPicker: some View {
         Picker("Sort", selection: $sortOrder) {
             ForEach(ModelCatalogSortOrder.allCases) { option in
@@ -542,7 +509,7 @@ struct ModelCenterView: View {
     }
 
     private var fitsRAMToggle: some View {
-        Toggle("Fits RAM (\(physicalMemoryLabel))", isOn: $onlyCompatibleRAM)
+        Toggle("Fits est. RAM (\(physicalMemoryLabel))", isOn: $onlyCompatibleRAM)
 #if os(macOS)
             .toggleStyle(.checkbox)
 #else
@@ -562,6 +529,12 @@ struct ModelCenterView: View {
             Text("\(filteredAndSortedModels.count) models")
                 .monospacedDigit()
                 .foregroundStyle(.secondary)
+            if hasActiveFilters {
+                Button("Reset Filters") {
+                    resetFilters()
+                }
+                .buttonStyle(.borderless)
+            }
         }
         .font(.caption)
     }
@@ -617,16 +590,10 @@ struct ModelCenterView: View {
                     ? "Try adjusting your filters or search query for public MLX vision repositories."
                     : "Try adjusting your filters or search query for public MLX text repositories.")
             } actions: {
-                if selectedCuratedSection != .all || quantizationFilter != .all || onlyCompatibleRAM || maxSizeGB > 0 || !viewModel.selectedOrganization.isEmpty || !viewModel.searchText.isEmpty {
-                    Button("Reset Filters") {
-                        selectedCuratedSection = .all
-                        quantizationFilter = .all
-                        onlyCompatibleRAM = false
-                        maxSizeGB = 0
-                        viewModel.selectedOrganization = ""
-                        viewModel.searchText = ""
-                    }
-                    .buttonStyle(.bordered)
+                if hasActiveFilters {
+                    Button("Reset Filters", action: resetFilters)
+                        .buttonStyle(.borderedProminent)
+                        .tint(LocalMLXTheme.accent)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -643,13 +610,18 @@ struct ModelCenterView: View {
                             isFinalizingDownload: viewModel.isFinalizingDownload,
                             isHydratingMetadata: viewModel.isHydratingSizes,
                             progress: viewModel.downloadProgress,
+                            hasDownloadFailed: viewModel.failedDownloadModelID == model.id,
                             onSelectCard: { selectedCatalogModel = model },
                             onUseInstalled: { localModel in
                                 library.selectModel(localModel)
                                 onSelectInstalledModel?(localModel)
                             },
                             onDownload: { viewModel.download(model, into: library) },
-                            onCancel: { viewModel.cancelDownload() }
+                            onCancel: { viewModel.cancelDownload() },
+                            onRetry: {
+                                viewModel.dismissDownloadError()
+                                viewModel.retryDownload(into: library)
+                            }
                         )
                     }
 
@@ -671,11 +643,11 @@ struct ModelCenterView: View {
                             }
                             Spacer()
                         }
-                        .padding(.vertical, 8)
+                        .padding(.vertical, 12)
                     }
                 }
                 .padding(.horizontal, 24)
-                .padding(.vertical, 12)
+                .padding(.vertical, 8)
             }
             .scrollIndicators(.hidden)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -720,13 +692,13 @@ struct ModelCenterView: View {
         }
     }
 
-    private func statusBanner(_ message: String, symbol: String, isError: Bool) -> some View {
-        Label(message, systemImage: symbol)
-            .font(.subheadline)
-            .foregroundStyle(isError ? Color.red : Color.secondary)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 24)
-            .padding(.vertical, 8)
+    private func resetFilters() {
+        selectedCuratedSection = .all
+        quantizationFilter = .all
+        onlyCompatibleRAM = false
+        maxSizeGB = 0
+        viewModel.selectedOrganization = ""
+        viewModel.searchText = ""
     }
 }
 

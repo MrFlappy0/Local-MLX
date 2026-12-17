@@ -14,6 +14,7 @@ struct ChatHeaderView: View {
     let isServingExternalRequest: Bool
     let isUnloadingModel: Bool
     let isResettingConversation: Bool
+    let hasModelLoadError: Bool
     let liveTokensPerSecond: Double?
     let loadedModelMemoryBytes: Int?
     let isThinkingEnabled: Bool
@@ -22,6 +23,7 @@ struct ChatHeaderView: View {
     let onLoadModel: () -> Void
     let onUnloadModel: () -> Void
     let onOpenModels: () -> Void
+    let onOpenDiscover: (() -> Void)?
 
     init(
         selectedModel: LocalModel?,
@@ -36,6 +38,7 @@ struct ChatHeaderView: View {
         isServingExternalRequest: Bool,
         isUnloadingModel: Bool,
         isResettingConversation: Bool,
+        hasModelLoadError: Bool = false,
         liveTokensPerSecond: Double?,
         loadedModelMemoryBytes: Int?,
         isThinkingEnabled: Bool,
@@ -43,7 +46,8 @@ struct ChatHeaderView: View {
         onSelectModel: @escaping (LocalModel) -> Void,
         onLoadModel: @escaping () -> Void,
         onUnloadModel: @escaping () -> Void,
-        onOpenModels: @escaping () -> Void
+        onOpenModels: @escaping () -> Void,
+        onOpenDiscover: (() -> Void)? = nil
     ) {
         self.selectedModel = selectedModel
         self.conversationModelName = conversationModelName
@@ -57,6 +61,7 @@ struct ChatHeaderView: View {
         self.isServingExternalRequest = isServingExternalRequest
         self.isUnloadingModel = isUnloadingModel
         self.isResettingConversation = isResettingConversation
+        self.hasModelLoadError = hasModelLoadError
         self.liveTokensPerSecond = liveTokensPerSecond
         self.loadedModelMemoryBytes = loadedModelMemoryBytes
         self.isThinkingEnabled = isThinkingEnabled
@@ -65,6 +70,7 @@ struct ChatHeaderView: View {
         self.onLoadModel = onLoadModel
         self.onUnloadModel = onUnloadModel
         self.onOpenModels = onOpenModels
+        self.onOpenDiscover = onOpenDiscover
     }
 
     @Environment(\.locale) private var locale
@@ -74,25 +80,43 @@ struct ChatHeaderView: View {
         horizontalSizeClass == .compact
     }
 
+    private var actionButtonSize: CGFloat {
+        #if os(iOS)
+        return 34
+        #else
+        return 28
+        #endif
+    }
+
     var body: some View {
         HStack(spacing: 10) {
             Menu {
-                ForEach(models) { model in
-                    Button {
-                        onSelectModel(model)
-                    } label: {
-                        if model.id == selectedModel?.id {
-                            Label(model.name, systemImage: "checkmark")
-                        } else {
-                            Text(model.name)
+                if !models.isEmpty {
+                    ForEach(models) { model in
+                        Button {
+                            onSelectModel(model)
+                        } label: {
+                            if model.id == selectedModel?.id {
+                                Label(model.name, systemImage: "checkmark")
+                            } else {
+                                Label(
+                                    model.name,
+                                    systemImage: model.kind == .vision ? "eye" : "cpu"
+                                )
+                            }
                         }
                     }
+                    Divider()
                 }
-
-                Divider()
 
                 Button(action: onOpenModels) {
                     Label("Manage Models", systemImage: "square.stack.3d.up")
+                }
+
+                if let onOpenDiscover {
+                    Button(action: onOpenDiscover) {
+                        Label("Browse Hugging Face", systemImage: "globe")
+                    }
                 }
             } label: {
                 HStack(spacing: 8) {
@@ -122,7 +146,7 @@ struct ChatHeaderView: View {
                 }
                 .padding(.horizontal, 12)
                 .padding(.vertical, 6)
-                .background(LocalMLXTheme.subtleFill, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                .background(LocalMLXTheme.cardBackground, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
                 .overlay {
                     RoundedRectangle(cornerRadius: 9, style: .continuous)
                         .strokeBorder(LocalMLXTheme.outline, lineWidth: 1)
@@ -147,7 +171,7 @@ struct ChatHeaderView: View {
                 }
                 .font(.caption.weight(.medium))
                 .foregroundStyle(isThinkingEnabled ? LocalMLXTheme.accent : .secondary)
-                .padding(.horizontal, isCompactWidth ? 8 : 10)
+                .padding(.horizontal, isCompactWidth ? 9 : 10)
                 .padding(.vertical, 5)
                 .background(
                     isThinkingEnabled ? LocalMLXTheme.accentWash : LocalMLXTheme.cardBackground,
@@ -193,7 +217,7 @@ struct ChatHeaderView: View {
                 Button(action: onUnloadModel) {
                     Image(systemName: "eject")
                         .font(.caption.weight(.semibold))
-                        .frame(width: 28, height: 28)
+                        .frame(width: actionButtonSize, height: actionButtonSize)
                         .background(LocalMLXTheme.cardBackground, in: Circle())
                         .overlay {
                             Circle().strokeBorder(LocalMLXTheme.outline, lineWidth: 1)
@@ -207,7 +231,7 @@ struct ChatHeaderView: View {
                 Button(action: onLoadModel) {
                     Image(systemName: "arrow.down.circle")
                         .font(.caption.weight(.semibold))
-                        .frame(width: 28, height: 28)
+                        .frame(width: actionButtonSize, height: actionButtonSize)
                         .background(LocalMLXTheme.cardBackground, in: Circle())
                         .overlay {
                             Circle().strokeBorder(LocalMLXTheme.outline, lineWidth: 1)
@@ -221,12 +245,15 @@ struct ChatHeaderView: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
+        .overlay(alignment: .bottom) {
+            LocalMLXTheme.hairline.frame(height: 1)
+        }
     }
 
     @ViewBuilder
     private var statusIndicator: some View {
         if isLoadingModel {
-            LocalMLXStatusPill(title: "Loading Model", symbol: "arrow.triangle.2.circlepath", tint: .orange)
+            LocalMLXStatusPill(title: "Loading Model", symbol: "arrow.triangle.2.circlepath", tint: LocalMLXTheme.warningTint)
         } else if isBenchmarking {
             LocalMLXStatusPill(title: "Benchmarking…", symbol: "speedometer", tint: LocalMLXTheme.accent)
         } else if isUnloadingModel {
@@ -242,11 +269,13 @@ struct ChatHeaderView: View {
                 tint: LocalMLXTheme.accent
             )
         } else if isModelLoaded {
-            LocalMLXStatusPill(title: "On Device", symbol: "checkmark.circle.fill")
+            LocalMLXStatusPill(title: "Ready", symbol: "checkmark.circle.fill", tint: LocalMLXTheme.successTint)
+        } else if hasModelLoadError {
+            LocalMLXStatusPill(title: "Load Error", symbol: "exclamationmark.triangle.fill", tint: LocalMLXTheme.warningTint)
         } else if selectedModel != nil {
             LocalMLXStatusPill(title: "Model Unloaded", symbol: "memorychip", tint: .secondary)
         } else if conversationModelName != nil {
-            LocalMLXStatusPill(title: "Model Not Installed", symbol: "exclamationmark.circle", tint: .orange)
+            LocalMLXStatusPill(title: "Model Not Installed", symbol: "exclamationmark.circle", tint: LocalMLXTheme.warningTint)
         }
     }
 }

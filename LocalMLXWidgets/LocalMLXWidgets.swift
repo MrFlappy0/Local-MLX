@@ -93,10 +93,12 @@ struct LocalMLXStatusWidgetView: View {
                 Divider()
                 VStack(alignment: .leading, spacing: 4) {
                     ForEach(recent.prefix(2)) { item in
-                        Link(destination: URL(string: "localmlx://conversation/\(item.id.uuidString)")!) {
-                            Label(item.title, systemImage: "bubble.left")
-                                .font(.caption)
-                                .lineLimit(1)
+                        if let conversationURL = URL(string: "localmlx://conversation/\(item.id.uuidString)") {
+                            Link(destination: conversationURL) {
+                                Label(item.title, systemImage: "bubble.left")
+                                    .font(.caption)
+                                    .lineLimit(1)
+                            }
                         }
                     }
                 }
@@ -105,16 +107,18 @@ struct LocalMLXStatusWidgetView: View {
             Spacer(minLength: 0)
 
             HStack(spacing: 8) {
-                Link(destination: URL(string: "localmlx://new-chat")!) {
-                    Label("New Chat", systemImage: "square.and.pencil")
-                        .font(.caption2.weight(.semibold))
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 5)
-                        .background(widgetAccentWash, in: Capsule())
+                if let newChatURL = URL(string: "localmlx://new-chat") {
+                    Link(destination: newChatURL) {
+                        Label("New Chat", systemImage: "square.and.pencil")
+                            .font(.caption2.weight(.semibold))
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 5)
+                            .background(widgetAccentWash, in: Capsule())
+                    }
                 }
 
-                if family != .systemSmall {
-                    Link(destination: URL(string: "localmlx://models")!) {
+                if family != .systemSmall, let modelsURL = URL(string: "localmlx://models") {
+                    Link(destination: modelsURL) {
                         Label("Models", systemImage: "square.stack.3d.up")
                             .font(.caption2.weight(.medium))
                             .padding(.horizontal, 10)
@@ -200,7 +204,7 @@ struct LocalMLXLiveActivityWidget: Widget {
                     HStack(spacing: 10) {
                         phaseLabel(context.state)
                         Spacer()
-                        Text("\(context.state.generatedCharacters.formatted()) car.")
+                        Text("\(context.state.generatedCharacters.formatted()) chars")
                             .font(.caption2.monospacedDigit())
                             .foregroundStyle(.secondary)
                         if context.state.phase != .completed {

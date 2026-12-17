@@ -121,8 +121,12 @@ struct ChatTranscriptView: View {
                         Image(systemName: "arrow.down")
                             .font(.caption.weight(.semibold))
                             .frame(width: 32, height: 32)
+                            .background(LocalMLXTheme.cardBackground, in: Circle())
+                            .overlay {
+                                Circle().strokeBorder(LocalMLXTheme.outline, lineWidth: 1)
+                            }
+                            .shadow(color: .black.opacity(0.08), radius: 6, y: 2)
                     }
-                    .localMLXGlass(in: .circle, interactive: true)
                     .buttonStyle(.plain)
                     .padding(.trailing, 20)
                     .padding(.bottom, 10)

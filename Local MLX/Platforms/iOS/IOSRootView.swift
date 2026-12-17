@@ -16,6 +16,14 @@ struct IOSRootView<DetailContent: View, SidebarContent: View>: View {
 
     private var chatViewModel: LocalChatViewModel { coordinator.chatViewModel }
 
+    private static let settingsSubSections: Set<AppSection> = [
+        .settingsGeneration,
+        .settingsLocalAPI,
+        .compare,
+        .history,
+        .skills,
+    ]
+
     private var compactTabSelection: Binding<AppSection> {
         Binding(
             get: {
@@ -27,6 +35,9 @@ struct IOSRootView<DetailContent: View, SidebarContent: View>: View {
                 }
             },
             set: { next in
+                if next == .settings {
+                    settingsPath = []
+                }
                 coordinator.selectedSection = next
             }
         )
@@ -46,7 +57,10 @@ struct IOSRootView<DetailContent: View, SidebarContent: View>: View {
                 Task { await chatViewModel.handleBackgroundTransition() }
                 WidgetCenter.shared.reloadAllTimelines()
             case .active:
-                Task { await chatViewModel.refreshMemorySnapshot() }
+                Task {
+                    await chatViewModel.refreshMemorySnapshot()
+                    await coordinator.refreshICloudAvailability()
+                }
             default:
                 break
             }
@@ -77,6 +91,12 @@ struct IOSRootView<DetailContent: View, SidebarContent: View>: View {
                 }
             }
 
+            Tab("Models", systemImage: "square.stack.3d.up", value: AppSection.models) {
+                NavigationStack {
+                    detailContent(.models)
+                }
+            }
+
             Tab("Discover", systemImage: "globe", value: AppSection.discover) {
                 NavigationStack {
                     detailContent(.discover)
@@ -89,12 +109,6 @@ struct IOSRootView<DetailContent: View, SidebarContent: View>: View {
                 }
             }
 
-            Tab("Models", systemImage: "square.stack.3d.up", value: AppSection.models) {
-                NavigationStack {
-                    detailContent(.models)
-                }
-            }
-
             Tab("Settings", systemImage: "gearshape", value: AppSection.settings) {
                 NavigationStack(path: $settingsPath) {
                     detailContent(.settings)
@@ -103,32 +117,32 @@ struct IOSRootView<DetailContent: View, SidebarContent: View>: View {
                         }
                         .toolbar {
                             ToolbarItem(placement: .topBarTrailing) {
-                                Button {
-                                    coordinator.selectedSection = .compare
+                                Menu {
+                                    Button("History", systemImage: "clock.arrow.circlepath") {
+                                        coordinator.selectedSection = .history
+                                    }
+                                    Button("Skills", systemImage: "sparkles.rectangle.stack") {
+                                        coordinator.selectedSection = .skills
+                                    }
+                                    Button("Compare Models", systemImage: "rectangle.split.2x1") {
+                                        coordinator.selectedSection = .compare
+                                    }
                                 } label: {
-                                    Label("Compare", systemImage: "rectangle.split.2x1")
+                                    Label("More", systemImage: "ellipsis.circle")
                                 }
                             }
                         }
                 }
+                .onAppear {
+                    syncSettingsPath(with: coordinator.selectedSection)
+                }
                 .onChange(of: coordinator.selectedSection) { _, newValue in
-                    switch newValue {
-                    case .settingsGeneration, .settingsLocalAPI, .compare, .history, .skills:
-                        if let section = newValue, settingsPath.last != section {
-                            settingsPath = [section]
-                        }
-                    case .settings:
-                        if !settingsPath.isEmpty {
-                            settingsPath = []
-                        }
-                    default:
-                        break
-                    }
+                    syncSettingsPath(with: newValue)
                 }
                 .onChange(of: settingsPath) { _, newPath in
                     if newPath.isEmpty,
                        let current = coordinator.selectedSection,
-                       [.settingsGeneration, .settingsLocalAPI, .compare, .history, .skills].contains(current) {
+                       Self.settingsSubSections.contains(current) {
                         coordinator.selectedSection = .settings
                     }
                 }
@@ -155,9 +169,21 @@ struct IOSRootView<DetailContent: View, SidebarContent: View>: View {
         }
     }
 
+    private func syncSettingsPath(with section: AppSection?) {
+        guard let section else { return }
+        if Self.settingsSubSections.contains(section) {
+            if settingsPath.last != section {
+                settingsPath = [section]
+            }
+        } else if section == .settings, !settingsPath.isEmpty {
+            settingsPath = []
+        }
+    }
+
     private var regularSplitShell: some View {
         NavigationSplitView {
             sidebarContent()
+                .navigationTitle("Local MLX")
         } detail: {
             detailContent(coordinator.selectedSection)
         }

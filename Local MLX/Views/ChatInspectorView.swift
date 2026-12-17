@@ -78,6 +78,14 @@ struct ChatInspectorView: View {
                 #if DEBUG
                 debugPerformanceBanner
                 #endif
+                if let inspectorError {
+                    LocalMLXInlineNotice(
+                        tone: .warning,
+                        message: inspectorError,
+                        onDismiss: { self.inspectorError = nil }
+                    )
+                    .padding(.bottom, 10)
+                }
                 if PlatformRuntimeMonitor.shared.isThermallyConstrained {
                     HStack(alignment: .top, spacing: 8) {
                         Image(systemName: "thermometer.high")
@@ -136,21 +144,6 @@ struct ChatInspectorView: View {
         }
         .onChange(of: viewModel.currentSystemInstruction) { _, updated in
             draftInstructions = updated
-        }
-        .alert(
-            "Error",
-            isPresented: Binding(
-                get: { inspectorError != nil },
-                set: { if !$0 { inspectorError = nil } }
-            )
-        ) {
-            Button("OK", role: .cancel) {
-                inspectorError = nil
-            }
-        } message: {
-            if let inspectorError {
-                Text(inspectorError)
-            }
         }
         .sheet(isPresented: $isSavePromptSheetPresented) {
             NavigationStack {
@@ -277,7 +270,7 @@ struct ChatInspectorView: View {
                         )
                         .frame(maxWidth: .infinity)
                     }
-                    .localMLXGlassButton()
+                    .buttonStyle(.bordered)
                     .controlSize(.small)
                     .disabled(viewModel.loadedModelID == nil || isModelBusy)
 
@@ -287,7 +280,7 @@ struct ChatInspectorView: View {
                         } label: {
                             Label("Unload", systemImage: "eject")
                         }
-                        .localMLXGlassButton()
+                        .buttonStyle(.bordered)
                         .controlSize(.small)
                         .disabled(isModelBusy)
                     }
@@ -297,7 +290,8 @@ struct ChatInspectorView: View {
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                 Button("Choose a Model", action: onOpenModels)
-                    .localMLXGlassButton(prominent: true)
+                    .buttonStyle(.borderedProminent)
+                    .tint(LocalMLXTheme.accent)
                     .controlSize(.small)
             }
         }
@@ -686,14 +680,15 @@ struct ChatInspectorView: View {
                     newPromptTitle = ""
                     isSavePromptSheetPresented = true
                 }
-                .localMLXGlassButton()
+                .buttonStyle(.bordered)
                 .controlSize(.small)
                 .disabled(draftInstructions.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
 
                 Button("Apply") {
                     Task { await viewModel.updateSystemInstruction(draftInstructions) }
                 }
-                .localMLXGlassButton()
+                .buttonStyle(.borderedProminent)
+                .tint(LocalMLXTheme.accent)
                 .controlSize(.small)
                 .disabled(
                     isModelBusy

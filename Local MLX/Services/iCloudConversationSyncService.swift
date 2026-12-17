@@ -1,5 +1,5 @@
-import Foundation
 import CryptoKit
+import Foundation
 
 nonisolated struct ConversationMergeResult: Equatable, Sendable {
     let merged: [LocalConversation]
@@ -9,7 +9,8 @@ nonisolated struct ConversationMergeResult: Equatable, Sendable {
 }
 
 nonisolated enum ConversationSyncMerger {
-    /// Merges by conversation UUID, preserving a divergent losing version as a conflict copy.
+    /// Merges by conversation UUID, preserving genuine divergent edits as deterministic conflict copies
+    /// while fast-forwarding clean linear continuations.
     static func merge(
         local: [LocalConversation],
         remote: [LocalConversation]
@@ -43,8 +44,11 @@ nonisolated enum ConversationSyncMerger {
                     localWins = localItem.updatedAt >= remoteItem.updatedAt
                 }
 
-                if hasDivergentContent {
-                    let losingVersion = localWins ? remoteItem : localItem
+                let winningVersion = localWins ? localItem : remoteItem
+                let losingVersion = localWins ? remoteItem : localItem
+                let isCleanProgression = isCleanFastForward(from: losingVersion, to: winningVersion)
+
+                if hasDivergentContent && !isCleanProgression {
                     let conflictCopy = try makeConflictCopy(
                         of: losingVersion,
                         originalID: losingVersion.syncConflictOriginalID ?? id
@@ -55,7 +59,7 @@ nonisolated enum ConversationSyncMerger {
 
                 if localWins {
                     merged.append(localItem)
-                    if localItem.updatedAt >= remoteItem.updatedAt {
+                    if localItem.updatedAt > remoteItem.updatedAt || (localItem.updatedAt == remoteItem.updatedAt && hasDivergentContent) {
                         toUploadToRemote.append(localItem)
                     }
                 } else {
@@ -85,6 +89,18 @@ nonisolated enum ConversationSyncMerger {
             toUploadToRemote: toUploadToRemote,
             conflictCopies: conflictCopiesByID.values.sorted { $0.id.uuidString < $1.id.uuidString }
         )
+    }
+
+    private static func isCleanFastForward(from older: LocalConversation, to newer: LocalConversation) -> Bool {
+        guard newer.updatedAt > older.updatedAt,
+              older.syncConflictOriginalID == nil,
+              newer.syncConflictOriginalID == nil,
+              older.systemInstruction == newer.systemInstruction || (older.systemInstruction ?? "").isEmpty,
+              older.messages.count <= newer.messages.count
+        else {
+            return false
+        }
+        return Array(newer.messages.prefix(older.messages.count)) == older.messages
     }
 
     private static func stableData(for conversation: LocalConversation) throws -> Data {
@@ -128,28 +144,51 @@ nonisolated enum ConversationSyncMerger {
 
 nonisolated enum iCloudSyncAvailability: Equatable, Sendable {
     case available
-    case unavailable
+    case signedOut
+    case containerUnavailable
 }
 
 nonisolated struct iCloudSyncSummary: Equatable, Sendable {
     let importedCount: Int
     let uploadedCount: Int
+    let deletedCount: Int
+    let conflictCopyCount: Int
     let syncedAt: Date
+
+    init(
+        importedCount: Int,
+        uploadedCount: Int,
+        deletedCount: Int = 0,
+        conflictCopyCount: Int = 0,
+        syncedAt: Date
+    ) {
+        self.importedCount = importedCount
+        self.uploadedCount = uploadedCount
+        self.deletedCount = deletedCount
+        self.conflictCopyCount = conflictCopyCount
+        self.syncedAt = syncedAt
+    }
 }
 
 enum iCloudSyncError: LocalizedError, Sendable {
+    case signedOut
     case containerUnavailable
     case remoteConversationsDownloading
     case remoteConversationUnreadable
+    case remoteMetadataUnreadable
 
     var errorDescription: String? {
         switch self {
+        case .signedOut:
+            String(localized: "Sign in to iCloud in System Settings to synchronize conversations across devices.")
         case .containerUnavailable:
             String(localized: "iCloud Drive container is not available on this build or Apple Account. Sign in to iCloud and ensure the iCloud capability is enabled in Xcode.")
         case .remoteConversationsDownloading:
             String(localized: "iCloud is still downloading conversations. Try syncing again in a moment.")
         case .remoteConversationUnreadable:
             String(localized: "A conversation in iCloud could not be read. Sync stopped to protect your data.")
+        case .remoteMetadataUnreadable:
+            String(localized: "iCloud sync metadata could not be read. Sync stopped to prevent overwriting deleted or shared items.")
         }
     }
 }
@@ -198,7 +237,11 @@ nonisolated struct iCloudSyncedPreferences: Codable, Equatable, Sendable {
 }
 
 actor iCloudConversationSyncService {
+    static let containerIdentifier = "iCloud.com.theonoel.LocalMLX"
+    static let defaultTombstoneRetentionInterval: TimeInterval = 90 * 86_400
+
     private static let folderName = "LocalMLXConversations"
+    private static let tombstonesFileName = "deleted-ids.json"
     private static let promptsFileName = "custom-prompts.json"
     private static let preferencesFileName = "preferences.json"
     private let injectedRemoteDirectory: URL?
@@ -209,63 +252,113 @@ actor iCloudConversationSyncService {
     }
 
     func availability() -> iCloudSyncAvailability {
-        resolvedRemoteDirectory() != nil ? .available : .unavailable
+        if injectedRemoteDirectory != nil {
+            return .available
+        }
+        guard fileManager.ubiquityIdentityToken != nil else {
+            return .signedOut
+        }
+        return resolvedRemoteDirectory() != nil ? .available : .containerUnavailable
+    }
+
+    nonisolated static func prunedTombstones(
+        _ tombstones: [UUID: Date],
+        existingRemoteIDs: Set<UUID>,
+        now: Date = .now,
+        retentionInterval: TimeInterval = defaultTombstoneRetentionInterval
+    ) -> [UUID: Date] {
+        tombstones.filter { id, deletedAt in
+            if existingRemoteIDs.contains(id) {
+                return true
+            }
+            if deletedAt == .distantFuture {
+                return true
+            }
+            return now.timeIntervalSince(deletedAt) <= retentionInterval
+        }
     }
 
     func sync(with localStore: LocalConversationStore) async throws -> iCloudSyncSummary {
-        guard let remoteDir = resolvedRemoteDirectory() else {
-            throw iCloudSyncError.containerUnavailable
-        }
+        let remoteDir = try requireRemoteDirectory()
         try fileManager.createDirectory(at: remoteDir, withIntermediateDirectories: true)
 
-        let tombstones = readTombstones(in: remoteDir)
+        let tombstones = try readTombstones(in: remoteDir)
+        let rawRemoteConversations = try readRemoteConversations(in: remoteDir)
+        let existingRemoteIDs = Set(rawRemoteConversations.map(\.id))
+        let remoteConversations = rawRemoteConversations.filter { conv in
+            guard let deletedAt = tombstones[conv.id] else { return true }
+            return conv.updatedAt > deletedAt
+        }
+
         let localConversations = try await localStore.load().conversations
-        let remoteConversations = try readRemoteConversations(in: remoteDir)
-            .filter { conv in
-                guard let deletedAt = tombstones[conv.id] else { return true }
-                return conv.updatedAt > deletedAt
+        var deletedCount = 0
+        var survivingLocal: [LocalConversation] = []
+        survivingLocal.reserveCapacity(localConversations.count)
+        for conv in localConversations {
+            if let deletedAt = tombstones[conv.id], conv.updatedAt <= deletedAt {
+                _ = try await localStore.delete(id: conv.id)
+                deletedCount += 1
+            } else {
+                survivingLocal.append(conv)
             }
+        }
+
         let mergeResult = try ConversationSyncMerger.merge(
-            local: localConversations,
+            local: survivingLocal,
             remote: remoteConversations
         )
 
+        var conflictCopyCount = 0
         for conflictCopy in mergeResult.conflictCopies {
             if let deletedAt = tombstones[conflictCopy.id], conflictCopy.updatedAt <= deletedAt {
                 continue
             }
             _ = try await localStore.save(conflictCopy, preserveTimestamp: true)
             try await writeRemoteConversation(conflictCopy, into: remoteDir)
+            conflictCopyCount += 1
         }
         for conversation in mergeResult.updatedFromRemote {
             _ = try await localStore.save(conversation, preserveTimestamp: true)
         }
+
+        var uploadedCount = 0
         for conversation in mergeResult.toUploadToRemote {
             if let deletedAt = tombstones[conversation.id], conversation.updatedAt <= deletedAt {
                 continue
             }
             try await writeRemoteConversation(conversation, into: remoteDir)
+            uploadedCount += 1
+        }
+
+        let compactedTombstones = Self.prunedTombstones(
+            tombstones,
+            existingRemoteIDs: existingRemoteIDs
+        )
+        if compactedTombstones != tombstones {
+            try await writeTombstones(compactedTombstones, into: remoteDir)
         }
 
         return iCloudSyncSummary(
             importedCount: mergeResult.updatedFromRemote.count,
-            uploadedCount: mergeResult.toUploadToRemote.count,
+            uploadedCount: uploadedCount,
+            deletedCount: deletedCount,
+            conflictCopyCount: conflictCopyCount,
             syncedAt: .now
         )
     }
 
     func syncCustomPrompts(with promptStore: CustomPromptLibraryStore = .shared) async throws -> Int {
-        guard let remoteDir = resolvedRemoteDirectory() else {
-            throw iCloudSyncError.containerUnavailable
-        }
+        let remoteDir = try requireRemoteDirectory()
         try fileManager.createDirectory(at: remoteDir, withIntermediateDirectories: true)
 
         let remotePromptsURL = remoteDir.appendingPathComponent(Self.promptsFileName)
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
         let remotePrompts: [CustomSystemPrompt]
-        if let data = coordinatedRead(at: remotePromptsURL),
-           let doc = try? decoder.decode(iCloudPromptSyncDocument.self, from: data) {
+        if let data = try coordinatedReadData(at: remotePromptsURL) {
+            guard let doc = try? decoder.decode(iCloudPromptSyncDocument.self, from: data) else {
+                throw iCloudSyncError.remoteMetadataUnreadable
+            }
             remotePrompts = doc.prompts
         } else {
             remotePrompts = []
@@ -287,18 +380,20 @@ actor iCloudConversationSyncService {
     }
 
     func syncPreferences(local: iCloudSyncedPreferences) async throws -> iCloudSyncedPreferences {
-        guard let remoteDir = resolvedRemoteDirectory() else {
-            throw iCloudSyncError.containerUnavailable
-        }
+        let remoteDir = try requireRemoteDirectory()
         try fileManager.createDirectory(at: remoteDir, withIntermediateDirectories: true)
 
         let remotePreferencesURL = remoteDir.appendingPathComponent(Self.preferencesFileName)
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
-        let remote: iCloudSyncedPreferences? = if let data = coordinatedRead(at: remotePreferencesURL) {
-            try? decoder.decode(iCloudSyncedPreferences.self, from: data)
+        let remote: iCloudSyncedPreferences?
+        if let data = try coordinatedReadData(at: remotePreferencesURL) {
+            guard let decoded = try? decoder.decode(iCloudSyncedPreferences.self, from: data) else {
+                throw iCloudSyncError.remoteMetadataUnreadable
+            }
+            remote = decoded
         } else {
-            nil
+            remote = nil
         }
 
         let resolved: iCloudSyncedPreferences
@@ -325,22 +420,25 @@ actor iCloudConversationSyncService {
     }
 
     func pushConversation(_ conversation: LocalConversation) async throws {
-        guard let remoteDir = resolvedRemoteDirectory() else {
-            throw iCloudSyncError.containerUnavailable
-        }
+        let remoteDir = try requireRemoteDirectory()
         try fileManager.createDirectory(at: remoteDir, withIntermediateDirectories: true)
         try await writeRemoteConversation(conversation, into: remoteDir)
     }
 
     func deleteRemoteConversation(id: UUID) async throws {
-        guard let remoteDir = resolvedRemoteDirectory() else {
-            throw iCloudSyncError.containerUnavailable
-        }
+        let remoteDir = try requireRemoteDirectory()
         try fileManager.createDirectory(at: remoteDir, withIntermediateDirectories: true)
 
-        var tombstones = readTombstones(in: remoteDir)
+        var tombstones = try readTombstones(in: remoteDir)
         tombstones[id] = .now
-        let tombstonesURL = remoteDir.appendingPathComponent("deleted-ids.json")
+        try await writeTombstones(tombstones, into: remoteDir)
+
+        let targetURL = remoteDir.appendingPathComponent("\(id.uuidString).json")
+        try coordinatedDelete(at: targetURL)
+    }
+
+    private func writeTombstones(_ tombstones: [UUID: Date], into directory: URL) async throws {
+        let tombstonesURL = directory.appendingPathComponent(Self.tombstonesFileName)
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         encoder.dateEncodingStrategy = .iso8601
@@ -350,16 +448,11 @@ actor iCloudConversationSyncService {
         )
         let data = try encoder.encode(doc)
         try await coordinatedWriteWithRetry(data, to: tombstonesURL)
-
-        let targetURL = remoteDir.appendingPathComponent("\(id.uuidString).json")
-        if fileManager.fileExists(atPath: targetURL.path) {
-            try fileManager.removeItem(at: targetURL)
-        }
     }
 
-    private func readTombstones(in directory: URL) -> [UUID: Date] {
-        let tombstonesURL = directory.appendingPathComponent("deleted-ids.json")
-        guard let data = coordinatedRead(at: tombstonesURL) else { return [:] }
+    private func readTombstones(in directory: URL) throws -> [UUID: Date] {
+        let tombstonesURL = directory.appendingPathComponent(Self.tombstonesFileName)
+        guard let data = try coordinatedReadData(at: tombstonesURL) else { return [:] }
 
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
@@ -369,14 +462,28 @@ actor iCloudConversationSyncService {
         if let legacyIDs = try? JSONDecoder().decode([UUID].self, from: data) {
             return Dictionary(uniqueKeysWithValues: legacyIDs.map { ($0, Date.distantFuture) })
         }
-        return [:]
+        throw iCloudSyncError.remoteMetadataUnreadable
+    }
+
+    private func requireRemoteDirectory() throws -> URL {
+        if let injectedRemoteDirectory {
+            return injectedRemoteDirectory
+        }
+        guard fileManager.ubiquityIdentityToken != nil else {
+            throw iCloudSyncError.signedOut
+        }
+        guard let directory = resolvedRemoteDirectory() else {
+            throw iCloudSyncError.containerUnavailable
+        }
+        return directory
     }
 
     private func resolvedRemoteDirectory() -> URL? {
         if let injectedRemoteDirectory {
             return injectedRemoteDirectory
         }
-        guard let containerURL = fileManager.url(forUbiquityContainerIdentifier: nil) else {
+        guard let containerURL = fileManager.url(forUbiquityContainerIdentifier: Self.containerIdentifier)
+            ?? fileManager.url(forUbiquityContainerIdentifier: nil) else {
             return nil
         }
         return containerURL
@@ -403,12 +510,12 @@ actor iCloudConversationSyncService {
         for fileURL in files {
             let ext = fileURL.pathExtension.lowercased()
             if ext == "icloud" {
-                try fileManager.startDownloadingUbiquitousItem(at: fileURL)
+                try? fileManager.startDownloadingUbiquitousItem(at: fileURL)
                 hasPendingDownloads = true
                 continue
             }
             guard ext == "json",
-                  fileURL.lastPathComponent != "deleted-ids.json",
+                  fileURL.lastPathComponent != Self.tombstonesFileName,
                   fileURL.lastPathComponent != Self.promptsFileName,
                   fileURL.lastPathComponent != Self.preferencesFileName
             else { continue }
@@ -423,12 +530,14 @@ actor iCloudConversationSyncService {
                 continue
             }
             if resourceValues.ubiquitousItemDownloadingStatus == .notDownloaded {
-                try fileManager.startDownloadingUbiquitousItem(at: fileURL)
+                try? fileManager.startDownloadingUbiquitousItem(at: fileURL)
                 hasPendingDownloads = true
                 continue
             }
-            guard resourceValues.isRegularFile == true,
-                  let data = coordinatedRead(at: fileURL),
+            guard resourceValues.isRegularFile == true else {
+                throw iCloudSyncError.remoteConversationUnreadable
+            }
+            guard let data = try coordinatedReadData(at: fileURL),
                   let decoded = try? decoder.decode(LocalConversation.self, from: data)
             else {
                 throw iCloudSyncError.remoteConversationUnreadable
@@ -450,14 +559,59 @@ actor iCloudConversationSyncService {
         try await coordinatedWriteWithRetry(data, to: targetURL)
     }
 
-    private func coordinatedRead(at url: URL) -> Data? {
-        var readData: Data?
+    private func checkPlaceholderIfPresent(for url: URL) throws {
+        let directory = url.deletingLastPathComponent()
+        let fileName = url.lastPathComponent
+        let candidates = [
+            directory.appendingPathComponent("\(fileName).icloud"),
+            directory.appendingPathComponent(".\(fileName).icloud"),
+        ]
+        for placeholderURL in candidates where fileManager.fileExists(atPath: placeholderURL.path) {
+            try? fileManager.startDownloadingUbiquitousItem(at: placeholderURL)
+            throw iCloudSyncError.remoteConversationsDownloading
+        }
+    }
+
+    private func ensureDownloadedIfUbiquitous(at url: URL) throws {
+        let values = try url.resourceValues(forKeys: [
+            .ubiquitousItemDownloadingStatusKey,
+            .ubiquitousItemIsDownloadingKey,
+        ])
+        if values.ubiquitousItemIsDownloading == true {
+            throw iCloudSyncError.remoteConversationsDownloading
+        }
+        if values.ubiquitousItemDownloadingStatus == .notDownloaded {
+            try? fileManager.startDownloadingUbiquitousItem(at: url)
+            throw iCloudSyncError.remoteConversationsDownloading
+        }
+    }
+
+    private func coordinatedReadData(at url: URL) throws -> Data? {
+        try checkPlaceholderIfPresent(for: url)
+        guard fileManager.fileExists(atPath: url.path) else {
+            return nil
+        }
+        try ensureDownloadedIfUbiquitous(at: url)
+
+        var readResult: Result<Data, Error>?
         var coordError: NSError?
         let coordinator = NSFileCoordinator(filePresenter: nil)
         coordinator.coordinate(readingItemAt: url, options: [], error: &coordError) { coordinatedURL in
-            readData = try? Data(contentsOf: coordinatedURL)
+            readResult = Result { try Data(contentsOf: coordinatedURL) }
         }
-        return readData
+        if let coordError {
+            throw coordError
+        }
+        guard let readResult else {
+            return nil
+        }
+        do {
+            return try readResult.get()
+        } catch let cocoaError as CocoaError where cocoaError.code == .fileReadNoSuchFile {
+            return nil
+        } catch let posixError as POSIXError where posixError.code == .ENOENT {
+            return nil
+        }
     }
 
     private func coordinatedWriteWithRetry(_ data: Data, to url: URL, maxAttempts: Int = 3) async throws {
@@ -491,5 +645,23 @@ actor iCloudConversationSyncService {
         }
         if let coordError { throw coordError }
         if let writeError { throw writeError }
+    }
+
+    private func coordinatedDelete(at url: URL) throws {
+        guard fileManager.fileExists(atPath: url.path) else { return }
+        var coordError: NSError?
+        var deleteError: Error?
+        let coordinator = NSFileCoordinator(filePresenter: nil)
+        coordinator.coordinate(writingItemAt: url, options: .forDeleting, error: &coordError) { coordinatedURL in
+            do {
+                if fileManager.fileExists(atPath: coordinatedURL.path) {
+                    try fileManager.removeItem(at: coordinatedURL)
+                }
+            } catch {
+                deleteError = error
+            }
+        }
+        if let coordError { throw coordError }
+        if let deleteError { throw deleteError }
     }
 }

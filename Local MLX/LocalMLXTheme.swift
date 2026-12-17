@@ -1,9 +1,23 @@
+import Foundation
 import SwiftUI
 
 enum LocalMLXTheme {
+    enum Spacing {
+        static let xs: CGFloat = 4
+        static let sm: CGFloat = 8
+        static let md: CGFloat = 12
+        static let lg: CGFloat = 16
+        static let xl: CGFloat = 24
+        static let xxl: CGFloat = 32
+    }
+
     static let accent = Color(red: 0.23, green: 0.48, blue: 0.82)
     static let accentWash = accent.opacity(0.11)
     static let accentOutline = accent.opacity(0.24)
+    static let successTint = Color.green
+    static let warningTint = Color.orange
+    static let dangerTint = Color.red
+
 #if os(macOS)
     static let canvasBackground = Color(nsColor: .windowBackgroundColor)
     static let cardBackground = Color(nsColor: .controlBackgroundColor)
@@ -11,15 +25,19 @@ enum LocalMLXTheme {
     static let canvasBackground = Color(uiColor: .systemBackground)
     static let cardBackground = Color(uiColor: .secondarySystemBackground)
 #endif
+
     static let subtleFill = Color.primary.opacity(0.045)
     static let surface = Color.primary.opacity(0.035)
     static let raisedSurface = Color.primary.opacity(0.06)
     static let outline = Color.primary.opacity(0.10)
+    static let hairline = Color.primary.opacity(0.08)
+
     static let compactCornerRadius: CGFloat = 8
     static let mediumCornerRadius: CGFloat = 12
-    static let cardCornerRadius: CGFloat = 16
-    static let contentWidth: CGFloat = 820
-    static let chatComposerWidth: CGFloat = 820
+    static let cardCornerRadius: CGFloat = 14
+    static let contentWidth: CGFloat = 800
+    static let wideContentWidth: CGFloat = 1_120
+    static let chatComposerWidth: CGFloat = 800
 }
 
 func localizedString(_ key: String.LocalizationValue, locale: Locale) -> String {
@@ -114,6 +132,7 @@ struct LocalMLXStatusPill: View {
         Label(title, systemImage: symbol)
             .font(.caption.weight(.medium))
             .foregroundStyle(tint)
+            .lineLimit(1)
             .padding(.horizontal, 10)
             .padding(.vertical, 5)
             .background(tint.opacity(0.11), in: Capsule())
@@ -133,11 +152,13 @@ struct LocalMLXMetricBadge: View {
         Label(text, systemImage: symbol)
             .font(.caption2.weight(.medium).monospacedDigit())
             .foregroundStyle(tint)
+            .lineLimit(1)
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
             .background(LocalMLXTheme.subtleFill, in: Capsule())
             .overlay {
                 Capsule().strokeBorder(LocalMLXTheme.outline, lineWidth: 0.75)
             }
+            .accessibilityElement(children: .combine)
     }
 }

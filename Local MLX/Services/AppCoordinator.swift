@@ -50,10 +50,12 @@ final class AppCoordinator {
         composerFocusRequestCount += 1
     }
 
-    private(set) var iCloudAvailability: iCloudSyncAvailability = .unavailable
+    private(set) var iCloudAvailability: iCloudSyncAvailability = .containerUnavailable
     private(set) var isSyncingICloud = false
     private(set) var lastICloudSyncDate: Date?
     private(set) var lastICloudSyncMessage: String?
+    private(set) var lastICloudConflictCount = 0
+    private(set) var lastICloudDeletedCount = 0
     private(set) var iCloudSyncError: String?
 
     init(
@@ -118,6 +120,10 @@ final class AppCoordinator {
             guard UserDefaults.standard.bool(forKey: "localMLX.iCloudSyncEnabled") else { return }
             await self?.pushSavedConversation(conversation)
         }
+        chatViewModel.onConversationDeleted = { [weak self] id in
+            guard UserDefaults.standard.bool(forKey: "localMLX.iCloudSyncEnabled") else { return }
+            try await self?.deleteRemoteConversationFromChat(id: id)
+        }
     }
 
     func startupSync() async {
@@ -132,6 +138,10 @@ final class AppCoordinator {
         }
     }
 
+    func refreshICloudAvailability() async {
+        iCloudAvailability = await iCloudSyncService.availability()
+    }
+
     func syncICloudNow() async {
         guard !isSyncingICloud else { return }
         isSyncingICloud = true
@@ -142,9 +152,25 @@ final class AppCoordinator {
             let summary = try await iCloudSyncService.sync(with: conversationStore)
             _ = try await iCloudSyncService.syncCustomPrompts()
             lastICloudSyncDate = summary.syncedAt
-            lastICloudSyncMessage = String(
-                localized: "Imported \(summary.importedCount), uploaded \(summary.uploadedCount)"
-            )
+            lastICloudConflictCount = summary.conflictCopyCount
+            lastICloudDeletedCount = summary.deletedCount
+            if summary.conflictCopyCount > 0 && summary.deletedCount > 0 {
+                lastICloudSyncMessage = String(
+                    localized: "Imported \(summary.importedCount), uploaded \(summary.uploadedCount), deleted \(summary.deletedCount), conflict copies \(summary.conflictCopyCount)"
+                )
+            } else if summary.conflictCopyCount > 0 {
+                lastICloudSyncMessage = String(
+                    localized: "Imported \(summary.importedCount), uploaded \(summary.uploadedCount), conflict copies \(summary.conflictCopyCount)"
+                )
+            } else if summary.deletedCount > 0 {
+                lastICloudSyncMessage = String(
+                    localized: "Imported \(summary.importedCount), uploaded \(summary.uploadedCount), deleted \(summary.deletedCount)"
+                )
+            } else {
+                lastICloudSyncMessage = String(
+                    localized: "Imported \(summary.importedCount), uploaded \(summary.uploadedCount)"
+                )
+            }
             await chatViewModel.refreshRecentConversations()
         } catch {
             iCloudSyncError = error.localizedDescription
@@ -152,11 +178,42 @@ final class AppCoordinator {
         isSyncingICloud = false
     }
 
+    func syncMutationFromHistory(_ conversation: LocalConversation) async {
+        await chatViewModel.refreshRecentConversations()
+        guard UserDefaults.standard.bool(forKey: "localMLX.iCloudSyncEnabled") else { return }
+        await pushSavedConversation(conversation)
+    }
+
+    func syncDeletionFromHistory(id: UUID) async -> String? {
+        await chatViewModel.refreshRecentConversations()
+        if chatViewModel.activeConversationID == id {
+            await chatViewModel.newConversation()
+        }
+        guard UserDefaults.standard.bool(forKey: "localMLX.iCloudSyncEnabled") else { return nil }
+        do {
+            try await iCloudSyncService.deleteRemoteConversation(id: id)
+            return nil
+        } catch {
+            let message = error.localizedDescription
+            iCloudSyncError = message
+            return message
+        }
+    }
+
     private func pushSavedConversation(_ conversation: LocalConversation) async {
         do {
             try await iCloudSyncService.pushConversation(conversation)
         } catch {
             iCloudSyncError = error.localizedDescription
+        }
+    }
+
+    private func deleteRemoteConversationFromChat(id: UUID) async throws {
+        do {
+            try await iCloudSyncService.deleteRemoteConversation(id: id)
+        } catch {
+            iCloudSyncError = error.localizedDescription
+            throw error
         }
     }
 

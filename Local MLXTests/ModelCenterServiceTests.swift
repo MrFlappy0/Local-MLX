@@ -479,6 +479,59 @@ struct ModelCenterServiceTests {
         )
         #expect(ModelDownloadProgressTracker.sanitizeCurrentFileName("weights/config.json") == "config.json")
     }
+
+    @Test("matches quantization filter categories accurately across naming conventions")
+    func matchesQuantizationFilterCategoriesAccurately() {
+        typealias Category = ModelCenterCatalogPolicy.ModelQuantizationCategory
+
+        #expect(Category.all.matches(repositoryID: "mlx-community/Qwen3-8B"))
+
+        #expect(Category.bit4.matches(repositoryID: "mlx-community/Qwen3-4B-4bit"))
+        #expect(Category.bit4.matches(repositoryID: "mlx-community/Model-INT4"))
+        #expect(Category.bit4.matches(repositoryID: "mlx-community/Model-MXFP4"))
+        #expect(!Category.bit4.matches(repositoryID: "mlx-community/Qwen3-8B-8bit"))
+        #expect(!Category.bit4.matches(repositoryID: "mlx-community/Qwen3-8B"))
+
+        #expect(Category.bit8.matches(repositoryID: "mlx-community/Qwen3-8B-8bit"))
+        #expect(Category.bit8.matches(repositoryID: "mlx-community/Model-FP8"))
+        #expect(Category.bit8.matches(repositoryID: "mlx-community/Model-INT8"))
+        #expect(!Category.bit8.matches(repositoryID: "mlx-community/Qwen3-8B-4bit"))
+
+        #expect(Category.compact.matches(repositoryID: "mlx-community/Model-2bit"))
+        #expect(Category.compact.matches(repositoryID: "mlx-community/Model-3-bit"))
+        #expect(Category.compact.matches(repositoryID: "mlx-community/Model-6bit"))
+        #expect(!Category.compact.matches(repositoryID: "mlx-community/Model-4bit"))
+
+        #expect(Category.float16.matches(repositoryID: "mlx-community/Model-bf16"))
+        #expect(Category.float16.matches(repositoryID: "mlx-community/Model-FP16"))
+        #expect(!Category.float16.matches(repositoryID: "mlx-community/Model-8bit"))
+    }
+
+    @Test("formats repository file summaries truthfully without fabricating weight formats")
+    func formatsCatalogFileSummaryTruthfully() {
+        let emptySummary = ModelCenterCatalogPolicy.fileFormatSummary(for: [])
+        #expect(emptySummary == String(localized: "Pending file list"))
+
+        let safetensorsSummary = ModelCenterCatalogPolicy.fileFormatSummary(
+            for: [
+                "config.json",
+                "model-00001-of-00002.safetensors",
+                "model-00002-of-00002.safetensors",
+                "tokenizer.json",
+            ]
+        )
+        #expect(safetensorsSummary.contains("Safetensors (2)"))
+        #expect(safetensorsSummary.contains(String(localized: "Config")))
+        #expect(safetensorsSummary.contains(String(localized: "Tokenizer")))
+
+        let npzSummary = ModelCenterCatalogPolicy.fileFormatSummary(for: ["weights.npz", "config.json"])
+        #expect(npzSummary.contains("NPZ"))
+        #expect(!npzSummary.contains("Safetensors"))
+
+        let unknownSummary = ModelCenterCatalogPolicy.fileFormatSummary(for: ["README.md", "notes.txt"])
+        #expect(!unknownSummary.contains("Safetensors"))
+        #expect(unknownSummary.contains("2"))
+    }
 }
 
 private final class ModelCenterTemporaryDirectory {

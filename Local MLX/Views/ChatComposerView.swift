@@ -307,7 +307,10 @@ struct ChatComposerView: View {
                         .strokeBorder(LocalMLXTheme.accent, style: StrokeStyle(lineWidth: 2, dash: [6, 4]))
                 } else {
                     RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .strokeBorder(LocalMLXTheme.outline, lineWidth: 1)
+                        .strokeBorder(
+                            isMessageFieldFocused ? LocalMLXTheme.accentOutline : LocalMLXTheme.outline,
+                            lineWidth: isMessageFieldFocused ? 1.25 : 1
+                        )
                 }
             }
             .onDrop(of: [.fileURL, .image, .pdf, .plainText], isTargeted: $isDropTargeted) { providers in
@@ -388,7 +391,8 @@ struct ChatComposerView: View {
                 .padding(6)
             }
             .frame(maxHeight: 220)
-            .localMLXGlass(in: RoundedRectangle(cornerRadius: LocalMLXTheme.mediumCornerRadius, style: .continuous))
+            .localMLXSurface(cornerRadius: LocalMLXTheme.mediumCornerRadius)
+            .shadow(color: .black.opacity(0.06), radius: 8, y: 2)
             .onChange(of: activeSuggestionIndex) { _, newIndex in
                 guard slashSuggestions.indices.contains(newIndex) else { return }
                 proxy.scrollTo(slashSuggestions[newIndex].id, anchor: .center)
