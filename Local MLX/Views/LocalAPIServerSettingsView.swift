@@ -35,6 +35,7 @@ struct LocalAPIServerSettingsView: View {
             .frame(maxWidth: .infinity, alignment: .top)
         }
         .scrollIndicators(.hidden)
+        .scrollEdgeEffectStyle(.soft, for: .top)
         .background(LocalMLXTheme.canvasBackground)
         .navigationTitle("Local API")
         .tint(LocalMLXTheme.accent)

@@ -316,6 +316,7 @@ struct DocumentWorkspaceView: View {
             .frame(maxWidth: LocalMLXTheme.contentWidth, alignment: .leading)
             .frame(maxWidth: .infinity, alignment: .topLeading)
         }
+        .scrollEdgeEffectStyle(.soft, for: .top)
         .background(LocalMLXTheme.canvasBackground)
     }
 

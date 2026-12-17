@@ -63,25 +63,17 @@ private struct LocalMLXGlassModifier<S: InsettableShape>: ViewModifier {
     var isInteractive: Bool
 
     func body(content: Content) -> some View {
-        if #available(iOS 26, macOS 26, *) {
-            let baseGlass: Glass = {
-                var glass = Glass.regular
-                if let tint {
-                    glass = glass.tint(tint)
-                }
-                if isInteractive {
-                    glass = glass.interactive()
-                }
-                return glass
-            }()
-            content.glassEffect(baseGlass, in: shape)
-        } else {
-            content
-                .background(.ultraThinMaterial, in: shape)
-                .overlay {
-                    shape.strokeBorder(LocalMLXTheme.outline, lineWidth: 0.75)
-                }
-        }
+        let baseGlass: Glass = {
+            var glass = Glass.regular
+            if let tint {
+                glass = glass.tint(tint)
+            }
+            if isInteractive {
+                glass = glass.interactive()
+            }
+            return glass
+        }()
+        content.glassEffect(baseGlass, in: shape)
     }
 }
 
@@ -89,18 +81,10 @@ private struct LocalMLXGlassButtonModifier: ViewModifier {
     var prominent: Bool
 
     func body(content: Content) -> some View {
-        if #available(iOS 26, macOS 26, *) {
-            if prominent {
-                content.buttonStyle(.glassProminent)
-            } else {
-                content.buttonStyle(.glass)
-            }
+        if prominent {
+            content.buttonStyle(.glassProminent)
         } else {
-            if prominent {
-                content.buttonStyle(.borderedProminent)
-            } else {
-                content.buttonStyle(.bordered)
-            }
+            content.buttonStyle(.glass)
         }
     }
 }

@@ -328,6 +328,7 @@ struct ModelLibraryView: View {
             .padding(.vertical, 2)
         }
         .scrollIndicators(.hidden)
+        .scrollEdgeEffectStyle(.soft, for: .top)
     }
 
     private func openCatalog() {

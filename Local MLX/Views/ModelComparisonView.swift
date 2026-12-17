@@ -66,6 +66,7 @@ struct ModelComparisonView: View {
                     .frame(maxWidth: LocalMLXTheme.wideContentWidth, alignment: .leading)
                     .frame(maxWidth: .infinity)
                 }
+                .scrollEdgeEffectStyle(.soft, for: .top)
             }
         }
         .background(LocalMLXTheme.canvasBackground)

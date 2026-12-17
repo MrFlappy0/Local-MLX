@@ -278,6 +278,6 @@
     "SWIFT_COMPILATION_MODE[config=Release]": "wholemodule",
     "SWIFT_OPTIMIZATION_LEVEL[config=Debug]": "-Onone",
   },
-  "last-upgrade": "27.0",
-  "last-swift-update": "27.0",
+  "last-upgrade": "27.3",
+  "last-swift-update": "27.3",
 }

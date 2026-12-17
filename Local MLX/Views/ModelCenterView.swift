@@ -650,6 +650,7 @@ struct ModelCenterView: View {
                 .padding(.vertical, 8)
             }
             .scrollIndicators(.hidden)
+            .scrollEdgeEffectStyle(.soft, for: .top)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }

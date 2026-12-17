@@ -102,6 +102,7 @@ struct ChatTranscriptView: View {
             }
             .defaultScrollAnchor(.bottom)
             .scrollIndicators(.hidden)
+            .scrollEdgeEffectStyle(.soft, for: .top)
             .onScrollGeometryChange(for: Bool.self) { geometry in
                 if geometry.contentSize.height <= geometry.containerSize.height + 1 {
                     return true

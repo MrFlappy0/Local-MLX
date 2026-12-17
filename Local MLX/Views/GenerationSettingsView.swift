@@ -95,6 +95,7 @@ struct GenerationSettingsView: View {
             .frame(maxWidth: .infinity, alignment: .top)
         }
         .scrollIndicators(.hidden)
+        .scrollEdgeEffectStyle(.soft, for: .top)
         .background(LocalMLXTheme.canvasBackground)
         .navigationTitle("Generation")
         .tint(LocalMLXTheme.accent)

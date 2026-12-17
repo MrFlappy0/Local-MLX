@@ -1,3 +1,4 @@
+import Observation
 import SwiftUI
 import UniformTypeIdentifiers
 import WebKit
@@ -260,25 +261,25 @@ struct ArtifactPreviewSheet: View {
     }
 }
 
-private struct ArtifactTextExportDocument: FileDocument {
-    static var readableContentTypes: [UTType] { [.html, .svg, .plainText] }
-    let text: String
+@Observable
+final class ArtifactTextExportDocument: WritableDocument {
+    static let writableContentTypes: [UTType] = [.html, .svg, .plainText]
+
+    var text: String
 
     init(text: String) {
         self.text = text
     }
 
-    init(configuration: ReadConfiguration) throws {
-        guard let data = configuration.file.regularFileContents,
-              let string = String(data: data, encoding: .utf8)
-        else {
-            throw CocoaError(.fileReadCorruptFile)
+    nonisolated func writer(configuration: sending WriteConfiguration) -> sending FileWrapperDocumentWriter<String> {
+        FileWrapperDocumentWriter(configuration) { text, _ in
+            FileWrapper(regularFileWithContents: Data(text.utf8))
         }
-        self.text = string
     }
 
-    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
-        FileWrapper(regularFileWithContents: Data(text.utf8))
+    @MainActor
+    func snapshot(contentType: UTType) async throws -> sending String {
+        text
     }
 }
 

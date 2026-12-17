@@ -1,3 +1,4 @@
+import Observation
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -147,7 +148,7 @@ struct SkillsCenterView: View {
         .fileExporter(
             isPresented: $isExporterPresented,
             document: exportDocument,
-            contentType: UTType(filenameExtension: "md") ?? .plainText,
+            contentType: .markdown,
             defaultFilename: exportFilename
         ) { result in
             if case .failure(let error) = result {
@@ -1008,24 +1009,25 @@ private struct SkillEditorSheet: View {
     }
 }
 
-private struct SkillMarkdownExportDocument: FileDocument {
-    static var readableContentTypes: [UTType] { [.plainText] }
-    let text: String
+@Observable
+final class SkillMarkdownExportDocument: WritableDocument {
+    static let writableContentTypes: [UTType] = [.markdown, .plainText]
+
+    var text: String
 
     init(text: String) {
         self.text = text
     }
 
-    init(configuration: ReadConfiguration) throws {
-        guard let data = configuration.file.regularFileContents,
-              let decoded = String(bytes: data, encoding: .utf8) else {
-            throw CocoaError(.fileReadCorruptFile)
+    nonisolated func writer(configuration: sending WriteConfiguration) -> sending FileWrapperDocumentWriter<String> {
+        FileWrapperDocumentWriter(configuration) { text, _ in
+            FileWrapper(regularFileWithContents: Data(text.utf8))
         }
-        self.text = decoded
     }
 
-    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
-        FileWrapper(regularFileWithContents: Data(text.utf8))
+    @MainActor
+    func snapshot(contentType: UTType) async throws -> sending String {
+        text
     }
 }
 

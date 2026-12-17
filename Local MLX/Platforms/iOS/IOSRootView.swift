@@ -149,6 +149,7 @@ struct IOSRootView<DetailContent: View, SidebarContent: View>: View {
                 }
             }
         }
+        .tabBarMinimizeBehavior(.onScrollDown)
         .sheet(isPresented: $isCompactHistoryPresented) {
             NavigationStack {
                 sidebarContent()

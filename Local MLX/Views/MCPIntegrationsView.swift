@@ -1,3 +1,4 @@
+import Observation
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -596,23 +597,25 @@ private struct MCPServerEditorSheet: View {
     }
 }
 
-private struct MCPConfigExportDocument: FileDocument {
-    static var readableContentTypes: [UTType] { [.json] }
-    let data: Data
+@Observable
+final class MCPConfigExportDocument: WritableDocument {
+    static let writableContentTypes: [UTType] = [.json]
+
+    var data: Data
 
     init(data: Data) {
         self.data = data
     }
 
-    init(configuration: ReadConfiguration) throws {
-        guard let contents = configuration.file.regularFileContents else {
-            throw CocoaError(.fileReadCorruptFile)
+    nonisolated func writer(configuration: sending WriteConfiguration) -> sending FileWrapperDocumentWriter<Data> {
+        FileWrapperDocumentWriter(configuration) { data, _ in
+            FileWrapper(regularFileWithContents: data)
         }
-        self.data = contents
     }
 
-    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
-        FileWrapper(regularFileWithContents: data)
+    @MainActor
+    func snapshot(contentType: UTType) async throws -> sending Data {
+        data
     }
 }
 

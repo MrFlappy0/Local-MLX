@@ -1,4 +1,5 @@
 import Charts
+import Observation
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -670,23 +671,25 @@ struct PerformanceDashboardSheet: View {
     }
 }
 
-private struct BenchmarkExportDocument: FileDocument {
-    static var readableContentTypes: [UTType] { [.json, .commaSeparatedText] }
-    let data: Data
+@Observable
+final class BenchmarkExportDocument: WritableDocument {
+    static let writableContentTypes: [UTType] = [.json, .commaSeparatedText]
+
+    var data: Data
 
     init(data: Data) {
         self.data = data
     }
 
-    init(configuration: ReadConfiguration) throws {
-        guard let contents = configuration.file.regularFileContents else {
-            throw CocoaError(.fileReadCorruptFile)
+    nonisolated func writer(configuration: sending WriteConfiguration) -> sending FileWrapperDocumentWriter<Data> {
+        FileWrapperDocumentWriter(configuration) { data, _ in
+            FileWrapper(regularFileWithContents: data)
         }
-        self.data = contents
     }
 
-    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
-        FileWrapper(regularFileWithContents: data)
+    @MainActor
+    func snapshot(contentType: UTType) async throws -> sending Data {
+        data
     }
 }
 

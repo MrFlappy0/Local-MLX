@@ -13,15 +13,21 @@ jobs:
     # Xcode 27.2+ builds against MACOSX_DEPLOYMENT_TARGET / IPHONEOS_DEPLOYMENT_TARGET = 27.0
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
-      - name: Select Xcode 27.2
+      - name: Select Xcode 27.3
         run: |
-          XCODE_DEV="/Applications/Xcode_27.2.app/Contents/Developer"
+          XCODE_DEV="/Applications/Xcode_27.3.app/Contents/Developer"
           if [ ! -d "$XCODE_DEV" ]; then
-            echo "error: Expected Xcode at $XCODE_DEV. Installed Xcode bundles:" >&2
-            ls -d /Applications/Xcode*.app 2>/dev/null || true
-            exit 1
+            FALLBACK_APP=$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -n 1 || true)
+            if [ -n "$FALLBACK_APP" ] && [ -d "$FALLBACK_APP/Contents/Developer" ]; then
+              echo "warning: Xcode 27.3 not installed on runner; falling back to $FALLBACK_APP"
+              XCODE_DEV="$FALLBACK_APP/Contents/Developer"
+            else
+              echo "error: Expected Xcode 27.x at /Applications/Xcode_27*.app. Installed Xcode bundles:" >&2
+              ls -d /Applications/Xcode*.app 2>/dev/null || true
+              exit 1
+            fi
           fi
           sudo xcode-select --switch "$XCODE_DEV"
 
@@ -60,7 +66,7 @@ jobs:
 
       - name: Upload macOS test results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: macOS-test-results
           path: ${{ runner.temp }}/Local-MLX-macOS-tests.xcresult
@@ -81,15 +87,21 @@ jobs:
     runs-on: xcode-27
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
-      - name: Select Xcode 27.2
+      - name: Select Xcode 27.3
         run: |
-          XCODE_DEV="/Applications/Xcode_27.2.app/Contents/Developer"
+          XCODE_DEV="/Applications/Xcode_27.3.app/Contents/Developer"
           if [ ! -d "$XCODE_DEV" ]; then
-            echo "error: Expected Xcode at $XCODE_DEV. Installed Xcode bundles:" >&2
-            ls -d /Applications/Xcode*.app 2>/dev/null || true
-            exit 1
+            FALLBACK_APP=$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -n 1 || true)
+            if [ -n "$FALLBACK_APP" ] && [ -d "$FALLBACK_APP/Contents/Developer" ]; then
+              echo "warning: Xcode 27.3 not installed on runner; falling back to $FALLBACK_APP"
+              XCODE_DEV="$FALLBACK_APP/Contents/Developer"
+            else
+              echo "error: Expected Xcode 27.x at /Applications/Xcode_27*.app. Installed Xcode bundles:" >&2
+              ls -d /Applications/Xcode*.app 2>/dev/null || true
+              exit 1
+            fi
           fi
           sudo xcode-select --switch "$XCODE_DEV"
 
@@ -114,7 +126,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Verify website files and local links
         run: |
@@ -145,7 +157,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Validate string catalog, docs, entitlements, project config, and CI scripts
         run: |
