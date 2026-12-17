@@ -312,11 +312,7 @@ struct SkillsCenterView: View {
             }
             .padding(.horizontal, 10)
             .padding(.vertical, 7)
-            .background(LocalMLXTheme.elevatedSurface, in: RoundedRectangle(cornerRadius: 8))
-            .overlay(
-                RoundedRectangle(cornerRadius: 8)
-                    .strokeBorder(LocalMLXTheme.border, lineWidth: 1)
-            )
+            .localMLXSurface(cornerRadius: LocalMLXTheme.compactCornerRadius)
 
             skillsFilterBar
 

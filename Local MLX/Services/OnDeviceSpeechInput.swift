@@ -131,7 +131,7 @@ final class OnDeviceSpeechInput {
     /// Requests the two permissions only when called, normally after the user taps the microphone button.
     func requestAuthorization() async -> LocalSpeechAuthorization {
         guard state == .idle else {
-            return refreshAuthorizationStatus()
+            return refreshAuthorization()
         }
         state = .requestingAuthorization
         let result = await performAuthorizationRequest()
