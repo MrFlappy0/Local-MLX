@@ -1,83 +1,58 @@
-# Local MLX Skills Guide
+# Local MLX Skills Specification
 
-Local MLX includes a native **Skills Center** allowing users and developers to organize, create, import, and apply reusable Markdown-based instruction skills (`SKILL.md`) across local conversations.
+**Skills** in Local MLX are reusable Markdown instruction packages stored locally that augment system prompts for coding, writing, research, analysis, planning, and workflows—with **zero script execution**.
 
-> **Important distinction**: User-facing skills inside Local MLX provide reusable system instructions and bounded supporting text references. They never execute arbitrary shell commands, scripts, or autonomous agent loops on your machine.
+## Built-In Skills (`10` Included Across `7` Categories)
 
----
+| Category | Built-In Skills |
+|---|---|
+| **Development** | `Swift & SwiftUI Engineering`, `Code Review`, `Systematic Debugging` |
+| **Research** | `Document Summarization`, `Research Synthesis` |
+| **Writing** | `Technical Documentation`, `Writing Polish`, `Translation` |
+| **Productivity** | `Structured Planning` |
+| **Analysis** | `Data Analysis` |
+| **Planning** | Available category for user and imported planning workflows |
+| **Custom** | Default category for custom and imported skills |
 
-## Built-In Skills (MIT Licensed)
+## File Format & Frontmatter
 
-Local MLX ships with **10 curated original MIT-licensed built-in skills**:
-
-| Skill | Category | Focus |
-|---|---|---|
-| Swift & SwiftUI Engineering | Development | Swift 6 concurrency, `@Observable`, Apple-native UI patterns |
-| Code Review | Development | Defect-first review prioritizing correctness, security, and maintainability |
-| Systematic Debugging | Development | Hypothesis-driven root-cause analysis before proposing fixes |
-| Document Summarization | Knowledge | Faithful executive summaries grounded in provided sources |
-| Research Synthesis | Knowledge | Cross-source comparison separating verified facts from inferences |
-| Technical Documentation | Writing | Developer guides with accurate prerequisites, steps, and edge cases |
-| Writing Polish | Writing | Clarity, conciseness, and tone improvements while preserving voice |
-| Translation | Writing | Idiomatic, domain-accurate translation retaining formatting |
-| Structured Planning | Planning | Sequenced implementation plans with explicit risks and verification steps |
-| Data Analysis | Analysis | Rigorous inspection of CSV/JSON/metrics tables without extrapolating |
-
-Built-in skills can be enabled/disabled, favorited, duplicated into custom editable skills, or exported as `.md`.
-
----
-
-## Supported `SKILL.md` Format
-
-Local MLX supports a clean, portable subset of the Agent Skills Markdown convention:
+A skill is defined by a Markdown file (typically `SKILL.md` in a folder/archive, or any `.md` / `.markdown` file) with optional YAML frontmatter:
 
 ```markdown
 ---
-name: Swift Testing Reviewer
-description: Reviews Swift Testing suites for isolation, determinism, and assertion clarity.
-version: 1.0.0
-author: Example Author
+name: Code Review
+description: Structured defect-first review covering correctness, concurrency, and security.
 category: development
-tags: swift, testing, quality
-tools: read_only
+version: 1.0
+author: Local MLX
+tags: [swift, review, quality]
 ---
 
-# Instructions
-
-Review all Swift Testing suites using these checks:
-- Verify isolated temporary directories for disk tests.
-- Ensure no live network dependencies exist in unit tests.
+Review changes methodically before suggesting refactors:
+1. Identify correctness, race-condition, or security bugs first.
+2. Flag behavioral regressions with exact file paths and line numbers.
+3. Keep recommendations minimal and verifiable.
 ```
 
-### Supported Metadata Fields
-- **Frontmatter (`--- ... ---`)**: `name`, `description`, `version`, `author`, `category`, `tags` (inline array `[a, b]` or comma-separated), and optional `tools` / `allowed-tools`.
-- **Markdown Fallbacks**: If YAML frontmatter is omitted, Local MLX derives the skill title from the first `# Heading` or filename and uses the document body as instructions.
-- **Supporting Resources**: When importing a directory or `.zip` archive, readable Markdown/text files in `references/`, `templates/`, or alongside `SKILL.md` are imported as bounded `LocalSkillReference` items.
+## Prompt Injection & Context Budget
 
-### Unsupported Conventions
-- Executable scripts (`scripts/`, `.sh`, `.py`, `.js`, `.rb`, `.command`, `.zsh`, `.bash`, binaries) are **never executed**. If present in an imported folder or archive, they are detected, listed clearly under **Unsupported Executable Scripts**, and excluded from model prompts.
-- External MCP tool execution or shell tool authorization is **never granted** by a skill's metadata. Any actual tool call always passes through Local MLX's MCP server enablement and explicit user approval workflow.
+- Enabled global or conversation-specific skills are concatenated cleanly into the conversation's system prompt (`LocalSkill.defaultMaxCharacters`).
+- **Budget Ceiling**: **12,000 characters** (`~3,000` estimated tokens) per assembled skill context block.
+- Skills exceeding the active character budget show a clear truncated/budget notice in Skills Center and Chat Inspector so prompts never silently overflow model context windows.
 
----
+## Import Sources & Security Boundaries
 
-## Safe Import Formats
+Local MLX supports creating skills in-app or importing from:
+1. **Single Markdown File** (`.md`, `.markdown`)
+2. **Local Folder** containing `SKILL.md` and optional non-executable reference files
+3. **ZIP Archive** (`.zip`) inspected safely before extraction
+4. **GitHub Raw URL / Repository Link**
 
-1. **Single `.md` / `SKILL.md` File**: Parses metadata and shows an interactive **Import Preview** before saving.
-2. **Local Skill Folder (macOS & iOS)**: Inspects `SKILL.md` + bounded supporting `.md`/`.txt`/`.json`/`.csv` files inside the selected directory (resolving symlinks strictly inside the root directory and skipping hidden directories).
-3. **ZIP Package (macOS)**: Validates archive entries **prior to extraction** using `/usr/bin/unzip -Z -1` and `/usr/bin/unzip -l` to reject:
-   - Path traversal (`..`, absolute paths, backslashes).
-   - Malicious symlinks or oversized uncompressed payloads (`> 15 MB` or `> 64` entries).
-4. **Public GitHub URL (Explicit User-Approved Download)**: Converts standard `github.com/<owner>/<repo>/blob/.../SKILL.md` or `raw.githubusercontent.com` HTTPS URLs, requires explicit user preview approval before saving, and enforces a 1 MB text cap.
+All imports pass through `LocalSkillImporter` (`LocalSkillStore.swift`) and present a safety preview (`SkillImportPreviewSheet`) before saving:
+- **Zero Script Execution**: Executable files (`.sh`, `.zsh`, `.bash`, `.py`, `.rb`, `.js`, `.ts`, `.swift`, `.command`, `.exe`, `.bat`, `.ps1`, `.pl`) are detected, surfaced to the user, excluded from storage, and **never executed**.
+- **Archive Safety Limits**: ZIP imports pre-scan entries without following symlinks and enforce a **5 MB (`5 MiB`)** maximum package size, **60** maximum archive entries, path-traversal prevention, and a **512 KB** limit per reference file.
+- **Allowed Reference Extensions**: `.md`, `.markdown`, `.txt`, `.json`, `.yaml`, `.yml`.
+- **Network Isolation for GitHub Imports**: Uses `GitHubNoRedirectDelegate` (HTTP redirects blocked) and enforces the **512 KB** fetch cap on raw Markdown files.
+- **No OS Permissions**: Skills inject text instructions only; they cannot read arbitrary files, spawn processes, or make network calls.
 
-Duplicate imports are safely detected by name or ID so accidental re-imports can update, duplicate cleanly, or cancel without overwriting unrelated skills.
-
----
-
-## Progressive Context Budgeting & Usage
-
-To protect smaller context windows and preserve prompt quality:
-
-- **Progressive Disclosure**: Active skills are selected intentionally per conversation (via the composer **Skills** menu or `/skill <name>` autocomplete) rather than injecting every installed skill into every prompt.
-- **Token Budgeting**: `LocalSkillContextBudget` estimates tokens (`~4 chars/token`) and trims optional supporting references cleanly within the budget (default `1,800` tokens across active skills).
-- **Zero Side Effects on Selection**: Enabling or attaching a skill updates conversation metadata cleanly without loading model weights into GPU memory.
-- **Local-First Storage**: Skills are stored atomically in Application Support on the local device; secrets, scripts, and external credentials are never exported or synced.
+See [SECURITY.md](../SECURITY.md) for the broader Local MLX privacy and sandbox model.

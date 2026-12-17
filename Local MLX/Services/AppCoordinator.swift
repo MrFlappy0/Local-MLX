@@ -58,6 +58,15 @@ final class AppCoordinator {
     private(set) var lastICloudDeletedCount = 0
     private(set) var iCloudSyncError: String?
 
+    @ObservationIgnored
+    nonisolated(unsafe) private var stopNotificationObserver: NSObjectProtocol?
+
+    deinit {
+        if let stopNotificationObserver {
+            NotificationCenter.default.removeObserver(stopNotificationObserver)
+        }
+    }
+
     init(
         modelLibrary: LocalModelLibrary = LocalModelLibrary(),
         conversationStore: LocalConversationStore = LocalConversationStore(),
@@ -69,7 +78,7 @@ final class AppCoordinator {
     ) {
         let chatViewModel = chatViewModel ?? LocalChatViewModel(conversationStore: conversationStore)
 
-        NotificationCenter.default.addObserver(
+        stopNotificationObserver = NotificationCenter.default.addObserver(
             forName: .localMLXStopGenerationRequested,
             object: nil,
             queue: .main
@@ -273,7 +282,7 @@ final class AppCoordinator {
             if let idString = url.pathComponents.dropFirst().first,
                let uuid = UUID(uuidString: idString) {
                 Task {
-                    if let conversation = try? await conversationStore.load().conversations.first(where: { $0.id == uuid }) {
+                    if let conversation = try? await conversationStore.readConversation(id: uuid) {
                         openConversation(conversation)
                     } else {
                         selectedSection = .history

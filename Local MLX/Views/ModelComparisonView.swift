@@ -107,12 +107,12 @@ struct ModelComparisonView: View {
         if chatViewModel.isBusy && !isRunningComparison {
             LocalMLXInlineNotice(
                 tone: .info,
-                message: String(localized: "Chat is currently busy. Comparison starts once the active model operation completes.")
+                message: localizedString("Chat is currently busy. Comparison starts once the active model operation completes.", locale: locale)
             )
         } else if let modelAID, modelAID == modelBID {
             LocalMLXInlineNotice(
                 tone: .info,
-                message: String(localized: "Model A and Model B point to the same installed model. Pick a second model or quantization to compare differences.")
+                message: localizedString("Model A and Model B point to the same installed model. Pick a second model or quantization to compare differences.", locale: locale)
             )
         }
     }
@@ -180,12 +180,15 @@ struct ModelComparisonView: View {
     }
 
     private func modelPicker(title: LocalizedStringKey, selection: Binding<UUID?>) -> some View {
-        Picker(title, selection: selection) {
-            ForEach(library.models) { model in
-                Text(model.name).tag(Optional(model.id))
+        LabeledContent(title) {
+            Picker(title, selection: selection) {
+                ForEach(library.models) { model in
+                    Text(model.name).tag(Optional(model.id))
+                }
             }
+            .labelsHidden()
+            .pickerStyle(.menu)
         }
-        .pickerStyle(.menu)
         .frame(maxWidth: .infinity, alignment: .leading)
         .disabled(isRunningComparison)
     }

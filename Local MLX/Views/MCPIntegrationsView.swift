@@ -21,7 +21,10 @@ struct MCPIntegrationsView: View {
     @State private var noticeMessage: String?
     @State private var errorMessage: String?
 
+    @Environment(\.locale) private var locale
     @State private var editingServer: LocalMCPServerConfiguration?
+    @State private var serverPendingDeletion: LocalMCPServerConfiguration?
+    @State private var isServerDeletionPresented = false
     @State private var isAddSheetPresented = false
     @State private var isImporterPresented = false
     @State private var exportDocument: MCPConfigExportDocument?
@@ -131,6 +134,21 @@ struct MCPIntegrationsView: View {
                 }
             )
         }
+        .confirmationDialog(
+            "Remove this MCP integration?",
+            isPresented: $isServerDeletionPresented,
+            presenting: serverPendingDeletion
+        ) { server in
+            Button("Remove", role: .destructive) {
+                serverPendingDeletion = nil
+                Task { await deleteServer(server.id) }
+            }
+            Button("Cancel", role: .cancel) {
+                serverPendingDeletion = nil
+            }
+        } message: { server in
+            Text(server.name)
+        }
         .fileImporter(
             isPresented: $isImporterPresented,
             allowedContentTypes: [.json],
@@ -173,7 +191,10 @@ struct MCPIntegrationsView: View {
                         .foregroundStyle(supportColor(support))
                 }
             } else {
-                LabeledContent("Selected Model", value: "None selected")
+                LabeledContent("Selected Model") {
+                    Text("None selected")
+                        .foregroundStyle(.secondary)
+                }
             }
             Text("Local tool-calling reliability depends on the active model's training and chat template. Unverified or small models may emit malformed tool calls.")
                 .font(.caption)
@@ -183,9 +204,18 @@ struct MCPIntegrationsView: View {
 
     private var builtInCapabilitiesSection: some View {
         Section("Built-In Native Capabilities") {
-            LabeledContent("Document Extraction", value: "PDFKit & Vision OCR (On-Device)")
-            LabeledContent("Document Workspaces", value: "Local BM25 & On-Device Semantic Search")
-            LabeledContent("Speech Input", value: "On-Device Recognition Only")
+            LabeledContent("Document Extraction") {
+                Text("PDFKit & Vision OCR (On-Device)")
+                    .foregroundStyle(.secondary)
+            }
+            LabeledContent("Document Workspaces") {
+                Text("Local BM25 & On-Device Semantic Search")
+                    .foregroundStyle(.secondary)
+            }
+            LabeledContent("Speech Input") {
+                Text("On-Device Recognition Only")
+                    .foregroundStyle(.secondary)
+            }
         }
     }
 
@@ -250,7 +280,8 @@ struct MCPIntegrationsView: View {
                 .foregroundStyle(LocalMLXTheme.accent)
 
                 Button("Remove", role: .destructive) {
-                    Task { await deleteServer(server.id) }
+                    serverPendingDeletion = server
+                    isServerDeletionPresented = true
                 }
                 .font(.caption)
                 .buttonStyle(.plain)
@@ -340,6 +371,7 @@ struct MCPIntegrationsView: View {
             .labelsHidden()
             .toggleStyle(.switch)
             .controlSize(.small)
+            .accessibilityLabel(localizedString("Enable \(server.name)", locale: locale))
         }
     }
 
@@ -408,7 +440,10 @@ struct MCPIntegrationsView: View {
             LocalMLXInlineNotice(
                 tone: .info,
                 title: "Explicit Approval Required",
-                message: String(localized: "All integrations start disabled. On macOS, stdio subprocesses are limited to whitelisted npx/uvx tools. Across macOS and iOS, HTTP bridges are restricted to 127.0.0.1/localhost with redirects blocked. Tool outputs are treated as untrusted data and every tool call requires explicit user approval.")
+                message: localizedString(
+                    "All integrations start disabled. On macOS, stdio subprocesses are limited to whitelisted npx/uvx tools. Across macOS and iOS, HTTP bridges are restricted to 127.0.0.1/localhost with redirects blocked. Tool outputs are treated as untrusted data and every tool call requires explicit user approval.",
+                    locale: locale
+                )
             )
         }
     }
@@ -442,7 +477,7 @@ struct MCPIntegrationsView: View {
 
     private func addPreset(_ preset: LocalMCPServerPreset) async {
         await saveServer(preset.defaultConfiguration)
-        noticeMessage = String(localized: "Added \"\(preset.displayTitle)\" (disabled by default).")
+        noticeMessage = localizedString("Added \"\(preset.displayTitle)\" (disabled by default).", locale: locale)
     }
 
     private func saveServer(_ config: LocalMCPServerConfiguration) async {
@@ -497,7 +532,7 @@ struct MCPIntegrationsView: View {
             for server in imported {
                 servers = try await service.saveServer(server)
             }
-            noticeMessage = String(localized: "Imported \(imported.count) MCP server configuration(s) (disabled by default).")
+            noticeMessage = localizedString("Imported \(imported.count) MCP server configuration(s) (disabled by default).", locale: locale)
             await onRefreshChatTools?()
         } catch {
             errorMessage = error.localizedDescription
@@ -550,8 +585,17 @@ private struct MCPServerEditorSheet: View {
                         transport == .stdio ? "Executable (e.g. npx or uvx)" : "Loopback URL (http://127.0.0.1:3000/mcp)",
                         text: $commandOrURL
                     )
+                    #if os(iOS)
+                    .keyboardType(transport == .stdio ? .asciiCapable : .URL)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    #endif
                     if transport == .stdio {
                         TextField("Arguments (space-separated)", text: $argumentsText)
+                        #if os(iOS)
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled()
+                        #endif
                         Text("Stdio launches are limited to npx and uvx. Every tool invocation requires your one-time approval.")
                             .font(.caption)
                             .foregroundStyle(.secondary)

@@ -1,108 +1,181 @@
-# Local MLX
+<div align="center">
+  <img src="website/assets/app-icon.png" alt="Local MLX app icon" width="112" height="112" />
+  <h1>Local MLX</h1>
+  <p><strong>Native Apple Silicon AI workspace for macOS and iOS/iPadOS — powered by MLX Swift, completely private on-device.</strong></p>
 
-[![Swift 6.4](https://img.shields.io/badge/Swift-6.4-F05138?logo=swift&logoColor=white)](https://swift.org)
-[![Platforms](https://img.shields.io/badge/Platforms-macOS%20%7C%20iOS%20%7C%20iPadOS-0A84FF?logo=apple&logoColor=white)](https://developer.apple.com)
-[![MLX Swift LM](https://img.shields.io/badge/mlx--swift--lm-3.33.0-2E6BE6)](https://github.com/ml-explore/mlx-swift-lm)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+  <p>
+    <img src="https://img.shields.io/badge/macOS-27.0%2B-1d1d1f?style=flat-square&logo=apple" alt="macOS 27.0+" />
+    <img src="https://img.shields.io/badge/iOS%20%2F%20iPadOS-27.0%2B-1d1d1f?style=flat-square&logo=apple" alt="iOS / iPadOS 27.0+" />
+    <img src="https://img.shields.io/badge/Xcode-27.3-0066cc?style=flat-square&logo=xcode" alt="Xcode 27.3" />
+    <img src="https://img.shields.io/badge/Swift-6.0%20Strict-f05138?style=flat-square&logo=swift" alt="Swift 6.0" />
+    <img src="https://img.shields.io/badge/UI-English%20%2B%20Fran%C3%A7ais-2ea043?style=flat-square" alt="English and French Localization" />
+    <img src="https://img.shields.io/badge/License-MIT-6e7681?style=flat-square" alt="MIT License" />
+  </p>
 
-**Local MLX** is a native **macOS, iOS, and iPadOS** AI inference workstation built with **Swift 6** and **SwiftUI** for running Large Language Models (LLMs) and Vision-Language Models (VLMs) entirely on **Apple Silicon** via `mlx-swift-lm` (`3.33.0`) and `mlx-swift` (`0.33.1`).
+  <p>
+    <a href="https://mrflappy0.github.io/Local-MLX/">Website</a> ·
+    <a href="docs/SKILLS.md">Skills Spec</a> ·
+    <a href="docs/BENCHMARKS.md">Benchmarks</a> ·
+    <a href="SECURITY.md">Security</a> ·
+    <a href="CONTRIBUTING.md">Contributing</a>
+  </p>
+</div>
 
-Built with a **privacy-first**, **model-independent** architecture, Local MLX pairs native Apple interface ergonomics (System Settings-style grouped preferences, compact workspace chrome, Liquid Glass on supported OS versions, macOS menu bar extra, Widgets, Live Activities / Dynamic Island, App Intents, and opt-in iCloud Drive sync) with an adaptive Metal memory engine, a **Native Skills Center**, a categorized **MCP & Integrations Ecosystem**, hybrid local RAG, and a loopback OpenAI-compatible Local API.
+---
+
+**Local MLX** is a SwiftUI workspace designed natively for Apple Silicon (`macOS 27.0+`, `iOS / iPadOS 27.0+`). It runs quantized local text (`LLMModelFactory`) and vision-language (`VLMModelFactory`) models directly on Unified Memory via `mlx-swift-lm`—combining Hugging Face model discovery, live Metal telemetry, on-device Document Workspaces RAG, sandboxed Markdown Skills, explicit-approval MCP integrations, a loopback OpenAI-compatible HTTP server, and optional iCloud Drive conversation sync.
+
+> [!NOTE]
+> Local MLX targets **macOS 27.0+** and **iOS / iPadOS 27.0+** exclusively (built with **Xcode 27.3** and **Swift 6.0** strict concurrency). Apple Vision Pro / visionOS compatibility is intentionally disabled (`SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO`).
 
 ---
 
 ## Table of Contents
 
-- [Key Features](#key-features)
-- [Interface Previews](#interface-previews)
-- [Architecture](#architecture)
+- [Architecture Overview](#architecture-overview)
+- [Workspace Walkthrough](#workspace-walkthrough)
+  - [Model-Independent Conversations & Lazy Lifecycle](#1-model-independent-conversations--lazy-lifecycle)
+  - [Hugging Face Catalog & Byte-Weighted Downloads](#2-hugging-face-catalog--byte-weighted-downloads)
+  - [Apple Silicon MLX Engine & Swift Charts Telemetry](#3-apple-silicon-mlx-engine--swift-charts-telemetry)
+  - [Document Workspaces & On-Device Hybrid RAG](#4-document-workspaces--on-device-hybrid-rag)
+  - [Native Skills Center (Zero Script Execution)](#5-native-skills-center-zero-script-execution)
+  - [MCP Integrations & Native Apple Tools](#6-mcp-integrations--native-apple-tools)
+  - [Loopback Local API Server](#7-loopback-local-api-server)
+- [Privacy & Opt-In iCloud Drive Sync](#privacy--opt-in-icloud-drive-sync)
 - [MLX Performance & Reproducible Benchmarks](#mlx-performance--reproducible-benchmarks)
-- [Supported Apple Silicon Hardware](#supported-apple-silicon-hardware)
-- [Native Skills Center](#native-skills-center)
-- [MCP & Integrations Ecosystem](#mcp--integrations-ecosystem)
-- [Local OpenAI API & Hybrid RAG](#local-openai-api--hybrid-rag)
-- [Privacy, Security & iCloud Sync](#privacy-security--icloud-sync)
-- [Build & Test Instructions](#build--test-instructions)
-- [Contributing, Changelog & License](#contributing-changelog--license)
+- [Build, Test & Verify](#build-test--verify)
+- [Documentation & License](#documentation--license)
 
 ---
 
-## Key Features
-
-### 1. Model-Independent Conversations & Lazy Lifecycle
-- **Always-Readable History**: Saved conversations, message branches (`< 1/2 >`), attachments, and metadata open instantaneously even when no model is loaded, another model is active, the original model was deleted, or a conversation arrived via iCloud Drive on another Mac/iPhone without that model installed.
-- **Lazy On-Demand Loading**: Browsing history never allocates gigabytes of Metal GPU memory. Models load on demand when you send or regenerate a prompt, with clean inline status pills (`Selected`, `Unloaded`, `Loading`, `Ready`, `Generating`, `Model Not Installed`) and non-blocking inline recovery actions.
-
-### 2. Byte-Weighted Hugging Face Download Manager
-- **Continuous Sub-1% Progress**: Accurate byte-weighted aggregation displays decimal precision below `1%` (e.g., `0.3% · 15.9 MB / 4.62 GB`) instead of rounding early transfer progress down to `0%`, while sanitizing raw SDK counters out of the UI.
-- **Smoothed Transfer Speed & Lifecycle Stages**: Computes live transfer speed via a 10-second sliding-window EMA (`Calculating speed...` until sufficient samples exist), remaining ETA, and cleanly separated `Preparing`, `Resolving Files`, `Downloading`, `Verifying`, and `Installing` stages with full `HubCache` cancel/retry support.
-
-### 3. Native MLX Engine & Swift Charts Telemetry
-- **Text (LLM) & Vision (VLM)** via `LLMModelFactory` and `VLMModelFactory`.
-- **Five Adaptive Performance Profiles**: `Automatic`, `Energy Efficient`, `Balanced`, `Maximum Performance`, and `Low Memory`, dynamically tuned via Metal `recommendedMaxWorkingSetSize`, `WiredMemoryTicket`, GPU family, P-cores, thermal state, and Low Power Mode.
-- **Live Swift Charts Dashboard (`TelemetryChartView`, `PerformanceDashboardSheet`)**: Real-time decode curve (`tok/s`), average and peak speeds, TTFT (first generated vs. first visible token), prefill throughput, unified memory breakdown (Weights · KV/Cache · Free), thermal state, `Short Burst` flags on ultra-short outputs, **Run 5-Profile Suite**, and reproducible **JSON / CSV** export.
-
-### 4. Native Skills Center (`SKILL.md`)
-- Manage **10 MIT-licensed built-in skills** or import your own `.md` / `SKILL.md` files, folders, macOS `.zip` archives, or user-approved GitHub `SKILL.md` URLs.
-- Includes `/skill <name>` composer autocomplete, per-conversation toggles, progressive token-budget management (`LocalSkillContextBudget`), and non-executing static warnings for any bundled script files. See [docs/SKILLS.md](docs/SKILLS.md).
-
-### 5. Expanded MCP & Integrations Ecosystem
-- **Categorized Catalog**: Built-in native Apple capabilities (*PDFKit & Vision OCR*, *Local BM25 Document Workspaces*, *On-Device Speech*) separated clearly from **8 curated, disabled-by-default MCP presets** across *Files & Documents*, *Development*, *Productivity*, *Research*, and *Data*.
-- **Model Tool-Calling Compatibility**: Conservative classifier (`Supported`, `Experimental`, `Unsupported`, `Unverified`) per model architecture/size, live connection diagnostics, schema inspection, and secret-redacted JSON import/export.
-
-### 6. Apple-Native UI, System Settings & O(L) Markdown
-- System Settings-inspired grouped `Form` layout across 10 searchable categories (`General`, `Appearance`, `Chat & Generation`, `Performance`, `Models & Storage`, `Skills`, `MCP & Integrations`, `Local API`, `iCloud Sync`, `Privacy & About`).
-- Linear-time `O(L)` syntax highlighting across 12+ languages, LaTeX math, GFM tables, and sandboxed offline `WKWebView` HTML/SVG/Mermaid artifact previews hardened with strict CSP.
-
----
-
-## Interface Previews
-
-Rendered directly from SwiftUI builds on Apple Silicon:
-
-| Unloaded Conversation Browsing | Byte-Weighted Download Stages |
-|---|---|
-| ![Unloaded Conversation](website/assets/preview-unloaded-conversation.png) | ![Download Progress](website/assets/preview-download-progress.png) |
-
-| Native Skills Center | Performance & Telemetry Dashboard |
-|---|---|
-| ![Skills Center](website/assets/preview-skills-center.png) | ![Telemetry Dashboard](website/assets/preview-telemetry.png) |
-
-| Apple-Native Grouped Settings | Hugging Face Model Catalog |
-|---|---|
-| ![Grouped Settings](website/assets/preview-settings.png) | ![Model Catalog](website/assets/preview-model-catalog.png) |
-
----
-
-## Architecture
-
-Local MLX enforces **Swift 6 strict concurrency** (`@MainActor` `@Observable` presentation + isolated `actor` engines/stores):
+## Architecture Overview
 
 ```mermaid
-flowchart TD
-    UI["SwiftUI Views (ContentView, ChatView, SkillsCenterView, MCPIntegrationsView, AppSettingsView)"] --> Coord["AppCoordinator (@MainActor)"]
-    Coord --> VM["LocalChatViewModel (@MainActor / @Observable)"]
-    Coord --> Lib["LocalModelLibrary & ModelLibraryRepository"]
-    Coord --> API["LocalAPIServer (NWListener 127.0.0.1)"]
-    Coord --> Sync["iCloudConversationSyncService (opt-in)"]
-
-    VM --> Engine["LocalChatEngine (actor MLX)"]
-    VM --> ConvStore["LocalConversationStore (actor JSON)"]
-    VM --> SkillStore["LocalSkillStore (actor SKILL.md)"]
-    VM --> DocStore["LocalDocumentWorkspaceStore (actor BM25 + Vectors)"]
-    API --> Engine
-
-    Engine --> MLX["mlx-swift-lm (LLMModelFactory / VLMModelFactory / WiredMemoryTicket)"]
-    VM --> Shared["LocalMLXShared (Live Activity & WidgetSnapshot App Group)"]
-    Shared --> Widgets["LocalMLXWidgets (WidgetKit & Dynamic Island)"]
-    MCPView["MCPIntegrationsView"] --> MCP["LocalMCPClientService (JSON-RPC stdio / loopback HTTP+SSE)"]
+flowchart LR
+  UI["SwiftUI App Shell (macOS & iOS 27.0+)"] --> Coord["AppCoordinator & Settings (9 Categories)"]
+  Coord --> Chat["LocalChatViewModel & Transcript"]
+  Chat --> Engine["LocalChatEngine (Serialized MLX Actor)"]
+  Engine --> MLX["mlx-swift-lm (LLMModelFactory & VLMModelFactory)"]
+  Chat --> Docs["DocumentWorkspaceStore (PDFKit, Vision OCR, BM25 + NL)"]
+  Chat --> Skills["LocalSkillStore (Markdown Only, 12k Char Budget)"]
+  Chat --> MCP["LocalMCPClientService (npx/uvx or 127.0.0.1, Per-Call Approval)"]
+  UI --> Hub["ModelCenterService (HubCache, Byte-Weighted Progress)"]
+  Coord --> Cloud["iCloudConversationSyncService (Opt-In Drive Container)"]
+  Engine --> API["LocalAPIServer (127.0.0.1 Loopback, Keychain Auth)"]
 ```
+
+---
+
+## Workspace Walkthrough
+
+### 1. Model-Independent Conversations & Lazy Lifecycle
+
+Saved conversations, message branches (`< 1 / 2 >`), attachments, pinned flags, projects, and custom instructions load instantaneously without allocating Metal GPU memory when browsing history. Models activate on demand only when generating or regenerating a reply, with inline recovery banners whenever a referenced model is unloaded or not installed on the current device.
+
+<div align="center">
+  <img src="website/assets/preview-unloaded-conversation.png" alt="Unloaded Conversation view in Local MLX showing instant readable history and inline model status" width="840" />
+</div>
+
+- **Adaptive Multi-Platform Shell**: Resizable `NavigationSplitView` sidebar and toggleable `ChatInspectorView` on macOS and iPadOS; compact `TabView`, drawer sheet, and touch-sized controls on iPhone.
+- **16 Interactive Slash Commands**: `/offthink`, `/onthink`, `/new`, `/clear`, `/model`, `/discover`, `/bench`, `/unload`, `/system`, `/skill`, `/temp`, `/profile` (`auto`, `energy`, `balanced`, `max`, `low`), `/keepalive`, `/export`, `/inspector`, and `/help`.
+- **On-Device Speech & Apple Ecosystem**: Dictate prompts offline (`OnDeviceSpeechInput`), listen to responses (`ResponseSpeechPlaybackControls`), resume active chats via **Handoff**, search history via **CoreSpotlight**, and monitor active runs from **WidgetKit** widgets and **Live Activities** (`LocalMLXWidgets`).
+
+---
+
+### 2. Hugging Face Catalog & Byte-Weighted Downloads
+
+Browse and filter MLX-compatible repositories by architecture, quantization format, parameter count, and device RAM headroom before downloading.
+
+<div align="center">
+  <img src="website/assets/preview-model-catalog.png" alt="Model Catalog row displaying size, RAM fit estimate, speed estimate, and active file progress" width="840" />
+</div>
+
+- **Sub-1% Precision & Smooth ETA**: Byte-weighted transfer aggregation displays fractional progress below `1%` (`0.3% · 15.9 MB / 4.62 GB`) instead of showing `0%`, paired with smoothed transfer speed, `HubCache` cancel/retry support, and discrete download stages (`Preparing`, `Resolving Files`, `Downloading`, `Verifying`, `Installing`).
+
+<div align="center">
+  <img src="website/assets/preview-download-progress.png" alt="Download Progress Stages comparing early fractional percentage and multi-shard safetensors download" width="840" />
+</div>
+
+> [!IMPORTANT]
+> Pre-download checks verify Hugging Face metadata (`config.json`, tokenizer, and `.safetensors` weights) and present hardware RAM fit strictly as planning estimates. Local MLX never claims a model is loadable until MLX loads it on-device.
+
+---
+
+### 3. Apple Silicon MLX Engine & Swift Charts Telemetry
+
+Run live **Swift Charts** telemetry alongside every session and inspect exact decode, prefill, latency, memory, and thermal metrics across hardware profiles.
+
+<div align="center">
+  <img src="website/assets/preview-telemetry.png" alt="Performance & Telemetry sheet showing Apple M5 Pro stats, live decode curve, unified memory breakdown, and Benchmark History" width="840" />
+</div>
+
+- **5 Adaptive Performance Profiles**: `Automatic`, `Energy Efficient`, `Balanced`, `Maximum Performance`, and `Low Memory`—resolving dynamically from physical memory (`ProcessInfo.processInfo.physicalMemory`), Metal working set limits, P-core count, thermal state (`Nominal`, `Fair`, `Serious`, `Critical`), and Low Power Mode.
+- **Deterministic Benchmarking**: Run a single quick check or the full **5-Profile Suite** (`Decode (tok/s)`, `Prefill (tok/s)`, `TTFT (ms)`), compare historical runs by build mode (`Debug` vs `Release`) and cache state (`Warm` vs `Cold`), and export clean **JSON** or **CSV** reports.
+
+---
+
+### 4. Document Workspaces & On-Device Hybrid RAG
+
+Group local PDFs, Markdown files, code, plain text, and images into persistent **Document Workspaces** backed by:
+- **PDFKit** page extraction wrapped in `autoreleasepool` with cooperative task cancellation
+- **Apple Vision** on-device OCR for scanned pages and images
+- **Hybrid BM25 + `NaturalLanguage` Semantic Chunking** with deterministic SHA-256 cached embeddings and strict symlink rejection
+
+Every extracted passage and vector stays strictly inside local app storage.
+
+---
+
+### 5. Native Skills Center (Zero Script Execution)
+
+Augment prompts with **10 built-in skills** across **7 categories** (`Development`, `Writing`, `Research`, `Analysis`, `Planning`, `Productivity`, `Custom`), or import custom skills from single Markdown files, local folders, `.zip` archives, or GitHub URLs.
+
+<div align="center">
+  <img src="website/assets/preview-skills-center.png" alt="Skills Center listing built-in skills, category filters, estimated token budget, and Markdown instructions" width="840" />
+</div>
+
+- **Strict Budget Control**: Active skills share a **12,000-character (~3,000-token)** context budget cap.
+- **Security Hardening**: ZIP archives are pre-scanned for symlinks, path traversal, **5 MiB** total size, and **60** max entries before extracting allowed reference files (`.md`, `.markdown`, `.txt`, `.json`, `.yaml`, `.yml`). GitHub imports block HTTP redirects and cap files at **512 KB**. Executable scripts are surfaced as ignored and **never executed** ([docs/SKILLS.md](docs/SKILLS.md)).
+
+---
+
+### 6. MCP Integrations & Native Apple Tools
+
+Connect local tools through the **Model Context Protocol (MCP)** with strict sandboxing:
+- **3 Native On-Device Capabilities**: `PDFKit & Vision OCR`, `Document Workspaces`, and `Speech Input`.
+- **8 Disabled-by-Default Presets**: `Filesystem (Documents)`, `Markdown Knowledge Base`, `Git Repository (Local)`, `SQLite Database (Local)`, `CSV & Structured Data`, `Apple Documentation Bridge`, `Wikipedia Reference Bridge`, and `Local Streamable HTTP MCP`.
+- **Defense-in-Depth**: On macOS, `stdio` servers are restricted to `npx` and `uvx`. Across macOS and iOS, HTTP/SSE bridges are constrained strictly to `127.0.0.1`, `localhost`, or `[::1]` with redirects blocked and responses capped at **2 MB**. Every single tool invocation requires explicit **Allow Once** or **Decline** confirmation in chat.
+
+---
+
+### 7. Loopback Local API Server
+
+Expose loaded models to local editors, CLIs, and scripts over an OpenAI-compatible HTTP/1.1 interface (`127.0.0.1` loopback only):
+- Configurable port (`1–65535`) with optional persistent **Apple Keychain** Bearer token authentication
+- Sliding-window **30 requests/minute** rate limit, single-flight turn serialization, and **300-second** request timeout
+
+---
+
+## Privacy & Opt-In iCloud Drive Sync
+
+Local MLX operates offline for inference and document analysis. iCloud Drive synchronization (`iCloud.com.theonoel.LocalMLX`) is **opt-in** and strictly limited to text metadata and transcripts:
+
+| Category | Opt-In iCloud Drive Sync | Strictly On-Device Only |
+|---|---|---|
+| Conversations, branches, titles, pinned flags & project labels | Synced when enabled | — |
+| 90-day deletion tombstones & non-destructive conflict copies | Synced when enabled | — |
+| Custom system prompts | Synced when enabled | — |
+| MLX model weights & Hugging Face caches | Never synced | Local app / HF cache |
+| Document Workspaces, OCR text & SHA-256 embeddings | Never synced | Local app container |
+| Local API Bearer tokens (Keychain) & MCP configs/secrets | Never synced | Local Keychain / disk |
+| Prompts during inference, speech recognition & OCR | Never transmitted | Apple Silicon Neural Engine / GPU |
+
+Both app and widget targets ship `PrivacyInfo.xcprivacy` manifests declaring zero user tracking (`NSPrivacyTracking = false`) and `ITSAppUsesNonExemptEncryption = NO`. Complete details live in [SECURITY.md](SECURITY.md) and the [Privacy Policy](website/privacy.html).
 
 ---
 
 ## MLX Performance & Reproducible Benchmarks
 
-Local MLX separates **controlled Debug (`-Onone`) harness measurements** from **Release (`-O`) execution** so benchmark comparisons stay transparent and reproducible:
+Local MLX cleanly separates **controlled Debug (`-Onone`) harness runs** from **Release (`-O`) execution**:
 
 | Model (`4-bit`) | Condition & Build | Decode Throughput | Prefill / Latency | Peak Metal Memory |
 |---|---|---|---|---|
@@ -111,90 +184,61 @@ Local MLX separates **controlled Debug (`-Onone`) harness measurements** from **
 | `mlx-community/Qwen3-0.6B-4bit` | User-Observed Release App (`-O`) · Sustained 1,024 tok (Thinking On) | **~150.2 tok/s** (observed) | `54.9 tok/s` · `0.94 s` visible | `477.4 MB` |
 | `mlx-community/Qwen3-8B-4bit` | User-Observed Release App (`-O`) · Sustained 1,024 tok (Thinking On) | **~48.5 tok/s** (observed) | `227.9 tok/s` · `1.04 s` visible | `4.55 GB` |
 
-*All figures above were observed on an Apple M5 Pro (24 GB Unified Memory). Always distinguish Debug (`-Onone`) test-host numbers from Release (`-O`) application runs (`LaunchAction` uses `Release`). Full methodology, CLI commands (`MLXBenchmarkHarnessTests`), and sandbox container notes are documented in [docs/BENCHMARKS.md](docs/BENCHMARKS.md).*
+*Measured on an Apple M5 Pro (24 GB Unified Memory). Switch the active scheme's Run build configuration to `Release` (`-O`) for full MLX GPU throughput. Full methodology and sandbox CLI commands are documented in [docs/BENCHMARKS.md](docs/BENCHMARKS.md).*
 
 ---
 
-## Supported Apple Silicon Hardware
+## Build, Test & Verify
 
-| Platform | Supported Silicon | Adaptive Behavior |
-|---|---|---|
-| **Mac** | M1, M2, M3, M4, M5+ (Base / Pro / Max / Ultra) & future Apple Silicon | Metal `recommendedMaxWorkingSetSize`, dynamic `WiredMemoryTicket`, 5 profiles |
-| **iPad** | M1, M2, M4, M5+ & supported A-series iPads | Adaptive `NavigationSplitView`, M-series RAM headroom |
-| **iPhone** | iPhone 16 Pro / Pro Max (A18 Pro), A19 / A19 Pro, A17 Pro, A16 Bionic+ | Anti-Jetsam wired caps, thermal step-down, Live Activities |
+### Requirements
+- Apple Silicon Mac with **macOS 27.0+** and **Xcode 27.3** (`Swift 6.0`, iOS deployment target **27.0+**).
+- Note on Xcode Project Configuration: when building signed App Store archives locally in Xcode, verify that **Embed Foundation Extensions** includes `LocalMLXWidgets.appex` and that your Apple Developer App ID (`com.theonoel.LocalMLX`) has iCloud container `iCloud.com.theonoel.LocalMLX` enabled.
 
-*Note: Physical iOS/iPadOS deployment requires an Apple Developer signing profile with matching App Group / iCloud capabilities.*
+### Run macOS Tests (`138` `@Test` Cases Across `18` `@Suite`s)
 
----
-
-## Native Skills Center
-
-- Supports **single `.md` / `SKILL.md` files**, **skill directories**, **validated `.zip` packages (macOS)**, and **explicit user-approved GitHub URL imports**.
-- Progressive context budgeting injects active skill instructions cleanly into prompts without triggering eager model downloads or loads.
-- Full specification and authoring guide: [docs/SKILLS.md](docs/SKILLS.md).
-
----
-
-## MCP & Integrations Ecosystem
-
-Configure integrations under **Settings → MCP & Integrations** (or the dedicated MCP inspector):
-- **8 Curated Presets (All Disabled by Default)**: *Filesystem (Documents)*, *Filesystem (Downloads)*, *Git Local*, *SQLite Local*, *CSV / Structured Data*, *Wikipedia Reference (Local MCP)*, *Apple Documentation Local HTTP*, and *Localhost HTTP MCP*.
-- **Security Controls**: HTTP servers are restricted to loopback (`127.0.0.1` / `localhost`) with `3xx` redirects blocked; every tool call requires one-time user approval because server-provided read-only claims are unverified; stdio launches are restricted to `npx` and `uvx`; configuration exports redact token/secret arguments by default and re-import disabled.
-
----
-
-## Local OpenAI API & Hybrid RAG
-
-Start the local loopback API from **Settings → Local API** (off by default, bound strictly to `127.0.0.1`). It accepts one generation at a time, limits accepted completions to 30 per minute, and ends an unfinished generation stream after five minutes. Requests rejected by the concurrency or rate limits receive HTTP 429; a non-streaming generation timeout receives HTTP 504.
-
-```bash
-# Health check
-curl -H "Authorization: Bearer YOUR_TOKEN" http://127.0.0.1:12345/v1/health
-
-# OpenAI-compatible chat completion
-curl http://127.0.0.1:12345/v1/chat/completions \
-  -H "Authorization: Bearer YOUR_TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{"model":"LOADED_MODEL_ID","messages":[{"role":"user","content":"Hello Local MLX"}]}'
+```sh
+xcodebuild test \
+  -project "Local MLX.xcodeproj" \
+  -scheme "Local MLX" \
+  -destination "platform=macOS" \
+  -configuration Debug \
+  CODE_SIGNING_ALLOWED=NO
 ```
 
-Attached PDFs (`PDFKit`), images (`Vision` OCR), Markdown, text, and CSV files are indexed locally in `LocalDocumentWorkspaceStore` using BM25 + on-device `NLEmbedding` vectors with verifiable source citations.
+### Build iOS Simulator Target (Release)
 
----
-
-## Privacy, Security & iCloud Sync
-
-- **Zero accounts, zero analytics, zero third-party telemetry SDKs.**
-- **Skills & MCP isolation**: Imported skills cannot execute shell commands or escalate permissions; MCP tool responses are treated as untrusted content.
-- **Opt-in iCloud Drive Sync**: Disabled by default; syncs only conversations, branches, titles, projects, pinned state, custom prompt presets, and non-sensitive preferences via `NSFileCoordinator` with timestamped tombstones. Model weights, GPU caches, API keys, MCP secrets, and local documents never leave your device.
-- Details: [SECURITY.md](SECURITY.md) & [website/privacy.html](website/privacy.html).
-
----
-
-## Build & Test Instructions
-
-Requirements: **Apple Silicon Mac** running **Xcode 27.2+** (macOS 27.2 / iOS 27.2 SDKs).
-
-```bash
-# Run macOS Swift Testing suite
-xcodebuild -project "Local MLX.xcodeproj" -scheme "Local MLX" -destination "platform=macOS" test
-
-# Build macOS Release (-O)
-xcodebuild -project "Local MLX.xcodeproj" -scheme "Local MLX" -configuration Release -destination "platform=macOS" build
-
-# Build iOS Simulator Release
-xcodebuild -project "Local MLX.xcodeproj" -scheme "Local MLX" -configuration Release -destination "generic/platform=iOS Simulator" CODE_SIGNING_ALLOWED=NO build
-
-# Verify website static links
-python3 -m pathlib >/dev/null 2>&1 || true # Run .github/workflows/ci.yml website-check script
+```sh
+xcodebuild build \
+  -project "Local MLX.xcodeproj" \
+  -scheme "Local MLX" \
+  -configuration Release \
+  -destination "generic/platform=iOS Simulator" \
+  CODE_SIGNING_ALLOWED=NO
 ```
 
+### Verify Localization (`1,411` Main + `17` Widget Keys) & Static Website Locally
+
+```sh
+python3 -c '
+import json, pathlib
+for cat in ["Local MLX/Localizable.xcstrings", "LocalMLXWidgets/Localizable.xcstrings"]:
+    data = json.loads(pathlib.Path(cat).read_text())
+    missing = [k for k, v in data["strings"].items() if k and not v.get("localizations", {}).get("fr", {}).get("stringUnit", {}).get("value", "").strip()]
+    assert not missing, f"{cat}: {missing}"
+    print(f"OK {cat}: {len(data[\"strings\"])} keys, 0 missing FR")
+'
+```
+
+GitHub Actions (`.github/workflows/ci.yml`) continuously validates macOS build & tests (`macos-tests`), iOS Simulator Release build (`ios-build`), localization/docs/entitlements (`localization-documentation-check`), and static site links (`website-check`).
+
 ---
 
-## Contributing, Changelog & License
+## Documentation & License
 
-- **Recommended GitHub Topics**: `apple-silicon`, `mlx`, `mlx-swift`, `swiftui`, `macos`, `ios`, `local-llm`, `vlm`, `mcp`, `privacy-first`, `swift-6`, `on-device-ai`
-- **Contributing**: See [CONTRIBUTING.md](CONTRIBUTING.md)
-- **Changelog**: See [CHANGELOG.md](CHANGELOG.md)
-- **Security**: See [SECURITY.md](SECURITY.md)
-- **License**: **MIT License** — Théo Noël / `@MrFlappy0` ([LICENSE](LICENSE))
+- **Skills Specification**: [docs/SKILLS.md](docs/SKILLS.md)
+- **Benchmark Methodology**: [docs/BENCHMARKS.md](docs/BENCHMARKS.md)
+- **Security & Privacy Policy**: [SECURITY.md](SECURITY.md) & [website/privacy.html](website/privacy.html)
+- **Contributing Guide**: [CONTRIBUTING.md](CONTRIBUTING.md)
+- **Changelog**: [CHANGELOG.md](CHANGELOG.md)
+
+Released under the [MIT License](LICENSE) · Created by Théo Noël (`@MrFlappy0`).

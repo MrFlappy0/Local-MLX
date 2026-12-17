@@ -267,12 +267,21 @@ nonisolated enum LocalSkillImporter {
         }
         var request = URLRequest(url: rawURL, timeoutInterval: 15)
         request.setValue("LocalMLX/1.0", forHTTPHeaderField: "User-Agent")
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let session = URLSession(configuration: .ephemeral, delegate: GitHubNoRedirectDelegate(), delegateQueue: nil)
+        defer { session.invalidateAndCancel() }
+        let (asyncBytes, response) = try await session.bytes(for: request)
         guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
             throw LocalSkillError.invalidGitHubURL
         }
-        guard data.count <= 512 * 1_024, let text = String(data: data, encoding: .utf8) else {
-            throw LocalSkillError.packageTooLarge
+        var data = Data()
+        for try await byte in asyncBytes {
+            data.append(byte)
+            if data.count > 512 * 1_024 {
+                throw LocalSkillError.packageTooLarge
+            }
+        }
+        guard let text = String(data: data, encoding: .utf8) else {
+            throw LocalSkillError.invalidSkillMarkdown
         }
         let skill = try LocalSkillParser.parseSkillMarkdown(
             text,
@@ -399,7 +408,7 @@ nonisolated enum LocalSkillImporter {
             throw LocalSkillError.packageTooLarge
         }
 
-        // Pre-scan archive entries before extracting anything.
+        // 1. Pre-scan archive entry names for traversal paths before checking metadata or extracting.
         let listOutput = try runUnzip(arguments: ["-Z1", zipURL.path])
         let entryPaths = listOutput
             .split(separator: "\n", omittingEmptySubsequences: true)
@@ -408,8 +417,27 @@ nonisolated enum LocalSkillImporter {
             throw entryPaths.count > maxArchiveEntries ? LocalSkillError.packageTooLarge : LocalSkillError.unsupportedArchive
         }
         for entry in entryPaths {
-            if entry.hasPrefix("/") || entry.hasPrefix("\\") || entry.contains("..") {
+            if entry.hasPrefix("/") || entry.hasPrefix("\\") || entry.split(separator: "/").contains("..") || entry.contains("..") {
                 throw LocalSkillError.unsafeArchivePath(entry)
+            }
+        }
+
+        // 2. Pre-scan ZipInfo metadata to block symlinks (Zip-Slip) and oversized uncompressed payloads (Zip bombs).
+        let detailOutput = try runUnzip(arguments: ["-Z", "-l", zipURL.path])
+        var uncompressedTotal: Int64 = 0
+        for rawLine in detailOutput.split(separator: "\n", omittingEmptySubsequences: true) {
+            let trimmed = rawLine.trimmingCharacters(in: .whitespaces)
+            let cols = trimmed.split(whereSeparator: { $0 == " " || $0 == "\t" })
+            guard let mode = cols.first, mode.count == 10 else { continue }
+            if mode.hasPrefix("l") {
+                let targetName = cols.last.map(String.init) ?? "symlink"
+                throw LocalSkillError.symbolicLinkRejected(targetName)
+            }
+            if cols.count >= 4, let entryBytes = Int64(cols[3]) {
+                uncompressedTotal += max(0, entryBytes)
+                if uncompressedTotal > maxPackageBytes {
+                    throw LocalSkillError.packageTooLarge
+                }
             }
         }
 
@@ -448,17 +476,108 @@ nonisolated enum LocalSkillImporter {
         process.standardOutput = stdout
         process.standardError = stderr
         try process.run()
+
+        // Drain stdout and stderr concurrently BEFORE waitUntilExit() to prevent >64 KB pipe deadlock.
+        let group = DispatchGroup()
+        let collector = UnzipPipeCollector(
+            process: process,
+            stdoutHandle: stdout.fileHandleForReading,
+            stderrHandle: stderr.fileHandleForReading
+        )
+        let maxStdoutBytes = Int(maxPackageBytes)
+
+        group.enter()
+        DispatchQueue.global(qos: .userInitiated).async {
+            let handle = collector.stdoutHandle
+            var collected = Data()
+            while true {
+                let chunk = handle.availableData
+                if chunk.isEmpty { break }
+                if collected.count + chunk.count > maxStdoutBytes {
+                    collector.markExceeded()
+                    if collector.process.isRunning {
+                        collector.process.terminate()
+                    }
+                    break
+                }
+                collected.append(chunk)
+            }
+            try? handle.close()
+            collector.setData(collected)
+            group.leave()
+        }
+
+        group.enter()
+        DispatchQueue.global(qos: .utility).async {
+            let handle = collector.stderrHandle
+            _ = try? handle.readToEnd()
+            try? handle.close()
+            group.leave()
+        }
+
+        group.wait()
         process.waitUntilExit()
-        let outData = stdout.fileHandleForReading.readDataToEndOfFile()
+
+        let snapshot = collector.snapshot()
+        if snapshot.exceededLimit {
+            throw LocalSkillError.packageTooLarge
+        }
         guard process.terminationStatus == 0 || process.terminationStatus == 1 else {
             throw LocalSkillError.unsupportedArchive
         }
-        guard let output = String(bytes: outData, encoding: .utf8) else {
+        guard let output = String(bytes: snapshot.data, encoding: .utf8) else {
             throw LocalSkillError.unsupportedArchive
         }
         return output
     }
     #endif
+}
+
+#if os(macOS)
+private nonisolated final class UnzipPipeCollector: @unchecked Sendable {
+    let process: Process
+    let stdoutHandle: FileHandle
+    let stderrHandle: FileHandle
+    private let lock = NSLock()
+    private var data = Data()
+    private var exceededLimit = false
+
+    init(process: Process, stdoutHandle: FileHandle, stderrHandle: FileHandle) {
+        self.process = process
+        self.stdoutHandle = stdoutHandle
+        self.stderrHandle = stderrHandle
+    }
+
+    func setData(_ newData: Data) {
+        lock.lock()
+        data = newData
+        lock.unlock()
+    }
+
+    func markExceeded() {
+        lock.lock()
+        exceededLimit = true
+        lock.unlock()
+    }
+
+    func snapshot() -> (data: Data, exceededLimit: Bool) {
+        lock.lock()
+        defer { lock.unlock() }
+        return (data, exceededLimit)
+    }
+}
+#endif
+
+private nonisolated final class GitHubNoRedirectDelegate: NSObject, URLSessionTaskDelegate, Sendable {
+    func urlSession(
+        _ session: URLSession,
+        task: URLSessionTask,
+        willPerformHTTPRedirection response: HTTPURLResponse,
+        newRequest request: URLRequest,
+        completionHandler: @escaping @Sendable (URLRequest?) -> Void
+    ) {
+        completionHandler(nil)
+    }
 }
 
 private nonisolated struct PersistedSkillsSnapshot: Codable, Sendable {
@@ -488,9 +607,20 @@ actor LocalSkillStore {
         let data = try Data(contentsOf: fileURL)
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
-        let snapshot = try decoder.decode(PersistedSkillsSnapshot.self, from: data)
-        let merged = mergeBuiltIns(with: snapshot.skills)
-        return merged
+        do {
+            let snapshot = try decoder.decode(PersistedSkillsSnapshot.self, from: data)
+            guard snapshot.schemaVersion == Self.currentSchemaVersion else {
+                throw LocalSkillError.unsupportedArchive
+            }
+            return mergeBuiltIns(with: snapshot.skills)
+        } catch {
+            let quarantineURL = fileURL.deletingLastPathComponent()
+                .appendingPathComponent("skills.corrupted-\(UUID().uuidString).json")
+            try fileManager.moveItem(at: fileURL, to: quarantineURL)
+            let seeded = LocalSkillBuiltIns.all
+            try persist(seeded)
+            return seeded
+        }
     }
 
     func saveSkill(_ skill: LocalSkill) throws -> [LocalSkill] {
@@ -618,7 +748,7 @@ actor LocalSkillStore {
     }
 
     private func mergeBuiltIns(with stored: [LocalSkill]) -> [LocalSkill] {
-        let storedByID = Dictionary(uniqueKeysWithValues: stored.map { ($0.id, $0) })
+        let storedByID = Dictionary(stored.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         var result: [LocalSkill] = []
         for builtIn in LocalSkillBuiltIns.all {
             if let persisted = storedByID[builtIn.id] {

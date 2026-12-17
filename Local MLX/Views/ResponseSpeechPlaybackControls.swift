@@ -37,8 +37,9 @@ final class ResponseSpeechCoordinator {
             try session.setCategory(.playback, mode: .spokenAudio, options: .duckOthers)
             try session.setActive(true)
         } catch {
-            errorMessage = String(
-                localized: "Speech playback could not be started: \(error.localizedDescription)"
+            errorMessage = localizedString(
+                "Speech playback could not be started: \(error.localizedDescription)",
+                locale: locale
             )
             return
         }
@@ -113,27 +114,16 @@ struct ResponseSpeechPlaybackControls: View {
         ) {
             coordinator.toggleSpeaking(id: controlID, markdownText: text, locale: activeLocale)
         }
+        .buttonStyle(.borderless)
+        #if os(iOS)
+        .frame(minHeight: 44)
+        #endif
         .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !isSpeaking)
         .onChange(of: text) {
             coordinator.stop(id: controlID)
         }
         .onDisappear {
             coordinator.stop(id: controlID)
-        }
-        .alert(
-            "Error",
-            isPresented: Binding(
-                get: { coordinator.errorMessage != nil },
-                set: { if !$0 { coordinator.dismissError() } }
-            )
-        ) {
-            Button("OK", role: .cancel) {
-                coordinator.dismissError()
-            }
-        } message: {
-            if let errorMessage = coordinator.errorMessage {
-                Text(errorMessage)
-            }
         }
     }
 }

@@ -1,11 +1,5 @@
 import SwiftUI
 
-#if os(macOS)
-import AppKit
-#elseif canImport(UIKit)
-import UIKit
-#endif
-
 struct LocalAPIServerSettingsView: View {
     @Bindable var server: LocalAPIServer
 
@@ -60,7 +54,7 @@ struct LocalAPIServerSettingsView: View {
             } else {
                 LocalMLXInlineNotice(
                     tone: .warning,
-                    message: String(localized: "Load a model in Chat before starting the local API server.")
+                    message: localizedString("Load a model in Chat before starting the local API server.", locale: locale)
                 )
             }
 
@@ -186,15 +180,17 @@ struct LocalAPIServerSettingsView: View {
                 }
             }
 
-            Text(snippet)
-                .font(.caption.monospaced())
-                .textSelection(.enabled)
-                .padding(12)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(
-                    LocalMLXTheme.subtleFill,
-                    in: RoundedRectangle(cornerRadius: LocalMLXTheme.compactCornerRadius, style: .continuous)
-                )
+            ScrollView(.horizontal) {
+                Text(snippet)
+                    .font(.caption.monospaced())
+                    .textSelection(.enabled)
+                    .padding(12)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .background(
+                LocalMLXTheme.subtleFill,
+                in: RoundedRectangle(cornerRadius: LocalMLXTheme.compactCornerRadius, style: .continuous)
+            )
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -205,7 +201,7 @@ struct LocalAPIServerSettingsView: View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 16) {
                 portStepper
-                    .frame(maxWidth: 300, alignment: .leading)
+                    .frame(maxWidth: 320, alignment: .leading)
                 Spacer(minLength: 0)
                 startStopButton
             }
@@ -221,8 +217,22 @@ struct LocalAPIServerSettingsView: View {
     private var portStepper: some View {
         Stepper(value: $server.port, in: 1...65_535) {
             LabeledContent("Local port") {
-                Text("\(server.port)")
-                    .monospacedDigit()
+                TextField(
+                    "Port",
+                    value: Binding(
+                        get: { server.port },
+                        set: { server.port = min(max($0, 1), 65_535) }
+                    ),
+                    format: .number.grouping(.never)
+                )
+                .textFieldStyle(.roundedBorder)
+                .monospacedDigit()
+                .frame(width: 82)
+                .multilineTextAlignment(.trailing)
+                #if os(iOS)
+                .keyboardType(.numberPad)
+                #endif
+                .accessibilityLabel("Local port")
             }
         }
         .disabled(server.isRunning)

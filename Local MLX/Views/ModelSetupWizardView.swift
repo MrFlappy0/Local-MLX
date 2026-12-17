@@ -89,7 +89,7 @@ struct ModelSetupWizardView: View {
             LocalMLXInlineNotice(
                 tone: .info,
                 title: "Planning Estimate Only",
-                message: String(localized: "Memory limits are planning estimates, not an MLX load guarantee. Model architecture, context length, and other running apps determine actual memory headroom.")
+                message: localizedString("Memory limits are planning estimates, not an MLX load guarantee. Model architecture, context length, and other running apps determine actual memory headroom.", locale: locale)
             )
         }
     }

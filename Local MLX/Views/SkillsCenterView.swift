@@ -8,9 +8,13 @@ struct SkillsCenterView: View {
     let isEmbeddedInSettings: Bool
 
     @Environment(\.locale) private var locale
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     @State private var skills: [LocalSkill] = []
     @State private var selectedSkillID: UUID?
+    @State private var showingCompactDetail = false
+    @State private var skillPendingDeletion: LocalSkill?
+    @State private var isDeleteConfirmationPresented = false
     @State private var searchText = ""
     @State private var selectedFilter: SkillFilter = .all
     @State private var isLoading = true
@@ -93,10 +97,10 @@ struct SkillsCenterView: View {
                 embeddedListLayout
             } else {
                 splitWorkspaceLayout
+                    .navigationTitle("Skills")
+                    .searchable(text: $searchText, prompt: "Search skills, tags, or descriptions")
             }
         }
-        .navigationTitle("Skills")
-        .searchable(text: $searchText, prompt: "Search skills, tags, or descriptions")
         .toolbar {
             ToolbarItemGroup(placement: .automatic) {
                 Menu {
@@ -208,6 +212,21 @@ struct SkillsCenterView: View {
                 }
             )
         }
+        .confirmationDialog(
+            "Delete this skill?",
+            isPresented: $isDeleteConfirmationPresented,
+            presenting: skillPendingDeletion
+        ) { skill in
+            Button("Delete Skill", role: .destructive) {
+                skillPendingDeletion = nil
+                Task { await deleteSkill(skill.id) }
+            }
+            Button("Cancel", role: .cancel) {
+                skillPendingDeletion = nil
+            }
+        } message: { skill in
+            Text("This permanently removes \"\(skill.name)\" from Local MLX.")
+        }
     }
 
     private var splitWorkspaceLayout: some View {
@@ -221,23 +240,83 @@ struct SkillsCenterView: View {
                     .frame(minWidth: 360, maxWidth: .infinity, maxHeight: .infinity)
             }
 
-            embeddedListLayout
-                .padding(16)
+            compactDrillDownLayout
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(LocalMLXTheme.canvasBackground)
         #else
-        NavigationSplitView {
-            skillsListColumn
-        } detail: {
-            skillDetailColumn
+        Group {
+            if horizontalSizeClass == .compact {
+                compactDrillDownLayout
+            } else {
+                HStack(spacing: 0) {
+                    skillsListColumn
+                        .frame(minWidth: 260, idealWidth: 300, maxWidth: 340)
+
+                    Divider()
+
+                    skillDetailColumn
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+            }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(LocalMLXTheme.canvasBackground)
         #endif
+    }
+
+    @ViewBuilder
+    private var compactDrillDownLayout: some View {
+        if showingCompactDetail, let skill = selectedSkill {
+            VStack(spacing: 0) {
+                HStack {
+                    Button {
+                        showingCompactDetail = false
+                    } label: {
+                        Label("All Skills", systemImage: "chevron.left")
+                    }
+                    .buttonStyle(.borderless)
+                    Spacer()
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 10)
+                Divider()
+                skillDetailContent(skill)
+            }
+        } else {
+            skillsListColumn
+        }
     }
 
     private var embeddedListLayout: some View {
         VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.md) {
             permissionsSafetyNotice
+
+            HStack(spacing: 8) {
+                Image(systemName: "magnifyingglass")
+                    .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
+                TextField("Search skills, tags, or descriptions", text: $searchText)
+                    .textFieldStyle(.plain)
+                    .accessibilityLabel("Search skills, tags, or descriptions")
+                if !searchText.isEmpty {
+                    Button {
+                        searchText = ""
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .foregroundStyle(.secondary)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Clear search")
+                }
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 7)
+            .background(LocalMLXTheme.elevatedSurface, in: RoundedRectangle(cornerRadius: 8))
+            .overlay(
+                RoundedRectangle(cornerRadius: 8)
+                    .strokeBorder(LocalMLXTheme.border, lineWidth: 1)
+            )
 
             skillsFilterBar
 
@@ -280,7 +359,10 @@ struct SkillsCenterView: View {
         LocalMLXInlineNotice(
             tone: .info,
             title: "Permissions & Execution Limits",
-            message: String(localized: "Skills inject Markdown instructions into prompts within your context budget. They cannot run scripts, touch files, or access the network. Any executable script detected in an imported folder or ZIP archive is skipped and never executed.")
+            message: localizedString(
+                "Skills inject Markdown instructions into prompts within your context budget. They cannot run scripts, touch files, or access the network. Any executable script detected in an imported folder or ZIP archive is skipped and never executed.",
+                locale: locale
+            )
         )
     }
 
@@ -352,6 +434,7 @@ struct SkillsCenterView: View {
         let isSelected = selectedSkill?.id == skill.id
         return Button {
             selectedSkillID = skill.id
+            showingCompactDetail = true
         } label: {
             skillListRow(skill)
                 .padding(.horizontal, 10)
@@ -410,6 +493,7 @@ struct SkillsCenterView: View {
                 .labelsHidden()
                 .toggleStyle(.switch)
                 .controlSize(.small)
+                .accessibilityLabel(localizedString("Enable \(skill.name)", locale: locale))
             } else {
                 Text("~\(skill.estimatedTokenCount) tok")
                     .font(.caption2.monospacedDigit())
@@ -441,7 +525,8 @@ struct SkillsCenterView: View {
                     editingSkill = skill
                 }
                 Button("Delete", role: .destructive) {
-                    Task { await deleteSkill(skill.id) }
+                    skillPendingDeletion = skill
+                    isDeleteConfirmationPresented = true
                 }
             }
         }
@@ -513,8 +598,9 @@ struct SkillsCenterView: View {
                     LocalMLXInlineNotice(
                         tone: .warning,
                         title: "Scripts Ignored",
-                        message: String(
-                            localized: "Unsupported scripts ignored (never executed): \(skill.unsupportedScripts.joined(separator: ", "))"
+                        message: localizedString(
+                            "Unsupported scripts ignored (never executed): \(skill.unsupportedScripts.joined(separator: ", "))",
+                            locale: locale
                         )
                     )
                 }
@@ -639,7 +725,8 @@ struct SkillsCenterView: View {
             .buttonStyle(.bordered)
 
             Button("Remove", role: .destructive) {
-                Task { await deleteSkill(skill.id) }
+                skillPendingDeletion = skill
+                isDeleteConfirmationPresented = true
             }
             .buttonStyle(.bordered)
         }
@@ -694,6 +781,7 @@ struct SkillsCenterView: View {
             skills = try await skillStore.deleteSkill(id: id)
             if selectedSkillID == id {
                 selectedSkillID = skills.first?.id
+                showingCompactDetail = false
             }
             await chatViewModel?.refreshSkills()
         } catch {
@@ -769,6 +857,7 @@ struct SkillsCenterView: View {
 }
 
 private struct SkillImportPreviewSheet: View {
+    @Environment(\.locale) private var locale
     @State private var preview: LocalSkillImportPreview
     let onConfirm: (LocalSkillImportPreview) -> Void
     let onCancel: () -> Void
@@ -793,8 +882,14 @@ private struct SkillImportPreviewSheet: View {
                             ? "Markdown Instructions Only"
                             : "Unsupported Scripts Detected & Blocked",
                         message: preview.proposedSkill.unsupportedScripts.isEmpty
-                            ? String(localized: "Imported skills add Markdown instructions to chat prompts only. Scripts are never executed automatically and no OS permissions are granted.")
-                            : String(localized: "Executable scripts (\(preview.proposedSkill.unsupportedScripts.joined(separator: ", "))) are excluded from import and will never be executed.")
+                            ? localizedString(
+                                "Imported skills add Markdown instructions to chat prompts only. Scripts are never executed automatically and no OS permissions are granted.",
+                                locale: locale
+                            )
+                            : localizedString(
+                                "Executable scripts (\(preview.proposedSkill.unsupportedScripts.joined(separator: ", "))) are excluded from import and will never be executed.",
+                                locale: locale
+                            )
                     )
                 }
 
@@ -869,6 +964,11 @@ private struct GitHubSkillImportSheet: View {
                 Section("Public GitHub SKILL.md URL") {
                     TextField("https://github.com/owner/repo/blob/main/SKILL.md", text: $urlText)
                         .textFieldStyle(.roundedBorder)
+                        #if os(iOS)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .keyboardType(.URL)
+                        #endif
                         .disabled(isLoading)
                     Text("Local MLX fetches only the Markdown file for preview before saving. No scripts are downloaded or executed.")
                         .font(.caption)

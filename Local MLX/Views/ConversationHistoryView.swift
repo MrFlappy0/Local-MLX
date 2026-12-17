@@ -76,6 +76,7 @@ struct ConversationHistoryView: View {
     }
 
     var body: some View {
+        let visibleConversations = filteredConversations
         VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.md) {
             headerView
                 .padding(.horizontal, 24)
@@ -101,7 +102,7 @@ struct ConversationHistoryView: View {
             }
 
             List {
-                ForEach(filteredConversations) { conversation in
+                ForEach(visibleConversations) { conversation in
                     ConversationHistoryRow(
                         conversation: conversation,
                         onOpen: { onOpenConversation(conversation) },
@@ -122,7 +123,7 @@ struct ConversationHistoryView: View {
             .overlay {
                 if isLoading && conversations.isEmpty {
                     ProgressView("Loading History")
-                } else if filteredConversations.isEmpty {
+                } else if visibleConversations.isEmpty {
                     emptyState
                 }
             }
@@ -138,6 +139,10 @@ struct ConversationHistoryView: View {
         }
         .searchable(text: $searchText, prompt: "Search conversations")
         .task(id: searchText) {
+            if !searchText.isEmpty {
+                try? await Task.sleep(for: .milliseconds(200))
+                guard !Task.isCancelled else { return }
+            }
             await reloadHistory()
         }
         .task {
@@ -579,8 +584,9 @@ struct ConversationHistoryView: View {
                 )
             } else if snapshot.recoveredCorruptFiles > 0 {
                 presentNotice(
-                    String(
-                        localized: "Local MLX moved damaged history files to the Quarantine folder. The original files were preserved."
+                    localizedString(
+                        "Local MLX moved damaged history files to the Quarantine folder. The original files were preserved.",
+                        locale: locale
                     ),
                     tone: .warning
                 )

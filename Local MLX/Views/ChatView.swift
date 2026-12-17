@@ -296,7 +296,7 @@ struct ChatView: View {
             .presentationDetents([.medium, .large])
         }
         .sheet(isPresented: $isWorkspacePresented) {
-            DocumentWorkspaceView { attachments, query in
+            DocumentWorkspaceView(isPresentedAsSheet: true) { attachments, query in
                 applyWorkspaceSelection(attachments: attachments, query: query)
                 isWorkspacePresented = false
             }
@@ -468,6 +468,24 @@ struct ChatView: View {
 
     @ViewBuilder
     private func inlineMissingModelBanner(originalName: String, selectedModel: LocalModel?) -> some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .center, spacing: 10) {
+                missingModelMessage(originalName: originalName, selectedModel: selectedModel)
+                Spacer(minLength: 8)
+                missingModelActions(selectedModel: selectedModel)
+            }
+            VStack(alignment: .leading, spacing: 8) {
+                missingModelMessage(originalName: originalName, selectedModel: selectedModel)
+                missingModelActions(selectedModel: selectedModel)
+            }
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 8)
+        .localMLXSurface(cornerRadius: 12)
+        .frame(maxWidth: LocalMLXTheme.contentWidth)
+    }
+
+    private func missingModelMessage(originalName: String, selectedModel: LocalModel?) -> some View {
         HStack(alignment: .center, spacing: 10) {
             Image(systemName: selectedModel == nil ? "cpu" : "arrow.triangle.swap")
                 .foregroundStyle(selectedModel == nil ? .orange : LocalMLXTheme.accent)
@@ -481,27 +499,30 @@ struct ChatView: View {
             .font(.caption)
             .foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 8)
-            if !library.models.isEmpty && selectedModel == nil {
-                Menu("Select Model") {
-                    ForEach(library.models) { candidate in
-                        Button(candidate.name) {
-                            library.selectModel(candidate)
+        }
+    }
+
+    @ViewBuilder
+    private func missingModelActions(selectedModel: LocalModel?) -> some View {
+        if (!library.models.isEmpty && selectedModel == nil) || selectedModel == nil {
+            HStack(spacing: 8) {
+                if !library.models.isEmpty && selectedModel == nil {
+                    Menu("Select Model") {
+                        ForEach(library.models) { candidate in
+                            Button(candidate.name) {
+                                library.selectModel(candidate)
+                            }
                         }
                     }
-                }
-                .controlSize(.small)
-            }
-            if selectedModel == nil {
-                Button("Find in Model Center", action: onOpenDiscover ?? onOpenModels)
-                    .buttonStyle(.bordered)
                     .controlSize(.small)
+                }
+                if selectedModel == nil {
+                    Button("Find in Model Center", action: onOpenDiscover ?? onOpenModels)
+                        .buttonStyle(.bordered)
+                        .controlSize(.small)
+                }
             }
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 8)
-        .localMLXSurface(cornerRadius: 12)
-        .frame(maxWidth: LocalMLXTheme.contentWidth)
     }
 
     private func inlineChatErrorBanner(_ message: String) -> some View {
@@ -543,11 +564,14 @@ struct ChatView: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
-                    Text("Arguments: \(approval.request.rawArgumentsJSON)")
-                        .font(.caption2.monospaced())
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .textSelection(.enabled)
+                    ScrollView {
+                        Text("Arguments: \(approval.request.rawArgumentsJSON)")
+                            .font(.caption2.monospaced())
+                            .foregroundStyle(.secondary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .textSelection(.enabled)
+                    }
+                    .frame(maxHeight: 160)
                     HStack(spacing: 8) {
                         Button("Allow Once") {
                             Task { await viewModel.approvePendingMCPToolCall(settings: generationSettings.settings) }
@@ -587,21 +611,26 @@ struct ChatView: View {
 
             VStack(alignment: .leading, spacing: 8) {
                 let activeSkills = viewModel.activeSkillsForCurrentConversation()
+                let enabledSkills = viewModel.installedSkills.filter(\.isEnabled)
                 let skillBudget = viewModel.skillContextBudget()
                 if viewModel.contextTokenCount != nil || !viewModel.currentSystemInstruction.isEmpty || !activeSkills.isEmpty || !viewModel.installedSkills.isEmpty || viewModel.activeToolWorkspaceName != nil || (!selectedAttachments.isEmpty && (model?.kind ?? .text) == .text) || isExtractingAttachments {
                     ScrollView(.horizontal) {
                         HStack(spacing: 10) {
                             if !viewModel.installedSkills.isEmpty {
                                 Menu {
-                                    ForEach(viewModel.installedSkills.filter(\.isEnabled)) { skill in
-                                        let isActive = viewModel.activeSkillIDs.contains(skill.id)
-                                        Button {
-                                            Task { await viewModel.toggleConversationSkill(skill.id) }
-                                        } label: {
-                                            if isActive {
-                                                Label(skill.name, systemImage: "checkmark")
-                                            } else {
-                                                Text(skill.name)
+                                    if enabledSkills.isEmpty {
+                                        Text("No Enabled Skills")
+                                    } else {
+                                        ForEach(enabledSkills) { skill in
+                                            let isActive = viewModel.activeSkillIDs.contains(skill.id)
+                                            Button {
+                                                Task { await viewModel.toggleConversationSkill(skill.id) }
+                                            } label: {
+                                                if isActive {
+                                                    Label(skill.name, systemImage: "checkmark")
+                                                } else {
+                                                    Text(skill.name)
+                                                }
                                             }
                                         }
                                     }
@@ -1026,7 +1055,7 @@ struct ChatView: View {
                 showFeedback(
                     icon: "exclamationmark.circle",
                     isWarning: true,
-                    message: localizedString("Unknown profile. Use balanced, max, or low.", locale: locale)
+                    message: localizedString("Unknown profile. Use auto, energy, balanced, max, or low.", locale: locale)
                 )
             }
             composerFocusTrigger += 1

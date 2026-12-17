@@ -75,14 +75,29 @@ final class LocalModelLibrary {
 
         errorMessage = nil
         isImporting = true
-        defer { isImporting = false }
-
-        _ = try await repository.importDownloadedModel(from: directoryURL, displayName: displayName)
-        let snapshot = try await repository.load()
-        models = snapshot.models
-        if pendingSelectionRequestID == nil {
-            selectedModelID = snapshot.selectedModelID
+        let previousOperation = repositoryOperation
+        let operationTask = Task<Result<Void, Error>, Never> { @MainActor [weak self] in
+            if let previousOperation {
+                _ = await previousOperation.value
+            }
+            guard let self else { return .failure(CancellationError()) }
+            defer { self.isImporting = false }
+            do {
+                _ = try await self.repository.importDownloadedModel(from: directoryURL, displayName: displayName)
+                let snapshot = try await self.repository.load()
+                self.models = snapshot.models
+                if self.pendingSelectionRequestID == nil {
+                    self.selectedModelID = snapshot.selectedModelID
+                }
+                return .success(())
+            } catch {
+                return .failure(error)
+            }
         }
+        repositoryOperation = Task { @MainActor in
+            _ = await operationTask.value
+        }
+        try await operationTask.value.get()
     }
 
     func selectModel(_ model: LocalModel) {

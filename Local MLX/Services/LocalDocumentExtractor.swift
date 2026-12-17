@@ -51,10 +51,19 @@ nonisolated struct LocalDocumentExtractor: Sendable {
         self.limits = limits
     }
 
-    func extract(from url: URL, preferVisionPixelsOnly: Bool = false) async throws -> DocumentAttachment {
+    func extract(
+        from url: URL,
+        preferVisionPixelsOnly: Bool = false,
+        includeVisionImageData: Bool = true
+    ) async throws -> DocumentAttachment {
         let limits = limits
         return try await Task.detached(priority: .userInitiated) {
-            try Self.extractSynchronously(from: url, limits: limits, preferVisionPixelsOnly: preferVisionPixelsOnly)
+            try Self.extractSynchronously(
+                from: url,
+                limits: limits,
+                preferVisionPixelsOnly: preferVisionPixelsOnly,
+                includeVisionImageData: includeVisionImageData
+            )
         }.value
     }
 
@@ -102,7 +111,8 @@ nonisolated struct LocalDocumentExtractor: Sendable {
     private static func extractSynchronously(
         from url: URL,
         limits: LocalDocumentExtractionLimits,
-        preferVisionPixelsOnly: Bool = false
+        preferVisionPixelsOnly: Bool = false,
+        includeVisionImageData: Bool = true
     ) throws -> DocumentAttachment {
         guard url.isFileURL else {
             throw LocalDocumentExtractionError.notAFileURL
@@ -116,11 +126,11 @@ nonisolated struct LocalDocumentExtractor: Sendable {
         return try withSecurityScopedAccess(to: url) {
             let values: URLResourceValues
             do {
-                values = try url.resourceValues(forKeys: [.fileSizeKey, .isRegularFileKey])
+                values = try url.resourceValues(forKeys: [.fileSizeKey, .isRegularFileKey, .isSymbolicLinkKey])
             } catch {
                 throw LocalDocumentExtractionError.cannotReadFile(fileName)
             }
-            guard values.isRegularFile == true, let fileSize = values.fileSize else {
+            guard values.isSymbolicLink != true, values.isRegularFile == true, let fileSize = values.fileSize else {
                 throw LocalDocumentExtractionError.cannotReadFile(fileName)
             }
             guard fileSize <= limits.maximumFileSizeBytes else {
@@ -135,7 +145,8 @@ nonisolated struct LocalDocumentExtractor: Sendable {
                     at: url,
                     fileName: fileName,
                     limits: limits,
-                    preferVisionPixelsOnly: preferVisionPixelsOnly
+                    preferVisionPixelsOnly: preferVisionPixelsOnly,
+                    includeVisionImageData: includeVisionImageData
                 )
             case .plainText, .markdown, .csv:
                 let data: Data
@@ -177,17 +188,21 @@ nonisolated struct LocalDocumentExtractor: Sendable {
         var isTruncated = document.pageCount > limits.maximumPDFPageCount
         let pageLimit = min(document.pageCount, limits.maximumPDFPageCount)
         for pageIndex in 0..<pageLimit {
+            try Task.checkCancellation()
             let remainingCharacters = limits.maximumTextCharacters - totalCharacters
             guard remainingCharacters > 0 else {
                 isTruncated = true
                 break
             }
-            guard let page = document.page(at: pageIndex) else {
-                continue
+
+            let extractedPageText: String? = autoreleasepool {
+                guard let page = document.page(at: pageIndex) else {
+                    return nil
+                }
+                let directText = page.string?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                return directText.isEmpty ? (ocrText(for: page) ?? "") : directText
             }
-            let directText = page.string?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-            let pageText = directText.isEmpty ? (ocrText(for: page) ?? "") : directText
-            guard !pageText.isEmpty else {
+            guard let pageText = extractedPageText, !pageText.isEmpty else {
                 continue
             }
 
@@ -272,7 +287,8 @@ nonisolated struct LocalDocumentExtractor: Sendable {
         at url: URL,
         fileName: String,
         limits: LocalDocumentExtractionLimits,
-        preferVisionPixelsOnly: Bool = false
+        preferVisionPixelsOnly: Bool = false,
+        includeVisionImageData: Bool = true
     ) throws -> DocumentAttachment {
         guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
               let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
@@ -287,7 +303,9 @@ nonisolated struct LocalDocumentExtractor: Sendable {
                 limits.maximumImagePixelCount
             )
         }
-        let visionImageData = try compactVisionImage(at: url, fileName: fileName, limits: limits)
+        let visionImageData = (includeVisionImageData || preferVisionPixelsOnly)
+            ? try compactVisionImage(at: url, fileName: fileName, limits: limits)
+            : nil
         if preferVisionPixelsOnly {
             return DocumentAttachment(
                 id: UUID(),

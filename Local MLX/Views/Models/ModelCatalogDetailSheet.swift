@@ -85,7 +85,7 @@ struct ModelCatalogDetailSheet: View {
                 LocalMLXInlineNotice(
                     tone: .error,
                     title: "Download Failed",
-                    message: String(localized: "The previous download attempt did not complete. Cached files remain reusable when you retry."),
+                    message: localizedString("The previous download attempt did not complete. Cached files remain reusable when you retry.", locale: locale),
                     actionTitle: onRetry != nil ? "Retry Download" : nil,
                     onAction: onRetry
                 )
@@ -179,7 +179,7 @@ struct ModelCatalogDetailSheet: View {
             LocalMLXInlineNotice(
                 tone: .info,
                 title: "Pre-Check Estimates Only",
-                message: String(localized: "Repository checks verify config.json, tokenizer, and safetensors weights. They cannot promise that MLX will load this model cleanly until loading runs on this device.")
+                message: localizedString("Repository checks verify config.json, tokenizer, and safetensors weights. They cannot promise that MLX will load this model cleanly until loading runs on this device.", locale: locale)
             )
 
             VStack(alignment: .leading, spacing: 0) {

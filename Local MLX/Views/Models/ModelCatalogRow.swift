@@ -92,7 +92,7 @@ struct ModelCatalogRow: View {
                 LocalMLXInlineNotice(
                     tone: .error,
                     title: "Download Failed",
-                    message: String(localized: "This download did not finish. Cached files can be reused when you retry."),
+                    message: localizedString("This download did not finish. Cached files can be reused when you retry.", locale: locale),
                     actionTitle: onRetry != nil ? "Retry Download" : nil,
                     onAction: onRetry
                 )

@@ -138,6 +138,21 @@ struct ChatTranscriptView: View {
             .sheet(item: $previewArtifactRequest) { request in
                 ArtifactPreviewSheet(request: request)
             }
+            .alert(
+                "Error",
+                isPresented: Binding(
+                    get: { ResponseSpeechCoordinator.shared.errorMessage != nil },
+                    set: { if !$0 { ResponseSpeechCoordinator.shared.dismissError() } }
+                )
+            ) {
+                Button("OK", role: .cancel) {
+                    ResponseSpeechCoordinator.shared.dismissError()
+                }
+            } message: {
+                if let errorMessage = ResponseSpeechCoordinator.shared.errorMessage {
+                    Text(errorMessage)
+                }
+            }
         }
     }
 }
@@ -379,7 +394,7 @@ private struct ChatMessageBubble: View {
     @ViewBuilder
     private var actionBar: some View {
         if canEdit || canRegenerate || (message.role == .assistant && !message.content.isEmpty && !isGenerating) {
-            HStack(spacing: 12) {
+            LocalMLXFlowLayout(spacing: 12, lineSpacing: 6) {
                 if message.role == .assistant, message.versionCount > 1, canSwitchVersion {
                     HStack(spacing: 4) {
                         let currentIdx = (message.activeVersionIndex ?? (message.versionCount - 1))
@@ -388,6 +403,9 @@ private struct ChatMessageBubble: View {
                         } label: {
                             Image(systemName: "chevron.left")
                                 .font(.caption2.weight(.semibold))
+                                #if os(iOS)
+                                .frame(minWidth: 32, minHeight: 32)
+                                #endif
                         }
                         .buttonStyle(.borderless)
                         .disabled(currentIdx <= 0)
@@ -402,6 +420,9 @@ private struct ChatMessageBubble: View {
                         } label: {
                             Image(systemName: "chevron.right")
                                 .font(.caption2.weight(.semibold))
+                                #if os(iOS)
+                                .frame(minWidth: 32, minHeight: 32)
+                                #endif
                         }
                         .buttonStyle(.borderless)
                         .disabled(currentIdx >= message.versionCount - 1)
@@ -425,6 +446,9 @@ private struct ChatMessageBubble: View {
                             copiedResponse ? "Copied" : "Copy",
                             systemImage: copiedResponse ? "checkmark" : "doc.on.doc"
                         )
+                        #if os(iOS)
+                        .frame(minHeight: 44)
+                        #endif
                     }
                     .buttonStyle(.borderless)
                     .foregroundStyle(copiedResponse ? LocalMLXTheme.accent : .secondary)
@@ -433,12 +457,18 @@ private struct ChatMessageBubble: View {
                 if canEdit {
                     Button(action: onEdit) {
                         Label("Edit Prompt", systemImage: "pencil")
+                            #if os(iOS)
+                            .frame(minHeight: 44)
+                            #endif
                     }
                     .buttonStyle(.borderless)
                     .help("Edit this question and branch the conversation from here.")
                 } else if canRegenerate {
                     Button(action: onRegenerate) {
                         Label("Regenerate Response", systemImage: "arrow.clockwise")
+                            #if os(iOS)
+                            .frame(minHeight: 44)
+                            #endif
                     }
                     .buttonStyle(.borderless)
                     .help("Regenerate this response.")
@@ -452,6 +482,9 @@ private struct ChatMessageBubble: View {
                             }
                         } label: {
                             Label("Try with…", systemImage: "arrow.triangle.2.circlepath")
+                                #if os(iOS)
+                                .frame(minHeight: 44)
+                                #endif
                         }
                         .menuStyle(.borderlessButton)
                         .help("Regenerate this response using another local model.")

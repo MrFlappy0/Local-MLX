@@ -107,13 +107,17 @@ struct LocalMLXStatusWidgetView: View {
             Spacer(minLength: 0)
 
             HStack(spacing: 8) {
-                if let newChatURL = URL(string: "localmlx://new-chat") {
+                let newChatBadge = Label("New Chat", systemImage: "square.and.pencil")
+                    .font(.caption2.weight(.semibold))
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 5)
+                    .background(widgetAccentWash, in: Capsule())
+
+                if family == .systemSmall {
+                    newChatBadge
+                } else if let newChatURL = URL(string: "localmlx://new-chat") {
                     Link(destination: newChatURL) {
-                        Label("New Chat", systemImage: "square.and.pencil")
-                            .font(.caption2.weight(.semibold))
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 5)
-                            .background(widgetAccentWash, in: Capsule())
+                        newChatBadge
                     }
                 }
 
@@ -128,6 +132,7 @@ struct LocalMLXStatusWidgetView: View {
                 }
             }
         }
+        .widgetURL(URL(string: family == .systemSmall ? "localmlx://new-chat" : "localmlx://chat"))
         .containerBackground(.fill.tertiary, for: .widget)
     }
 }
@@ -183,6 +188,7 @@ struct LocalMLXLiveActivityWidget: Widget {
                 }
             }
             .padding()
+            .environment(\.colorScheme, .dark)
             .activityBackgroundTint(.black.opacity(0.75))
             .activitySystemActionForegroundColor(.white)
             .widgetURL(URL(string: "localmlx://chat"))
@@ -232,7 +238,7 @@ struct LocalMLXLiveActivityWidget: Widget {
                 Image(systemName: "cpu.fill")
                     .foregroundStyle(widgetAccent)
             }
-            .widgetURL(URL(string: "localmlx://new-chat"))
+            .widgetURL(URL(string: "localmlx://chat"))
             .keylineTint(widgetAccent)
         }
     }

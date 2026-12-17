@@ -1621,6 +1621,16 @@
         }
       }
     },
+    "All Skills" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toutes les compétences"
+          }
+        }
+      }
+    },
     "All integrations start disabled. HTTP servers are restricted to loopback (127.0.0.1 / localhost) with redirects blocked. Tool outputs are treated as untrusted data, and write or side-effect calls always require explicit approval." : {
       "localizations" : {
         "fr" : {
@@ -3537,6 +3547,16 @@
         }
       }
     },
+    "Clear search" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effacer la recherche"
+          }
+        }
+      }
+    },
     "Clear the current thread and start fresh." : {
       "localizations" : {
         "en" : {
@@ -4607,6 +4627,16 @@
         }
       }
     },
+    "Critical" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Critique"
+          }
+        }
+      }
+    },
     "Current Folder" : {
       "localizations" : {
         "en" : {
@@ -4832,6 +4862,16 @@
         }
       }
     },
+    "Decode (tok/s)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Décodage (tok/s)"
+          }
+        }
+      }
+    },
     "Decode Speed" : {
       "localizations" : {
         "en" : {
@@ -4887,6 +4927,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Supprimer le modèle"
+          }
+        }
+      }
+    },
+    "Delete Skill" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer la compétence"
           }
         }
       }
@@ -5662,6 +5712,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Activer"
+          }
+        }
+      }
+    },
+    "Enable %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activer %@"
           }
         }
       }
@@ -6564,6 +6624,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "FP16 / BF16"
+          }
+        }
+      }
+    },
+    "Fair" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modéré"
           }
         }
       }
@@ -9688,6 +9758,16 @@
         }
       }
     },
+    "Local MLX runs compatible language models on your Mac, iPad, or iPhone." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local MLX exécute des modèles de langage compatibles sur votre Mac, iPad ou iPhone."
+          }
+        }
+      }
+    },
     "Local copy: %@" : {
       "localizations" : {
         "en" : {
@@ -10374,6 +10454,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fenêtre KV maximale"
+          }
+        }
+      }
+    },
+    "Maximum Performance" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Performances maximales"
           }
         }
       }
@@ -11303,6 +11393,16 @@
         }
       }
     },
+    "No Enabled Skills" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune compétence activée"
+          }
+        }
+      }
+    },
     "No Matching Commands" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -11619,6 +11719,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucun texte n’a été trouvé dans cette image. Choisissez un modèle vision pour lui poser des questions."
+          }
+        }
+      }
+    },
+    "Nominal" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nominal"
           }
         }
       }
@@ -12620,6 +12730,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pré-rempl. %@ tok/s"
+          }
+        }
+      }
+    },
+    "Prefill (tok/s)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pré-remplissage (tok/s)"
           }
         }
       }
@@ -13642,6 +13762,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Retirer du projet"
+          }
+        }
+      }
+    },
+    "Remove this MCP integration?" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer cette intégration MCP ?"
           }
         }
       }
@@ -15177,6 +15307,16 @@
         }
       }
     },
+    "Serious" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Élevé"
+          }
+        }
+      }
+    },
     "Server Configuration" : {
       "localizations" : {
         "fr" : {
@@ -15330,6 +15470,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Définir ou consulter la durée de conservation du modèle en mémoire."
+          }
+        }
+      }
+    },
+    "Sets profile (auto, energy, balanced, max, low) and reloads if needed" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Définit le profil (auto, energy, balanced, max, low) et recharge si nécessaire"
           }
         }
       }
@@ -16692,6 +16842,16 @@
         }
       }
     },
+    "Switch MLX performance profile (auto, energy, balanced, max, low)." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change le profil de performance MLX (auto, energy, balanced, max, low)."
+          }
+        }
+      }
+    },
     "Switch MLX performance profile (balanced, max, low)." : {
       "localizations" : {
         "en" : {
@@ -16934,6 +17094,16 @@
         }
       }
     },
+    "TTFT (ms)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TTFT (ms)"
+          }
+        }
+      }
+    },
     "Tags" : {
       "localizations" : {
         "fr" : {
@@ -17133,6 +17303,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les modèles texte utilisent le texte extrait des images."
+          }
+        }
+      }
+    },
+    "Text truncated to local limit" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Texte tronqué à la limite locale"
           }
         }
       }
@@ -17674,6 +17854,16 @@
         }
       }
     },
+    "This Download Did Not Finish" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce téléchargement ne s’est pas terminé"
+          }
+        }
+      }
+    },
     "This Hugging Face entry contains an invalid repository ID or unsupported file set." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -18045,6 +18235,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ce modèle est sélectionné pour discuter."
+          }
+        }
+      }
+    },
+    "This permanently removes \"%@\" from Local MLX." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cela supprime définitivement « %@ » de Local MLX."
           }
         }
       }
@@ -18940,6 +19140,16 @@
         }
       }
     },
+    "Unknown profile. Use auto, energy, balanced, max, or low." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profil inconnu. Utilisez auto, energy, balanced, max ou low."
+          }
+        }
+      }
+    },
     "Unknown profile. Use balanced, max, or low." : {
       "localizations" : {
         "en" : {
@@ -19486,6 +19696,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Modèle vision"
+          }
+        }
+      }
+    },
+    "Wait for the active chat or API request to finish before comparing models." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attendez la fin de la discussion ou de la requête API en cours avant de comparer des modèles."
           }
         }
       }

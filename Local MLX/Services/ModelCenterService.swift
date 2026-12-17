@@ -9,6 +9,8 @@ import Observation
 private final class ModelCenterDownloadRateSampler {
     private var tracker: ModelDownloadProgressTracker
     private var lastEmittedAt: Date?
+    private var lastProgress: Progress?
+    private var currentStage: ModelDownloadStage = .preparing
 
     init(expectedTotalBytes: Int64?, totalFiles: Int) {
         self.tracker = ModelDownloadProgressTracker(
@@ -36,6 +38,8 @@ private final class ModelCenterDownloadRateSampler {
     }
 
     func snapshot(from progress: Progress, now: Date = .now) -> ModelCenterDownloadProgress {
+        lastProgress = progress
+        currentStage = .downloading
         let sanitizedFileName = ModelDownloadProgressTracker.sanitizeCurrentFileName(progress.localizedAdditionalDescription)
             ?? ModelDownloadProgressTracker.sanitizeCurrentFileName(progress.localizedDescription)
         return tracker.update(
@@ -47,8 +51,20 @@ private final class ModelCenterDownloadRateSampler {
         )
     }
 
+    func heartbeat(now: Date = .now) -> ModelCenterDownloadProgress? {
+        if let lastEmittedAt, now.timeIntervalSince(lastEmittedAt) < 0.95 {
+            return nil
+        }
+        lastEmittedAt = now
+        if let lastProgress {
+            return snapshot(from: lastProgress, now: now)
+        }
+        return tracker.transition(to: currentStage, now: now)
+    }
+
     func transition(to stage: ModelDownloadStage, currentFileName: String? = nil, now: Date = .now) -> ModelCenterDownloadProgress {
-        tracker.transition(to: stage, currentFileName: currentFileName, now: now)
+        currentStage = stage
+        return tracker.transition(to: stage, currentFileName: currentFileName, now: now)
     }
 }
 
@@ -91,22 +107,14 @@ actor ModelCenterService {
         for model in response.items {
             try Task.checkCancellation()
             if let entry = await catalogEntry(for: model, kind: kind) {
-                let partialBytes = partialCacheBytes(forRepositoryID: entry.id)
                 if let cached = metadataCache["\(entry.id)@\(entry.revision)"] {
                     entries.append(entry.withHydratedMetadata(
                         estimatedSizeBytes: cached.estimatedSizeBytes,
                         estimatedWeightBytes: cached.estimatedWeightBytes,
                         parameterCount: cached.parameterCount,
                         license: cached.license,
-                        cachedPartialBytes: partialBytes,
+                        cachedPartialBytes: entry.cachedPartialBytes,
                         selectedFileSizes: cached.selectedFileSizes
-                    ))
-                } else if partialBytes > 0 {
-                    entries.append(entry.withHydratedMetadata(
-                        estimatedSizeBytes: nil,
-                        estimatedWeightBytes: nil,
-                        parameterCount: nil,
-                        cachedPartialBytes: partialBytes
                     ))
                 } else {
                     entries.append(entry)
@@ -218,6 +226,21 @@ actor ModelCenterService {
             progressHandler(rateSampler.transition(to: .resolvingFiles))
         }
 
+        let heartbeatTask = Task { @MainActor in
+            while !Task.isCancelled {
+                do {
+                    try await Task.sleep(for: .seconds(1))
+                } catch {
+                    return
+                }
+                guard !Task.isCancelled else { return }
+                if let update = rateSampler.heartbeat() {
+                    progressHandler(update)
+                }
+            }
+        }
+        defer { heartbeatTask.cancel() }
+
         do {
             _ = try await client.downloadSnapshot(
                 of: repositoryID,
@@ -231,6 +254,7 @@ actor ModelCenterService {
                     progressHandler(rateSampler.snapshot(from: progress, now: now))
                 }
             )
+            heartbeatTask.cancel()
             try Task.checkCancellation()
             await MainActor.run {
                 progressHandler(rateSampler.transition(to: .verifying))

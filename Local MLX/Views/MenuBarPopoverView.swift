@@ -226,7 +226,9 @@ struct MenuBarPopoverView: View {
 
     private func openMainWindow() {
         NSApplication.shared.activate(ignoringOtherApps: true)
-        if let window = NSApplication.shared.windows.first(where: { $0.canBecomeMain }) {
+        if let window = NSApplication.shared.windows.first(where: {
+            $0.canBecomeMain && !($0.identifier?.rawValue.localizedCaseInsensitiveContains("settings") ?? false)
+        }) {
             window.makeKeyAndOrderFront(nil)
         } else {
             openWindow(id: "main")

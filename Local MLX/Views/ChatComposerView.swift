@@ -1,3 +1,4 @@
+import ImageIO
 import SwiftUI
 import UniformTypeIdentifiers
 #if os(macOS)
@@ -438,6 +439,7 @@ struct ChatComposerView: View {
             if attachment.isTruncated {
                 Image(systemName: "exclamationmark.triangle.fill")
                     .foregroundStyle(.orange)
+                    .accessibilityLabel("Text truncated to local limit")
             }
             Button {
                 onRemoveAttachment(attachment.id)
@@ -461,29 +463,11 @@ struct ChatComposerView: View {
     @ViewBuilder
     private func attachmentPreview(for attachment: DocumentAttachment) -> some View {
         if attachment.format == .image, let data = attachment.imageData {
-            #if os(macOS)
-            if let nsImage = NSImage(data: data) {
-                Image(nsImage: nsImage)
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: 22, height: 22)
-                    .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
-            } else {
-                Image(systemName: attachment.format.symbolName)
-                    .accessibilityHidden(true)
-            }
-            #else
-            if let uiImage = UIImage(data: data) {
-                Image(uiImage: uiImage)
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: 22, height: 22)
-                    .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
-            } else {
-                Image(systemName: attachment.format.symbolName)
-                    .accessibilityHidden(true)
-            }
-            #endif
+            AttachmentThumbnailView(
+                attachmentID: attachment.id,
+                imageData: data,
+                fallbackSymbol: attachment.format.symbolName
+            )
         } else {
             Image(systemName: attachment.format.symbolName)
                 .accessibilityHidden(true)
@@ -508,7 +492,7 @@ struct ChatComposerView: View {
         #endif
 
         guard let imageData, !imageData.isEmpty else {
-            onImportFailure(String(localized: "No image found in the clipboard."))
+            onImportFailure(localizedString("No image found in the clipboard.", locale: locale))
             return
         }
         Task.detached(priority: .userInitiated) {
@@ -541,7 +525,7 @@ struct ChatComposerView: View {
                     }
                     guard let resolvedURL = data.flatMap({ URL(dataRepresentation: $0, relativeTo: nil) }) else {
                         Task { @MainActor in
-                            onImportFailure(String(localized: "The dropped item could not be read."))
+                            onImportFailure(localizedString("The dropped item could not be read.", locale: locale))
                         }
                         return
                     }
@@ -558,7 +542,7 @@ struct ChatComposerView: View {
                     }
                     guard let data, !data.isEmpty else {
                         Task { @MainActor in
-                            onImportFailure(String(localized: "The dropped item could not be read."))
+                            onImportFailure(localizedString("The dropped item could not be read.", locale: locale))
                         }
                         return
                     }
@@ -577,6 +561,57 @@ struct ChatComposerView: View {
             }
         }
         return handledAny
+    }
+}
+
+private struct AttachmentThumbnailView: View {
+    let attachmentID: UUID
+    let imageData: Data
+    let fallbackSymbol: String
+
+    @State private var thumbnailImage: Image?
+
+    var body: some View {
+        Group {
+            if let thumbnailImage {
+                thumbnailImage
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: 22, height: 22)
+                    .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
+            } else {
+                Image(systemName: fallbackSymbol)
+                    .frame(width: 22, height: 22)
+            }
+        }
+        .accessibilityHidden(true)
+        .task(id: attachmentID) {
+            let data = imageData
+            let cgImage = await Task.detached(priority: .userInitiated) {
+                Self.makeThumbnailCGImage(from: data)
+            }.value
+            guard !Task.isCancelled, let cgImage else { return }
+            #if os(macOS)
+            thumbnailImage = Image(
+                nsImage: NSImage(
+                    cgImage: cgImage,
+                    size: NSSize(width: cgImage.width, height: cgImage.height)
+                )
+            )
+            #else
+            thumbnailImage = Image(uiImage: UIImage(cgImage: cgImage))
+            #endif
+        }
+    }
+
+    nonisolated private static func makeThumbnailCGImage(from data: Data) -> CGImage? {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: 88
+        ]
+        return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
     }
 }
 

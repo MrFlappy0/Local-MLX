@@ -416,10 +416,8 @@ struct ModelLibraryView: View {
 
                     VStack(spacing: 10) {
                         browseButton
-                        HStack(spacing: 10) {
-                            setupGuideButton
-                            importButton
-                        }
+                        setupGuideButton
+                        importButton
                     }
                 }
 
@@ -431,10 +429,9 @@ struct ModelLibraryView: View {
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(28)
+            .padding(24)
             .frame(maxWidth: 560)
             .localMLXSurface(cornerRadius: LocalMLXTheme.cardCornerRadius)
-            .padding(24)
             .frame(maxWidth: .infinity, minHeight: 420, alignment: .center)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

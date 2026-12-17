@@ -1,50 +1,62 @@
 # Contributing to Local MLX
 
-Thank you for contributing to **Local MLX**! Before opening a pull request, please read this guide together with [Agent.md](Agent.md) and [SECURITY.md](SECURITY.md).
+Thank you for helping improve **Local MLX**, a native Apple Silicon SwiftUI client for local MLX LLM and VLM inference on macOS and iOS/iPadOS.
 
----
+## Environment Requirements
 
-## Requirements
+- **Xcode**: `27.3` (Swift `6.0` strict concurrency enabled: `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor`, `SWIFT_APPROACHABLE_CONCURRENCY = YES`, `SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES`)
+- **Deployment Targets**:
+  - **macOS 27.0+** (Apple Silicon)
+  - **iOS / iPadOS 27.0+** (`SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO`; visionOS is intentionally not targeted)
+- **Scheme**: `Local MLX` (`Local MLX.xcodeproj`)
 
-- **Apple Silicon Mac**
-- **Xcode 27.2+** (macOS 27.2 and iOS 27.2 SDKs)
-- **Swift 6** (`SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor`, `SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES`)
+## Coding & UI Standards
 
----
+1. **Swift 6 Concurrency & MLX Serialization**
+   - Respect `@MainActor` UI boundaries and keep heavy file extraction, OCR, embedding calculations, and archive scanning off the main actor.
+   - Maintain single-flight serialization, cancellation handling, and bounded `HubCache` / Metal memory management in `LocalChatEngine` and `ModelCenterService`.
+   - Use explicit framework imports (`ImageIO`, `CryptoKit`, `SwiftUI`, `Charts`, `WidgetKit`, etc.) required by member import visibility.
 
-## Project Conventions
+2. **Native Apple UI & Localization Parity**
+   - Write all default source UI strings and comments in clear, professional English (`sourceLanguage: "en"`).
+   - Every new or changed UI string must have a corresponding French translation (`"state": "translated"`) in `Local MLX/Localizable.xcstrings` (and `LocalMLXWidgets/Localizable.xcstrings` for widget/Live Activity text).
+   - Inside SwiftUI views, prefer `LocalizedStringKey` or `localizedString(..., locale: locale)` instead of bare `String(localized:)` so the in-app English/French switcher updates immediately.
+   - Keep layouts responsive across macOS resizable windows, iPad split views, and iPhone compact sheets/tabs with accessible labels and confirmation dialogs for destructive actions.
 
-1. **Language & Localization**:
-   - Swift symbols, documentation, default UI strings, and repository files are written in **professional English** (`interfaceLanguage = "en"`).
-   - Add any new or changed user-facing copy to `Local MLX/Localizable.xcstrings` in English (source key) while preserving existing valid French translations.
-2. **Concurrency & Architecture**:
-   - Isolate disk persistence, MLX model containers, document indexing, and network clients inside actors (`LocalChatEngine`, `LocalConversationStore`, `LocalSkillStore`, `LocalDocumentWorkspaceStore`, `ModelLibraryRepository`).
-   - Keep pure `Codable`/`Sendable` domain models `nonisolated` and keep all I/O and validation out of SwiftUI view `body` blocks.
-   - Preserve conversation history availability even when no model is loaded or installed.
-3. **Privacy & Untrusted Input**:
-   - Never transmit prompts, transcripts, documents, or user skills to external services without an explicit opt-in user action for a dedicated feature.
-   - Never download or load multi-gigabyte models automatically during tests, previews, or conversation selection.
-   - Treat model manifests, external repositories, `.zip` archives, imported `SKILL.md` packs, RAG document chunks, and MCP tool outputs as untrusted inputs.
-   - Never commit personal paths, API keys, tokens, signing certificates, or user conversation files.
-4. **Testing & Benchmarks**:
-   - Write deterministic tests with **Swift Testing** inside `Local MLXTests/` using isolated temporary directories (`FileManager.default.temporaryDirectory`).
-   - Do not run live network downloads inside unit tests.
-   - Follow [docs/BENCHMARKS.md](docs/BENCHMARKS.md) when submitting performance numbers and always distinguish Debug (`-Onone`) from Release (`-O`).
+3. **Privacy & Security**
+   - Never transmit prompts, documents, or workspace contents to external servers.
+   - Keep all MCP server presets disabled by default, preserve explicit per-call user approval, and never allow automatic execution of imported Skill scripts.
+   - Never promise MLX model loadability from Hugging Face metadata alone; label pre-checks and RAM budgets clearly as estimates.
 
----
+## Local Build & Verification
 
-## Local Verification Before Opening a Pull Request
+### macOS Unit & Integration Tests (`138` `@Test` cases across `18` `@Suite`s)
 
-```bash
-# Run macOS Swift Testing suite
-xcodebuild -project "Local MLX.xcodeproj" -scheme "Local MLX" -destination "platform=macOS" test
-
-# Verify macOS Release build
-xcodebuild -project "Local MLX.xcodeproj" -scheme "Local MLX" -configuration Release -destination "platform=macOS" build
-
-# Verify iOS Simulator Release build
-xcodebuild -project "Local MLX.xcodeproj" -scheme "Local MLX" -configuration Release -destination "generic/platform=iOS Simulator" CODE_SIGNING_ALLOWED=NO build
-
-# Check patch formatting
-git diff --check
+```sh
+xcodebuild test \
+  -project "Local MLX.xcodeproj" \
+  -scheme "Local MLX" \
+  -destination "platform=macOS" \
+  -configuration Debug \
+  CODE_SIGNING_ALLOWED=NO
 ```
+
+### iOS Simulator Build Check
+
+```sh
+xcodebuild build \
+  -project "Local MLX.xcodeproj" \
+  -scheme "Local MLX" \
+  -configuration Release \
+  -destination "generic/platform=iOS Simulator" \
+  CODE_SIGNING_ALLOWED=NO
+```
+
+### Localization & Website Integrity Checks
+
+Any PR touching UI copy, documentation, entitlements, or `website/` must pass:
+- Valid JSON in `Local MLX/Localizable.xcstrings` and `LocalMLXWidgets/Localizable.xcstrings` with **0 missing or empty `fr` translations**.
+- Valid local Markdown links across `README.md`, `SECURITY.md`, and `docs/*.md`.
+- Valid local asset links across `website/*.html`, `website/styles.css`, and `website/app.js`.
+
+For benchmark guidelines, see [docs/BENCHMARKS.md](docs/BENCHMARKS.md). For Skills format specifications, see [docs/SKILLS.md](docs/SKILLS.md).

@@ -219,27 +219,33 @@ struct ModelCenterView: View {
 
     private var mainBody: some View {
         @Bindable var viewModel = viewModel
+        let items = filteredAndSortedModels
 
-        return VStack(alignment: .leading, spacing: 0) {
-            filterHeader(viewModel: viewModel)
+        return ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                filterHeader(viewModel: viewModel, resultCount: items.count)
 
-            if viewModel.isSearching {
-                HStack(spacing: LocalMLXTheme.Spacing.sm) {
-                    ProgressView()
-                        .controlSize(.small)
-                    Text("Searching Hugging Face…")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                if viewModel.isSearching {
+                    HStack(spacing: LocalMLXTheme.Spacing.sm) {
+                        ProgressView()
+                            .controlSize(.small)
+                        Text("Searching Hugging Face…")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    .padding(.horizontal, 24)
+                    .padding(.bottom, 10)
                 }
-                .padding(.horizontal, 24)
-                .padding(.bottom, 10)
+
+                statusNotices(viewModel: viewModel)
+
+                catalogContent(items: items)
             }
-
-            statusNotices(viewModel: viewModel)
-
-            catalogContent
+            .frame(maxWidth: LocalMLXTheme.wideContentWidth, alignment: .topLeading)
+            .frame(maxWidth: .infinity, alignment: .top)
         }
-        .frame(maxWidth: LocalMLXTheme.wideContentWidth, maxHeight: .infinity, alignment: .topLeading)
+        .scrollIndicators(.hidden)
+        .scrollEdgeEffectStyle(.soft, for: .top)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(LocalMLXTheme.canvasBackground)
         .task {
@@ -334,7 +340,7 @@ struct ModelCenterView: View {
         .padding(.bottom, (viewModel.downloadError != nil || viewModel.downloadMessage != nil || (viewModel.searchError != nil && !viewModel.models.isEmpty)) ? 10 : 0)
     }
 
-    private func filterHeader(viewModel: ModelCenterViewModel) -> some View {
+    private func filterHeader(viewModel: ModelCenterViewModel, resultCount: Int) -> some View {
         @Bindable var viewModel = viewModel
 
         return VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.md) {
@@ -424,7 +430,7 @@ struct ModelCenterView: View {
                     sortPicker
                     fitsRAMToggle
                     Spacer(minLength: 0)
-                    modelCountLabel
+                    modelCountLabel(count: resultCount)
                 }
 
                 VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.sm) {
@@ -434,7 +440,7 @@ struct ModelCenterView: View {
                         sortPicker
                         fitsRAMToggle
                     }
-                    modelCountLabel
+                    modelCountLabel(count: resultCount)
                 }
             }
             .font(.caption)
@@ -518,7 +524,7 @@ struct ModelCenterView: View {
 #endif
     }
 
-    private var modelCountLabel: some View {
+    private func modelCountLabel(count: Int) -> some View {
         HStack(spacing: 6) {
             if viewModel.isHydratingSizes {
                 ProgressView()
@@ -526,7 +532,7 @@ struct ModelCenterView: View {
                 Text("Checking sizes…")
                     .foregroundStyle(.secondary)
             }
-            Text("\(filteredAndSortedModels.count) models")
+            Text("\(count) models")
                 .monospacedDigit()
                 .foregroundStyle(.secondary)
             if hasActiveFilters {
@@ -540,8 +546,7 @@ struct ModelCenterView: View {
     }
 
     @ViewBuilder
-    private var catalogContent: some View {
-        let items = filteredAndSortedModels
+    private func catalogContent(items: [ModelCatalogEntry]) -> some View {
         if viewModel.models.isEmpty, viewModel.isSearching {
             ContentUnavailableView {
                 Label(
@@ -553,7 +558,7 @@ struct ModelCenterView: View {
                     ? "Looking for public MLX vision models with a supported architecture."
                     : "Looking for public text models with MLX weights and supported architectures.")
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .frame(maxWidth: .infinity, minHeight: 280)
         } else if items.isEmpty, viewModel.isLoadingMore {
             VStack(spacing: 12) {
                 ProgressView()
@@ -562,7 +567,7 @@ struct ModelCenterView: View {
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(.secondary)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .frame(maxWidth: .infinity, minHeight: 280)
         } else if let searchError = viewModel.searchError, viewModel.models.isEmpty {
             ContentUnavailableView {
                 Label("Hugging Face Unavailable", systemImage: "wifi.exclamationmark")
@@ -572,7 +577,7 @@ struct ModelCenterView: View {
                 Button("Retry") { viewModel.search() }
                     .buttonStyle(.bordered)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .frame(maxWidth: .infinity, minHeight: 280)
         } else if items.isEmpty, (onlyCompatibleRAM || maxSizeGB > 0), viewModel.isHydratingSizes {
             VStack(spacing: 12) {
                 ProgressView()
@@ -581,7 +586,7 @@ struct ModelCenterView: View {
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(.secondary)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .frame(maxWidth: .infinity, minHeight: 280)
         } else if items.isEmpty {
             ContentUnavailableView {
                 Label("No Compatible Models Found", systemImage: "shippingbox")
@@ -596,62 +601,61 @@ struct ModelCenterView: View {
                         .tint(LocalMLXTheme.accent)
                 }
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .frame(maxWidth: .infinity, minHeight: 280)
         } else {
-            ScrollView {
-                LazyVStack(spacing: 0) {
-                    ForEach(items) { model in
-                        let installed = library.models.first(where: { $0.name == model.id })
-                        ModelCatalogRow(
-                            model: model,
-                            installedModel: installed,
-                            isDownloading: viewModel.downloadingModelID == model.id,
-                            isAnyDownloadInProgress: viewModel.downloadingModelID != nil,
-                            isFinalizingDownload: viewModel.isFinalizingDownload,
-                            isHydratingMetadata: viewModel.isHydratingSizes,
-                            progress: viewModel.downloadProgress,
-                            hasDownloadFailed: viewModel.failedDownloadModelID == model.id,
-                            onSelectCard: { selectedCatalogModel = model },
-                            onUseInstalled: { localModel in
-                                library.selectModel(localModel)
-                                onSelectInstalledModel?(localModel)
-                            },
-                            onDownload: { viewModel.download(model, into: library) },
-                            onCancel: { viewModel.cancelDownload() },
-                            onRetry: {
-                                viewModel.dismissDownloadError()
-                                viewModel.retryDownload(into: library)
-                            }
-                        )
-                    }
-
-                    if viewModel.canLoadMore {
-                        HStack {
-                            Spacer()
-                            if viewModel.isLoadingMore {
-                                ProgressView("Loading more models…")
-                                    .controlSize(.small)
-                            } else {
-                                Button("Load More Models") {
-                                    viewModel.loadMore()
-                                }
-                                .buttonStyle(.bordered)
-                                .disabled(
-                                    viewModel.isHydratingSizes
-                                        || viewModel.downloadingModelID != nil
-                                )
-                            }
-                            Spacer()
+            let installedByName = Dictionary(
+                library.models.map { ($0.name, $0) },
+                uniquingKeysWith: { first, _ in first }
+            )
+            LazyVStack(spacing: 0) {
+                ForEach(items) { model in
+                    let installed = installedByName[model.id]
+                    ModelCatalogRow(
+                        model: model,
+                        installedModel: installed,
+                        isDownloading: viewModel.downloadingModelID == model.id,
+                        isAnyDownloadInProgress: viewModel.downloadingModelID != nil,
+                        isFinalizingDownload: viewModel.isFinalizingDownload,
+                        isHydratingMetadata: viewModel.isHydratingSizes,
+                        progress: viewModel.downloadProgress,
+                        hasDownloadFailed: viewModel.failedDownloadModelID == model.id,
+                        onSelectCard: { selectedCatalogModel = model },
+                        onUseInstalled: { localModel in
+                            library.selectModel(localModel)
+                            onSelectInstalledModel?(localModel)
+                        },
+                        onDownload: { viewModel.download(model, into: library) },
+                        onCancel: { viewModel.cancelDownload() },
+                        onRetry: {
+                            viewModel.dismissDownloadError()
+                            viewModel.retryDownload(into: library)
                         }
-                        .padding(.vertical, 12)
-                    }
+                    )
                 }
-                .padding(.horizontal, 24)
-                .padding(.vertical, 8)
+
+                if viewModel.canLoadMore {
+                    HStack {
+                        Spacer()
+                        if viewModel.isLoadingMore {
+                            ProgressView("Loading more models…")
+                                .controlSize(.small)
+                        } else {
+                            Button("Load More Models") {
+                                viewModel.loadMore()
+                            }
+                            .buttonStyle(.bordered)
+                            .disabled(
+                                viewModel.isHydratingSizes
+                                    || viewModel.downloadingModelID != nil
+                            )
+                        }
+                        Spacer()
+                    }
+                    .padding(.vertical, 12)
+                }
             }
-            .scrollIndicators(.hidden)
-            .scrollEdgeEffectStyle(.soft, for: .top)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .padding(.horizontal, 24)
+            .padding(.vertical, 8)
         }
     }
 

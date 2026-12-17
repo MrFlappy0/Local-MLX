@@ -69,6 +69,12 @@ final class LocalAPIServer {
     private var completionProvider: CompletionProvider?
     private var eventCompletionProvider: EventCompletionProvider?
 
+    init() {
+        if useStaticToken {
+            ensureStaticTokenLoaded()
+        }
+    }
+
     var baseURL: String {
         "http://127.0.0.1:\(port)/v1"
     }
@@ -116,7 +122,6 @@ final class LocalAPIServer {
             )
 
             let newListener = try NWListener(using: parameters)
-            newListener.newConnectionLimit = 8
             newListener.newConnectionHandler = { [weak self] connection in
                 Task { @MainActor [weak self] in
                     guard let self else {
@@ -200,6 +205,10 @@ final class LocalAPIServer {
     }
 
     private func accept(_ connection: NWConnection) {
+        guard activeConnections.count < 8 else {
+            connection.cancel()
+            return
+        }
         let token = accessToken
         let modelProvider = self.modelProvider
         let completionProvider = self.completionProvider
@@ -388,6 +397,13 @@ final class LocalAPIServer {
             await completionLimiter.release()
         } catch let error as LocalAPIHTTPError {
             try? await send(errorResponse(status: error.status, message: error.message), on: connection)
+        } catch let error as LocalChatEngineError {
+            switch error {
+            case .invalidExternalMessages, .externalRequestMustEndWithUser, .unsupportedExternalRole:
+                try? await send(errorResponse(status: 400, message: error.localizedDescription), on: connection)
+            default:
+                try? await send(errorResponse(status: 500, message: error.localizedDescription), on: connection)
+            }
         } catch {
             try? await send(
                 errorResponse(status: 500, message: error.localizedDescription),
@@ -438,8 +454,10 @@ final class LocalAPIServer {
                     status: 504,
                     message: "The local model did not complete the response before the time limit."
                 ))
-            case .sourceFailed, .cancelled:
+            case .sourceFailed:
                 break
+            case .cancelled:
+                continuation.finish(throwing: CancellationError())
             }
         }
         continuation.onTermination = { @Sendable termination in
@@ -717,9 +735,18 @@ final class LocalAPIServer {
 
         var headers: [String: String] = [:]
         for line in lines.dropFirst() {
-            guard let colon = line.firstIndex(of: ":") else { continue }
+            if line.isEmpty { continue }
+            guard let colon = line.firstIndex(of: ":") else {
+                throw LocalAPIHTTPError(status: 400, message: "The HTTP headers are malformed.")
+            }
             let key = line[..<colon].trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+            guard !key.isEmpty else {
+                throw LocalAPIHTTPError(status: 400, message: "The HTTP headers are malformed.")
+            }
             let value = line[line.index(after: colon)...].trimmingCharacters(in: .whitespacesAndNewlines)
+            if key == "content-length", let existing = headers[key], existing != value {
+                throw LocalAPIHTTPError(status: 400, message: "Conflicting Content-Length headers.")
+            }
             headers[key] = value
         }
 
@@ -769,10 +796,12 @@ final class LocalAPIServer {
         case 408: "Request Timeout"
         case 413: "Payload Too Large"
         case 415: "Unsupported Media Type"
+        case 429: "Too Many Requests"
         case 431: "Request Header Fields Too Large"
         case 500: "Internal Server Error"
         case 502: "Bad Gateway"
         case 503: "Service Unavailable"
+        case 504: "Gateway Timeout"
         default: "Error"
         }
     }

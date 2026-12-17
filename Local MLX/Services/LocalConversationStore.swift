@@ -173,15 +173,15 @@ actor LocalConversationStore {
             let fileURL = conversationURL(for: id, in: rootURL)
             guard fileManager.fileExists(atPath: fileURL.path) else { continue }
 
-            do {
-                let values = try fileURL.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey])
-                guard values.isRegularFile == true, values.isSymbolicLink != true else {
-                    try quarantine(fileURL, in: rootURL)
-                    recoveredCorruptFiles += 1
-                    continue
-                }
+            let values = try fileURL.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey])
+            guard values.isRegularFile == true, values.isSymbolicLink != true else {
+                try quarantine(fileURL, in: rootURL)
+                recoveredCorruptFiles += 1
+                continue
+            }
 
-                let data = try Data(contentsOf: fileURL)
+            let data = try Data(contentsOf: fileURL)
+            do {
                 let document = try JSONDecoder().decode(ConversationDocument.self, from: data)
                 guard document.schemaVersion == Self.schemaVersion,
                       document.conversation.id == id
@@ -434,6 +434,11 @@ actor LocalConversationStore {
                     updatedAt: source.updatedAt,
                     modelID: source.modelID,
                     modelName: source.modelName,
+                    systemInstruction: source.systemInstruction,
+                    isPinned: source.isPinned,
+                    projectName: source.projectName,
+                    activeSkillIDs: source.activeSkillIDs,
+                    syncConflictOriginalID: source.syncConflictOriginalID,
                     messages: source.messages
                 )
                 existingByID[copy.id] = copy

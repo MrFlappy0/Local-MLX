@@ -130,9 +130,14 @@ final class OnDeviceSpeechInput {
 
     /// Requests the two permissions only when called, normally after the user taps the microphone button.
     func requestAuthorization() async -> LocalSpeechAuthorization {
+        guard state == .idle else {
+            return refreshAuthorizationStatus()
+        }
         state = .requestingAuthorization
         let result = await performAuthorizationRequest()
-        state = .idle
+        if state == .requestingAuthorization {
+            state = .idle
+        }
         return result
     }
 
@@ -179,10 +184,12 @@ final class OnDeviceSpeechInput {
         state = .requestingAuthorization
         authorization = await performAuthorizationRequest()
         guard !Task.isCancelled, state == .requestingAuthorization else {
+            transcriptHandler = nil
             state = .idle
             return
         }
         guard authorization.speech == .authorized else {
+            transcriptHandler = nil
             state = .idle
             if authorization.speech == .restricted {
                 throw OnDeviceSpeechInputError.speechPermissionRestricted
@@ -190,6 +197,7 @@ final class OnDeviceSpeechInput {
             throw OnDeviceSpeechInputError.speechPermissionDenied
         }
         guard authorization.microphone == .authorized else {
+            transcriptHandler = nil
             state = .idle
             throw OnDeviceSpeechInputError.microphonePermissionDenied
         }
@@ -200,6 +208,7 @@ final class OnDeviceSpeechInput {
             try session.setCategory(.record, mode: .measurement, options: [.duckOthers])
             try session.setActive(true)
         } catch {
+            transcriptHandler = nil
             state = .idle
             throw OnDeviceSpeechInputError.audioCaptureFailed(error.localizedDescription)
         }
@@ -209,6 +218,7 @@ final class OnDeviceSpeechInput {
         let inputFormat = inputNode.outputFormat(forBus: 0)
         guard inputFormat.sampleRate > 0, inputFormat.channelCount > 0 else {
             deactivateAudioSession()
+            transcriptHandler = nil
             state = .idle
             throw OnDeviceSpeechInputError.noAudioInput
         }
@@ -228,6 +238,7 @@ final class OnDeviceSpeechInput {
             }
         } catch {
             deactivateAudioSession()
+            transcriptHandler = nil
             state = .idle
             throw OnDeviceSpeechInputError.audioCaptureFailed(error.localizedDescription)
         }
@@ -239,6 +250,7 @@ final class OnDeviceSpeechInput {
         } catch {
             stopAudioCapture(endRequest: true)
             deactivateAudioSession()
+            transcriptHandler = nil
             state = .idle
             throw OnDeviceSpeechInputError.audioCaptureFailed(error.localizedDescription)
         }
@@ -346,6 +358,10 @@ final class OnDeviceSpeechInput {
 
     private func finishSession(sessionID: UUID) {
         guard activeSessionID == sessionID else { return }
+        if let configObserver {
+            NotificationCenter.default.removeObserver(configObserver)
+            self.configObserver = nil
+        }
         stopAudioCapture(endRequest: false)
         deactivateAudioSession()
         recognitionTask = nil

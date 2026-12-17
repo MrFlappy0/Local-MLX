@@ -65,7 +65,9 @@ struct MyApp: App {
     private func openMainWindowSection(_ section: AppSection) {
         coordinator.selectedSection = section
         NSApplication.shared.activate(ignoringOtherApps: true)
-        if let mainWindow = NSApplication.shared.windows.first(where: { $0.canBecomeMain && !$0.title.localizedStandardContains("Settings") }) {
+        if let mainWindow = NSApplication.shared.windows.first(where: {
+            $0.canBecomeMain && !($0.identifier?.rawValue.localizedCaseInsensitiveContains("settings") ?? false)
+        }) {
             mainWindow.makeKeyAndOrderFront(nil)
         }
     }

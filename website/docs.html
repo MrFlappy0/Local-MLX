@@ -1,129 +1,243 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Documentation — Local MLX</title>
-  <meta name="description" content="Technical documentation for Local MLX: macOS/iOS architecture, adaptive MLX engine, slash commands, hybrid RAG, Local API, MCP, and iCloud sync.">
-  <meta property="og:title" content="Documentation — Local MLX">
-  <meta property="og:description" content="Technical documentation for Local MLX: macOS/iOS architecture, adaptive MLX engine, slash commands, hybrid RAG, Local API, and MCP.">
-  <meta property="og:type" content="website">
-  <meta property="og:image" content="assets/app-icon.png">
-  <link rel="icon" type="image/png" href="assets/app-icon.png">
-  <link rel="stylesheet" href="styles.css">
+  <meta name="description" content="Complete guide to installing, configuring, benchmarking, and extending Local MLX across macOS 27.0+ and iOS/iPadOS 27.0+." />
+  <link rel="icon" type="image/png" href="assets/app-icon.png" />
+  <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
-  <div class="ambient-bg" aria-hidden="true">
-    <div class="orb orb-1"></div>
-    <div class="orb orb-2"></div>
+<body data-page="docs">
+  <a class="skip-link" href="#main-content" data-i18n="common.skip">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="index.html">
+        <img src="assets/app-icon.png" alt="Local MLX app icon" width="30" height="30" />
+        <span>Local MLX</span>
+      </a>
+
+      <nav aria-label="Primary navigation" data-i18n-aria="nav.aria">
+        <ul class="nav-links">
+          <li><a href="index.html#tour" data-i18n="nav.tour">Workspace</a></li>
+          <li><a href="index.html#profiles" data-i18n="nav.profiles">Apple Silicon</a></li>
+          <li><a href="index.html#capabilities" data-i18n="nav.features">Capabilities</a></li>
+          <li><a href="index.html#privacy" data-i18n="nav.privacySync">Privacy &amp; Sync</a></li>
+          <li><a href="index.html#benchmarks" data-i18n="nav.benchmarks">Benchmarks</a></li>
+          <li><a href="docs.html" aria-current="page" data-i18n="nav.docs">Docs</a></li>
+          <li><a href="privacy.html" data-i18n="nav.privacy">Privacy</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-controls">
+        <div class="lang-switch" role="group" aria-label="Language" data-i18n-aria="common.langGroup">
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="true">EN</button>
+          <button type="button" class="lang-btn" data-lang="fr" aria-pressed="false">FR</button>
+        </div>
+
+        <button type="button" class="icon-btn" id="theme-toggle" aria-label="Switch color theme" data-i18n-aria="common.themeToggle">
+          <svg id="theme-icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg id="theme-icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"></path>
+          </svg>
+        </button>
+
+        <button type="button" class="icon-btn mobile-menu-btn" id="mobile-menu-toggle" aria-expanded="false" aria-controls="mobile-drawer" aria-label="Open menu" data-i18n-aria="common.menuOpen">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mobile-drawer" id="mobile-drawer" data-open="false" aria-hidden="true">
+    <nav class="mobile-drawer-nav" aria-label="Mobile navigation" data-i18n-aria="common.mobileNav">
+      <a href="index.html" data-i18n="footer.home">Overview</a>
+      <a href="#requirements" data-i18n="docs.tocReq">Requirements</a>
+      <a href="#commands" data-i18n="docs.tocCmd">Slash Commands</a>
+      <a href="#rag" data-i18n="docs.tocRag">Document Workspaces</a>
+      <a href="#skills" data-i18n="docs.tocSkills">Skills Format</a>
+      <a href="#mcp" data-i18n="docs.tocMcp">MCP &amp; Local API</a>
+      <a href="#benchmarks" data-i18n="docs.tocBench">Benchmarks &amp; Build</a>
+      <a href="privacy.html" data-i18n="nav.privacy">Privacy</a>
+    </nav>
   </div>
 
-  <nav class="glass-nav" aria-label="Primary navigation">
-    <a class="brand" href="index.html">
-      <img src="assets/app-icon.png" alt="Local MLX icon">
-      <span>Local MLX</span>
-    </a>
-    <div id="nav-links" class="nav-links">
-      <a href="index.html" data-i18n="navHome">Home</a>
-      <a class="active" href="docs.html" data-i18n="navDocs">Documentation</a>
-      <a href="privacy.html" data-i18n="navPrivacy">Privacy</a>
-      <a href="index.html#contact" data-i18n="navContact">Contact</a>
-    </div>
-    <div class="nav-actions">
-      <button id="lang-toggle" class="btn btn-icon" type="button" aria-label="Switch language">FR</button>
-      <button id="theme-toggle" class="btn btn-icon" type="button">Light</button>
-      <a class="btn btn-primary" href="https://github.com/MrFlappy0/Local-MLX" target="_blank" rel="noopener">GitHub</a>
-      <button id="menu-toggle" class="btn btn-icon menu-toggle" type="button" aria-label="Menu">☰</button>
-    </div>
-  </nav>
-
-  <main class="container">
-    <section>
-      <div class="section-head reveal">
-        <span class="pill-badge">Technical Reference</span>
-        <h1 style="margin:14px 0 10px; font-size:clamp(2rem,3.8vw,2.9rem);">Architecture &amp; Developer Guide</h1>
-        <p>How Local MLX organizes Swift 6 concurrency, Metal memory policies, local RAG, MCP tooling, and OpenAI-compatible APIs.</p>
-      </div>
-
-      <div class="cards-grid">
-        <article class="feature-card reveal">
-          <h3>1. Decoupled Conversations &amp; Shells</h3>
-          <p><code>LocalConversationStore</code> and <code>LocalChatViewModel</code> browse transcripts, branches, and attachments without loading model weights. On-demand loading runs only on send/regenerate.</p>
-        </article>
-        <article class="feature-card reveal">
-          <h3>2. MLX Inference Actor</h3>
-          <p><code>LocalChatEngine</code> owns <code>ModelContainer</code> and <code>ChatSession</code> with actor reentrancy guards, <code>StopSequenceFilter</code> buffering, dirty KV-cache invalidation, <code>WiredMemoryTicket</code>, and 5 adaptive profiles.</p>
-        </article>
-        <article class="feature-card reveal">
-          <h3>3. Native Skills Center</h3>
-          <p>Supports single <code>SKILL.md</code> files, folders, macOS <code>.zip</code> archives (with symlink &amp; traversal checks), and user-approved GitHub imports with token-budgeted progressive disclosure and zero script execution.</p>
-        </article>
-        <article class="feature-card reveal">
-          <h3>4. Categorized MCP &amp; Loopback API</h3>
-          <p>8 disabled-by-default presets across Files, Dev, Productivity, Research, and Data, plus conservative model tool-calling classification and redacted JSON config import/export.</p>
-        </article>
-        <article class="feature-card reveal">
-          <h3>5. Byte-Weighted Downloads</h3>
-          <p>Separate <code>Preparing</code>, <code>Resolving Files</code>, <code>Downloading</code>, <code>Verifying</code>, and <code>Installing</code> stages with sub-1% precision (<code>0.3%</code>), smoothed EMA MB/s, and honest calculating states.</p>
-        </article>
-        <article class="feature-card reveal">
-          <h3>6. RAG &amp; Opt-In iCloud Sync</h3>
-          <p>On-device PDFKit &amp; Vision OCR + BM25/<code>NLEmbedding</code> hybrid citations. Opt-in iCloud Drive sync preserves timestamps and tombstones while keeping weights, caches, API keys, and MCP secrets local.</p>
-        </article>
-      </div>
-
-      <div class="glass-panel reveal" style="margin-top:24px;">
-        <h2>Slash Commands</h2>
-        <div class="code-block">
-          <button class="copy-btn" type="button">Copy</button>
-          <pre><code>/skill &lt;name&gt;        Toggle an installed skill in the active conversation
-/offthink [prompt]   Disable thinking mode (globally or for one turn)
-/onthink  [prompt]   Enable thinking mode
-/new | /clear        Start a fresh conversation
-/model &lt;name&gt;        Switch loaded model without losing chat history
-/discover [query]    Open Hugging Face Model Center
-/bench               Run deterministic benchmark (TTFT, tok/s, peak memory)
-/unload              Release loaded model weights from GPU memory
-/system &lt;text&gt;       Update conversation system instructions
-/temp &lt;0.0..2.0&gt;     Adjust sampling temperature
-/profile &lt;mode&gt;      auto | energy | balanced | max | low
-/keepalive &lt;time&gt;    5m | 15m | 30m | 1h | never
-/export | /inspector | /help</code></pre>
-        </div>
-      </div>
-
-      <div class="glass-panel reveal" style="margin-top:24px;">
-        <h2>Build &amp; Reproducible Verification</h2>
-        <div class="code-block">
-          <button class="copy-btn" type="button">Copy</button>
-          <pre><code># macOS Swift Testing suite (111 test cases across 16 suites)
-xcodebuild -project "Local MLX.xcodeproj" -scheme "Local MLX" -destination "platform=macOS" test
-
-# iOS Simulator Release build (Local MLX + LocalMLXWidgets)
-xcodebuild -project "Local MLX.xcodeproj" -scheme "Local MLX" -configuration Release -destination "generic/platform=iOS Simulator" CODE_SIGNING_ALLOWED=NO build
-
-# macOS Release build (-O)
-xcodebuild -project "Local MLX.xcodeproj" -scheme "Local MLX" -configuration Release -destination "platform=macOS" build
-
-# Reproducible benchmark harness (requires an unprotected model folder via TEST_RUNNER_LOCAL_MLX_BENCHMARK_MODEL_DIR)
-TEST_RUNNER_LOCAL_MLX_RUN_BENCHMARKS=1 xcodebuild test -project "Local MLX.xcodeproj" -scheme "Local MLX" -destination "platform=macOS" -only-testing:"Local MLXTests/MLXBenchmarkHarnessTests"</code></pre>
-        </div>
+  <main id="main-content">
+    <section class="doc-hero">
+      <div class="container">
+        <span class="section-kicker" data-i18n="docs.kicker">Documentation</span>
+        <h1 data-i18n="docs.title">Local MLX Technical Reference</h1>
+        <p data-i18n="docs.subtitle">Everything needed to run local MLX models, organize Document Workspaces, author sandboxed Markdown Skills, connect loopback MCP bridges, and run deterministic Release benchmarks.</p>
       </div>
     </section>
+
+    <div class="container doc-layout">
+      <aside class="doc-sidebar" aria-label="Documentation sections" data-i18n-aria="docs.tocAria">
+        <h2 data-i18n="docs.tocTitle">On This Page</h2>
+        <ul class="doc-toc">
+          <li><a href="#requirements" data-i18n="docs.tocReq">Requirements &amp; Targets</a></li>
+          <li><a href="#models" data-i18n="docs.tocModels">Model Catalog &amp; Downloads</a></li>
+          <li><a href="#commands" data-i18n="docs.tocCmd">16 Slash Commands</a></li>
+          <li><a href="#rag" data-i18n="docs.tocRag">Document Workspaces (RAG)</a></li>
+          <li><a href="#skills" data-i18n="docs.tocSkills">Markdown Skills Format</a></li>
+          <li><a href="#mcp" data-i18n="docs.tocMcp">MCP &amp; Local API</a></li>
+          <li><a href="#benchmarks" data-i18n="docs.tocBench">Benchmarks &amp; Build</a></li>
+        </ul>
+      </aside>
+
+      <div class="doc-content">
+        <section id="requirements">
+          <h2 data-i18n="docs.reqH">1. Requirements &amp; Platform Targets</h2>
+          <p data-i18n="docs.reqP">Local MLX targets Apple Silicon Macs, iPads, and iPhones exclusively. Build settings enforce Swift 6 strict concurrency and disable visionOS / Apple Vision Pro compatibility.</p>
+          <ul>
+            <li data-i18n="docs.reqL1"><strong>Operating Systems</strong>: macOS 27.0+ and iOS / iPadOS 27.0+ (Apple Silicon M-series and A-series).</li>
+            <li data-i18n="docs.reqL2"><strong>Toolchain</strong>: Xcode 27.3, Swift 6.0 (<code>SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor</code>), scheme <code>Local MLX</code>.</li>
+            <li data-i18n="docs.reqL3"><strong>Settings Structure</strong>: 9 organized sections (General, Chat &amp; Generation, Performance, Models &amp; Storage, iCloud Sync, Skills, MCP &amp; Integrations, Local API, Privacy &amp; About).</li>
+          </ul>
+        </section>
+
+        <section id="models">
+          <h2 data-i18n="docs.modH">2. Hugging Face Catalog &amp; Library</h2>
+          <p data-i18n="docs.modP">Search and filter compatible MLX text (LLMModelFactory) and vision-language (VLMModelFactory) models by architecture, quantization precision (4-bit, 8-bit, FP16/BF16), and memory estimate.</p>
+          <ul>
+            <li data-i18n="docs.modL1"><strong>Estimates Only</strong>: Repository pre-checks validate <code>config.json</code>, tokenizer files, and <code>.safetensors</code> weight entries. Loadability is guaranteed only when MLX loads the model on your device.</li>
+            <li data-i18n="docs.modL2"><strong>Byte-Weighted Progress</strong>: Real-time transfer aggregation shows sub-1% fractions (<code>0.3%</code>), smoothed transfer speeds, ETA, and clean stage transitions with cancel/retry caching via <code>HubCache</code>.</li>
+            <li data-i18n="docs.modL3"><strong>Lazy Loading</strong>: Browsing conversation history or switching threads never allocates GPU memory until you send or regenerate a message.</li>
+          </ul>
+        </section>
+
+        <section id="commands">
+          <h2 data-i18n="docs.cmdH">3. Interactive Slash Commands (16 Built-In)</h2>
+          <p data-i18n="docs.cmdP">Type <code>/</code> in the chat composer to inspect or trigger built-in commands quickly:</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="docs.cmdCol1">Command</th>
+                  <th data-i18n="docs.cmdCol2">Arguments</th>
+                  <th data-i18n="docs.cmdCol3">Behavior</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><code>/model</code></td><td><code>[name]</code></td><td data-i18n="docs.cModel">Show active model or switch installed model</td></tr>
+                <tr><td><code>/discover</code></td><td>—</td><td data-i18n="docs.cDiscover">Open Hugging Face Model Center</td></tr>
+                <tr><td><code>/profile</code></td><td><code>auto | energy | balanced | max | low</code></td><td data-i18n="docs.cProfile">Switch Apple Silicon performance profile and reload if active</td></tr>
+                <tr><td><code>/temp</code></td><td><code>0.0–2.0</code></td><td data-i18n="docs.cTemp">Override sampling temperature</td></tr>
+                <tr><td><code>/onthink</code> / <code>/offthink</code></td><td>—</td><td data-i18n="docs.cThink">Enable or disable reasoning trace mode</td></tr>
+                <tr><td><code>/system</code></td><td><code>[text | clear]</code></td><td data-i18n="docs.cSystem">Update or clear per-conversation system prompt</td></tr>
+                <tr><td><code>/skill</code></td><td><code>[name | clear]</code></td><td data-i18n="docs.cSkill">Attach, toggle, or clear an active Markdown skill</td></tr>
+                <tr><td><code>/keepalive</code></td><td><code>5m | 30m | never</code></td><td data-i18n="docs.cKeep">Set auto-unload idle timer</td></tr>
+                <tr><td><code>/bench</code></td><td>—</td><td data-i18n="docs.cBench">Run quick speed and memory benchmark on active model</td></tr>
+                <tr><td><code>/inspector</code></td><td>—</td><td data-i18n="docs.cInsp">Toggle Chat Inspector telemetry panel</td></tr>
+                <tr><td><code>/export</code></td><td>—</td><td data-i18n="docs.cExport">Export active transcript to Markdown</td></tr>
+                <tr><td><code>/unload</code></td><td>—</td><td data-i18n="docs.cUnload">Release loaded model weights from Metal memory</td></tr>
+                <tr><td><code>/new</code> / <code>/clear</code></td><td>—</td><td data-i18n="docs.cNew">Start a fresh conversation or reset active turn state</td></tr>
+                <tr><td><code>/help</code></td><td>—</td><td data-i18n="docs.cHelp">Display interactive slash command reference</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="rag">
+          <h2 data-i18n="docs.ragH">4. Document Workspaces &amp; Hybrid On-Device RAG</h2>
+          <p data-i18n="docs.ragP">Create named Document Workspaces combining PDFs, Markdown docs, source files, plain text, and images without uploading content to external vector databases.</p>
+          <ul>
+            <li data-i18n="docs.ragL1">PDF extraction processes pages inside <code>autoreleasepool</code> blocks with task cancellation checks; scanned documents and attached images pass through local Apple Vision OCR.</li>
+            <li data-i18n="docs.ragL2">Hybrid ranking combines keyword BM25 with <code>NaturalLanguage</code> semantic similarity backed by deterministic SHA-256 cached chunk vectors.</li>
+            <li data-i18n="docs.ragL3">Symbolic links are rejected at ingest to keep app sandbox boundaries strict.</li>
+          </ul>
+        </section>
+
+        <section id="skills">
+          <h2 data-i18n="docs.skH">5. Markdown Skills Format &amp; Security</h2>
+          <p data-i18n="docs.skP">Local MLX includes 10 built-in skills across 7 categories (Development, Writing, Research, Analysis, Planning, Productivity, Custom) and imports Markdown, folder, ZIP, and GitHub skills within a 12,000-character (~3,000-token) prompt budget.</p>
+<pre><code>---
+name: Code Review
+description: Structured defect-first review covering correctness, concurrency, and security.
+category: development
+version: 1.0
+tags: [swift, review, quality]
+---
+
+1. Identify correctness, actor-isolation, or security flaws first.
+2. Provide concise fixes without speculative refactors.</code></pre>
+          <ul>
+            <li data-i18n="docs.skL1"><strong>Zero Script Execution</strong>: Executable extensions (<code>.sh</code>, <code>.py</code>, <code>.js</code>, <code>.swift</code>, etc.) are ignored and never executed.</li>
+            <li data-i18n="docs.skL2"><strong>Bounded Archive Pre-Scan</strong>: ZIP imports reject symlinks and path traversal, capped at 5 MiB total size, 60 archive entries, and 512 KB per reference file (<code>.md</code>, <code>.markdown</code>, <code>.txt</code>, <code>.json</code>, <code>.yaml</code>, <code>.yml</code>).</li>
+            <li data-i18n="docs.skL3"><strong>GitHub Fetch Guard</strong>: Blocks HTTP redirects and limits raw Markdown previews to 512 KB.</li>
+          </ul>
+        </section>
+
+        <section id="mcp">
+          <h2 data-i18n="docs.mcpH">6. MCP Integrations &amp; Loopback Local API</h2>
+          <p data-i18n="docs.mcpP">Combine 3 native capabilities (PDFKit &amp; Vision OCR, Document Workspaces, Speech Input) with 8 disabled-by-default MCP presets and a local OpenAI-compatible HTTP endpoint.</p>
+          <ul>
+            <li data-i18n="docs.mcpL1"><strong>MCP Sandboxing</strong>: On macOS, stdio subprocesses allow only <code>npx</code> and <code>uvx</code>. Across macOS and iOS, HTTP/SSE bridges bind strictly to loopback (<code>127.0.0.1</code> / <code>localhost</code> / <code>[::1]</code>) with redirects blocked and a 2 MB response limit.</li>
+            <li data-i18n="docs.mcpL2"><strong>Mandatory Tool Approval</strong>: Every tool call triggers an inline permission banner requiring explicit Allow Once or Decline confirmation.</li>
+            <li data-i18n="docs.mcpL3"><strong>Local API Guardrails</strong>: Binds only to <code>127.0.0.1</code> (configurable port 1–65535) with Keychain Bearer auth, 30 req/min rate limit, single-flight serialization, and a 300-second turn timeout.</li>
+          </ul>
+<pre><code>curl http://127.0.0.1:11434/v1/chat/completions \
+  -H "Authorization: Bearer YOUR_KEYCHAIN_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "mlx-community/Qwen3-8B-4bit",
+    "messages": [{"role": "user", "content": "Summarize key Swift 6 concurrency guarantees."}]
+  }'</code></pre>
+        </section>
+
+        <section id="benchmarks">
+          <h2 data-i18n="docs.bnH">7. Benchmarks &amp; Building From Source</h2>
+          <p data-i18n="docs.bnP">Run the 138 Swift Testing cases (18 suites) on macOS or verify the iOS Simulator build from Terminal with Xcode 27.3:</p>
+<pre><code># macOS Unit &amp; Integration Tests (138 @Test across 18 @Suite)
+xcodebuild test \
+  -project "Local MLX.xcodeproj" \
+  -scheme "Local MLX" \
+  -destination "platform=macOS" \
+  -configuration Debug \
+  CODE_SIGNING_ALLOWED=NO
+
+# iOS Simulator Build Check (Release)
+xcodebuild build \
+  -project "Local MLX.xcodeproj" \
+  -scheme "Local MLX" \
+  -configuration Release \
+  -destination "generic/platform=iOS Simulator" \
+  CODE_SIGNING_ALLOWED=NO
+
+# Controlled Release Benchmark Harness
+TEST_RUNNER_LOCAL_MLX_RUN_BENCHMARKS=1 \
+  xcodebuild test \
+  -project "Local MLX.xcodeproj" \
+  -scheme "Local MLX" \
+  -destination "platform=macOS" \
+  -configuration Release \
+  -only-testing:"Local MLXTests/MLXBenchmarkHarnessTests"</code></pre>
+        </section>
+      </div>
+    </div>
   </main>
 
-  <footer>
+  <footer class="site-footer">
     <div class="container footer-inner">
-      <span>© 2026 Local MLX — MIT License</span>
+      <div class="footer-brand">
+        <img src="assets/app-icon.png" alt="Local MLX app icon" width="24" height="24" />
+        <span data-i18n="footer.copy">Local MLX · Native Apple Silicon AI Workspace · MIT License · Théo Noël (@MrFlappy0)</span>
+      </div>
       <div class="footer-links">
-        <a href="index.html">Home</a>
-        <a href="privacy.html">Privacy</a>
-        <a href="mailto:LocalMLX@mrflappy.com">LocalMLX@mrflappy.com</a>
+        <a href="index.html" data-i18n="footer.home">Overview</a>
+        <a href="docs.html" data-i18n="nav.docs">Docs</a>
+        <a href="privacy.html" data-i18n="nav.privacy">Privacy</a>
+        <a href="https://github.com/MrFlappy0/Local-MLX" target="_blank" rel="noopener noreferrer" data-i18n="common.github">GitHub</a>
       </div>
     </div>
   </footer>
 
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="app.js"></script>
+  <script src="app.js" defer></script>
 </body>
 </html>

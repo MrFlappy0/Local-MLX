@@ -325,7 +325,11 @@ struct LocalMLXInlineNotice: View {
             Image(systemName: "xmark")
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
+                #if os(iOS)
+                .frame(minWidth: 44, minHeight: 44)
+                #else
                 .frame(width: 24, height: 24)
+                #endif
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

@@ -52,7 +52,13 @@ final class ModelComparisonViewModel {
             }
 
             if chatViewModel.loadedModelID != nil {
-                _ = await chatViewModel.unloadModel()
+                let didUnload = await chatViewModel.unloadModel()
+                guard didUnload else {
+                    let busyMessage = String(localized: "Wait for the active chat or API request to finish before comparing models.")
+                    self.resultA = ComparisonSlotResult(errorMessage: busyMessage)
+                    self.resultB = ComparisonSlotResult(statusText: cancelledStatus)
+                    return
+                }
             }
 
             let engine = LocalChatEngine()
@@ -137,6 +143,7 @@ final class ModelComparisonViewModel {
             update(slot)
         }
 
+        await engine.stopGeneration()
         _ = await engine.unload()
     }
 }

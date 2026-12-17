@@ -1,26 +1,30 @@
 # Changelog
 
-All notable user-facing and architectural changes to **Local MLX** are documented in this file.
+All notable changes to **Local MLX** are documented in this file.
 
-## [1.1.0] - 2026-12-14 (Pending Release Authorization)
+## [Unreleased]
 
-### Added
-- **Model-Independent Conversations**: Conversations, branches, transcripts, attachments, and metadata open immediately regardless of whether a model is loaded, unloaded, switched, missing, or deleted. On-demand loading triggers only when sending or regenerating a message.
-- **Native Skills Center**: User-facing reusable skills platform supporting `SKILL.md` frontmatter, 10 built-in MIT-licensed skills, `.md` / folder / `.zip` / explicit GitHub URL preview imports, duplicate/export/edit flows, progressive context budgeting (`LocalSkillContextBudget`), non-executing script warnings, and `/skill` composer autocomplete.
-- **Expanded MCP & Integrations Center**: Categorized integration catalog (`Files & Documents`, `Development`, `Productivity`, `Research`, `Data`) with 8 curated disabled-by-default presets, conservative `LocalModelToolCallingSupport` model compatibility classification, built-in vs. external capability distinction, schema inspection, and secret-redacted JSON configuration import/export.
-- **Reproducible MLX Benchmark Suite & Diagnostics**: Permanent `MLXBenchmarkHarnessTests` + `docs/BENCHMARKS.md` documentation + in-app **Run 5-Profile Suite** (`PerformanceDashboardSheet`) capturing Debug (`-Onone`) vs. Release (`-O`) metadata, sustained generation (up to 2,048 tokens), first generated vs. first visible token latency, and independent wall-clock decode speed.
-- **Dedicated Changelog & Skills Docs**: Added `CHANGELOG.md` and `docs/SKILLS.md`.
+### Platform & Toolchain Modernization
+- Targeted **macOS 27.0+** and **iOS / iPadOS 27.0+** exclusively on **Xcode 27.3** (`Swift 6.0`, `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor`, `SWIFT_APPROACHABLE_CONCURRENCY = YES`, `SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES`).
+- Removed visionOS targets and disabled Apple Vision Pro compatibility (`SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO`).
+- Added `PrivacyInfo.xcprivacy` manifests for both `Local MLX` and `LocalMLXWidgets`, configured `ITSAppUsesNonExemptEncryption = NO` in `Local MLX-Info.plist`, and scoped security-scoped bookmark entitlements for macOS sandboxed folders.
+- Refined WidgetKit widgets (`LocalMLXWidgets`) and iOS Live Activities (`LocalMLXLiveActivity`) with dedicated French/English localization (`LocalMLXWidgets/Localizable.xcstrings`).
 
-### Changed
-- **Apple-Native UI & System Settings Redesign**: Redesigned `AppSettingsView` into a searchable macOS System Settings-style grouped `Form` split interface across 10 clean sections; refined sidebar model status (`Selected`, `Unloaded`, `Loading`, `Ready`, `Generating`, `Not Installed`), ready state suggestions, and non-blocking inline banners replacing blocking `"Couldn't Load Model"` / modal alert errors.
-- **Hugging Face Download Progress Pipeline**: Replaced raw SDK counter leakage (`"Downloading <bytes> of <bytes>"`) with sanitized file labels, decimal precision below `1%` (`0.3%`), 10-second sliding-window EMA transfer speed, honest `"Calculating speed..."` fallback until sufficient samples exist, and separate `Preparing`, `Resolving Files`, `Downloading`, `Verifying`, and `Installing` stages.
-- **Website & International Open-Source Docs**: Updated `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, and `website/` to professional international English with new Phase 4 screenshots and honest Debug-vs-Release benchmark reporting.
+### User Interface Redesign & Localization Parity
+- Redesigned core screens across Chat, History, Document Workspaces, Model Center, Hugging Face Discover, Skills Center, MCP Integrations, Telemetry & Benchmarks, and 9-category Settings (`General`, `Chat & Generation`, `Performance`, `Models & Storage`, `iCloud Sync`, `Skills`, `MCP & Integrations`, `Local API`, `Privacy & About`).
+- Made compact iOS drawer/sheet navigation (`sidebarLink`, `.searchable`, `DocumentWorkspaceView` sheet, `FirstLaunchPresentationView` iPad/Back controls) and macOS/iPad regular split views adaptive without fixed-width truncation.
+- Wrapped telemetry charts, benchmark history pickers, inspector sheets, attachment thumbnails (off-main-thread `ImageIO` downsampling), and form sheets in native `ViewThatFits`, `LabeledContent`, `LocalMLXFlowLayout`, and `confirmationDialog` confirmation gates.
+- Eliminated bare `String(localized:)` UI calls in favor of `@Environment(\.locale)`-aware `localizedString(..., locale:)` and `LocalizedStringKey` across views and completed French translation coverage (`1,411` keys in main app catalog, `17` keys in widgets, `0` untranslated entries).
 
-### Security & Quality
-- Enforced ZIP pre-extraction path traversal, symlink, file-count, and payload size checks in `LocalSkillImporter`.
-- Treated imported skills strictly as untrusted prompt context with static detection (never execution) of bundled scripts.
-- Redacted sensitive flags/tokens (`--token`, `API_KEY=`, etc.) during MCP configuration export and rejected non-loopback HTTP servers on import.
-- Removed unused `LocalMLXGlassContainer` dead helper and hardened strict UTF-8 `Data` conversions in `LocalSkillStore` and `SkillsCenterView`.
+### Engine, Concurrency, Persistence & Security Hardening
+- **LocalSkillStore**: Pre-scans ZIP imports for size/entry caps and symlinks, prevents `unzip` pipe deadlocks with non-blocking pipe collection, enforces zero-redirect GitHub Markdown fetches (`512 KB` limit), writes atomic UUID quarantine files with `schemaVersion`, and strictly blocks script execution.
+- **LocalDocumentExtractor & Workspaces**: Rejects symlinks, adds `autoreleasepool` and cancellation checks across PDF page extraction, and caches deterministic SHA-256 chunk embeddings in `LocalDocumentWorkspaceStore`.
+- **Chat Lifecycle & Reliability (`LocalChatViewModel`, `LocalConversationStore`, `ModelCenterService`)**: Prevents auto-unload self-cancellation, throttles live throughput telemetry updates cleanly, preserves rollback messages during response regeneration, adds heartbeat download progress sampling, and preserves corrupt file recovery quarantine without false data-loss handling.
+- **iCloud Drive Sync**: Refined opt-in sync clarity across `iCloud.com.theonoel.LocalMLX` (syncing conversations, branches, titles, pinned flags, projects, 90-day tombstones, conflict copies, and custom prompts while keeping models, caches, workspaces, API keys, and MCP configs strictly local).
 
-## [1.0] - Baseline Release
-- Native macOS, iOS, and iPadOS Swift 6 + `mlx-swift-lm` workstation with adaptive Metal wired memory budgets, 5 performance profiles, Swift Charts telemetry dashboard, O(L) Markdown + hardened `WKWebView` artifacts, local RAG workspaces (`PDFKit`, `Vision`, BM25 + `NLEmbedding`), loopback OpenAI-compatible Local API (`127.0.0.1`), initial MCP client support, App Intents, Widgets, and opt-in iCloud Drive conversation sync.
+### Documentation & Static Website
+- Aligned `Agent.md`, `docs/SKILLS.md`, `SECURITY.md`, `CONTRIBUTING.md`, and `CHANGELOG.md` with verified implementation details.
+- Rewrote `README.md` and redesigned `website/` (`index.html`, `docs.html`, `privacy.html`, `styles.css`, `app.js`) with Studio Light & Obsidian Dark themes and full bilingual English/French parity.
+
+## [1.0] - Initial Baseline
+- First complete release featuring native Apple Silicon MLX chat (`LLMModelFactory` & `VLMModelFactory`), Hugging Face byte-weighted downloads, BM25 + `NaturalLanguage` Document Workspaces, Native Skills Center, MCP Integrations, loopback OpenAI API server, Swift Charts benchmark telemetry, and iCloud Drive conversation sync.

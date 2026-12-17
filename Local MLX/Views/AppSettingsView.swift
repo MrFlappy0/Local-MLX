@@ -43,15 +43,15 @@ enum SettingsCategory: String, CaseIterable, Hashable, Identifiable {
 
     var searchTerms: String {
         switch self {
-        case .general: "general appearance theme light dark system language region menu bar intro history"
-        case .chatAndGeneration: "chat generation sampling temperature top-p thinking seed context json stop"
-        case .performance: "performance mlx hardware memory unload benchmark profile gpu bandwidth"
-        case .storage: "models storage hugging face cache clear download folder"
-        case .iCloud: "icloud sync drive backup conversations container conflict tombstones"
-        case .skills: "skills import markdown zip instructions safety permissions"
-        case .mcp: "mcp tools integrations filesystem git sqlite localhost stdio"
-        case .localAPI: "local api server loopback token openai keychain"
-        case .privacy: "privacy security shortcuts about license github"
+        case .general: "general appearance theme light dark system language region menu bar intro history général apparence thème clair sombre langue barre menus historique"
+        case .chatAndGeneration: "chat generation sampling temperature top-p thinking seed context json stop génération échantillonnage température réflexion graine contexte"
+        case .performance: "performance mlx hardware memory unload benchmark profile gpu bandwidth matériel mémoire décharger profil bande passante"
+        case .storage: "models storage hugging face cache clear download folder modèles stockage cache téléchargement dossier"
+        case .iCloud: "icloud sync drive backup conversations container conflict tombstones synchronisation sauvegarde conteneur conflits"
+        case .skills: "skills import markdown zip instructions safety permissions compétences importer sécurité autorisations"
+        case .mcp: "mcp tools integrations filesystem git sqlite localhost stdio outils intégrations système fichiers local"
+        case .localAPI: "local api server loopback token openai keychain serveur local jeton trousseau"
+        case .privacy: "privacy security shortcuts about license github confidentialité sécurité raccourcis à propos licence"
         }
     }
 
@@ -92,6 +92,7 @@ struct AppSettingsView: View {
     }
 
     @Environment(\.locale) private var locale
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @AppStorage("localMLX.appearance") private var appearance = "system"
     @AppStorage("localMLX.interfaceLanguage") private var interfaceLanguage = "en"
     @AppStorage(LocalMLXPreferenceKeys.autoUnloadIntervalSeconds) private var autoUnloadIntervalSeconds = 1_800
@@ -126,7 +127,7 @@ struct AppSettingsView: View {
             #if os(macOS)
             ViewThatFits(in: .horizontal) {
                 HSplitView {
-                    macOSSettingsSidebar
+                    settingsSidebar
                         .frame(minWidth: 210, idealWidth: 235, maxWidth: 280)
 
                     settingsDetailView
@@ -137,7 +138,19 @@ struct AppSettingsView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             #else
-            compactCategoryLayout
+            if horizontalSizeClass == .regular {
+                HStack(spacing: 0) {
+                    settingsSidebar
+                        .frame(minWidth: 220, idealWidth: 245, maxWidth: 280)
+
+                    Divider()
+
+                    settingsDetailView
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+            } else {
+                compactCategoryLayout
+            }
             #endif
         }
         .background(LocalMLXTheme.canvasBackground)
@@ -224,12 +237,21 @@ struct AppSettingsView: View {
                     .textFieldStyle(.roundedBorder)
 
                 if !filteredCategories.isEmpty {
-                    Picker("Category", selection: $selectedCategory) {
-                        ForEach(filteredCategories) { category in
-                            Text(category.title).tag(category)
+                    ScrollView(.horizontal) {
+                        HStack(spacing: 8) {
+                            ForEach(filteredCategories) { category in
+                                LocalMLXFilterChip(
+                                    title: category.title,
+                                    symbol: category.symbol,
+                                    isSelected: selectedCategory == category
+                                ) {
+                                    selectedCategory = category
+                                }
+                            }
                         }
+                        .padding(.vertical, 2)
                     }
-                    .pickerStyle(.menu)
+                    .scrollIndicators(.hidden)
                 }
             }
             .padding(.horizontal, 16)
@@ -247,8 +269,7 @@ struct AppSettingsView: View {
         }
     }
 
-    #if os(macOS)
-    private var macOSSettingsSidebar: some View {
+    private var settingsSidebar: some View {
         VStack(spacing: 8) {
             TextField("Search settings", text: $settingsSearch)
                 .textFieldStyle(.roundedBorder)
@@ -259,17 +280,27 @@ struct AppSettingsView: View {
                 ContentUnavailableView.search(text: settingsSearch)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                List(selection: $selectedCategory) {
+                List {
                     ForEach(filteredCategories) { category in
-                        Label(category.title, systemImage: category.symbol)
-                            .tag(category)
+                        let isSelected = selectedCategory == category
+                        Button {
+                            selectedCategory = category
+                        } label: {
+                            Label(category.title, systemImage: category.symbol)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .listRowBackground(
+                            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                .fill(isSelected ? LocalMLXTheme.accentWash : Color.clear)
+                        )
                     }
                 }
                 .listStyle(.sidebar)
             }
         }
     }
-    #endif
 
     @ViewBuilder
     private var settingsDetailView: some View {
@@ -411,7 +442,7 @@ struct AppSettingsView: View {
                     )
                     Picker("Performance Profile", selection: profileBinding) {
                         ForEach(MLXPerformanceProfile.allCases) { profile in
-                            Text(profile.displayTitle).tag(profile)
+                            Text(LocalizedStringKey(profile.displayTitle)).tag(profile)
                         }
                     }
                     Text(coordinator.generationSettings.settings.performanceProfile.summaryDescription)
@@ -481,8 +512,9 @@ struct AppSettingsView: View {
                                     try await BenchmarkHistoryStore.shared.clear()
                                     benchmarkHistory = []
                                 } catch {
-                                    benchmarkHistoryError = String(
-                                        localized: "Could not clear benchmark history: \(error.localizedDescription)"
+                                    benchmarkHistoryError = localizedString(
+                                        "Could not clear benchmark history: \(error.localizedDescription)",
+                                        locale: locale
                                     )
                                 }
                             }
@@ -592,13 +624,19 @@ struct AppSettingsView: View {
                         LocalMLXInlineNotice(
                             tone: .warning,
                             title: "Sign In Required",
-                            message: String(localized: "Sign in to iCloud in System Settings on this device to sync conversations across your Apple devices.")
+                            message: localizedString(
+                                "Sign in to iCloud in System Settings on this device to sync conversations across your Apple devices.",
+                                locale: locale
+                            )
                         )
                     } else if coordinator.iCloudAvailability == .containerUnavailable {
                         LocalMLXInlineNotice(
                             tone: .warning,
                             title: "iCloud Container Unavailable",
-                            message: String(localized: "Container \(iCloudConversationSyncService.containerIdentifier) is unavailable on this build or Apple Account. Verify your Apple Account iCloud Drive settings and Xcode signing capability.")
+                            message: localizedString(
+                                "Container \(iCloudConversationSyncService.containerIdentifier) is unavailable on this build or Apple Account. Verify your Apple Account iCloud Drive settings and Xcode signing capability.",
+                                locale: locale
+                            )
                         )
                     }
 
@@ -606,7 +644,10 @@ struct AppSettingsView: View {
                         LocalMLXInlineNotice(
                             tone: .warning,
                             title: "Sync Conflict Copies Created",
-                            message: String(localized: "\(coordinator.lastICloudConflictCount) divergent edit(s) were preserved as conflict copies in History."),
+                            message: localizedString(
+                                "\(coordinator.lastICloudConflictCount) divergent edit(s) were preserved as conflict copies in History.",
+                                locale: locale
+                            ),
                             actionTitle: "Open History",
                             onAction: onOpenHistory
                         )
@@ -634,7 +675,10 @@ struct AppSettingsView: View {
             Section("What Syncs vs. What Stays Local") {
                 LocalMLXInlineNotice(
                     tone: .info,
-                    message: String(localized: "Syncs conversations, deletion tombstones, titles, pinned flags, project labels, and custom prompts across your private iCloud Drive. Model weights, GPU caches, API keys, MCP secrets, and document workspaces stay strictly on this device.")
+                    message: localizedString(
+                        "Syncs conversations, deletion tombstones, titles, pinned flags, project labels, and custom prompts across your private iCloud Drive. Model weights, GPU caches, API keys, MCP secrets, and document workspaces stay strictly on this device.",
+                        locale: locale
+                    )
                 )
             }
         }
@@ -654,6 +698,7 @@ struct AppSettingsView: View {
                     .foregroundStyle(.secondary)
             }
 
+            #if os(macOS)
             Section("Keyboard Shortcuts") {
                 LabeledContent("New Conversation", value: "⌘N")
                 LabeledContent("Command Palette", value: "⌘K")
@@ -661,6 +706,7 @@ struct AppSettingsView: View {
                 LabeledContent("Toggle Inspector", value: "⌘I")
                 LabeledContent("Stop Generation", value: "⌘.")
             }
+            #endif
 
             Section("About Local MLX") {
                 LabeledContent("Version", value: "\(appVersion) (\(buildNumber))")

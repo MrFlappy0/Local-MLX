@@ -1,91 +1,192 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Privacy Policy — Local MLX</title>
-  <meta name="description" content="Local MLX Privacy Policy: 100% on-device inference, zero telemetry, opt-in iCloud Drive sync, and strictly loopback local API.">
-  <meta property="og:title" content="Privacy Policy — Local MLX">
-  <meta property="og:description" content="Local MLX Privacy Policy: 100% on-device inference, zero telemetry, opt-in iCloud Drive sync, and strictly loopback local API.">
-  <meta property="og:type" content="website">
-  <meta property="og:image" content="assets/app-icon.png">
-  <link rel="icon" type="image/png" href="assets/app-icon.png">
-  <link rel="stylesheet" href="styles.css">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Privacy &amp; Security Policy — Local MLX</title>
+  <meta name="description" content="How Local MLX keeps AI inference, documents, API keys, and optional iCloud Drive conversation sync strictly private across macOS and iOS." />
+  <link rel="icon" type="image/png" href="assets/app-icon.png" />
+  <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
-  <div class="ambient-bg" aria-hidden="true">
-    <div class="orb orb-1"></div>
-    <div class="orb orb-3"></div>
+<body data-page="privacy">
+  <a class="skip-link" href="#main-content" data-i18n="common.skip">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="index.html">
+        <img src="assets/app-icon.png" alt="Local MLX app icon" width="30" height="30" />
+        <span>Local MLX</span>
+      </a>
+
+      <nav aria-label="Primary navigation" data-i18n-aria="nav.aria">
+        <ul class="nav-links">
+          <li><a href="index.html#tour" data-i18n="nav.tour">Workspace</a></li>
+          <li><a href="index.html#profiles" data-i18n="nav.profiles">Apple Silicon</a></li>
+          <li><a href="index.html#capabilities" data-i18n="nav.features">Capabilities</a></li>
+          <li><a href="index.html#privacy" data-i18n="nav.privacySync">Privacy &amp; Sync</a></li>
+          <li><a href="index.html#benchmarks" data-i18n="nav.benchmarks">Benchmarks</a></li>
+          <li><a href="docs.html" data-i18n="nav.docs">Docs</a></li>
+          <li><a href="privacy.html" aria-current="page" data-i18n="nav.privacy">Privacy</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-controls">
+        <div class="lang-switch" role="group" aria-label="Language" data-i18n-aria="common.langGroup">
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="true">EN</button>
+          <button type="button" class="lang-btn" data-lang="fr" aria-pressed="false">FR</button>
+        </div>
+
+        <button type="button" class="icon-btn" id="theme-toggle" aria-label="Switch color theme" data-i18n-aria="common.themeToggle">
+          <svg id="theme-icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg id="theme-icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"></path>
+          </svg>
+        </button>
+
+        <button type="button" class="icon-btn mobile-menu-btn" id="mobile-menu-toggle" aria-expanded="false" aria-controls="mobile-drawer" aria-label="Open menu" data-i18n-aria="common.menuOpen">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mobile-drawer" id="mobile-drawer" data-open="false" aria-hidden="true">
+    <nav class="mobile-drawer-nav" aria-label="Mobile navigation" data-i18n-aria="common.mobileNav">
+      <a href="index.html" data-i18n="footer.home">Overview</a>
+      <a href="docs.html" data-i18n="nav.docs">Docs</a>
+      <a href="#on-device" data-i18n="pol.tocLocal">On-Device Guarantee</a>
+      <a href="#icloud" data-i18n="pol.tocCloud">iCloud Drive Scope</a>
+      <a href="#network" data-i18n="pol.tocNet">Network Boundaries</a>
+      <a href="#manifests" data-i18n="pol.tocManifest">Apple Privacy Manifests</a>
+    </nav>
   </div>
 
-  <nav class="glass-nav" aria-label="Primary navigation">
-    <a class="brand" href="index.html">
-      <img src="assets/app-icon.png" alt="Local MLX icon">
-      <span>Local MLX</span>
-    </a>
-    <div id="nav-links" class="nav-links">
-      <a href="index.html" data-i18n="navHome">Home</a>
-      <a href="docs.html" data-i18n="navDocs">Documentation</a>
-      <a class="active" href="privacy.html" data-i18n="navPrivacy">Privacy</a>
-      <a href="index.html#contact" data-i18n="navContact">Contact</a>
-    </div>
-    <div class="nav-actions">
-      <button id="lang-toggle" class="btn btn-icon" type="button" aria-label="Switch language">FR</button>
-      <button id="theme-toggle" class="btn btn-icon" type="button">Light</button>
-      <a class="btn btn-primary" href="https://github.com/MrFlappy0/Local-MLX" target="_blank" rel="noopener">GitHub</a>
-      <button id="menu-toggle" class="btn btn-icon menu-toggle" type="button" aria-label="Menu">☰</button>
-    </div>
-  </nav>
-
-  <main class="container">
-    <section>
-      <div class="section-head reveal">
-        <span class="pill-badge">Privacy</span>
-        <h1 style="margin:14px 0 10px; font-size:clamp(2rem,3.8vw,2.9rem);">Privacy Policy</h1>
-        <p>Last updated: December 14, 2026</p>
-      </div>
-
-      <div class="two-col">
-        <article class="glass-panel reveal">
-          <h2>1. 100% On-Device Processing</h2>
-          <p>All text generation, Vision/OCR image analysis, document indexing, and conversation histories run locally on your Mac, iPhone, or iPad using Apple Silicon and MLX.</p>
-          <p>Local MLX collects zero personal data, zero telemetry, zero advertising identifiers, and bundles no third-party tracking SDKs.</p>
-        </article>
-
-        <article class="glass-panel reveal">
-          <h2>2. Explicit Network Boundaries</h2>
-          <ul>
-            <li><strong>Hugging Face Catalog</strong>: Contacted only when you browse the Model Center or explicitly start a model download.</li>
-            <li><strong>Skills &amp; Imports (Local-Only by Default)</strong>: Imported <code>SKILL.md</code> files, folders, and <code>.zip</code> archives stay on-device. GitHub URL imports happen only after explicit user preview approval. Skills are injected strictly as bounded prompt instructions—embedded executable scripts are rejected/marked unsupported and never executed.</li>
-            <li><strong>iCloud Drive Sync (Opt-in)</strong>: Disabled by default. When enabled, only conversations, branches, titles, projects, pinned flags, and custom prompt presets sync to your private iCloud container. Model weights, caches, API keys, MCP secrets, and local documents never leave your device.</li>
-            <li><strong>Local API &amp; MCP</strong>: Disabled by default; restricted to <code>127.0.0.1</code> loopback or local subprocesses, with redirect blocking, redacted configuration exports, and explicit approval for side-effect MCP tools.</li>
-          </ul>
-        </article>
-      </div>
-
-      <div class="glass-panel reveal" style="margin-top:20px;">
-        <h2>3. Contact &amp; Security Disclosure</h2>
-        <p>For privacy inquiries or responsible security disclosures, please contact:</p>
-        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">
-          <button class="btn btn-primary" type="button" data-copy-text="LocalMLX@mrflappy.com">Copy LocalMLX@mrflappy.com</button>
-          <a class="btn" href="mailto:LocalMLX@mrflappy.com">Send Email</a>
-        </div>
+  <main id="main-content">
+    <section class="doc-hero">
+      <div class="container">
+        <span class="section-kicker" data-i18n="pol.kicker">Privacy &amp; Security</span>
+        <h1 data-i18n="pol.title">Local-First Privacy Policy</h1>
+        <p data-i18n="pol.subtitle">Local MLX collects zero analytics, contains zero third-party ad or tracking SDKs, and keeps model inference, documents, OCR, and secrets strictly on your Apple devices.</p>
       </div>
     </section>
+
+    <div class="container doc-layout">
+      <aside class="doc-sidebar" aria-label="Privacy sections" data-i18n-aria="pol.tocAria">
+        <h2 data-i18n="docs.tocTitle">On This Page</h2>
+        <ul class="doc-toc">
+          <li><a href="#on-device" data-i18n="pol.tocLocal">1. On-Device Execution</a></li>
+          <li><a href="#icloud" data-i18n="pol.tocCloud">2. Opt-In iCloud Drive Sync</a></li>
+          <li><a href="#network" data-i18n="pol.tocNet">3. Network Connections</a></li>
+          <li><a href="#security" data-i18n="pol.tocSec">4. Skills, MCP &amp; API Controls</a></li>
+          <li><a href="#manifests" data-i18n="pol.tocManifest">5. PrivacyInfo Manifests</a></li>
+        </ul>
+      </aside>
+
+      <div class="doc-content">
+        <section id="on-device">
+          <h2 data-i18n="pol.locH">1. On-Device Execution &amp; Data Collection</h2>
+          <p data-i18n="pol.locP">Local MLX executes all language and vision-language models directly on your Apple Silicon CPU, GPU, and Neural Engine via mlx-swift-lm. Prompts, conversation transcripts, attached images, PDFs, speech dictation audio, and retrieval embeddings are never sent to the developer or any third-party inference cloud.</p>
+          <ul>
+            <li data-i18n="pol.locL1"><strong>Zero Telemetry or Crash Trackers</strong>: No behavioral analytics, advertising identifiers, or remote logging endpoints exist anywhere in the codebase.</li>
+            <li data-i18n="pol.locL2"><strong>Local Storage Integrity</strong>: Corrupted conversation or skill files are automatically isolated into a local Quarantine folder without silently discarding user files.</li>
+            <li data-i18n="pol.locL3"><strong>On-Device Speech &amp; OCR</strong>: Speech recognition (<code>OnDeviceSpeechInput</code>) enforces on-device recognition without network fallback, and Vision OCR processes pages locally.</li>
+          </ul>
+        </section>
+
+        <section id="icloud">
+          <h2 data-i18n="pol.cldH">2. Opt-In iCloud Drive Sync (iCloud.com.theonoel.LocalMLX)</h2>
+          <p data-i18n="pol.cldP">Conversation sync across your Apple devices uses your private iCloud Drive container only when explicitly enabled in Settings &gt; iCloud Sync. You control enabling or pausing sync at any time.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="priv.colData">Data Category</th>
+                  <th data-i18n="priv.colScope">Storage Boundary</th>
+                  <th data-i18n="priv.colDetail">Details</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td data-i18n="priv.r1a">Conversations, Branches &amp; Prompts</td>
+                  <td><span class="badge badge-accent" data-i18n="priv.scopeOptIn">Opt-In iCloud Drive</span></td>
+                  <td data-i18n="priv.r1b">Titles, pinned flags, projects, custom system prompts, 90-day deletion tombstones, and non-destructive conflict copies.</td>
+                </tr>
+                <tr>
+                  <td data-i18n="priv.r2a">MLX Model Weights &amp; Hub Cache</td>
+                  <td><span class="badge badge-success" data-i18n="priv.scopeLocal">Strictly On-Device</span></td>
+                  <td data-i18n="priv.r2b">Weights and Hugging Face safetensors remain local to avoid cloud quota bloat and external transfers.</td>
+                </tr>
+                <tr>
+                  <td data-i18n="priv.r3a">Document Workspaces &amp; Embeddings</td>
+                  <td><span class="badge badge-success" data-i18n="priv.scopeLocal">Strictly On-Device</span></td>
+                  <td data-i18n="priv.r3b">Extracted PDF text, Vision OCR output, and cached SHA-256 vectors never leave the local app container.</td>
+                </tr>
+                <tr>
+                  <td data-i18n="priv.r4a">API Tokens, MCP Secrets &amp; Inference</td>
+                  <td><span class="badge badge-success" data-i18n="priv.scopeLocal">Strictly On-Device</span></td>
+                  <td data-i18n="priv.r4b">Bearer keys live in Apple Keychain; MLX token generation runs locally with zero telemetry or tracking.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="network">
+          <h2 data-i18n="pol.netH">3. Explicit Outbound Network Activity</h2>
+          <p data-i18n="pol.netP">Outside Apple's private iCloud Drive sync, Local MLX makes network requests strictly when initiated by you:</p>
+          <ul>
+            <li data-i18n="pol.netL1"><strong>Hugging Face Catalog &amp; Downloads</strong>: Browsing metadata and downloading safetensors model snapshots to your local cache.</li>
+            <li data-i18n="pol.netL2"><strong>GitHub Skill Import</strong>: Fetching a user-specified raw Markdown file up to 512 KB with HTTP redirects disabled.</li>
+            <li data-i18n="pol.netL3"><strong>Local MCP Bridges &amp; API Server</strong>: Strictly bounded to loopback hosts (<code>127.0.0.1</code>, <code>localhost</code>, <code>[::1]</code>).</li>
+          </ul>
+        </section>
+
+        <section id="security">
+          <h2 data-i18n="pol.secH">4. Security Controls for Skills, MCP &amp; Sandbox</h2>
+          <ul>
+            <li data-i18n="pol.secL1"><strong>Skills Center</strong>: Imports inspect Markdown text only, reject ZIP symlinks and path traversal, and strip executable scripts without ever running them.</li>
+            <li data-i18n="pol.secL2"><strong>MCP Integrations</strong>: All 8 presets default to disabled; macOS stdio commands require <code>npx</code> or <code>uvx</code>; every tool invocation requires one-time user approval.</li>
+            <li data-i18n="pol.secL3"><strong>Widget &amp; App Sandbox</strong>: Primary app and WidgetKit targets run inside Apple App Sandbox sharing App Group <code>group.com.theonoel.LocalMLX</code> only for read-only widget telemetry and intent triggers.</li>
+          </ul>
+        </section>
+
+        <section id="manifests">
+          <h2 data-i18n="pol.manH">5. Verified Apple Privacy Manifests</h2>
+          <p data-i18n="pol.manP">Both targets (Local MLX and LocalMLXWidgets) declare <code>NSPrivacyTracking = false</code>, an empty tracking domain list, zero collected data types, and explicit required-reason API declarations (File Timestamp, User Defaults, Disk Space, System Boot Time), alongside <code>ITSAppUsesNonExemptEncryption = NO</code>.</p>
+          <div class="callout">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+            <div>
+              <span data-i18n="pol.contact">Questions or vulnerability disclosures can be submitted via GitHub Security Advisories at</span>
+              <a href="https://github.com/MrFlappy0/Local-MLX/security/advisories" target="_blank" rel="noopener noreferrer">MrFlappy0/Local-MLX</a>.
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
   </main>
 
-  <footer>
+  <footer class="site-footer">
     <div class="container footer-inner">
-      <span>© 2026 Local MLX — MIT License</span>
+      <div class="footer-brand">
+        <img src="assets/app-icon.png" alt="Local MLX app icon" width="24" height="24" />
+        <span data-i18n="footer.copy">Local MLX · Native Apple Silicon AI Workspace · MIT License · Théo Noël (@MrFlappy0)</span>
+      </div>
       <div class="footer-links">
-        <a href="index.html">Home</a>
-        <a href="docs.html">Documentation</a>
-        <a href="mailto:LocalMLX@mrflappy.com">LocalMLX@mrflappy.com</a>
+        <a href="index.html" data-i18n="footer.home">Overview</a>
+        <a href="docs.html" data-i18n="nav.docs">Docs</a>
+        <a href="privacy.html" data-i18n="nav.privacy">Privacy</a>
+        <a href="https://github.com/MrFlappy0/Local-MLX" target="_blank" rel="noopener noreferrer" data-i18n="common.github">GitHub</a>
       </div>
     </div>
   </footer>
 
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="app.js"></script>
+  <script src="app.js" defer></script>
 </body>
 </html>

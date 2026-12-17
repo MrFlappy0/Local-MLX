@@ -22,6 +22,8 @@ struct TelemetryChartView: View {
     var thermalState: ProcessInfo.ThermalState = ProcessInfo.processInfo.thermalState
     var onOpenDashboard: (() -> Void)? = nil
 
+    @Environment(\.locale) private var locale
+
     private var averageTokensPerSecond: Double? {
         let valid = throughputSamples.map(\.tokensPerSecond).filter { $0.isFinite && $0 > 0 }
         guard !valid.isEmpty else { return lastMetrics?.tokensPerSecond }
@@ -35,15 +37,29 @@ struct TelemetryChartView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 8) {
-                Label("Live Telemetry", systemImage: "waveform.path.ecg")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                Spacer()
-                thermalBadge
-                Text(hardwareProfile.chipFamily)
-                    .font(.caption2.weight(.medium))
-                    .foregroundStyle(.secondary)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) {
+                    Label("Live Telemetry", systemImage: "waveform.path.ecg")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    thermalBadge
+                    Text(hardwareProfile.chipFamily)
+                        .font(.caption2.weight(.medium))
+                        .foregroundStyle(.secondary)
+                }
+
+                VStack(alignment: .leading, spacing: 4) {
+                    Label("Live Telemetry", systemImage: "waveform.path.ecg")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                    HStack(spacing: 8) {
+                        thermalBadge
+                        Text(hardwareProfile.chipFamily)
+                            .font(.caption2.weight(.medium))
+                            .foregroundStyle(.secondary)
+                    }
+                }
             }
 
             if let performanceProfile {
@@ -51,10 +67,10 @@ struct TelemetryChartView: View {
                     Image(systemName: "gauge.with.dots.needle.67percent")
                         .font(.caption2)
                         .foregroundStyle(LocalMLXTheme.accent)
-                    Text(performanceProfile.displayTitle)
+                    Text(LocalizedStringKey(performanceProfile.displayTitle))
                         .font(.caption2.weight(.medium))
                     if performanceProfile == .automatic {
-                        Text("(\(performanceProfile.resolved(thermalState: thermalState, hardware: hardwareProfile).displayTitle))")
+                        Text("(\(localizedString(String.LocalizationValue(performanceProfile.resolved(thermalState: thermalState, hardware: hardwareProfile).displayTitle), locale: locale)))")
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                     }
@@ -128,6 +144,12 @@ struct TelemetryChartView: View {
                         .chartXAxis(.hidden)
                         .chartYAxis(.hidden)
                         .frame(height: 54)
+                        .accessibilityLabel("Decode Speed")
+                        .accessibilityValue(
+                            (currentTokensPerSecond ?? throughputSamples.last?.tokensPerSecond).map {
+                                "\($0.formatted(.number.precision(.fractionLength(1)).locale(locale))) tok/s"
+                            } ?? ""
+                        )
                     }
                 }
             }
@@ -158,14 +180,20 @@ struct TelemetryChartView: View {
                 let barColor: Color = ratio >= 0.90 ? .red : (ratio >= 0.75 ? .orange : LocalMLXTheme.accent)
 
                 VStack(alignment: .leading, spacing: 5) {
-                    HStack {
+                    HStack(spacing: 6) {
                         Text("Context Window")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                         Spacer()
+                        if ratio >= 0.75 {
+                            Image(systemName: "exclamationmark.triangle.fill")
+                                .font(.caption2)
+                                .foregroundStyle(barColor)
+                                .accessibilityHidden(true)
+                        }
                         Text("\(contextTokenCount.formatted()) / \(budget.formatted()) (\(Int((ratio * 100).rounded()))%)")
                             .font(.caption2.monospacedDigit())
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(ratio >= 0.90 ? .red : .secondary)
                     }
 
                     GeometryReader { proxy in
@@ -179,6 +207,7 @@ struct TelemetryChartView: View {
                     }
                     .frame(height: 7)
                 }
+                .accessibilityElement(children: .combine)
             }
 
             if let snapshot = memorySnapshot {
@@ -233,6 +262,7 @@ struct TelemetryChartView: View {
                     .font(.caption2)
                     .foregroundStyle(.secondary)
                 }
+                .accessibilityElement(children: .combine)
             }
 
             if let onOpenDashboard {
@@ -251,17 +281,17 @@ struct TelemetryChartView: View {
     private var thermalBadge: some View {
         let info: (label: String, symbol: String, color: Color) = {
             switch thermalState {
-            case .nominal: return ("Nominal", "thermometer.low", .green)
-            case .fair: return ("Fair", "thermometer.medium", .blue)
-            case .serious: return ("Serious", "thermometer.high", .orange)
-            case .critical: return ("Critical", "flame.fill", .red)
-            @unknown default: return ("Unknown", "thermometer", .secondary)
+            case .nominal: return (localizedString("Nominal", locale: locale), "thermometer.low", .green)
+            case .fair: return (localizedString("Fair", locale: locale), "thermometer.medium", .blue)
+            case .serious: return (localizedString("Serious", locale: locale), "thermometer.high", .orange)
+            case .critical: return (localizedString("Critical", locale: locale), "flame.fill", .red)
+            @unknown default: return (localizedString("Unknown", locale: locale), "thermometer", .secondary)
             }
         }()
         return Label(info.label, systemImage: info.symbol)
             .font(.caption2.weight(.medium))
             .foregroundStyle(info.color)
-            .accessibilityLabel("Thermal status: \(info.label)")
+            .accessibilityLabel(localizedString("Thermal status: \(info.label)", locale: locale))
     }
 
     private func compactStat(label: LocalizedStringKey, value: String) -> some View {
@@ -291,6 +321,10 @@ struct PerformanceDashboardSheet: View {
         case ttftMs = "TTFT (ms)"
 
         var id: String { rawValue }
+
+        var title: LocalizedStringKey {
+            LocalizedStringKey(rawValue)
+        }
     }
 
     let throughputSamples: [ThroughputSample]
@@ -311,6 +345,7 @@ struct PerformanceDashboardSheet: View {
     let previewEntries: [BenchmarkHistoryEntry]?
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.locale) private var locale
     @State private var entries: [BenchmarkHistoryEntry]
     @State private var selectedMetric: ComparisonMetric = .decodeTPS
     @State private var exportDocument: BenchmarkExportDocument?
@@ -429,8 +464,9 @@ struct PerformanceDashboardSheet: View {
                                 exportFilename = "local-mlx-benchmarks.json"
                                 isExporterPresented = true
                             } catch {
-                                benchmarkHistoryError = String(
-                                    localized: "Could not export benchmark history: \(error.localizedDescription)"
+                                benchmarkHistoryError = localizedString(
+                                    "Could not export benchmark history: \(error.localizedDescription)",
+                                    locale: locale
                                 )
                             }
                         }
@@ -453,8 +489,9 @@ struct PerformanceDashboardSheet: View {
                                     try await BenchmarkHistoryStore.shared.clear()
                                     entries = []
                                 } catch {
-                                    benchmarkHistoryError = String(
-                                        localized: "Could not clear benchmark history: \(error.localizedDescription)"
+                                    benchmarkHistoryError = localizedString(
+                                        "Could not clear benchmark history: \(error.localizedDescription)",
+                                        locale: locale
                                     )
                                 }
                             }
@@ -484,8 +521,9 @@ struct PerformanceDashboardSheet: View {
                 if case .failure(let error) = result {
                     let nsError = error as NSError
                     if nsError.domain != NSCocoaErrorDomain || nsError.code != NSUserCancelledError {
-                        benchmarkHistoryError = String(
-                            localized: "Could not save benchmark export: \(error.localizedDescription)"
+                        benchmarkHistoryError = localizedString(
+                            "Could not save benchmark export: \(error.localizedDescription)",
+                            locale: locale
                         )
                     }
                 }
@@ -530,7 +568,7 @@ struct PerformanceDashboardSheet: View {
                 if let cores = hardwareProfile.performanceCoreCount {
                     hardwareItem(title: "P-Cores", value: "\(cores)")
                 }
-                hardwareItem(title: "Active Profile", value: performanceProfile.displayTitle)
+                hardwareItem(title: "Active Profile", value: localizedString(String.LocalizationValue(performanceProfile.displayTitle), locale: locale))
                 #if DEBUG
                 hardwareItem(title: "Build", value: "Debug (-Onone)")
                 #else
@@ -565,20 +603,22 @@ struct PerformanceDashboardSheet: View {
 
     private var benchmarkComparisonCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Label("Benchmark History", systemImage: "chart.bar.xaxis")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                Spacer()
-                Picker("Metric", selection: $selectedMetric) {
-                    ForEach(ComparisonMetric.allCases) { metric in
-                        Text(metric.rawValue).tag(metric)
-                    }
+            ViewThatFits(in: .horizontal) {
+                HStack {
+                    Label("Benchmark History", systemImage: "chart.bar.xaxis")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    metricPicker
+                        .frame(maxWidth: 320)
                 }
-                .labelsHidden()
-                .pickerStyle(.segmented)
-                .frame(maxWidth: 320)
-                .accessibilityLabel("Benchmark Metric")
+
+                VStack(alignment: .leading, spacing: 8) {
+                    Label("Benchmark History", systemImage: "chart.bar.xaxis")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                    metricPicker
+                }
             }
 
             if entries.isEmpty {
@@ -590,17 +630,18 @@ struct PerformanceDashboardSheet: View {
                 .frame(maxWidth: .infinity, minHeight: 160)
             } else {
                 let recent = Array(entries.prefix(12).reversed())
-                Chart(recent) { entry in
+                Chart(Array(recent.enumerated()), id: \.element.id) { index, entry in
                     if let yValue = metricValue(for: entry) {
                         BarMark(
-                            x: .value("Run", shortLabel(for: entry)),
-                            y: .value(selectedMetric.rawValue, yValue)
+                            x: .value("Run", "#\(index + 1) \(shortLabel(for: entry))"),
+                            y: .value(selectedMetric.title, yValue)
                         )
                         .foregroundStyle(LocalMLXTheme.accent.gradient)
                         .cornerRadius(4)
                     }
                 }
                 .frame(height: 190)
+                .accessibilityLabel("Benchmark History")
 
                 Divider()
 
@@ -612,7 +653,7 @@ struct PerformanceDashboardSheet: View {
                                 .lineLimit(1)
                             HStack(spacing: 6) {
                                 if let profile = entry.performanceProfile {
-                                    Text(profile.displayTitle)
+                                    Text(LocalizedStringKey(profile.displayTitle))
                                 }
                                 if let isDebug = entry.isDebugBuild {
                                     Text(isDebug ? "Debug" : "Release")
@@ -621,7 +662,7 @@ struct PerformanceDashboardSheet: View {
                                     Text(isWarm ? "Warm" : "Cold")
                                 }
                                 if let thermal = entry.thermalState {
-                                    Text(thermal)
+                                    Text(localizedString(String.LocalizationValue(thermal), locale: locale))
                                 }
                                 Text(entry.completedAt, format: .dateTime.month().day().hour().minute())
                             }
@@ -651,6 +692,17 @@ struct PerformanceDashboardSheet: View {
         }
         .padding(14)
         .localMLXSurface(cornerRadius: 14)
+    }
+
+    private var metricPicker: some View {
+        Picker("Benchmark Metric", selection: $selectedMetric) {
+            ForEach(ComparisonMetric.allCases) { metric in
+                Text(metric.title).tag(metric)
+            }
+        }
+        .labelsHidden()
+        .pickerStyle(.segmented)
+        .accessibilityLabel("Benchmark Metric")
     }
 
     private func metricValue(for entry: BenchmarkHistoryEntry) -> Double? {

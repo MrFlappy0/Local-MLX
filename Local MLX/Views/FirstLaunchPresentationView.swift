@@ -74,7 +74,7 @@ struct FirstLaunchPresentationView: View {
         presentationPage(
             symbol: "lock.shield.fill",
             title: "Your conversations stay on your device",
-            subtitle: "Local MLX runs compatible language models on your Mac or iPhone.",
+            subtitle: "Local MLX runs compatible language models on your Mac, iPad, or iPhone.",
             detail: "Your conversations and documents are processed locally. The model catalog and model downloads use the internet; chat content is not sent to an AI service."
         ) {
             VStack(alignment: .leading, spacing: 0) {
@@ -203,11 +203,15 @@ struct FirstLaunchPresentationView: View {
                     .buttonStyle(.borderedProminent)
                     .tint(LocalMLXTheme.accent)
 
-                    Button(action: onContinue) {
-                        Text("Start Without a Model")
-                            .frame(maxWidth: .infinity)
+                    HStack(spacing: 10) {
+                        Button("Back") { page -= 1 }
+                            .buttonStyle(.bordered)
+                        Button(action: onContinue) {
+                            Text("Start Without a Model")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.bordered)
                     }
-                    .buttonStyle(.bordered)
                 } else {
                     HStack {
                         Button("Back") { page -= 1 }

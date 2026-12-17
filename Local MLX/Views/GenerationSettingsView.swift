@@ -130,9 +130,10 @@ struct GenerationSettingsView: View {
                 set: store.setPerformanceProfile
             )) {
                 ForEach(MLXPerformanceProfile.allCases) { profile in
-                    Text(profile.displayTitle).tag(profile)
+                    Text(LocalizedStringKey(profile.displayTitle)).tag(profile)
                 }
             }
+            .labelsHidden()
             .pickerStyle(.menu)
             Text(store.settings.performanceProfile.summaryDescription)
                 .font(.caption)
@@ -153,6 +154,7 @@ struct GenerationSettingsView: View {
                 Text("8-bit").tag(8)
                 Text("4-bit").tag(4)
             }
+            .labelsHidden()
             .pickerStyle(.segmented)
             Text("Compresses attention memory for longer conversations on Apple Silicon.")
                 .font(.caption)
@@ -161,7 +163,10 @@ struct GenerationSettingsView: View {
             if store.settings.kvCacheBits != nil {
                 LocalMLXInlineNotice(
                     tone: .warning,
-                    message: String(localized: "Some model architectures require the standard unquantized cache (Profile Default) and may fail to load or degrade with KV-cache quantization.")
+                    message: localizedString(
+                        "Some model architectures require the standard unquantized cache (Profile Default) and may fail to load or degrade with KV-cache quantization.",
+                        locale: locale
+                    )
                 )
             }
         }
@@ -381,6 +386,9 @@ struct GenerationSettingsView: View {
                     set: { store.setSeed($0) }
                 ), format: .number)
                     .textFieldStyle(.roundedBorder)
+                    #if os(iOS)
+                    .keyboardType(.numberPad)
+                    #endif
                     .frame(maxWidth: 220)
                     .accessibilityLabel("Random seed")
             }

@@ -58,7 +58,6 @@ struct ContentView: View {
             IOSRootView(
                 coordinator: coordinator,
                 isCompactHistoryPresented: $isCompactDrawerPresented,
-                onToggleDictation: toggleDictation,
                 onOpenHistory: { coordinator.selectedSection = .history },
                 sidebarContent: { appSidebar },
                 detailContent: { section in detailContent(for: section) }
@@ -93,7 +92,9 @@ struct ContentView: View {
                 Form {
                     TextField("Conversation title", text: $renameDraft)
                         .textFieldStyle(.roundedBorder)
+                        .accessibilityLabel("Conversation title")
                 }
+                .formStyle(.grouped)
                 .navigationTitle("Rename Conversation")
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
@@ -120,6 +121,7 @@ struct ContentView: View {
                 Form {
                     TextField("Project name", text: $projectDraft)
                         .textFieldStyle(.roundedBorder)
+                        .accessibilityLabel("Project name")
                     if !availableProjects.isEmpty {
                         Section("Existing Projects") {
                             ForEach(availableProjects, id: \.self) { project in
@@ -130,6 +132,7 @@ struct ContentView: View {
                         }
                     }
                 }
+                .formStyle(.grouped)
                 .navigationTitle("Assign Project")
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
@@ -214,7 +217,7 @@ struct ContentView: View {
 
     private var activeHandoffConversation: HandoffConversationPayload? {
         guard coordinator.selectedSection == .chat,
-              !chatViewModel.messages.isEmpty
+              chatViewModel.hasMessages
         else { return nil }
         return HandoffConversationPayload(
             id: chatViewModel.activeConversationID,
@@ -310,7 +313,15 @@ struct ContentView: View {
             #endif
         }
         .listStyle(.sidebar)
+        #if os(macOS)
         .searchable(text: $sidebarSearch, placement: .sidebar, prompt: "Search")
+        #else
+        .searchable(
+            text: $sidebarSearch,
+            placement: horizontalSizeClass == .compact ? .navigationBarDrawer(displayMode: .always) : .sidebar,
+            prompt: "Search"
+        )
+        #endif
         .onChange(of: coordinator.selectedSection) { _, _ in
             isCompactDrawerPresented = false
         }
@@ -333,9 +344,34 @@ struct ContentView: View {
         }
     }
 
+    @ViewBuilder
     private func sidebarLink(_ title: LocalizedStringKey, symbol: String, section: AppSection) -> some View {
+        #if os(iOS)
+        if horizontalSizeClass == .compact {
+            Button {
+                coordinator.selectedSection = section
+                isCompactDrawerPresented = false
+            } label: {
+                HStack {
+                    Label(title, systemImage: symbol)
+                    Spacer()
+                    if coordinator.selectedSection == section {
+                        Image(systemName: "checkmark")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.tint)
+                    }
+                }
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(coordinator.selectedSection == section ? Color.accentColor : Color.primary)
+        } else {
+            Label(title, systemImage: symbol)
+                .tag(section)
+        }
+        #else
         Label(title, systemImage: symbol)
             .tag(section)
+        #endif
     }
 
     private func sidebarConversationRow(_ conversation: LocalConversation) -> some View {
@@ -516,14 +552,35 @@ struct ContentView: View {
     }
 
     private var sidebarModelStatus: some View {
+        SidebarModelStatusFooter(
+            selectedModel: modelLibrary.selectedModel,
+            chatViewModel: chatViewModel,
+            onSelectDestination: { destination in
+                coordinator.selectedSection = destination
+                isCompactDrawerPresented = false
+            },
+            onShowFirstLaunch: {
+                coordinator.isFirstLaunchPresentationPresented = true
+                isCompactDrawerPresented = false
+            }
+        )
+    }
+}
+
+private struct SidebarModelStatusFooter: View {
+    let selectedModel: LocalModel?
+    let chatViewModel: LocalChatViewModel
+    let onSelectDestination: (AppSection) -> Void
+    let onShowFirstLaunch: () -> Void
+
+    var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Divider()
 
             HStack(spacing: 8) {
-                if let model = modelLibrary.selectedModel {
+                if let model = selectedModel {
                     Button {
-                        coordinator.selectedSection = .models
-                        isCompactDrawerPresented = false
+                        onSelectDestination(.models)
                     } label: {
                         VStack(alignment: .leading, spacing: 4) {
                             HStack(spacing: 6) {
@@ -556,11 +613,10 @@ struct ContentView: View {
                     }
                     .buttonStyle(.plain)
                     .help("Manage installed models")
-                    .accessibilityLabel(model.name)
+                    .accessibilityElement(children: .combine)
                 } else {
                     Button {
-                        coordinator.selectedSection = .discover
-                        isCompactDrawerPresented = false
+                        onSelectDestination(.discover)
                     } label: {
                         HStack(spacing: 8) {
                             Image(systemName: "cpu")
@@ -583,12 +639,10 @@ struct ContentView: View {
 
                 Menu {
                     Button("Show the introduction", systemImage: "questionmark.circle") {
-                        coordinator.isFirstLaunchPresentationPresented = true
-                        isCompactDrawerPresented = false
+                        onShowFirstLaunch()
                     }
                     Button("Settings", systemImage: "gearshape") {
-                        coordinator.selectedSection = .settings
-                        isCompactDrawerPresented = false
+                        onSelectDestination(.settings)
                     }
                 } label: {
                     Image(systemName: "ellipsis.circle")

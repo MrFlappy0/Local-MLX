@@ -5,14 +5,18 @@ import UniformTypeIdentifiers
 @MainActor
 struct DocumentWorkspaceView: View {
     private let store: LocalDocumentWorkspaceStore
+    private let isPresentedAsSheet: Bool
     private let onUseInChat: (([DocumentAttachment], String) -> Void)?
 
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.locale) private var locale
 
     @State private var workspaces = [DocumentWorkspace]()
     @State private var selectedWorkspaceID: UUID?
     @State private var searchText = ""
     @State private var searchResults = [DocumentWorkspaceSearchHit]()
+    @State private var hasSearchedCurrentQuery = false
     @State private var activeSearchRequestID = UUID()
     @State private var importWorkspaceID: UUID?
     @State private var isFileImporterPresented = false
@@ -30,9 +34,11 @@ struct DocumentWorkspaceView: View {
 
     init(
         store: LocalDocumentWorkspaceStore = .shared,
+        isPresentedAsSheet: Bool = false,
         onUseInChat: (([DocumentAttachment], String) -> Void)? = nil
     ) {
         self.store = store
+        self.isPresentedAsSheet = isPresentedAsSheet
         self.onUseInChat = onUseInChat
     }
 
@@ -42,6 +48,18 @@ struct DocumentWorkspaceView: View {
     }
 
     var body: some View {
+        Group {
+            if isPresentedAsSheet {
+                NavigationStack {
+                    mainContent
+                }
+            } else {
+                mainContent
+            }
+        }
+    }
+
+    private var mainContent: some View {
         Group {
             if isLoading {
                 ProgressView("Loading Workspaces")
@@ -78,9 +96,22 @@ struct DocumentWorkspaceView: View {
                 #endif
             }
         }
+        .overlay(alignment: .bottom) {
+            if isWorking {
+                ProgressView("Updating Workspace…")
+                    .padding()
+                    .frame(maxWidth: .infinity)
+                    .background(.regularMaterial)
+            }
+        }
         .background(LocalMLXTheme.canvasBackground)
         .navigationTitle(selectedWorkspace?.name ?? "Document Workspaces")
         .toolbar {
+            if isPresentedAsSheet {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Close") { dismiss() }
+                }
+            }
             if horizontalSizeClass == .compact, selectedWorkspace != nil {
                 ToolbarItem(placement: .navigation) {
                     Button {
@@ -122,9 +153,11 @@ struct DocumentWorkspaceView: View {
             invalidateSearchRequest()
             searchText = ""
             searchResults = []
+            hasSearchedCurrentQuery = false
         }
         .onChange(of: searchText) { _, _ in
             searchResults = []
+            hasSearchedCurrentQuery = false
         }
         .fileImporter(
             isPresented: $isFileImporterPresented,
@@ -225,21 +258,35 @@ struct DocumentWorkspaceView: View {
     }
 
     private var workspaceSidebar: some View {
-        List(selection: $selectedWorkspaceID) {
+        List {
             ForEach(workspaces) { workspace in
-                VStack(alignment: .leading, spacing: 5) {
-                    Text(workspace.name)
-                        .font(.body.weight(.medium))
-                        .lineLimit(1)
-                    HStack(spacing: 5) {
-                        Image(systemName: "doc.text")
-                        Text("\(workspace.documents.count) documents")
+                let isSelected = selectedWorkspaceID == workspace.id
+                Button {
+                    selectedWorkspaceID = workspace.id
+                } label: {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 5) {
+                            Text(workspace.name)
+                                .font(.body.weight(.medium))
+                                .foregroundStyle(.primary)
+                                .lineLimit(1)
+                            HStack(spacing: 5) {
+                                Image(systemName: "doc.text")
+                                Text("\(workspace.documents.count) documents")
+                            }
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        }
+                        Spacer(minLength: 4)
                     }
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .padding(.vertical, 4)
+                    .contentShape(Rectangle())
                 }
-                .tag(workspace.id)
-                .padding(.vertical, 4)
+                .buttonStyle(.plain)
+                .listRowBackground(
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        .fill(isSelected ? LocalMLXTheme.accentWash : Color.clear)
+                )
                 .contextMenu {
                     Button("Rename Workspace…", systemImage: "pencil") {
                         workspaceToRename = workspace
@@ -253,14 +300,6 @@ struct DocumentWorkspaceView: View {
             }
         }
         .listStyle(.sidebar)
-        .overlay(alignment: .bottom) {
-            if isWorking {
-                ProgressView("Updating Workspace…")
-                    .padding()
-                    .frame(maxWidth: .infinity)
-                    .background(.regularMaterial)
-            }
-        }
     }
 
     private func workspaceDetail(_ workspace: DocumentWorkspace) -> some View {
@@ -275,7 +314,7 @@ struct DocumentWorkspaceView: View {
                 ) {
                     LocalMLXFlowLayout(spacing: 8, lineSpacing: 6) {
                         LocalMLXMetricBadge(
-                            text: String(localized: "\(workspace.documents.count) documents"),
+                            text: localizedString("\(workspace.documents.count) documents", locale: locale),
                             symbol: "doc.text"
                         )
                         Button {
@@ -423,7 +462,7 @@ struct DocumentWorkspaceView: View {
                 .padding(.horizontal, 14)
                 .localMLXSurface(cornerRadius: LocalMLXTheme.mediumCornerRadius)
             }
-        } else if !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !isWorking && !isSearching {
+        } else if hasSearchedCurrentQuery && !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !isWorking && !isSearching {
             ContentUnavailableView(
                 "No Matching Passages",
                 systemImage: "magnifyingglass",
@@ -533,6 +572,7 @@ struct DocumentWorkspaceView: View {
             let workspace = try await store.createWorkspace(named: name)
             searchText = ""
             searchResults = []
+            hasSearchedCurrentQuery = false
             await reloadWorkspaces(preferredID: workspace.id)
         } catch {
             presentError(error.localizedDescription)
@@ -543,9 +583,10 @@ struct DocumentWorkspaceView: View {
         do {
             let renamed = try await store.renameWorkspace(id: workspace.id, to: name)
             searchResults = []
+            hasSearchedCurrentQuery = false
             await reloadWorkspaces(preferredID: renamed.id)
             noticeTone = .success
-            noticeMessage = String(localized: "Workspace renamed to \"\(renamed.name)\".")
+            noticeMessage = localizedString("Workspace renamed to \"\(renamed.name)\".", locale: locale)
         } catch {
             presentError(error.localizedDescription)
         }
@@ -557,6 +598,7 @@ struct DocumentWorkspaceView: View {
         do {
             let updated = try await store.addDocuments(from: urls, to: workspaceID)
             searchResults = []
+            hasSearchedCurrentQuery = false
             await reloadWorkspaces(preferredID: updated.id)
         } catch is CancellationError {
             // A cancelled import publishes no workspace change.
@@ -583,6 +625,7 @@ struct DocumentWorkspaceView: View {
                   searchText == query
             else { return }
             searchResults = results
+            hasSearchedCurrentQuery = true
         } catch {
             guard activeSearchRequestID == requestID,
                   selectedWorkspaceID == workspaceID
@@ -637,6 +680,7 @@ struct DocumentWorkspaceView: View {
             let updated = try await store.removeDocument(id: document.id, from: workspaceID)
             documentToRemove = nil
             searchResults = []
+            hasSearchedCurrentQuery = false
             await reloadWorkspaces(preferredID: updated.id)
         } catch {
             presentError(error.localizedDescription)
@@ -652,6 +696,7 @@ struct DocumentWorkspaceView: View {
             workspaceToRemove = nil
             searchText = ""
             searchResults = []
+            hasSearchedCurrentQuery = false
             await reloadWorkspaces()
         } catch {
             presentError(error.localizedDescription)

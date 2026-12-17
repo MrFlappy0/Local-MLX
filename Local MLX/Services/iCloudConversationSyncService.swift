@@ -33,20 +33,24 @@ nonisolated enum ConversationSyncMerger {
             case (.some(let localItem), .some(let remoteItem)):
                 var localContent = localItem
                 localContent.updatedAt = remoteItem.updatedAt
-                let hasDivergentContent = localContent != remoteItem
+                let localContentData = try stableData(for: localContent)
+                let remoteContentData = try stableData(for: remoteItem)
+                let hasDivergentContent = localContentData != remoteContentData
+                let timestampDelta = localItem.updatedAt.timeIntervalSince(remoteItem.updatedAt)
+                let timestampsEssentiallyEqual = abs(timestampDelta) < 0.001
                 let localWins: Bool
 
-                if localItem.updatedAt == remoteItem.updatedAt, hasDivergentContent {
+                if timestampsEssentiallyEqual, hasDivergentContent {
                     let localData = try stableData(for: localItem)
                     let remoteData = try stableData(for: remoteItem)
                     localWins = !localData.lexicographicallyPrecedes(remoteData)
                 } else {
-                    localWins = localItem.updatedAt >= remoteItem.updatedAt
+                    localWins = timestampDelta >= -0.001 && (localItem.updatedAt >= remoteItem.updatedAt || timestampsEssentiallyEqual)
                 }
 
                 let winningVersion = localWins ? localItem : remoteItem
                 let losingVersion = localWins ? remoteItem : localItem
-                let isCleanProgression = isCleanFastForward(from: losingVersion, to: winningVersion)
+                let isCleanProgression = try isCleanFastForward(from: losingVersion, to: winningVersion)
 
                 if hasDivergentContent && !isCleanProgression {
                     let conflictCopy = try makeConflictCopy(
@@ -59,7 +63,7 @@ nonisolated enum ConversationSyncMerger {
 
                 if localWins {
                     merged.append(localItem)
-                    if localItem.updatedAt > remoteItem.updatedAt || (localItem.updatedAt == remoteItem.updatedAt && hasDivergentContent) {
+                    if (!timestampsEssentiallyEqual && timestampDelta > 0) || (timestampsEssentiallyEqual && hasDivergentContent) {
                         toUploadToRemote.append(localItem)
                     }
                 } else {
@@ -91,7 +95,7 @@ nonisolated enum ConversationSyncMerger {
         )
     }
 
-    private static func isCleanFastForward(from older: LocalConversation, to newer: LocalConversation) -> Bool {
+    private static func isCleanFastForward(from older: LocalConversation, to newer: LocalConversation) throws -> Bool {
         guard newer.updatedAt > older.updatedAt,
               older.syncConflictOriginalID == nil,
               newer.syncConflictOriginalID == nil,
@@ -100,13 +104,16 @@ nonisolated enum ConversationSyncMerger {
         else {
             return false
         }
-        return Array(newer.messages.prefix(older.messages.count)) == older.messages
+        let prefix = Array(newer.messages.prefix(older.messages.count))
+        if prefix == older.messages {
+            return true
+        }
+        let encoder = iCloudConversationSyncService.makeEncoder()
+        return try encoder.encode(prefix) == encoder.encode(older.messages)
     }
 
     private static func stableData(for conversation: LocalConversation) throws -> Data {
-        let encoder = JSONEncoder()
-        encoder.dateEncodingStrategy = .iso8601
-        encoder.outputFormatting = [.sortedKeys]
+        let encoder = iCloudConversationSyncService.makeEncoder(prettyPrinted: false)
         return try encoder.encode(conversation)
     }
 
@@ -278,6 +285,36 @@ actor iCloudConversationSyncService {
         }
     }
 
+    nonisolated static func makeEncoder(prettyPrinted: Bool = true) -> JSONEncoder {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = prettyPrinted ? [.prettyPrinted, .sortedKeys] : [.sortedKeys]
+        encoder.dateEncodingStrategy = .custom { date, encoder in
+            var container = encoder.singleValueContainer()
+            let formatted = Date.ISO8601FormatStyle(includingFractionalSeconds: true).format(date)
+            try container.encode(formatted)
+        }
+        return encoder
+    }
+
+    nonisolated static func makeDecoder() -> JSONDecoder {
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .custom { decoder in
+            let container = try decoder.singleValueContainer()
+            let text = try container.decode(String.self)
+            if let date = try? Date(text, strategy: Date.ISO8601FormatStyle(includingFractionalSeconds: true)) {
+                return date
+            }
+            if let date = try? Date(text, strategy: Date.ISO8601FormatStyle(includingFractionalSeconds: false)) {
+                return date
+            }
+            throw DecodingError.dataCorruptedError(
+                in: container,
+                debugDescription: "Invalid ISO8601 date string: \(text)"
+            )
+        }
+        return decoder
+    }
+
     func sync(with localStore: LocalConversationStore) async throws -> iCloudSyncSummary {
         let remoteDir = try requireRemoteDirectory()
         try fileManager.createDirectory(at: remoteDir, withIntermediateDirectories: true)
@@ -308,9 +345,19 @@ actor iCloudConversationSyncService {
             remote: remoteConversations
         )
 
+        // Re-read tombstones before writing back to remote so concurrent deleteRemoteConversation calls aren't overwritten.
+        var latestTombstones = (try? readTombstones(in: remoteDir)) ?? tombstones
+        for (id, date) in tombstones {
+            if let existing = latestTombstones[id] {
+                latestTombstones[id] = max(existing, date)
+            } else {
+                latestTombstones[id] = date
+            }
+        }
+
         var conflictCopyCount = 0
         for conflictCopy in mergeResult.conflictCopies {
-            if let deletedAt = tombstones[conflictCopy.id], conflictCopy.updatedAt <= deletedAt {
+            if let deletedAt = latestTombstones[conflictCopy.id], conflictCopy.updatedAt <= deletedAt {
                 continue
             }
             _ = try await localStore.save(conflictCopy, preserveTimestamp: true)
@@ -318,23 +365,34 @@ actor iCloudConversationSyncService {
             conflictCopyCount += 1
         }
         for conversation in mergeResult.updatedFromRemote {
+            if let deletedAt = latestTombstones[conversation.id], conversation.updatedAt <= deletedAt {
+                continue
+            }
             _ = try await localStore.save(conversation, preserveTimestamp: true)
         }
 
         var uploadedCount = 0
         for conversation in mergeResult.toUploadToRemote {
-            if let deletedAt = tombstones[conversation.id], conversation.updatedAt <= deletedAt {
+            if let deletedAt = latestTombstones[conversation.id], conversation.updatedAt <= deletedAt {
                 continue
             }
             try await writeRemoteConversation(conversation, into: remoteDir)
             uploadedCount += 1
         }
 
+        let postWriteTombstones = (try? readTombstones(in: remoteDir)) ?? latestTombstones
+        for (id, date) in postWriteTombstones {
+            if let existing = latestTombstones[id] {
+                latestTombstones[id] = max(existing, date)
+            } else {
+                latestTombstones[id] = date
+            }
+        }
         let compactedTombstones = Self.prunedTombstones(
-            tombstones,
+            latestTombstones,
             existingRemoteIDs: existingRemoteIDs
         )
-        if compactedTombstones != tombstones {
+        if compactedTombstones != postWriteTombstones {
             try await writeTombstones(compactedTombstones, into: remoteDir)
         }
 
@@ -352,8 +410,7 @@ actor iCloudConversationSyncService {
         try fileManager.createDirectory(at: remoteDir, withIntermediateDirectories: true)
 
         let remotePromptsURL = remoteDir.appendingPathComponent(Self.promptsFileName)
-        let decoder = JSONDecoder()
-        decoder.dateDecodingStrategy = .iso8601
+        let decoder = Self.makeDecoder()
         let remotePrompts: [CustomSystemPrompt]
         if let data = try coordinatedReadData(at: remotePromptsURL) {
             guard let doc = try? decoder.decode(iCloudPromptSyncDocument.self, from: data) else {
@@ -366,9 +423,7 @@ actor iCloudConversationSyncService {
 
         let merge = try await promptStore.mergeRemotePrompts(remotePrompts)
         if !merge.toUpload.isEmpty || (!merge.merged.isEmpty && remotePrompts.isEmpty) {
-            let encoder = JSONEncoder()
-            encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-            encoder.dateEncodingStrategy = .iso8601
+            let encoder = Self.makeEncoder()
             let payload = iCloudPromptSyncDocument(
                 schemaVersion: iCloudPromptSyncDocument.currentSchemaVersion,
                 prompts: merge.merged
@@ -384,8 +439,7 @@ actor iCloudConversationSyncService {
         try fileManager.createDirectory(at: remoteDir, withIntermediateDirectories: true)
 
         let remotePreferencesURL = remoteDir.appendingPathComponent(Self.preferencesFileName)
-        let decoder = JSONDecoder()
-        decoder.dateDecodingStrategy = .iso8601
+        let decoder = Self.makeDecoder()
         let remote: iCloudSyncedPreferences?
         if let data = try coordinatedReadData(at: remotePreferencesURL) {
             guard let decoded = try? decoder.decode(iCloudSyncedPreferences.self, from: data) else {
@@ -410,9 +464,7 @@ actor iCloudConversationSyncService {
         }
 
         if shouldUpload {
-            let encoder = JSONEncoder()
-            encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-            encoder.dateEncodingStrategy = .iso8601
+            let encoder = Self.makeEncoder()
             let data = try encoder.encode(resolved)
             try await coordinatedWriteWithRetry(data, to: remotePreferencesURL)
         }
@@ -439,9 +491,7 @@ actor iCloudConversationSyncService {
 
     private func writeTombstones(_ tombstones: [UUID: Date], into directory: URL) async throws {
         let tombstonesURL = directory.appendingPathComponent(Self.tombstonesFileName)
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-        encoder.dateEncodingStrategy = .iso8601
+        let encoder = Self.makeEncoder()
         let doc = iCloudTombstoneDocument(
             schemaVersion: iCloudTombstoneDocument.currentSchemaVersion,
             deletedAtByID: tombstones
@@ -454,8 +504,7 @@ actor iCloudConversationSyncService {
         let tombstonesURL = directory.appendingPathComponent(Self.tombstonesFileName)
         guard let data = try coordinatedReadData(at: tombstonesURL) else { return [:] }
 
-        let decoder = JSONDecoder()
-        decoder.dateDecodingStrategy = .iso8601
+        let decoder = Self.makeDecoder()
         if let versioned = try? decoder.decode(iCloudTombstoneDocument.self, from: data) {
             return versioned.deletedAtByID
         }
@@ -502,8 +551,7 @@ actor iCloudConversationSyncService {
             ],
             options: []
         )
-        let decoder = JSONDecoder()
-        decoder.dateDecodingStrategy = .iso8601
+        let decoder = Self.makeDecoder()
 
         var results: [LocalConversation] = []
         var hasPendingDownloads = false
@@ -552,9 +600,7 @@ actor iCloudConversationSyncService {
 
     private func writeRemoteConversation(_ conversation: LocalConversation, into directory: URL) async throws {
         let targetURL = directory.appendingPathComponent("\(conversation.id.uuidString).json")
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-        encoder.dateEncodingStrategy = .iso8601
+        let encoder = Self.makeEncoder()
         let data = try encoder.encode(conversation)
         try await coordinatedWriteWithRetry(data, to: targetURL)
     }

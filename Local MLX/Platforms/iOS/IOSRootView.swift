@@ -5,7 +5,6 @@ import WidgetKit
 struct IOSRootView<DetailContent: View, SidebarContent: View>: View {
     @Bindable var coordinator: AppCoordinator
     @Binding var isCompactHistoryPresented: Bool
-    let onToggleDictation: (Binding<String>) -> Void
     let onOpenHistory: () -> Void
     @ViewBuilder let sidebarContent: () -> SidebarContent
     @ViewBuilder let detailContent: (AppSection?) -> DetailContent
@@ -177,7 +176,7 @@ struct IOSRootView<DetailContent: View, SidebarContent: View>: View {
             if settingsPath.last != section {
                 settingsPath = [section]
             }
-        } else if section == .settings, !settingsPath.isEmpty {
+        } else if !settingsPath.isEmpty {
             settingsPath = []
         }
     }

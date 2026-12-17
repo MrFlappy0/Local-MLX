@@ -349,9 +349,11 @@ nonisolated struct ModelDownloadProgressTracker: Sendable {
     ) -> ModelCenterDownloadProgress {
         let rawCompleted = max(completedUnitCount, 0)
         let rawTotal = max(totalUnitCount, 0)
+        let isLikelyByteCount = rawTotal > 100_000
         let isFileCountMode = rawTotal > 0
+            && !isLikelyByteCount
             && rawTotal <= max(Int64(totalFiles) * 2, 64)
-            && (expectedTotalBytes ?? 0) > 1_000_000
+            && rawCompleted <= rawTotal
 
         let previousBytes = highWaterCompletedBytes
         var resolvedCompletedFiles: Int?

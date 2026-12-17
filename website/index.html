@@ -1,417 +1,455 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Local MLX — Native On-Device AI Platform for Mac, iPad, and iPhone</title>
-  <meta name="description" content="Open-source macOS, iPadOS, and iOS app built with Swift 6 & MLX to run LLMs and Vision models locally on Apple Silicon with zero telemetry.">
-  <meta property="og:title" content="Local MLX — Native On-Device AI Platform for Mac, iPad, and iPhone">
-  <meta property="og:description" content="Open-source macOS, iPadOS, and iOS app built with Swift 6 & MLX to run LLMs and Vision models locally on Apple Silicon.">
-  <meta property="og:type" content="website">
-  <meta property="og:image" content="assets/app-icon.png">
-  <link rel="icon" type="image/png" href="assets/app-icon.png">
-  <link rel="stylesheet" href="styles.css">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Local MLX — Private Apple Silicon AI Workspace for macOS &amp; iOS</title>
+  <meta name="description" content="Run local LLMs and VLMs natively on Apple Silicon across macOS 27.0+ and iOS/iPadOS 27.0+ with MLX Swift, Swift Charts telemetry, hybrid RAG, zero-script Skills, explicit-approval MCP, and opt-in iCloud Drive sync." />
+  <link rel="icon" type="image/png" href="assets/app-icon.png" />
+  <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
-  <div class="ambient-bg" aria-hidden="true">
-    <div class="orb orb-1"></div>
-    <div class="orb orb-2"></div>
-    <div class="orb orb-3"></div>
+<body data-page="home">
+  <a class="skip-link" href="#main-content" data-i18n="common.skip">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="index.html">
+        <img src="assets/app-icon.png" alt="Local MLX app icon" width="30" height="30" />
+        <span>Local MLX</span>
+      </a>
+
+      <nav aria-label="Primary navigation" data-i18n-aria="nav.aria">
+        <ul class="nav-links">
+          <li><a href="#tour" data-i18n="nav.tour">Workspace</a></li>
+          <li><a href="#profiles" data-i18n="nav.profiles">Apple Silicon</a></li>
+          <li><a href="#capabilities" data-i18n="nav.features">Capabilities</a></li>
+          <li><a href="#privacy" data-i18n="nav.privacySync">Privacy &amp; Sync</a></li>
+          <li><a href="#benchmarks" data-i18n="nav.benchmarks">Benchmarks</a></li>
+          <li><a href="docs.html" data-i18n="nav.docs">Docs</a></li>
+          <li><a href="privacy.html" data-i18n="nav.privacy">Privacy</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-controls">
+        <div class="lang-switch" role="group" aria-label="Language" data-i18n-aria="common.langGroup">
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="true">EN</button>
+          <button type="button" class="lang-btn" data-lang="fr" aria-pressed="false">FR</button>
+        </div>
+
+        <button type="button" class="icon-btn" id="theme-toggle" aria-label="Switch color theme" data-i18n-aria="common.themeToggle">
+          <svg id="theme-icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg id="theme-icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"></path>
+          </svg>
+        </button>
+
+        <button type="button" class="icon-btn mobile-menu-btn" id="mobile-menu-toggle" aria-expanded="false" aria-controls="mobile-drawer" aria-label="Open menu" data-i18n-aria="common.menuOpen">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mobile-drawer" id="mobile-drawer" data-open="false" aria-hidden="true">
+    <nav class="mobile-drawer-nav" aria-label="Mobile navigation" data-i18n-aria="common.mobileNav">
+      <a href="#tour" data-i18n="nav.tour">Workspace</a>
+      <a href="#profiles" data-i18n="nav.profiles">Apple Silicon</a>
+      <a href="#capabilities" data-i18n="nav.features">Capabilities</a>
+      <a href="#privacy" data-i18n="nav.privacySync">Privacy &amp; Sync</a>
+      <a href="#benchmarks" data-i18n="nav.benchmarks">Benchmarks</a>
+      <a href="docs.html" data-i18n="nav.docs">Docs</a>
+      <a href="privacy.html" data-i18n="nav.privacy">Privacy</a>
+      <a href="https://github.com/MrFlappy0/Local-MLX" target="_blank" rel="noopener noreferrer" data-i18n="common.github">GitHub</a>
+    </nav>
   </div>
 
-  <nav class="glass-nav" aria-label="Primary navigation">
-    <a class="brand" href="index.html">
-      <img src="assets/app-icon.png" alt="Local MLX icon">
-      <span>Local MLX</span>
-    </a>
-
-    <div id="nav-links" class="nav-links">
-      <a href="#features" data-i18n="navFeatures">Features</a>
-      <a href="#benchmarks" data-i18n="navBenchmarks">Benchmarks</a>
-      <a href="#architecture" data-i18n="navArchitecture">Architecture</a>
-      <a href="docs.html" data-i18n="navDocs">Documentation</a>
-      <a href="privacy.html" data-i18n="navPrivacy">Privacy</a>
-      <a href="#contact" data-i18n="navContact">Contact</a>
-    </div>
-
-    <div class="nav-actions">
-      <button id="lang-toggle" class="btn btn-icon" type="button" aria-label="Switch language">FR</button>
-      <button id="theme-toggle" class="btn btn-icon" type="button">Light</button>
-      <a class="btn btn-primary" href="https://github.com/MrFlappy0/Local-MLX" target="_blank" rel="noopener">GitHub</a>
-      <button id="menu-toggle" class="btn btn-icon menu-toggle" type="button" aria-label="Menu">☰</button>
-    </div>
-  </nav>
-
-  <main class="container">
+  <main id="main-content">
     <section class="hero">
-      <div class="reveal">
-        <span class="pill-badge">
-          <span class="pulse-dot"></span>
-          Open-Source · Swift 6 · Apple Silicon &amp; iPhone
-        </span>
-        <h1 data-i18n="heroTitle">Your local AI models, at full Apple Silicon speed.</h1>
-        <p class="lead" data-i18n="heroLead">
-          Local MLX runs LLMs and Vision-Language Models (VLMs) natively on Mac (M1–M5+), iPad, and iPhone (A16–A19 Pro+) with decoupled conversation history, a Native Skills Center, MCP integrations, Swift Charts telemetry, and zero forced cloud.
-        </p>
-        <div class="hero-cta">
-          <a class="btn btn-primary" href="docs.html" data-i18n="heroDocsCta">Read Documentation</a>
-          <a class="btn" href="https://github.com/MrFlappy0/Local-MLX" target="_blank" rel="noopener" data-i18n="heroDownloadCta">Explore on GitHub</a>
-        </div>
-        <div class="hero-stats">
-          <div class="stat-card">
-            <strong>5 Profiles</strong>
-            <span>Automatic to Max Performance</span>
+      <div class="container">
+        <div class="hero-header">
+          <div class="hero-eyebrow">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+              <rect x="9" y="9" width="6" height="6"></rect>
+              <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"></path>
+            </svg>
+            <span data-i18n="hero.eyebrow">macOS 27.0+ &amp; iOS / iPadOS 27.0+ · Apple Silicon · Swift 6</span>
           </div>
-          <div class="stat-card">
-            <strong>10+ Skills</strong>
-            <span>Portable SKILL.md · Built-in &amp; ZIP</span>
-          </div>
-          <div class="stat-card">
-            <strong>111 Tests</strong>
-            <span>Zero-dependency Swift Testing</span>
-          </div>
-        </div>
-      </div>
 
-      <div class="glass-panel reveal">
-        <div class="simulator-header">
-          <strong>Adaptive Hardware Estimator</strong>
-          <span class="pill-badge">Theoretical Spec</span>
-        </div>
-        <div class="chip-grid" role="group" aria-label="Choose an Apple chip">
-          <button class="chip-btn active" type="button" data-chip="m5-pro">M5 Pro</button>
-          <button class="chip-btn" type="button" data-chip="m5-max">M5 Max</button>
-          <button class="chip-btn" type="button" data-chip="m4-pro">M4 Pro</button>
-          <button class="chip-btn" type="button" data-chip="m1">M1</button>
-          <button class="chip-btn" type="button" data-chip="a19-pro">iPhone A19 Pro</button>
-          <button class="chip-btn" type="button" data-chip="a18-pro">iPhone A18 Pro</button>
-        </div>
+          <h1 data-i18n="hero.title">Private local AI built natively for Apple Silicon.</h1>
+          <p class="hero-lead" data-i18n="hero.subtitle">
+            Run quantized MLX language and vision models directly on unified memory—with live Metal telemetry, hybrid on-device RAG, zero-script Markdown Skills, explicit-approval MCP integrations, and a 127.0.0.1 OpenAI API.
+          </p>
 
-        <div class="sim-metrics">
-          <div class="sim-metric">
-            <small>Est. Bandwidth</small>
-            <strong id="sim-bandwidth">307 GB/s</strong>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="docs.html">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+              </svg>
+              <span data-i18n="hero.ctaDocs">Read Documentation</span>
+            </a>
+            <a class="btn btn-secondary" href="https://github.com/MrFlappy0/Local-MLX" target="_blank" rel="noopener noreferrer">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path>
+              </svg>
+              <span data-i18n="hero.ctaGithub">View on GitHub</span>
+            </a>
           </div>
-          <div class="sim-metric">
-            <small>Wired GPU Budget</small>
-            <strong id="sim-wired">75% / 85%</strong>
-          </div>
-          <div class="sim-metric">
-            <small>KV Cache</small>
-            <strong id="sim-kv">KVCacheSimple</strong>
-          </div>
-          <div class="sim-metric">
-            <small>Theoretical Ceiling</small>
-            <strong id="sim-tps">~110 tok/s</strong>
+
+          <div class="hero-meta">
+            <span data-i18n="hero.meta1">Xcode 27.3 · Swift 6 Strict Concurrency</span>
+            <span data-i18n="hero.meta2">100% Local Inference &amp; Document RAG</span>
+            <span data-i18n="hero.meta3">MIT License · Zero Analytics</span>
           </div>
         </div>
 
-        <div class="stream-box" aria-live="polite">
-          <span id="sim-stream-text"></span><span class="cursor-blink"></span>
-        </div>
-      </div>
-    </section>
-
-    <section id="features">
-      <div class="section-head reveal">
-        <h2>Built natively for macOS, iPadOS, and iOS.</h2>
-        <p>Each Apple platform gets native ergonomics and memory safeguards while sharing one high-performance Swift 6 MLX inference core.</p>
-      </div>
-
-      <div class="cards-grid">
-        <article class="feature-card reveal">
-          <div class="feature-icon">💬</div>
-          <h3>Model-Independent Conversations</h3>
-          <p>Browse transcripts, branch history, edit instructions, and inspect attachments even when models are unloaded or missing—with lazy on-demand loading only when generating.</p>
-        </article>
-        <article class="feature-card reveal">
-          <div class="feature-icon">📦</div>
-          <h3>Byte-Weighted Model Center</h3>
-          <p>Curated Hugging Face MLX discovery with decimal sub-1% precision, smoothed EMA download speed, remaining ETA, and separate download, verification, and installation stages.</p>
-        </article>
-        <article class="feature-card reveal">
-          <div class="feature-icon">⚡</div>
-          <h3>Adaptive MLX Engine &amp; Charts</h3>
-          <p>Release <code>-O</code> Metal execution with <code>WiredMemoryTicket</code>, five hardware profiles, live Swift Charts telemetry, and one-click 5-profile benchmark export (JSON &amp; CSV).</p>
-        </article>
-        <article class="feature-card reveal">
-          <div class="feature-icon">🧠</div>
-          <h3>Native Skills Center</h3>
-          <p>10 built-in MIT skills plus safe import of <code>SKILL.md</code> files, directories, <code>.zip</code> archives, and user-approved GitHub URLs with progressive context budgeting and <code>/skill</code> autocomplete.</p>
-        </article>
-        <article class="feature-card reveal">
-          <div class="feature-icon">🔌</div>
-          <h3>MCP Ecosystem &amp; Loopback API</h3>
-          <p>Categorized MCP catalog (8 curated disabled-by-default presets), tool-calling compatibility classifier, redacted config export, plus strictly <code>127.0.0.1</code> OpenAI-compatible endpoints.</p>
-        </article>
-        <article class="feature-card reveal">
-          <div class="feature-icon">🛡️</div>
-          <h3>RAG, OCR &amp; Opt-In iCloud</h3>
-          <p>On-device PDFKit &amp; Vision OCR, BM25 + <code>NLEmbedding</code> hybrid retrieval, hardened offline artifact previews, and optional iCloud Drive sync keeping weights and secrets strictly local.</p>
-        </article>
-      </div>
-    </section>
-
-    <section id="showcase">
-      <div class="section-head reveal">
-        <h2>Native macOS &amp; iOS Interface</h2>
-        <p>Rendered directly from SwiftUI builds on Apple Silicon—calm System Settings hierarchy, unloaded history browsing, Skills Center, Swift Charts telemetry, and accurate download stages.</p>
-      </div>
-
-      <div class="showcase-grid">
-        <figure class="showcase-card reveal">
-          <img src="assets/preview-unloaded-conversation.png" alt="Local MLX opening a saved conversation cleanly without requiring the original model to be installed or loaded" loading="lazy">
-          <figcaption class="showcase-caption">
-            <h3>Decoupled Conversation History</h3>
-            <p>Open, search, and read transcripts immediately without loading gigabytes into GPU memory—displaying unobtrusive availability status inline.</p>
-          </figcaption>
-        </figure>
-        <figure class="showcase-card reveal">
-          <img src="assets/preview-download-progress.png" alt="Local MLX Hugging Face download rows showing decimal sub-1% progress, active safetensors filename, smoothed MB/s, and remaining ETA" loading="lazy">
-          <figcaption class="showcase-caption">
-            <h3>Byte-Weighted Download Manager</h3>
-            <p>Shows <code>0.3%</code> decimal precision early on, active safetensors filenames, smoothed transfer speed, ETA, and clean verification stages.</p>
-          </figcaption>
-        </figure>
-        <figure class="showcase-card reveal">
-          <img src="assets/preview-skills-center.png" alt="Local MLX Native Skills Center showing built-in skills, token context budget metadata, and instructions inspector" loading="lazy">
-          <figcaption class="showcase-caption">
-            <h3>Native Skills Center</h3>
-            <p>Organize built-in and imported <code>SKILL.md</code> packs, inspect token overhead, and enforce non-executing security boundaries.</p>
-          </figcaption>
-        </figure>
-        <figure class="showcase-card reveal">
-          <img src="assets/preview-telemetry.png" alt="Local MLX Performance and Telemetry Dashboard showing M5 Pro hardware detection and Swift Charts decode graph" loading="lazy">
-          <figcaption class="showcase-caption">
-            <h3>Performance &amp; Telemetry Dashboard</h3>
-            <p>Dynamic Apple Silicon hardware detection, Swift Charts live decode throughput, TTFT, prefill speed, and unified memory breakdown.</p>
-          </figcaption>
-        </figure>
-        <figure class="showcase-card reveal">
-          <img src="assets/preview-settings.png" alt="Local MLX System Settings-inspired grouped preferences sidebar and General panel" loading="lazy">
-          <figcaption class="showcase-caption">
-            <h3>Apple-Native Grouped Settings</h3>
-            <p>Searchable System Settings-inspired sidebar cleanly separating General, Performance, Skills, MCP &amp; Integrations, Local API, and iCloud Sync.</p>
-          </figcaption>
-        </figure>
-        <figure class="showcase-card reveal">
-          <img src="assets/preview-model-catalog.png" alt="Local MLX Hugging Face Model Center card with RAM-fit indicator and catalog estimates" loading="lazy">
-          <figcaption class="showcase-caption">
-            <h3>Hugging Face Model Center</h3>
-            <p>Curated MLX repositories with hardware RAM-fit classification, quantization tags, and explicit measured-vs-estimated separation.</p>
-          </figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <section id="benchmarks">
-      <div class="section-head reveal">
-        <h2>Transparent MLX Benchmarks</h2>
-        <p>Debug test-host runs (<code>-Onone</code>) vs Release (<code>-O</code>) application execution—never conflated, always reproducible.</p>
-      </div>
-
-      <div class="bench-table-wrap reveal">
-        <table class="bench-table">
-          <thead>
-            <tr>
-              <th>Model (4-bit MLX)</th>
-              <th>Execution Context</th>
-              <th>Profile / Condition</th>
-              <th>Decode Throughput</th>
-              <th>TTFT / Prefill</th>
-              <th>Peak GPU Memory</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><code>Qwen3-0.6B-4bit</code></td>
-              <td>Controlled Harness · Debug (<code>-Onone</code>)</td>
-              <td>Balanced · 3 runs · 43 tok</td>
-              <td>27.7 tok/s (median)</td>
-              <td>92.4 ms · 684 tok/s</td>
-              <td>665.7 MB</td>
-            </tr>
-            <tr>
-              <td><code>Qwen3-0.6B-4bit</code></td>
-              <td>Controlled Harness · Debug (<code>-Onone</code>)</td>
-              <td>Max Perf · 3 runs · 43 tok</td>
-              <td>28.4 tok/s (28.8 peak)</td>
-              <td>82.0 ms · 763 tok/s</td>
-              <td>680.7 MB</td>
-            </tr>
-            <tr>
-              <td><code>Qwen3-0.6B-4bit</code></td>
-              <td>Real App Telemetry · Release (<code>-O</code>)</td>
-              <td>Sustained 1,024 tok (Thinking)</td>
-              <td>~150.2 tok/s (observed)</td>
-              <td>0.94 s visible · 54.9 tok/s</td>
-              <td>477.4 MB</td>
-            </tr>
-            <tr>
-              <td><code>Qwen3-8B-4bit</code></td>
-              <td>Real App Telemetry · Release (<code>-O</code>)</td>
-              <td>Sustained 1,024 tok (Thinking)</td>
-              <td>~48.5 tok/s (observed)</td>
-              <td>1.04 s visible · 227.9 tok/s</td>
-              <td>4.55 GB</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="bench-note reveal">
-        All measurements recorded on Apple M5 Pro (24 GB Unified Memory). Because macOS App Sandbox restricts external CLI test runners from reading containerized model storage without explicit authorization, use the in-app <strong>Performance &amp; Telemetry → Run 5-Profile Suite</strong> button on a Release build to reproduce multi-profile medians and export JSON/CSV directly.
-      </p>
-    </section>
-
-    <section id="architecture">
-      <div class="section-head reveal">
-        <h2>Architecture &amp; Developer Integrations</h2>
-        <p>Inspect the internal Swift 6 actor boundaries and copy configuration snippets for your local developer tools.</p>
-      </div>
-
-      <div class="arch-diagram reveal" aria-label="Local MLX Swift 6 actor architecture diagram">
-        <svg viewBox="0 0 880 240" role="img" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="accentBox" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.22"/>
-              <stop offset="100%" stop-color="#2563eb" stop-opacity="0.10"/>
-            </linearGradient>
-          </defs>
-          <rect x="16" y="20" width="210" height="58" rx="12" fill="url(#accentBox)" stroke="#3b82f6" stroke-opacity="0.5"/>
-          <text x="121" y="45" text-anchor="middle" fill="currentColor" font-size="13" font-weight="700">SwiftUI Views</text>
-          <text x="121" y="63" text-anchor="middle" fill="currentColor" opacity="0.72" font-size="11">Chat · Model Center · Settings</text>
-
-          <rect x="276" y="20" width="220" height="58" rx="12" fill="url(#accentBox)" stroke="#3b82f6" stroke-opacity="0.5"/>
-          <text x="386" y="45" text-anchor="middle" fill="currentColor" font-size="13" font-weight="700">AppCoordinator / ViewModel</text>
-          <text x="386" y="63" text-anchor="middle" fill="currentColor" opacity="0.72" font-size="11">@MainActor @Observable</text>
-
-          <rect x="556" y="20" width="308" height="58" rx="12" fill="url(#accentBox)" stroke="#3b82f6" stroke-opacity="0.65"/>
-          <text x="710" y="45" text-anchor="middle" fill="currentColor" font-size="13" font-weight="700">LocalChatEngine (actor)</text>
-          <text x="710" y="63" text-anchor="middle" fill="currentColor" opacity="0.72" font-size="11">mlx-swift-lm · Model-Aware Metal Wired Budget</text>
-
-          <line x1="226" y1="49" x2="276" y2="49" stroke="#3b82f6" stroke-width="1.8"/>
-          <line x1="496" y1="49" x2="556" y2="49" stroke="#3b82f6" stroke-width="1.8"/>
-
-          <rect x="16" y="132" width="195" height="72" rx="12" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.18"/>
-          <text x="113" y="160" text-anchor="middle" fill="currentColor" font-size="12" font-weight="600">ModelCenterService</text>
-          <text x="113" y="180" text-anchor="middle" fill="currentColor" opacity="0.7" font-size="10.5">HF Hub · Monotonic Progress</text>
-
-          <rect x="232" y="132" width="205" height="72" rx="12" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.18"/>
-          <text x="334" y="160" text-anchor="middle" fill="currentColor" font-size="12" font-weight="600">Skills &amp; Document Stores</text>
-          <text x="334" y="180" text-anchor="middle" fill="currentColor" opacity="0.7" font-size="10.5">SKILL.md · BM25 · Vectors</text>
-
-          <rect x="458" y="132" width="200" height="72" rx="12" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.18"/>
-          <text x="558" y="160" text-anchor="middle" fill="currentColor" font-size="12" font-weight="600">MCP &amp; Loopback API</text>
-          <text x="558" y="180" text-anchor="middle" fill="currentColor" opacity="0.7" font-size="10.5">127.0.0.1 · 8 Curated Presets</text>
-
-          <rect x="679" y="132" width="185" height="72" rx="12" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.18"/>
-          <text x="771" y="160" text-anchor="middle" fill="currentColor" font-size="12" font-weight="600">iCloud Sync (Opt-In)</text>
-          <text x="771" y="180" text-anchor="middle" fill="currentColor" opacity="0.7" font-size="10.5">Chats · Prompts · Preferences</text>
-
-          <line x1="386" y1="78" x2="113" y2="132" stroke="currentColor" stroke-opacity="0.28" stroke-width="1.3"/>
-          <line x1="386" y1="78" x2="334" y2="132" stroke="currentColor" stroke-opacity="0.28" stroke-width="1.3"/>
-          <line x1="386" y1="78" x2="558" y2="132" stroke="currentColor" stroke-opacity="0.28" stroke-width="1.3"/>
-          <line x1="386" y1="78" x2="771" y2="132" stroke="currentColor" stroke-opacity="0.28" stroke-width="1.3"/>
-        </svg>
-      </div>
-
-      <div class="glass-panel reveal" data-tab-group>
-        <div class="tabs-bar">
-          <button class="tab-btn active" type="button" data-tab="engine">MLX Engine</button>
-          <button class="tab-btn" type="button" data-tab="slash">Slash Commands</button>
-          <button class="tab-btn" type="button" data-tab="api">Local OpenAI API</button>
-          <button class="tab-btn" type="button" data-tab="build">Xcode Build</button>
-        </div>
-
-        <div class="tab-panel active" data-panel="engine">
-          <p><code>LocalChatEngine</code> isolates <code>ModelContainer</code> and <code>ChatSession</code> on a dedicated Swift actor, applies dynamic <code>AppleSiliconHardwareProfile</code> budgets (M1–M5+ &amp; A16–A19 Pro+), and guards cross-chunk stop sequences via <code>StopSequenceFilter</code>.</p>
-          <div class="code-block">
-            <button class="copy-btn" type="button">Copy</button>
-            <pre><code>// Adaptive budgets by platform, unified RAM, and thermal state
-macOS : wired = 75%–85% GPU | cacheLimit = 70%–85% | maxKVSize = nil (KVCacheSimple)
-iOS   : wired ≤ 62% (≥8 GB) | cacheLimit ≤ 45%     | background cache trim &amp; anti-Jetsam caps</code></pre>
-          </div>
-        </div>
-
-        <div class="tab-panel" data-panel="slash">
-          <p>16 interactive commands with keyboard autocomplete directly in the chat composer:</p>
-          <div class="code-block">
-            <button class="copy-btn" type="button">Copy</button>
-            <pre><code>/skill &lt;name&gt;        # Toggle a conversation skill on or off
-/offthink &lt;prompt&gt;   # Fast direct reply for a single turn
-/onthink  &lt;prompt&gt;   # Enable structured reasoning trace
-/bench               # Run deterministic benchmark (TTFT, tok/s, peak GPU)
-/profile auto        # Switch between auto | energy | balanced | max | low
-/keepalive 30m       # Configure idle unload timer (5m, 15m, 30m, 1h, never)</code></pre>
-          </div>
-        </div>
-
-        <div class="tab-panel" data-panel="api">
-          <p>Enable the loopback API in <strong>Settings → Local API</strong> (strictly bound to <code>127.0.0.1</code>) and connect Continue, Cursor, Zed, Claude Code, or cURL:</p>
-          <div class="code-block">
-            <button class="copy-btn" type="button">Copy</button>
-            <pre><code>export OPENAI_BASE_URL="http://127.0.0.1:12345/v1"
-export OPENAI_API_KEY="YOUR_LOCAL_API_TOKEN"
-export OPENAI_MODEL="LOADED_MODEL_ID"</code></pre>
-          </div>
-        </div>
-
-        <div class="tab-panel" data-panel="build">
-          <p>Build and verify Local MLX with Xcode 27.2+ on Apple Silicon:</p>
-          <div class="code-block">
-            <button class="copy-btn" type="button">Copy</button>
-            <pre><code>xcodebuild -project "Local MLX.xcodeproj" -scheme "Local MLX" -destination "platform=macOS" test
-xcodebuild -project "Local MLX.xcodeproj" -scheme "Local MLX" -configuration Release -destination "platform=macOS" build
-xcodebuild -project "Local MLX.xcodeproj" -scheme "Local MLX" -destination "generic/platform=iOS Simulator" CODE_SIGNING_ALLOWED=NO build</code></pre>
+        <div class="hero-visual">
+          <div class="frame-surface">
+            <button type="button" class="frame-trigger" id="hero-zoom-btn" data-shot="chat" aria-label="Open screenshot preview in lightbox" data-i18n-aria="tour.zoomAria">
+              <img src="assets/preview-unloaded-conversation.png" alt="Local MLX chat interface showing unloaded conversation history and inline model recovery banner" data-i18n-alt="hero.imgAlt" width="1200" height="900" />
+            </button>
           </div>
         </div>
       </div>
     </section>
 
-    <section id="contact">
-      <div class="two-col">
-        <div class="glass-panel reveal">
-          <h2>Privacy by Design</h2>
-          <p>Local MLX requires no account, no intermediary server, and no analytics. Only Hugging Face model discovery/downloads and explicitly enabled HTTP MCP servers or opt-in iCloud Drive sync use the network.</p>
-          <p><a class="btn" href="privacy.html">Read Privacy Policy</a></p>
+    <section class="section" id="tour">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker" data-i18n="tour.kicker">Workspace Tour</span>
+          <h2 data-i18n="tour.title">Every stage of local inference, designed clearly.</h2>
+          <p data-i18n="tour.subtitle">Inspect model-independent conversations, live Metal telemetry, Hugging Face pre-checks, sub-1% download precision, and sandboxed Markdown Skills.</p>
         </div>
 
-        <div class="glass-panel reveal">
-          <h2>Contact &amp; Support</h2>
-          <p>Questions, Apple Silicon benchmark feedback, or open-source contributions? Reach out at <strong>LocalMLX@mrflappy.com</strong> or open an issue on GitHub.</p>
-          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
-            <button class="btn btn-primary" type="button" data-copy-text="LocalMLX@mrflappy.com">Copy LocalMLX@mrflappy.com</button>
-            <a class="btn" href="mailto:LocalMLX@mrflappy.com">Open Mail</a>
+        <div class="tab-list" role="tablist" aria-label="Workspace screens" data-i18n-aria="tour.tablistAria">
+          <button type="button" class="tab-btn" role="tab" aria-selected="true" data-tour-tab="chat" data-i18n="tour.tabChat">Chat Lifecycle</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tour-tab="telemetry" data-i18n="tour.tabTelemetry">Metal Telemetry</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tour-tab="catalog" data-i18n="tour.tabCatalog">HF Catalog</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tour-tab="downloads" data-i18n="tour.tabDownloads">Download Stages</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tour-tab="skills" data-i18n="tour.tabSkills">Skills Center</button>
+        </div>
+
+        <div class="tour-stage">
+          <div class="frame-surface">
+            <button type="button" class="frame-trigger" id="tour-zoom-btn" data-shot="chat" aria-label="Zoom active workspace screenshot" data-i18n-aria="tour.zoomAria">
+              <img id="tour-image" src="assets/preview-unloaded-conversation.png" alt="Local MLX Chat Lifecycle screenshot" width="1200" height="900" />
+            </button>
           </div>
-          <form id="contact-form" class="contact-form">
-            <input id="contact-name" type="text" placeholder="Your name" required>
-            <select id="contact-topic">
-              <option value="General question">General question</option>
-              <option value="Apple Silicon performance">Apple Silicon performance</option>
-              <option value="Bug / UI feedback">Bug / UI feedback</option>
-              <option value="Security &amp; Privacy">Security &amp; Privacy</option>
-            </select>
-            <textarea id="contact-message" rows="3" placeholder="Your message…" required></textarea>
-            <button class="btn btn-primary" type="submit">Send via Email</button>
-          </form>
+
+          <aside class="tour-aside" aria-live="polite">
+            <h3 id="tour-heading">Model-Independent Chat &amp; Lazy Lifecycle</h3>
+            <p id="tour-desc">Browse saved transcripts, branches, and projects instantaneously without allocating GPU memory until you send or regenerate a prompt.</p>
+            <ul class="tour-points" id="tour-points"></ul>
+            <button type="button" class="btn btn-secondary" id="tour-expand-btn" data-i18n="tour.expand">Inspect Full Resolution</button>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-subtle" id="profiles">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker" data-i18n="profiles.kicker">Apple Silicon Hardware Tuning</span>
+          <h2 data-i18n="profiles.title">Five adaptive profiles calibrated to Unified Memory.</h2>
+          <p data-i18n="profiles.subtitle">Automatic mode inspects physical RAM, Metal working set ceilings, thermal state, and Low Power Mode to keep inference responsive without memory pressure.</p>
+        </div>
+
+        <div class="tab-list" role="tablist" aria-label="MLX performance profiles" data-i18n-aria="profiles.tablistAria">
+          <button type="button" class="tab-btn" role="tab" aria-selected="true" data-profile="automatic" data-i18n="profiles.auto">Automatic</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-profile="energyEfficient" data-i18n="profiles.energy">Energy Efficient</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-profile="balanced" data-i18n="profiles.balanced">Balanced</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-profile="maxPerformance" data-i18n="profiles.max">Maximum Performance</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-profile="lowMemory" data-i18n="profiles.low">Low Memory</button>
+        </div>
+
+        <div class="profile-explorer" aria-live="polite">
+          <div class="profile-grid">
+            <div class="profile-summary">
+              <h3 id="profile-title">Automatic</h3>
+              <p id="profile-summary-text">Adapts GPU memory, prefill batching, and cache limits to your Apple Silicon chip, thermal state, and power mode.</p>
+              <div class="profile-badge-row">
+                <span class="badge badge-accent" id="profile-hardware-badge">M-series &amp; A-series</span>
+                <span class="badge" id="profile-kv-badge">Opt-in KV quantization</span>
+              </div>
+            </div>
+
+            <div class="spec-list">
+              <div class="spec-item">
+                <span data-i18n="profiles.labelThermal">Thermal Adaptation</span>
+                <strong id="profile-thermal">Auto-downgrades on Serious/Critical</strong>
+              </div>
+              <div class="spec-item">
+                <span data-i18n="profiles.labelMemory">Memory Budget Policy</span>
+                <strong id="profile-memory">Dynamic per physical RAM</strong>
+              </div>
+              <div class="spec-item">
+                <span data-i18n="profiles.labelSlash">Slash Command</span>
+                <strong id="profile-slash">/profile auto</strong>
+              </div>
+              <div class="spec-item">
+                <span data-i18n="profiles.labelTarget">Recommended Workload</span>
+                <strong id="profile-workload">Adaptive daily Mac &amp; iOS sessions</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="capabilities">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker" data-i18n="cap.kicker">Core Architecture</span>
+          <h2 data-i18n="cap.title">Built for depth without cloud dependencies.</h2>
+          <p data-i18n="cap.subtitle">Every subsystem respects Swift 6 actor boundaries, local file privacy, and predictable hardware limits.</p>
+        </div>
+
+        <div class="bento-grid">
+          <article class="bento-card">
+            <div class="bento-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
+              </svg>
+            </div>
+            <h3 data-i18n="cap.ragTitle">Document Workspaces &amp; Hybrid RAG</h3>
+            <p data-i18n="cap.ragDesc">PDFKit page parsing, Apple Vision OCR, and BM25 + NaturalLanguage vector retrieval with deterministic SHA-256 chunk caches and symlink rejection.</p>
+          </article>
+
+          <article class="bento-card">
+            <div class="bento-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              </svg>
+            </div>
+            <h3 data-i18n="cap.skillsTitle">10 Built-In Markdown Skills</h3>
+            <p data-i18n="cap.skillsDesc">Seven categories capped at a 12,000-character (~3,000-token) context budget. ZIP pre-scans block symlinks and executable scripts are never executed.</p>
+          </article>
+
+          <article class="bento-card">
+            <div class="bento-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+              </svg>
+            </div>
+            <h3 data-i18n="cap.mcpTitle">MCP &amp; Native Tools</h3>
+            <p data-i18n="cap.mcpDesc">3 native tools plus 8 disabled-by-default presets. npx/uvx stdio on macOS, loopback HTTP on macOS/iOS, and explicit per-call Allow Once approval.</p>
+          </article>
+
+          <article class="bento-card">
+            <div class="bento-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="16 18 22 12 16 6"></polyline>
+                <polyline points="8 6 2 12 8 18"></polyline>
+              </svg>
+            </div>
+            <h3 data-i18n="cap.apiTitle">Loopback 127.0.0.1 API</h3>
+            <p data-i18n="cap.apiDesc">Local OpenAI-compatible HTTP/1.1 endpoint with optional Keychain Bearer token, 30 req/min sliding window limit, and serialized turn execution.</p>
+          </article>
+
+          <article class="bento-card">
+            <div class="bento-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                <line x1="12" y1="19" x2="12" y2="23"></line>
+              </svg>
+            </div>
+            <h3 data-i18n="cap.voiceTitle">On-Device Speech &amp; Widgets</h3>
+            <p data-i18n="cap.voiceDesc">Offline dictation and response playback, Handoff, CoreSpotlight indexing, 16 slash commands, and WidgetKit + iOS Live Activity telemetry.</p>
+          </article>
+
+          <article class="bento-card">
+            <div class="bento-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="2" y1="12" x2="22" y2="12"></line>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+              </svg>
+            </div>
+            <h3 data-i18n="cap.i18nTitle">Bilingual EN / FR Interface</h3>
+            <p data-i18n="cap.i18nDesc">1,411 main app keys and 17 widget strings translated cleanly between English and French with live in-app switching across every view.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-subtle" id="privacy">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker" data-i18n="priv.kicker">Privacy &amp; iCloud Drive Sync</span>
+          <h2 data-i18n="priv.title">Explicit boundaries between iCloud Drive and local storage.</h2>
+          <p data-i18n="priv.subtitle">iCloud Drive sync (iCloud.com.theonoel.LocalMLX) is opt-in and replicates conversation history only. Heavy assets, secrets, and computation stay strictly on device.</p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="priv.colData">Data Category</th>
+                <th data-i18n="priv.colScope">Storage Boundary</th>
+                <th data-i18n="priv.colDetail">Details</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-i18n="priv.r1a">Conversations, Branches &amp; Prompts</td>
+                <td><span class="badge badge-accent" data-i18n="priv.scopeOptIn">Opt-In iCloud Drive</span></td>
+                <td data-i18n="priv.r1b">Titles, pinned flags, projects, custom system prompts, 90-day deletion tombstones, and non-destructive conflict copies.</td>
+              </tr>
+              <tr>
+                <td data-i18n="priv.r2a">MLX Model Weights &amp; Hub Cache</td>
+                <td><span class="badge badge-success" data-i18n="priv.scopeLocal">Strictly On-Device</span></td>
+                <td data-i18n="priv.r2b">Weights and Hugging Face safetensors remain local to avoid cloud quota bloat and external transfers.</td>
+              </tr>
+              <tr>
+                <td data-i18n="priv.r3a">Document Workspaces &amp; Embeddings</td>
+                <td><span class="badge badge-success" data-i18n="priv.scopeLocal">Strictly On-Device</span></td>
+                <td data-i18n="priv.r3b">Extracted PDF text, Vision OCR output, and cached SHA-256 vectors never leave the local app container.</td>
+              </tr>
+              <tr>
+                <td data-i18n="priv.r4a">API Tokens, MCP Secrets &amp; Inference</td>
+                <td><span class="badge badge-success" data-i18n="priv.scopeLocal">Strictly On-Device</span></td>
+                <td data-i18n="priv.r4b">Bearer keys live in Apple Keychain; MLX token generation runs locally with zero telemetry or tracking.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+          <div>
+            <span data-i18n="priv.note">Both app and widget extensions include verified PrivacyInfo.xcprivacy manifests (NSPrivacyTracking = false).</span>
+            <a href="privacy.html" data-i18n="priv.noteLink">Read full Privacy Policy</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="benchmarks">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker" data-i18n="bench.kicker">Transparent Telemetry</span>
+          <h2 data-i18n="bench.title">Debug harness vs. Release execution on Apple M5 Pro.</h2>
+          <p data-i18n="bench.subtitle">Local MLX distinguishes controlled Debug (-Onone) XCTest / Swift Testing runs from Release (-O) performance—no cherry-picked numbers.</p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="bench.colModel">Model (4-bit)</th>
+                <th data-i18n="bench.colCond">Condition &amp; Build</th>
+                <th data-i18n="bench.colDecode">Decode Speed</th>
+                <th data-i18n="bench.colPrefill">Prefill / Latency</th>
+                <th data-i18n="bench.colMem">Peak Metal RAM</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>mlx-community/Qwen3-0.6B-4bit</code></td>
+                <td data-i18n="bench.c1">Controlled Harness · Debug (-Onone) · Balanced (seed 42)</td>
+                <td><strong>27.7 tok/s</strong></td>
+                <td>684.1 tok/s · 92.4 ms TTFT</td>
+                <td>665.7 MB</td>
+              </tr>
+              <tr>
+                <td><code>mlx-community/Qwen3-0.6B-4bit</code></td>
+                <td data-i18n="bench.c2">Controlled Harness · Debug (-Onone) · Max Perf (seed 42)</td>
+                <td><strong>28.4 tok/s</strong> <span data-i18n="bench.peak">(28.8 peak)</span></td>
+                <td>763.0 tok/s · 82.0 ms TTFT</td>
+                <td>680.7 MB</td>
+              </tr>
+              <tr>
+                <td><code>mlx-community/Qwen3-0.6B-4bit</code></td>
+                <td data-i18n="bench.c3">Observed Release App (-O) · Sustained 1,024 tok</td>
+                <td><strong>~150.2 tok/s</strong></td>
+                <td>54.9 tok/s · 0.94 s visible</td>
+                <td>477.4 MB</td>
+              </tr>
+              <tr>
+                <td><code>mlx-community/Qwen3-8B-4bit</code></td>
+                <td data-i18n="bench.c4">Observed Release App (-O) · Sustained 1,024 tok</td>
+                <td><strong>~48.5 tok/s</strong></td>
+                <td>227.9 tok/s · 1.04 s visible</td>
+                <td>4.55 GB</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+          </svg>
+          <div>
+            <span data-i18n="bench.note">Observed on an Apple M5 Pro (24 GB Unified Memory). Always select Release (-O) when evaluating MLX GPU throughput.</span>
+            <a href="docs.html#benchmarks" data-i18n="bench.noteLink">See benchmark commands</a>
+          </div>
         </div>
       </div>
     </section>
   </main>
 
-  <footer>
+  <footer class="site-footer">
     <div class="container footer-inner">
-      <span>© 2026 Local MLX — MIT License (Théo Noël / @MrFlappy0)</span>
+      <div class="footer-brand">
+        <img src="assets/app-icon.png" alt="Local MLX app icon" width="24" height="24" />
+        <span data-i18n="footer.copy">Local MLX · Native Apple Silicon AI Workspace · MIT License · Théo Noël (@MrFlappy0)</span>
+      </div>
       <div class="footer-links">
-        <a href="docs.html">Documentation</a>
-        <a href="privacy.html">Privacy</a>
-        <a href="mailto:LocalMLX@mrflappy.com">LocalMLX@mrflappy.com</a>
-        <a href="https://github.com/MrFlappy0/Local-MLX" target="_blank" rel="noopener">GitHub</a>
+        <a href="index.html" data-i18n="footer.home">Overview</a>
+        <a href="docs.html" data-i18n="nav.docs">Docs</a>
+        <a href="privacy.html" data-i18n="nav.privacy">Privacy</a>
+        <a href="https://github.com/MrFlappy0/Local-MLX" target="_blank" rel="noopener noreferrer" data-i18n="common.github">GitHub</a>
       </div>
     </div>
   </footer>
 
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="app.js"></script>
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightbox-title" hidden>
+    <div class="lightbox-dialog">
+      <div class="lightbox-bar">
+        <span class="lightbox-title" id="lightbox-title">Preview</span>
+        <div class="lightbox-actions">
+          <span class="lightbox-counter" id="lightbox-counter">1 / 5</span>
+          <button type="button" class="icon-btn" id="lightbox-prev" aria-label="Previous screenshot" data-i18n-aria="lightbox.prev">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </button>
+          <button type="button" class="icon-btn" id="lightbox-next" aria-label="Next screenshot" data-i18n-aria="lightbox.next">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+          <button type="button" class="icon-btn" id="lightbox-close" aria-label="Close preview" data-i18n-aria="lightbox.close">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="lightbox-body">
+        <img id="lightbox-img" src="assets/preview-unloaded-conversation.png" alt="Preview screenshot" />
+      </div>
+      <div class="lightbox-caption" id="lightbox-caption"></div>
+    </div>
+  </div>
+
+  <script src="app.js" defer></script>
 </body>
 </html>

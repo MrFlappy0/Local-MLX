@@ -476,6 +476,9 @@ actor LocalMCPClientService {
         let sanitized = servers.map { server -> LocalMCPServerConfiguration in
             var copy = server
             if shouldRedactSensitiveArguments {
+                if copy.transport == .httpLocalhost {
+                    copy.commandOrURL = displayTarget(for: copy)
+                }
                 copy.arguments = redactSensitiveArguments(server.arguments)
             }
             copy.isEnabled = false
@@ -497,6 +500,10 @@ actor LocalMCPClientService {
             if server.transport == .httpLocalhost,
                !LocalMCPJSONRPCCodec.isLoopbackURL(server.commandOrURL) {
                 throw LocalMCPError.nonLoopbackHostRejected
+            }
+            if server.transport == .stdio,
+               !LocalMCPCommandPolicy.accepts(command: server.commandOrURL) {
+                throw LocalMCPError.unsupportedExecutable
             }
             imported.append(
                 LocalMCPServerConfiguration(
@@ -525,7 +532,7 @@ actor LocalMCPClientService {
             components.password = nil
             components.queryItems = components.queryItems?.map { item in
                 let key = item.name.lowercased()
-                let isSensitive = ["token", "key", "secret", "password", "auth"]
+                let isSensitive = ["token", "key", "secret", "password", "passwd", "auth"]
                     .contains(where: key.contains)
                 return isSensitive ? URLQueryItem(name: item.name, value: "<REDACTED>") : item
             }
@@ -547,7 +554,13 @@ actor LocalMCPClientService {
             if sensitiveFlags.contains(lower) {
                 result.append(arg)
                 redactNext = true
-            } else if lower.contains("token=") || lower.contains("key=") || lower.contains("secret=") || lower.contains("password=") || lower.contains("bearer ") {
+            } else if lower.contains("token=")
+                || lower.contains("key=")
+                || lower.contains("secret=")
+                || lower.contains("password=")
+                || lower.contains("passwd=")
+                || lower.contains("auth=")
+                || lower.contains("bearer ") {
                 if let eq = arg.firstIndex(of: "=") {
                     result.append(String(arg[...eq]) + "<REDACTED>")
                 } else {
@@ -707,7 +720,7 @@ actor LocalMCPClientService {
             params: [
                 "protocolVersion": Self.mcpProtocolVersion,
                 "capabilities": [:],
-                "clientInfo": ["name": "Local MLX", "version": "1.5"]
+                "clientInfo": ["name": "Local MLX", "version": "1.0"]
             ]
         )
         _ = try await sendRawHTTPJSONRPC(initReq, to: server)
@@ -849,6 +862,9 @@ private actor PersistentStdioMCPSession {
     private var stdinHandle: FileHandle?
     private var stdoutHandle: FileHandle?
     private var stderrHandle: FileHandle?
+    private var stdoutContinuation: AsyncStream<Data>.Continuation?
+    private var stdoutReaderTask: Task<Void, Never>?
+    private var initializeTask: Task<Void, Error>?
     private var lineBuffer = Data()
     private var stderrBuffer = Data()
     private var nextID = 1
@@ -866,9 +882,17 @@ private actor PersistentStdioMCPSession {
     }
 
     func invalidate(with error: Error? = nil) {
+        initializeTask?.cancel()
+        initializeTask = nil
+        stdoutReaderTask?.cancel()
+        stdoutReaderTask = nil
+        stdoutContinuation?.finish()
+        stdoutContinuation = nil
         stdoutHandle?.readabilityHandler = nil
         stderrHandle?.readabilityHandler = nil
         try? stdinHandle?.close()
+        try? stdoutHandle?.close()
+        try? stderrHandle?.close()
         if let proc = process, proc.isRunning {
             let pid = proc.processIdentifier
             proc.terminate()
@@ -904,25 +928,34 @@ private actor PersistentStdioMCPSession {
         if process == nil || !(process?.isRunning ?? false) {
             try startProcess()
         }
-        guard !isInitialized else { return }
-        let initID = nextID
-        nextID += 1
-        let initReq = try LocalMCPJSONRPCCodec.makeRequestData(
-            id: initID,
-            method: "initialize",
-            params: [
-                "protocolVersion": "2025-03-26",
-                "capabilities": [:],
-                "clientInfo": ["name": "Local MLX", "version": "1.5"]
-            ]
-        )
-        _ = try await writeAndWait(id: initID, payload: initReq)
-        let initializedNote = try JSONSerialization.data(
-            withJSONObject: ["jsonrpc": "2.0", "method": "notifications/initialized"],
-            options: []
-        )
-        try writeLine(initializedNote)
-        isInitialized = true
+        if isInitialized { return }
+        if let existingInit = initializeTask {
+            return try await existingInit.value
+        }
+
+        let task = Task<Void, Error> {
+            let initID = nextID
+            nextID += 1
+            let initReq = try LocalMCPJSONRPCCodec.makeRequestData(
+                id: initID,
+                method: "initialize",
+                params: [
+                    "protocolVersion": "2025-03-26",
+                    "capabilities": [:],
+                    "clientInfo": ["name": "Local MLX", "version": "1.0"]
+                ]
+            )
+            _ = try await writeAndWait(id: initID, payload: initReq)
+            let initializedNote = try JSONSerialization.data(
+                withJSONObject: ["jsonrpc": "2.0", "method": "notifications/initialized"],
+                options: []
+            )
+            try writeLine(initializedNote)
+            isInitialized = true
+        }
+        initializeTask = task
+        defer { initializeTask = nil }
+        try await task.value
     }
 
     private func startProcess() throws {
@@ -943,20 +976,37 @@ private actor PersistentStdioMCPSession {
         proc.standardOutput = outPipe
         proc.standardError = errPipe
 
+        let procID = ObjectIdentifier(proc)
         proc.terminationHandler = { [weak self] _ in
-            Task { await self?.handleTermination() }
+            Task { await self?.handleTermination(processID: procID) }
         }
         try proc.run()
 
         _ = fcntl(inPipe.fileHandleForWriting.fileDescriptor, F_SETNOSIGPIPE, 1)
-        outPipe.fileHandleForReading.readabilityHandler = { [weak self] handle in
+
+        let (stdoutStream, continuation) = AsyncStream<Data>.makeStream()
+        stdoutContinuation = continuation
+        stdoutReaderTask = Task { [weak self] in
+            for await chunk in stdoutStream {
+                await self?.consumeStdoutChunk(chunk)
+            }
+        }
+
+        outPipe.fileHandleForReading.readabilityHandler = { handle in
             let chunk = handle.availableData
-            guard !chunk.isEmpty else { return }
-            Task { await self?.consumeStdoutChunk(chunk) }
+            if chunk.isEmpty {
+                handle.readabilityHandler = nil
+                continuation.finish()
+                return
+            }
+            continuation.yield(chunk)
         }
         errPipe.fileHandleForReading.readabilityHandler = { [weak self] handle in
             let chunk = handle.availableData
-            guard !chunk.isEmpty else { return }
+            if chunk.isEmpty {
+                handle.readabilityHandler = nil
+                return
+            }
             Task { await self?.consumeStderrChunk(chunk) }
         }
 
@@ -1039,7 +1089,8 @@ private actor PersistentStdioMCPSession {
         return "\(fallback): \(stderrText)"
     }
 
-    private func handleTermination() {
+    private func handleTermination(processID: ObjectIdentifier) {
+        guard let process, ObjectIdentifier(process) == processID else { return }
         invalidate()
     }
 }

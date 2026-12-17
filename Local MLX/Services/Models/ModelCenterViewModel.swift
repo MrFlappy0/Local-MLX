@@ -137,7 +137,7 @@ final class ModelCenterViewModel {
                 )
                 try Task.checkCancellation()
                 guard self.activeSearchID == requestID else { return }
-                let existingByID = Dictionary(uniqueKeysWithValues: self.models.map { ($0.id, $0) })
+                let existingByID = Dictionary(self.models.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
                 let merged = response.entries.map { existingByID[$0.id] ?? $0 }
                 self.models = merged
                 self.canLoadMore = ModelCenterCatalogPolicy.shouldOfferNextPage(
