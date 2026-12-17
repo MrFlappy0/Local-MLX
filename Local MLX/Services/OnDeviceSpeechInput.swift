@@ -51,11 +51,15 @@ nonisolated enum OnDeviceSpeechInputError: LocalizedError, Equatable, Sendable {
     }
 }
 
-private final class SendableRecognitionRequestBox: @unchecked Sendable {
-    let request: SFSpeechAudioBufferRecognitionRequest
+private nonisolated final class SendableRecognitionRequestBox: @unchecked Sendable {
+    private let request: SFSpeechAudioBufferRecognitionRequest
 
     init(_ request: SFSpeechAudioBufferRecognitionRequest) {
         self.request = request
+    }
+
+    func append(_ buffer: AVAudioPCMBuffer) {
+        request.append(buffer)
     }
 }
 
@@ -219,7 +223,7 @@ final class OnDeviceSpeechInput {
         do {
             try inputNode.installAudioTap(onBus: 0, bufferSize: 1_024, format: inputFormat) { buffer, _ in
                 if let pcmBuffer = Self.makePCMBuffer(from: buffer) {
-                    requestBox.request.append(pcmBuffer)
+                    requestBox.append(pcmBuffer)
                 }
             }
         } catch {

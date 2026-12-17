@@ -17,19 +17,19 @@ jobs:
 
       - name: Select Xcode 27.3
         run: |
-          XCODE_DEV="/Applications/Xcode_27.3.app/Contents/Developer"
-          if [ ! -d "$XCODE_DEV" ]; then
-            FALLBACK_APP=$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -n 1 || true)
-            if [ -n "$FALLBACK_APP" ] && [ -d "$FALLBACK_APP/Contents/Developer" ]; then
-              echo "warning: Xcode 27.3 not installed on runner; falling back to $FALLBACK_APP"
-              XCODE_DEV="$FALLBACK_APP/Contents/Developer"
-            else
-              echo "error: Expected Xcode 27.x at /Applications/Xcode_27*.app. Installed Xcode bundles:" >&2
-              ls -d /Applications/Xcode*.app 2>/dev/null || true
-              exit 1
+          XCODE_APP=$(ls -d /Applications/Xcode_27.3*.app 2>/dev/null | sort -V | tail -n 1 || true)
+          if [ -z "$XCODE_APP" ]; then
+            XCODE_APP=$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -n 1 || true)
+            if [ -n "$XCODE_APP" ]; then
+              echo "Xcode 27.3 bundle not found; using $XCODE_APP"
             fi
           fi
-          sudo xcode-select --switch "$XCODE_DEV"
+          if [ -z "$XCODE_APP" ] || [ ! -d "$XCODE_APP/Contents/Developer" ]; then
+            echo "error: Expected Xcode 27.x at /Applications/Xcode_27*.app. Installed Xcode bundles:" >&2
+            ls -d /Applications/Xcode*.app 2>/dev/null || true
+            exit 1
+          fi
+          sudo xcode-select --switch "$XCODE_APP/Contents/Developer"
 
       - name: Trust the pinned Swift macro
         run: CI_PRIMARY_REPOSITORY_PATH="$GITHUB_WORKSPACE" ./ci_scripts/ci_post_clone.sh
@@ -37,10 +37,11 @@ jobs:
       - name: Show Xcode version
         run: |
           xcodebuild -version
-          if ! xcrun -f metal >/dev/null 2>&1; then
+          if ! xcrun metal --version >/dev/null 2>&1; then
             xcodebuild -downloadComponent MetalToolchain
+            xcrun --kill-cache
           fi
-          xcrun -f metal
+          xcrun metal --version
 
       - name: Run macOS unit tests
         run: |
@@ -91,19 +92,19 @@ jobs:
 
       - name: Select Xcode 27.3
         run: |
-          XCODE_DEV="/Applications/Xcode_27.3.app/Contents/Developer"
-          if [ ! -d "$XCODE_DEV" ]; then
-            FALLBACK_APP=$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -n 1 || true)
-            if [ -n "$FALLBACK_APP" ] && [ -d "$FALLBACK_APP/Contents/Developer" ]; then
-              echo "warning: Xcode 27.3 not installed on runner; falling back to $FALLBACK_APP"
-              XCODE_DEV="$FALLBACK_APP/Contents/Developer"
-            else
-              echo "error: Expected Xcode 27.x at /Applications/Xcode_27*.app. Installed Xcode bundles:" >&2
-              ls -d /Applications/Xcode*.app 2>/dev/null || true
-              exit 1
+          XCODE_APP=$(ls -d /Applications/Xcode_27.3*.app 2>/dev/null | sort -V | tail -n 1 || true)
+          if [ -z "$XCODE_APP" ]; then
+            XCODE_APP=$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -n 1 || true)
+            if [ -n "$XCODE_APP" ]; then
+              echo "Xcode 27.3 bundle not found; using $XCODE_APP"
             fi
           fi
-          sudo xcode-select --switch "$XCODE_DEV"
+          if [ -z "$XCODE_APP" ] || [ ! -d "$XCODE_APP/Contents/Developer" ]; then
+            echo "error: Expected Xcode 27.x at /Applications/Xcode_27*.app. Installed Xcode bundles:" >&2
+            ls -d /Applications/Xcode*.app 2>/dev/null || true
+            exit 1
+          fi
+          sudo xcode-select --switch "$XCODE_APP/Contents/Developer"
 
       - name: Trust the pinned Swift macro
         run: CI_PRIMARY_REPOSITORY_PATH="$GITHUB_WORKSPACE" ./ci_scripts/ci_post_clone.sh
@@ -111,9 +112,11 @@ jobs:
       - name: Build for iOS Simulator
         run: |
           xcodebuild -version
-          if ! xcrun -f metal >/dev/null 2>&1; then
+          if ! xcrun metal --version >/dev/null 2>&1; then
             xcodebuild -downloadComponent MetalToolchain
+            xcrun --kill-cache
           fi
+          xcrun metal --version
           xcodebuild build \
             -project "Local MLX.xcodeproj" \
             -scheme "Local MLX" \
