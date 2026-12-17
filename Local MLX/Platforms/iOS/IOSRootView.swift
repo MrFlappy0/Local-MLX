@@ -16,13 +16,14 @@ struct IOSRootView<DetailContent: View, SidebarContent: View>: View {
 
     private var chatViewModel: LocalChatViewModel { coordinator.chatViewModel }
 
-    private static let settingsSubSections: Set<AppSection> = [
-        .settingsGeneration,
-        .settingsLocalAPI,
-        .compare,
-        .history,
-        .skills,
-    ]
+    private static func isSettingsSubSection(_ section: AppSection) -> Bool {
+        switch section {
+        case .settingsGeneration, .settingsLocalAPI, .compare, .history, .skills:
+            return true
+        case .chat, .discover, .documents, .models, .settings:
+            return false
+        }
+    }
 
     private var compactTabSelection: Binding<AppSection> {
         Binding(
@@ -142,7 +143,7 @@ struct IOSRootView<DetailContent: View, SidebarContent: View>: View {
                 .onChange(of: settingsPath) { _, newPath in
                     if newPath.isEmpty,
                        let current = coordinator.selectedSection,
-                       Self.settingsSubSections.contains(current) {
+                       Self.isSettingsSubSection(current) {
                         coordinator.selectedSection = .settings
                     }
                 }
@@ -171,7 +172,7 @@ struct IOSRootView<DetailContent: View, SidebarContent: View>: View {
 
     private func syncSettingsPath(with section: AppSection?) {
         guard let section else { return }
-        if Self.settingsSubSections.contains(section) {
+        if Self.isSettingsSubSection(section) {
             if settingsPath.last != section {
                 settingsPath = [section]
             }

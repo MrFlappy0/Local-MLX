@@ -228,6 +228,12 @@ jobs:
               if ref not in xcproj:
                   print(f"Entitlements path {ref} missing from project.xcproj")
                   sys.exit(1)
+          if "XROS_DEPLOYMENT_TARGET" in xcproj:
+              print("visionOS deployment target must not be configured in project.xcproj")
+              sys.exit(1)
+          if '"SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD": "NO"' not in xcproj:
+              print("Missing SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO in project.xcproj")
+              sys.exit(1)
 
           documents = [
               pathlib.Path("README.md"),
