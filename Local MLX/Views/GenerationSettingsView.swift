@@ -2,6 +2,7 @@ import SwiftUI
 
 struct GenerationSettingsView: View {
     let store: GenerationSettingsStore
+    let isEmbeddedInSettings: Bool
 
     @Environment(\.locale) private var locale
     @State private var showsAdvancedEngine = false
@@ -10,13 +11,14 @@ struct GenerationSettingsView: View {
 
     private let hardwareProfile = AppleSiliconHardwareProfile.current
 
-    init(store: GenerationSettingsStore) {
+    init(store: GenerationSettingsStore, isEmbeddedInSettings: Bool = false) {
         self.store = store
+        self.isEmbeddedInSettings = isEmbeddedInSettings
         _stopSequencesText = State(initialValue: store.settings.stopSequences.joined(separator: ", "))
     }
 
     var body: some View {
-        ScrollView {
+        let scrollContent = ScrollView {
             VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.lg) {
                 LocalMLXPageHeader(
                     "Generation",
@@ -95,10 +97,17 @@ struct GenerationSettingsView: View {
             .frame(maxWidth: .infinity, alignment: .top)
         }
         .scrollIndicators(.hidden)
-        .scrollEdgeEffectStyle(.soft, for: .top)
         .background(LocalMLXTheme.canvasBackground)
-        .navigationTitle("Generation")
         .tint(LocalMLXTheme.accent)
+
+        Group {
+            if isEmbeddedInSettings {
+                scrollContent
+            } else {
+                scrollContent
+                    .navigationTitle("Generation")
+            }
+        }
         .onChange(of: store.settings.stopSequences) { _, next in
             let joined = next.joined(separator: ", ")
             if parseStopSequences(stopSequencesText) != next {

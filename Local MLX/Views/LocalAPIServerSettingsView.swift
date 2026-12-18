@@ -2,13 +2,14 @@ import SwiftUI
 
 struct LocalAPIServerSettingsView: View {
     @Bindable var server: LocalAPIServer
+    var isEmbeddedInSettings: Bool = false
 
     @Environment(\.locale) private var locale
     @State private var copiedMessage: String?
     @State private var selectedPreset: LocalAPIIntegrationPreset = .continueDev
 
     var body: some View {
-        ScrollView {
+        let scrollContent = ScrollView {
             VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.lg) {
                 LocalMLXPageHeader(
                     "Local API",
@@ -29,10 +30,17 @@ struct LocalAPIServerSettingsView: View {
             .frame(maxWidth: .infinity, alignment: .top)
         }
         .scrollIndicators(.hidden)
-        .scrollEdgeEffectStyle(.soft, for: .top)
         .background(LocalMLXTheme.canvasBackground)
-        .navigationTitle("Local API")
         .tint(LocalMLXTheme.accent)
+
+        Group {
+            if isEmbeddedInSettings {
+                scrollContent
+            } else {
+                scrollContent
+                    .navigationTitle("Local API")
+            }
+        }
         .onChange(of: server.isRunning) { _, _ in
             copiedMessage = nil
         }

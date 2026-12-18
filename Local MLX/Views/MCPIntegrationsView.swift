@@ -10,6 +10,7 @@ private enum MCPConnectionStatus: Equatable {
 
 struct MCPIntegrationsView: View {
     let selectedModelName: String?
+    let isEmbeddedInSettings: Bool
     let onRefreshChatTools: (() async -> Void)?
     let service: LocalMCPClientService
 
@@ -32,11 +33,13 @@ struct MCPIntegrationsView: View {
 
     init(
         selectedModelName: String? = nil,
+        isEmbeddedInSettings: Bool = false,
         onRefreshChatTools: (() async -> Void)? = nil,
         service: LocalMCPClientService = .shared,
         previewServers: [LocalMCPServerConfiguration]? = nil
     ) {
         self.selectedModelName = selectedModelName
+        self.isEmbeddedInSettings = isEmbeddedInSettings
         self.onRefreshChatTools = onRefreshChatTools
         self.service = service
         if let previewServers {
@@ -58,7 +61,7 @@ struct MCPIntegrationsView: View {
     }
 
     var body: some View {
-        Form {
+        let formContent = Form {
             Section {
                 LocalMLXPageHeader(
                     "MCP & Integrations",
@@ -100,7 +103,15 @@ struct MCPIntegrationsView: View {
             securityPolicyFooterSection
         }
         .formStyle(.grouped)
-        .navigationTitle("MCP & Integrations")
+
+        Group {
+            if isEmbeddedInSettings {
+                formContent
+            } else {
+                formContent
+                    .navigationTitle("MCP & Integrations")
+            }
+        }
         .task {
             if servers.isEmpty {
                 do {

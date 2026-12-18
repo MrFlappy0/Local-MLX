@@ -70,84 +70,87 @@ struct ModelLibraryView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.md) {
-            if !library.models.isEmpty {
-                LocalMLXPageHeader(
-                    "Models",
-                    subtitle: "Manage local MLX models on this device, inspect storage details, or add a new model.",
-                    statusTitle: library.models.count == 1
-                        ? LocalizedStringKey("1 local model")
-                        : LocalizedStringKey("\(library.models.count) local models"),
-                    statusSymbol: "cpu"
-                ) {
-                    LocalMLXFlowLayout(spacing: 8, lineSpacing: 6) {
-                        Button {
-                            openCatalog()
-                        } label: {
-                            Label("Browse Hugging Face", systemImage: "globe")
-                        }
-                        .buttonStyle(.borderedProminent)
-                        .tint(LocalMLXTheme.accent)
-                        .controlSize(.small)
-                        .disabled(library.isLoading || library.isImporting || library.isUninstallingModel)
+        ScrollView {
+            VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.md) {
+                if !library.models.isEmpty {
+                    LocalMLXPageHeader(
+                        "Models",
+                        subtitle: "Manage local MLX models on this device, inspect storage details, or add a new model.",
+                        statusTitle: library.models.count == 1
+                            ? LocalizedStringKey("1 local model")
+                            : LocalizedStringKey("\(library.models.count) local models"),
+                        statusSymbol: "cpu"
+                    ) {
+                        LocalMLXFlowLayout(spacing: 8, lineSpacing: 6) {
+                            Button {
+                                openCatalog()
+                            } label: {
+                                Label("Browse Hugging Face", systemImage: "globe")
+                            }
+                            .buttonStyle(.borderedProminent)
+                            .tint(LocalMLXTheme.accent)
+                            .controlSize(.small)
+                            .disabled(library.isLoading || library.isImporting || library.isUninstallingModel)
 
-                        Button {
-                            isSetupGuidePresented = true
-                        } label: {
-                            Label("Help Me Choose", systemImage: "wand.and.stars")
-                        }
-                        .buttonStyle(.bordered)
-                        .controlSize(.small)
-                        .disabled(library.isLoading || library.isImporting || library.isUninstallingModel)
+                            Button {
+                                isSetupGuidePresented = true
+                            } label: {
+                                Label("Help Me Choose", systemImage: "wand.and.stars")
+                            }
+                            .buttonStyle(.bordered)
+                            .controlSize(.small)
+                            .disabled(library.isLoading || library.isImporting || library.isUninstallingModel)
 
-                        Button {
-                            isImporterPresented = true
-                        } label: {
-                            Label("Import Folder…", systemImage: "square.and.arrow.down")
+                            Button {
+                                isImporterPresented = true
+                            } label: {
+                                Label("Import Folder…", systemImage: "square.and.arrow.down")
+                            }
+                            .buttonStyle(.bordered)
+                            .controlSize(.small)
+                            .disabled(library.isLoading || library.isImporting || library.isUninstallingModel)
                         }
-                        .buttonStyle(.bordered)
-                        .controlSize(.small)
-                        .disabled(library.isLoading || library.isImporting || library.isUninstallingModel)
                     }
+
+                    filterControls
                 }
 
-                filterControls
-            }
-
-            if let errorMessage = library.errorMessage, !library.models.isEmpty {
-                LocalMLXInlineNotice(
-                    tone: .warning,
-                    title: "Model Library Error",
-                    message: errorMessage,
-                    onDismiss: { library.clearError() }
-                )
-            }
-
-            if library.isLoading {
-                ProgressView("Loading Models")
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else if library.models.isEmpty {
-                emptyModelsState
-            } else if filteredModels.isEmpty {
-                ContentUnavailableView {
-                    Label("No Matching Models", systemImage: "magnifyingglass")
-                } description: {
-                    Text("No installed models match your current filter.")
-                } actions: {
-                    Button("Reset Filters") {
-                        searchText = ""
-                        kindFilter = .all
-                    }
-                    .buttonStyle(.bordered)
+                if let errorMessage = library.errorMessage, !library.models.isEmpty {
+                    LocalMLXInlineNotice(
+                        tone: .warning,
+                        title: "Model Library Error",
+                        message: errorMessage,
+                        onDismiss: { library.clearError() }
+                    )
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else {
-                modelList
+
+                if library.isLoading {
+                    ProgressView("Loading Models")
+                        .frame(maxWidth: .infinity, minHeight: 320)
+                } else if library.models.isEmpty {
+                    emptyModelsState
+                } else if filteredModels.isEmpty {
+                    ContentUnavailableView {
+                        Label("No Matching Models", systemImage: "magnifyingglass")
+                    } description: {
+                        Text("No installed models match your current filter.")
+                    } actions: {
+                        Button("Reset Filters") {
+                            searchText = ""
+                            kindFilter = .all
+                        }
+                        .buttonStyle(.bordered)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 320)
+                } else {
+                    modelList
+                }
             }
+            .padding(.horizontal, 24)
+            .padding(.vertical, 20)
+            .frame(maxWidth: LocalMLXTheme.wideContentWidth, alignment: .topLeading)
+            .frame(maxWidth: .infinity, alignment: .top)
         }
-        .padding(.horizontal, 24)
-        .padding(.vertical, 16)
-        .frame(maxWidth: LocalMLXTheme.wideContentWidth, maxHeight: .infinity, alignment: .topLeading)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(LocalMLXTheme.canvasBackground)
         .navigationTitle("Models")
@@ -305,30 +308,26 @@ struct ModelLibraryView: View {
     }
 
     private var modelList: some View {
-        ScrollView {
-            LazyVStack(spacing: 0) {
-                ForEach(filteredModels) { model in
-                    LocalModelRow(
-                        model: model,
-                        library: library,
-                        isSelected: model.id == library.selectedModelID,
-                        isLoaded: model.id == loadedModelID,
-                        isModelBusy: isModelBusy,
-                        isOperationInProgress: library.isImporting || library.isUninstallingModel,
-                        onSelect: { library.selectModel(model) },
-                        onUnload: {
-                            Task { @MainActor in
-                                _ = await onUnloadSelectedModel()
-                            }
-                        },
-                        onUninstall: { modelPendingUninstall = model }
-                    )
-                }
+        LazyVStack(spacing: 0) {
+            ForEach(filteredModels) { model in
+                LocalModelRow(
+                    model: model,
+                    library: library,
+                    isSelected: model.id == library.selectedModelID,
+                    isLoaded: model.id == loadedModelID,
+                    isModelBusy: isModelBusy,
+                    isOperationInProgress: library.isImporting || library.isUninstallingModel,
+                    onSelect: { library.selectModel(model) },
+                    onUnload: {
+                        Task { @MainActor in
+                            _ = await onUnloadSelectedModel()
+                        }
+                    },
+                    onUninstall: { modelPendingUninstall = model }
+                )
             }
-            .padding(.vertical, 2)
         }
-        .scrollIndicators(.hidden)
-        .scrollEdgeEffectStyle(.soft, for: .top)
+        .padding(.vertical, 2)
     }
 
     private func openCatalog() {
@@ -368,73 +367,70 @@ struct ModelLibraryView: View {
     }
 
     private var emptyModelsState: some View {
-        ScrollView {
-            VStack(spacing: 20) {
-                Image(systemName: library.errorMessage == nil ? "cpu.fill" : "exclamationmark.triangle")
-                    .font(.system(size: 24, weight: .semibold))
-                    .foregroundStyle(library.errorMessage == nil ? LocalMLXTheme.accent : LocalMLXTheme.warningTint)
-                    .frame(width: 56, height: 56)
-                    .background(
-                        library.errorMessage == nil ? LocalMLXTheme.accentWash : LocalMLXTheme.warningTint.opacity(0.12),
-                        in: RoundedRectangle(cornerRadius: LocalMLXTheme.mediumCornerRadius, style: .continuous)
-                    )
-                    .overlay {
-                        RoundedRectangle(cornerRadius: LocalMLXTheme.mediumCornerRadius, style: .continuous)
-                            .strokeBorder(
-                                library.errorMessage == nil ? LocalMLXTheme.accentOutline : LocalMLXTheme.warningTint.opacity(0.25),
-                                lineWidth: 1
-                            )
-                    }
-                    .accessibilityHidden(true)
-
-                VStack(spacing: 8) {
-                    Text(library.errorMessage == nil ? "No Models Installed" : "Model Library Needs Attention")
-                        .font(.title2.weight(.bold))
-                        .multilineTextAlignment(.center)
-
-                    if let errorMessage = library.errorMessage {
-                        LocalMLXInlineNotice(
-                            tone: .warning,
-                            message: errorMessage,
-                            onDismiss: { library.clearError() }
+        VStack(spacing: 20) {
+            Image(systemName: library.errorMessage == nil ? "cpu.fill" : "exclamationmark.triangle")
+                .font(.system(size: 24, weight: .semibold))
+                .foregroundStyle(library.errorMessage == nil ? LocalMLXTheme.accent : LocalMLXTheme.warningTint)
+                .frame(width: 56, height: 56)
+                .background(
+                    library.errorMessage == nil ? LocalMLXTheme.accentWash : LocalMLXTheme.warningTint.opacity(0.12),
+                    in: RoundedRectangle(cornerRadius: LocalMLXTheme.mediumCornerRadius, style: .continuous)
+                )
+                .overlay {
+                    RoundedRectangle(cornerRadius: LocalMLXTheme.mediumCornerRadius, style: .continuous)
+                        .strokeBorder(
+                            library.errorMessage == nil ? LocalMLXTheme.accentOutline : LocalMLXTheme.warningTint.opacity(0.25),
+                            lineWidth: 1
                         )
-                    } else {
-                        Text("Choose a compatible model to begin. Import a model folder from this device or browse Hugging Face.")
-                            .font(.callout)
-                            .foregroundStyle(.secondary)
-                            .multilineTextAlignment(.center)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
                 }
+                .accessibilityHidden(true)
 
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 10) {
-                        browseButton
-                        setupGuideButton
-                        importButton
-                    }
-
-                    VStack(spacing: 10) {
-                        browseButton
-                        setupGuideButton
-                        importButton
-                    }
-                }
-
-                Divider()
-
-                Text("Model discovery and downloads use the internet. Generation runs on this device after the model is installed.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+            VStack(spacing: 8) {
+                Text(library.errorMessage == nil ? "No Models Installed" : "Model Library Needs Attention")
+                    .font(.title2.weight(.bold))
                     .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
+
+                if let errorMessage = library.errorMessage {
+                    LocalMLXInlineNotice(
+                        tone: .warning,
+                        message: errorMessage,
+                        onDismiss: { library.clearError() }
+                    )
+                } else {
+                    Text("Choose a compatible model to begin. Import a model folder from this device or browse Hugging Face.")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
-            .padding(24)
-            .frame(maxWidth: 560)
-            .localMLXSurface(cornerRadius: LocalMLXTheme.cardCornerRadius)
-            .frame(maxWidth: .infinity, minHeight: 420, alignment: .center)
+
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 10) {
+                    browseButton
+                    setupGuideButton
+                    importButton
+                }
+
+                VStack(spacing: 10) {
+                    browseButton
+                    setupGuideButton
+                    importButton
+                }
+            }
+
+            Divider()
+
+            Text("Model discovery and downloads use the internet. Generation runs on this device after the model is installed.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(24)
+        .frame(maxWidth: 560)
+        .localMLXSurface(cornerRadius: LocalMLXTheme.cardCornerRadius)
+        .frame(maxWidth: .infinity, minHeight: 420, alignment: .center)
     }
 
     private var importButton: some View {

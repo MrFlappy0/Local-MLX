@@ -125,27 +125,27 @@ struct AppSettingsView: View {
     var body: some View {
         Group {
             #if os(macOS)
-            ViewThatFits(in: .horizontal) {
-                HSplitView {
-                    settingsSidebar
-                        .frame(minWidth: 210, idealWidth: 235, maxWidth: 280)
+            HStack(spacing: 0) {
+                settingsSidebar
+                    .frame(width: 224)
 
-                    settingsDetailView
-                        .frame(minWidth: 420, maxWidth: .infinity, maxHeight: .infinity)
-                }
+                Divider()
 
-                compactCategoryLayout
+                settingsDetailView
+                    .id(selectedCategory)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             #else
             if horizontalSizeClass == .regular {
                 HStack(spacing: 0) {
                     settingsSidebar
-                        .frame(minWidth: 220, idealWidth: 245, maxWidth: 280)
+                        .frame(width: 236)
 
                     Divider()
 
                     settingsDetailView
+                        .id(selectedCategory)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
             } else {
@@ -270,36 +270,63 @@ struct AppSettingsView: View {
     }
 
     private var settingsSidebar: some View {
-        VStack(spacing: 8) {
-            TextField("Search settings", text: $settingsSearch)
-                .textFieldStyle(.roundedBorder)
-                .padding(.horizontal, 12)
-                .padding(.top, 12)
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
+                Image(systemName: "magnifyingglass")
+                    .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
+                TextField("Search settings", text: $settingsSearch)
+                    .textFieldStyle(.plain)
+                if !settingsSearch.isEmpty {
+                    Button {
+                        settingsSearch = ""
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .foregroundStyle(.secondary)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Clear search")
+                }
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 7)
+            .localMLXSurface(cornerRadius: LocalMLXTheme.compactCornerRadius)
+            .padding(.horizontal, 12)
+            .padding(.top, 12)
 
             if filteredCategories.isEmpty {
                 ContentUnavailableView.search(text: settingsSearch)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                List {
-                    ForEach(filteredCategories) { category in
-                        let isSelected = selectedCategory == category
-                        Button {
-                            selectedCategory = category
-                        } label: {
-                            Label(category.title, systemImage: category.symbol)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .contentShape(Rectangle())
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 3) {
+                        ForEach(filteredCategories) { category in
+                            let isSelected = selectedCategory == category
+                            Button {
+                                selectedCategory = category
+                            } label: {
+                                Label(category.title, systemImage: category.symbol)
+                                    .font(.subheadline.weight(isSelected ? .semibold : .regular))
+                                    .foregroundStyle(isSelected ? LocalMLXTheme.accent : .primary)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .padding(.horizontal, 10)
+                                    .padding(.vertical, 8)
+                                    .background(
+                                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                            .fill(isSelected ? LocalMLXTheme.accentWash : Color.clear)
+                                    )
+                                    .contentShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                            }
+                            .buttonStyle(.plain)
                         }
-                        .buttonStyle(.plain)
-                        .listRowBackground(
-                            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                .fill(isSelected ? LocalMLXTheme.accentWash : Color.clear)
-                        )
                     }
+                    .padding(.horizontal, 10)
+                    .padding(.bottom, 12)
                 }
-                .listStyle(.sidebar)
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background(LocalMLXTheme.surface)
     }
 
     @ViewBuilder
@@ -309,7 +336,7 @@ struct AppSettingsView: View {
             generalForm
         case .chatAndGeneration:
             if let coordinator {
-                GenerationSettingsView(store: coordinator.generationSettings)
+                GenerationSettingsView(store: coordinator.generationSettings, isEmbeddedInSettings: true)
             } else {
                 Form {
                     Section("Generation") {
@@ -329,17 +356,17 @@ struct AppSettingsView: View {
                 chatViewModel: coordinator?.chatViewModel,
                 isEmbeddedInSettings: true
             )
-            .padding(16)
         case .mcp:
             MCPIntegrationsView(
                 selectedModelName: coordinator?.modelLibrary.selectedModel?.name,
+                isEmbeddedInSettings: true,
                 onRefreshChatTools: {
                     await coordinator?.chatViewModel.refreshMCPTools()
                 }
             )
         case .localAPI:
             if let coordinator {
-                LocalAPIServerSettingsView(server: coordinator.localAPIServer)
+                LocalAPIServerSettingsView(server: coordinator.localAPIServer, isEmbeddedInSettings: true)
             } else {
                 Form {
                     Section("Local API") {
@@ -479,6 +506,12 @@ struct AppSettingsView: View {
                         }
                     }
                     .disabled(coordinator.chatViewModel.loadedModelID == nil || coordinator.chatViewModel.isBusy)
+
+                    if coordinator.chatViewModel.loadedModelID == nil {
+                        Text("Load a model in Chat to run a deterministic benchmark.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
 
                     if let result = coordinator.chatViewModel.lastBenchmarkResult {
                         LabeledContent(result.modelName) {

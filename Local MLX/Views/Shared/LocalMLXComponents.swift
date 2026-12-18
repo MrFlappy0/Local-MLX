@@ -18,8 +18,14 @@ nonisolated struct LocalMLXFlowLayout: Layout {
         cache: inout ()
     ) -> CGSize {
         let computed = layoutRows(maxWidth: proposal.width, subviews: subviews)
+        let resolvedWidth: CGFloat
+        if let proposedWidth = proposal.width, proposedWidth.isFinite {
+            resolvedWidth = min(proposedWidth, computed.maxRowWidth)
+        } else {
+            resolvedWidth = computed.maxRowWidth
+        }
         return CGSize(
-            width: proposal.width ?? computed.maxRowWidth,
+            width: resolvedWidth,
             height: computed.totalHeight
         )
     }
