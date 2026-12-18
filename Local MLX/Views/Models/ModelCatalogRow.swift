@@ -19,75 +19,14 @@ struct ModelCatalogRow: View {
     @Environment(\.locale) private var locale
 
     var body: some View {
-        VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.md) {
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .top, spacing: 14) {
-                    rowIdentity
-                    Spacer(minLength: LocalMLXTheme.Spacing.md)
-                    actionControl
-                }
-
-                VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.sm) {
-                    rowIdentity
-                    HStack {
-                        Spacer()
-                        actionControl
-                    }
-                }
+        VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.sm) {
+            HStack(alignment: .center, spacing: LocalMLXTheme.Spacing.md) {
+                rowIdentity
+                Spacer(minLength: LocalMLXTheme.Spacing.md)
+                actionControl
             }
 
-            LocalMLXFlowLayout(spacing: 6, lineSpacing: 6) {
-                specBadge(
-                    localizedString(String.LocalizationValue(model.kind.titleKey), locale: locale),
-                    tint: .secondary,
-                    wash: LocalMLXTheme.subtleFill
-                )
-
-                if let quant = ModelCenterCatalogPolicy.quantizationLabel(for: model.id) {
-                    specBadge(quant, tint: LocalMLXTheme.accent, wash: LocalMLXTheme.accentWash)
-                }
-
-                if let paramCount = model.parameterCount {
-                    specBadge(
-                        ModelCenterCatalogPolicy.formattedParameterCount(paramCount),
-                        tint: .secondary,
-                        wash: LocalMLXTheme.subtleFill
-                    )
-                }
-
-                if let architecture = model.architecture {
-                    specBadge(architecture, tint: .secondary, wash: LocalMLXTheme.subtleFill)
-                }
-
-                specBadge(
-                    ModelCenterCatalogPolicy.fileFormatSummary(for: model.downloadFiles),
-                    tint: .secondary,
-                    wash: LocalMLXTheme.subtleFill
-                )
-
-                if let license = model.license {
-                    specBadge(license, tint: .secondary, wash: LocalMLXTheme.subtleFill)
-                }
-            }
-
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .center, spacing: 12) {
-                    LocalMLXFlowLayout(spacing: 12, lineSpacing: 6) {
-                        metadataItems
-                    }
-                    Spacer(minLength: 8)
-                    hubLinkView
-                }
-
-                VStack(alignment: .leading, spacing: 6) {
-                    LocalMLXFlowLayout(spacing: 10, lineSpacing: 6) {
-                        metadataItems
-                    }
-                    hubLinkView
-                }
-            }
-            .font(.caption)
-            .foregroundStyle(.secondary)
+            factsLine
 
             if hasDownloadFailed && !isDownloading {
                 LocalMLXInlineNotice(
@@ -107,12 +46,32 @@ struct ModelCatalogRow: View {
                 )
             }
         }
-        .padding(.vertical, 14)
+        .padding(.vertical, LocalMLXTheme.Spacing.md)
         .overlay(alignment: .bottom) {
             LocalMLXTheme.hairline
                 .frame(height: 1)
         }
         .accessibilityElement(children: .contain)
+    }
+
+    /// Only the facts that decide whether a model is worth downloading. Everything else lives in the detail sheet.
+    private var factsLine: some View {
+        LocalMLXFlowLayout(spacing: 14, lineSpacing: 4) {
+            if let paramCount = model.parameterCount {
+                Text(ModelCenterCatalogPolicy.formattedParameterCount(paramCount))
+            }
+
+            if let quant = ModelCenterCatalogPolicy.quantizationLabel(for: model.id) {
+                Text(quant)
+            }
+
+            sizeFact
+
+            memoryFitFact
+        }
+        .font(.caption)
+        .foregroundStyle(.secondary)
+        .monospacedDigit()
     }
 
     private var rowIdentity: some View {
@@ -198,79 +157,29 @@ struct ModelCatalogRow: View {
     }
 
     @ViewBuilder
-    private var metadataItems: some View {
+    private var sizeFact: some View {
         if let size = model.estimatedSizeBytes, size > 0 {
-            Label(size.formatted(.byteCount(style: .file)), systemImage: "internaldrive")
-                .fontWeight(.medium)
-                .foregroundStyle(.primary)
+            Text(size.formatted(.byteCount(style: .file)))
         } else if isHydratingMetadata {
             HStack(spacing: 4) {
                 ProgressView()
                     .controlSize(.mini)
                 Text("Checking size…")
             }
-        } else {
-            Label("Size unknown", systemImage: "internaldrive")
         }
+    }
 
-        if let requiredRAM = ModelCenterCatalogPolicy.estimatedRequiredRAMBytes(weightBytes: model.estimatedWeightBytes) {
-            let formattedRAM = requiredRAM.formatted(.byteCount(style: .memory))
-            Label("Est. RAM ~\(formattedRAM)", systemImage: "memorychip")
-                .monospacedDigit()
-        }
-
+    private var memoryFitFact: some View {
         let memoryFit = ModelCenterCatalogPolicy.memoryFit(
             weightBytes: model.estimatedWeightBytes,
             physicalMemoryBytes: ProcessInfo.processInfo.physicalMemory
         )
-        Label(
+        return Label(
             localizedString(String.LocalizationValue(memoryFit.titleKey), locale: locale),
             systemImage: memoryFitSymbol(for: memoryFit)
         )
+        .labelStyle(.titleAndIcon)
         .foregroundStyle(memoryFitColor(for: memoryFit))
-
-        if let estimatedTPS = AppleSiliconHardwareProfile.estimatedDecodeTokensPerSecond(weightBytes: model.estimatedWeightBytes) {
-            let formattedTPS = estimatedTPS.formatted(.number.precision(.fractionLength(0)).locale(locale))
-            Label("Est. ~\(formattedTPS) tok/s", systemImage: "bolt")
-                .help("Rough theoretical decode ceiling from unified memory bandwidth (\(AppleSiliconHardwareProfile.current.chipName)). Actual performance varies.")
-        }
-
-        if let contextTokens = ModelCenterCatalogPolicy.estimatedContextTokens(for: model) {
-            let formattedContext = contextTokens.formatted(.number.notation(.compactName).locale(locale))
-            Label("Est. \(formattedContext) ctx", systemImage: "arrow.left.and.right")
-        } else if let maxContext = model.maximumContextTokens {
-            let formattedMax = maxContext.formatted(.number.notation(.compactName).locale(locale))
-            Label("Max \(formattedMax) ctx", systemImage: "arrow.left.and.right")
-        }
-
-        if let downloads = model.downloads {
-            let formattedDownloads = downloads.formatted(.number.notation(.compactName).locale(locale))
-            Label(formattedDownloads, systemImage: "arrow.down")
-        }
-
-        if let likes = model.likes {
-            let formattedLikes = likes.formatted(.number.notation(.compactName).locale(locale))
-            Label(formattedLikes, systemImage: "heart")
-        }
-    }
-
-    private func specBadge(_ text: String, tint: Color, wash: Color) -> some View {
-        Text(text)
-            .font(.caption2.weight(.semibold).monospacedDigit())
-            .foregroundStyle(tint)
-            .lineLimit(1)
-            .padding(.horizontal, 7)
-            .padding(.vertical, 3)
-            .background(wash, in: Capsule())
-    }
-
-    @ViewBuilder
-    private var hubLinkView: some View {
-        if let url = model.hubURL {
-            Link(destination: url) {
-                Label("Hugging Face", systemImage: "arrow.up.right.square")
-            }
-        }
     }
 
     private func memoryFitSymbol(for fit: ModelMemoryFit) -> String {
