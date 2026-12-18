@@ -357,6 +357,7 @@ struct PerformanceDashboardSheet: View {
     @State private var benchmarkHistoryError: String?
 
     init(
+        benchmarkHistoryStore: BenchmarkHistoryStore = .shared,
         throughputSamples: [ThroughputSample],
         currentTokensPerSecond: Double?,
         contextTokenCount: Int?,
@@ -374,6 +375,7 @@ struct PerformanceDashboardSheet: View {
         onRunProfileSuite: (() async -> Void)? = nil,
         previewEntries: [BenchmarkHistoryEntry]? = nil
     ) {
+        self.benchmarkHistoryStore = benchmarkHistoryStore
         self.throughputSamples = throughputSamples
         self.currentTokensPerSecond = currentTokensPerSecond
         self.contextTokenCount = contextTokenCount

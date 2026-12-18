@@ -2,6 +2,7 @@ import Testing
 @testable import Local_MLX
 
 @Suite("Chat toolbar rules")
+@MainActor
 struct ChatToolbarRulesTests {
     @Test("starts a new conversation only when the current one has messages")
     func newConversationRequiresMessages() {
@@ -17,6 +18,7 @@ struct ChatToolbarRulesTests {
 }
 
 @Suite("Theme motion rules")
+@MainActor
 struct ThemeMotionRulesTests {
     @Test("disables animation when Reduce Motion is on and keeps it otherwise")
     func reduceMotionDisablesAnimation() {

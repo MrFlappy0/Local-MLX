@@ -1,8 +1,8 @@
 # Interface Redesign Plan
 
-Status: not started on the current `main`. Nothing in this plan has been compiled or visually reviewed. Every step must pass a macOS and iOS build, and a visual review on device, before the next step starts.
+Status: the `claude/magical-ritchie-n5khbl` branch, `origin/main` and the audit branch are all merged into local `main`. The redesign foundations and the chat screen work are in `main`. Each remaining lot still needs a macOS and iOS build, and a visual review on device, before the next step starts.
 
-Verified against the repository on `main` (6 commits, no other branch, working tree clean apart from `xcschememanagement.plist`).
+Verified on local `main` after the merge: macOS build, iOS Simulator build and macOS tests pass.
 
 ## Scope
 
@@ -20,25 +20,20 @@ The redesign covers the whole app, not only the chat:
 
 The view layer is about 11,500 lines under `Local MLX/Views`. The largest files are `ChatView.swift` (1,351), `SkillsCenterView.swift` (941), `TelemetryChartView.swift` (735), `ModelCenterView.swift` (744), and `ChatInspectorView.swift` (671).
 
-## Corrections to the previous version
+## Merge notes
 
-The earlier "Done so far" list did not match the repository:
+- The earlier "done" list referred to commits that were on `origin/claude/magical-ritchie-n5khbl`, not on local `main`. They are now in `main`.
+- Theme conflict: the claude branch's `LocalMLXTheme.swift` (`Radius`, `Typography`, `Motion`, `ChatStyle`) was kept. The local token commit (`3ccee97`) it replaced was dropped.
+- The audit branch's theme tweaks (radii 8/12/16, `systemBackground`, shadow removed from the surface modifier) were not applied. They are superseded by the redesign theme. Revisit them only if the visual review asks for it.
+- Compile fixes made during the merge: `PerformanceDashboardSheet.init` now accepts `benchmarkHistoryStore` (defaults to `.shared`), and the `ChatToolbarRulesTests` suites are `@MainActor`, as the other suites are.
 
-- Commits `bd8c76a`, `04b2436`, `ced2e78`, `60462f5` do not exist. Items 1 to 4 and 7 are not in the history.
-- Items 5 and 6 are described as uncommitted, but the working tree has no such changes.
-- `LocalMLXTheme` has no `Radius`, `Typography`, `Motion`, or `cardShadow` tokens. It exposes `compactCornerRadius` (10), `mediumCornerRadius` (14), `cardCornerRadius` (18), and `localMLXSurface(cornerRadius:)`.
-- No `ChatToolbarRules`, `ChatStyle.columnWidth`, or `@ScaledMetric` usage exists in the code.
-- The chat split is only partial. `Views/Chat/ChatHeaderView.swift`, `Views/Chat/ChatSupportViews.swift`, `Views/ChatComposerView.swift`, and `Views/ChatTranscriptView.swift` exist. `ChatScreen`, `ChatMessageRow`, `ChatComposerCard`, `ChatStatusBanners`, `ChatToolbarContent` and `ChatView+SlashCommands` do not.
+## Foundations (done in the claude branch)
 
-Start the next session from this verified state, not from the earlier list.
+1. `LocalMLXTheme`: `Radius`, `Typography`, `Motion.resolved` and `cardShadow` exist. Remaining work: map the hard-coded radii onto `Radius` only after visual review.
+2. Chat toolbar rule extracted to `ChatToolbarRules`, with tests.
+3. Dynamic Type scaling for fixed chat icons: check with `@ScaledMetric` before claiming it is done.
 
-## Foundations to build first
-
-1. Add the missing tokens to `LocalMLXTheme`: `Radius` (small, medium, large), `Typography` roles, `Motion.resolved` (disabled when Reduce Motion is on), and a shared card shadow. Map the existing `compactCornerRadius`, `mediumCornerRadius`, and `cardCornerRadius` onto them rather than duplicating values. Keep the values unchanged in this step.
-2. Extract the chat toolbar rule into a testable type with Swift Testing tests (`@Test`, `#expect`).
-3. Add `@ScaledMetric` to the fixed chat icons.
-
-Each foundation step is one commit after build and tests pass.
+Next step, from the plan: Lot A (Settings), one commit after build and visual check.
 
 ## Remaining work, by screen
 
