@@ -162,6 +162,26 @@ extension View {
     func localMLXGlassButton(prominent: Bool = false) -> some View {
         modifier(LocalMLXGlassButtonModifier(prominent: prominent))
     }
+
+    /// Floating chrome (composer, popovers, toolbar pills) uses Liquid Glass. Content stays on standard surfaces.
+    func localMLXFloatingGlass(interactive: Bool = false) -> some View {
+        localMLXGlass(
+            in: RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.composer, style: .continuous),
+            interactive: interactive
+        )
+    }
+}
+
+/// Groups floating Liquid Glass elements so they render in one pass and blend when they touch.
+struct LocalMLXGlassGroup<Content: View>: View {
+    var spacing: CGFloat = 12
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        GlassEffectContainer(spacing: spacing) {
+            content
+        }
+    }
 }
 
 struct LocalMLXStatusPill: View {
