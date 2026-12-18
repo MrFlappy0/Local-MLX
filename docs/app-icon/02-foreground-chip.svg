@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- Chip glyph: outer body, inner core and pins. Clean edges, no effects (system adds Liquid Glass). -->
+  <rect x="312" y="312" width="400" height="400" rx="64" fill="#FFF8F3"/>
+  <rect x="412" y="412" width="200" height="200" rx="28" fill="#B9643D"/>
+  <g fill="#FFF8F3">
+    <rect x="376" y="216" width="28" height="96" rx="14"/>
+    <rect x="498" y="216" width="28" height="96" rx="14"/>
+    <rect x="620" y="216" width="28" height="96" rx="14"/>
+    <rect x="376" y="712" width="28" height="96" rx="14"/>
+    <rect x="498" y="712" width="28" height="96" rx="14"/>
+    <rect x="620" y="712" width="28" height="96" rx="14"/>
+    <rect x="216" y="376" width="96" height="28" rx="14"/>
+    <rect x="216" y="498" width="96" height="28" rx="14"/>
+    <rect x="216" y="620" width="96" height="28" rx="14"/>
+    <rect x="712" y="376" width="96" height="28" rx="14"/>
+    <rect x="712" y="498" width="96" height="28" rx="14"/>
+    <rect x="712" y="620" width="96" height="28" rx="14"/>
+  </g>
+</svg>
