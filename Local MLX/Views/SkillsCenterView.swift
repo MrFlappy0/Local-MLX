@@ -311,9 +311,9 @@ struct SkillsCenterView: View {
                         .accessibilityLabel("Clear search")
                     }
                 }
-                .padding(.horizontal, 10)
-                .padding(.vertical, 7)
-                .localMLXSurface(cornerRadius: LocalMLXTheme.compactCornerRadius)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                .localMLXGlass(in: Capsule(), interactive: true)
 
                 Menu {
                     Button {

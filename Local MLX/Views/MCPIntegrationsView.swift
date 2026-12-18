@@ -389,7 +389,10 @@ struct MCPIntegrationsView: View {
     private var availableCatalogSection: some View {
         Section("Integration Catalog") {
             TextField("Filter integrations…", text: $catalogSearch)
-                .textFieldStyle(.roundedBorder)
+                .textFieldStyle(.plain)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 7)
+                .localMLXGlass(in: Capsule(), interactive: true)
 
             LocalMLXFlowLayout(spacing: 6, lineSpacing: 6) {
                 LocalMLXFilterChip(title: "All", isSelected: selectedCategory == nil) {

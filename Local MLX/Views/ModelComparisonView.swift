@@ -153,7 +153,10 @@ struct ModelComparisonView: View {
     private var promptField: some View {
         TextField("Enter a prompt to test on both models…", text: $prompt, axis: .vertical)
             .lineLimit(1...4)
-            .textFieldStyle(.roundedBorder)
+            .textFieldStyle(.plain)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+            .localMLXGlass(in: RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.composer, style: .continuous), interactive: true)
             .disabled(isRunningComparison)
             .onSubmit {
                 if canRun { startComparison() }
