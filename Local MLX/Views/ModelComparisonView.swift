@@ -295,40 +295,46 @@ struct ModelComparisonView: View {
         .localMLXSurface(cornerRadius: LocalMLXTheme.cardCornerRadius)
     }
 
+    /// One headline number (speed) with the supporting figures in a quiet caption line.
     private func metricsSummary(_ metrics: GenerationMetrics, peakOverride: Int?) -> some View {
-        LocalMLXFlowLayout(spacing: 8, lineSpacing: 6) {
+        HStack(alignment: .firstTextBaseline, spacing: 14) {
             if let tps = metrics.tokensPerSecond {
-                LocalMLXMetricBadge(
-                    text: "\(tps.formatted(.number.precision(.fractionLength(1)).locale(locale))) tok/s",
-                    symbol: "bolt.fill",
-                    tint: LocalMLXTheme.accent
-                )
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(tps.formatted(.number.precision(.fractionLength(1)).locale(locale)))
+                        .font(.title2.weight(.semibold).monospacedDigit())
+                        .foregroundStyle(LocalMLXTheme.accent)
+                    Text("tok/s")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                .accessibilityElement(children: .combine)
             }
-            if let ttft = metrics.timeToFirstToken {
-                LocalMLXMetricBadge(
-                    text: "TTFT \(ttft.formatted(.number.precision(.fractionLength(2)).locale(locale))) s",
-                    symbol: "clock"
-                )
+
+            LocalMLXFlowLayout(spacing: 12, lineSpacing: 4) {
+                if let ttft = metrics.timeToFirstToken {
+                    Text("TTFT \(ttft.formatted(.number.precision(.fractionLength(2)).locale(locale))) s")
+                }
+                if let count = metrics.generatedTokenCount {
+                    Text("\(count) tok")
+                }
+                if let peak = metrics.peakMemoryBytes ?? peakOverride {
+                    Text(ByteCountFormatter.string(fromByteCount: Int64(peak), countStyle: .memory))
+                }
             }
-            if let count = metrics.generatedTokenCount {
-                LocalMLXMetricBadge(
-                    text: "\(count) tok",
-                    symbol: "number"
-                )
-            }
-            if let peak = metrics.peakMemoryBytes ?? peakOverride {
-                LocalMLXMetricBadge(
-                    text: ByteCountFormatter.string(fromByteCount: Int64(peak), countStyle: .memory),
-                    symbol: "memorychip"
-                )
-            }
-            LocalMLXMetricBadge(
-                text: metrics.usesEstimatedTokenCount
+            .font(.caption.monospacedDigit())
+            .foregroundStyle(.secondary)
+
+            Spacer(minLength: 0)
+
+            Image(systemName: metrics.usesEstimatedTokenCount ? "sparkles" : "checkmark.seal")
+                .font(.caption)
+                .foregroundStyle(metrics.usesEstimatedTokenCount ? LocalMLXTheme.warningTint : .secondary)
+                .help(metrics.usesEstimatedTokenCount
                     ? localizedString("Estimated", locale: locale)
-                    : localizedString("Measured", locale: locale),
-                symbol: metrics.usesEstimatedTokenCount ? "sparkles" : "checkmark.seal",
-                tint: metrics.usesEstimatedTokenCount ? LocalMLXTheme.warningTint : .secondary
-            )
+                    : localizedString("Measured", locale: locale))
+                .accessibilityLabel(metrics.usesEstimatedTokenCount
+                    ? localizedString("Estimated", locale: locale)
+                    : localizedString("Measured", locale: locale))
         }
     }
 

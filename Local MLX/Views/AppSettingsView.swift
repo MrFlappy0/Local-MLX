@@ -421,13 +421,23 @@ struct AppSettingsView: View {
             #endif
 
             Section("Workspaces & Shortcuts") {
-                Button("Manage Installed Models…", action: onOpenModels)
-                Button("Conversation History & Backups…", action: onOpenHistory)
-                Button("Generation Defaults…", action: onOpenGeneration)
-                Button("Loopback Local API…", action: onOpenLocalAPI)
+                Button(action: onOpenModels) {
+                    Label("Manage Installed Models…", systemImage: "square.stack.3d.up")
+                }
+                Button(action: onOpenHistory) {
+                    Label("Conversation History & Backups…", systemImage: "clock.arrow.circlepath")
+                }
+                Button(action: onOpenGeneration) {
+                    Label("Generation Defaults…", systemImage: "slider.horizontal.3")
+                }
+                Button(action: onOpenLocalAPI) {
+                    Label("Loopback Local API…", systemImage: "network")
+                }
                 if let coordinator {
-                    Button("Open Introduction Guide") {
+                    Button {
                         coordinator.isFirstLaunchPresentationPresented = true
+                    } label: {
+                        Label("Open Introduction Guide", systemImage: "questionmark.circle")
                     }
                 }
             }
