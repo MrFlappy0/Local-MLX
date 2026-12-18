@@ -37,7 +37,19 @@ enum LocalMLXTheme {
     static let cardCornerRadius: CGFloat = 14
     static let contentWidth: CGFloat = 800
     static let wideContentWidth: CGFloat = 1_120
-    static let chatComposerWidth: CGFloat = 800
+    /// Aligned with the transcript column so the composer and messages share one reading edge.
+    static let chatComposerWidth: CGFloat = ChatStyle.columnWidth
+}
+
+/// Shared geometry for the chat screen, so the transcript, bubbles and composer stay aligned.
+enum ChatStyle {
+    /// Reading column for assistant text and the composer (macOS, iPad and iPhone margins apply outside it).
+    static let columnWidth: CGFloat = 760
+    static let userBubbleMaxWidth: CGFloat = 560
+    static let userBubbleCornerRadius: CGFloat = 18
+    static let userBubbleFill = Color.primary.opacity(0.07)
+    static let composerCornerRadius: CGFloat = 22
+    static let composerShadow = Color.black.opacity(0.06)
 }
 
 func localizedString(_ key: String.LocalizationValue, locale: Locale) -> String {

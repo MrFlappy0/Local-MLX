@@ -149,7 +149,12 @@ struct ChatView: View {
                 ProgressView("Loading Models")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if library.selectedModel != nil || viewModel.hasOpenConversation {
+                // The composer floats over the transcript: messages scroll beneath it and
+                // SwiftUI keeps it above the keyboard on iOS without a manual offset.
                 conversationWorkspaceContent(selectedModel: library.selectedModel)
+                    .safeAreaInset(edge: .bottom, spacing: 0) {
+                        composerPanel(for: library.selectedModel)
+                    }
             } else {
                 ChatEmptyState(
                     onOpenDiscover: onOpenDiscover ?? onOpenModels,
@@ -446,8 +451,6 @@ struct ChatView: View {
                 }
             )
         }
-
-        composerPanel(for: selectedModel)
     }
 
     @ViewBuilder
@@ -486,7 +489,7 @@ struct ChatView: View {
         .padding(.horizontal, 14)
         .padding(.vertical, 8)
         .localMLXSurface(cornerRadius: 12)
-        .frame(maxWidth: LocalMLXTheme.contentWidth)
+        .frame(maxWidth: ChatStyle.columnWidth)
     }
 
     private func missingModelMessage(originalName: String, selectedModel: LocalModel?) -> some View {
@@ -535,7 +538,7 @@ struct ChatView: View {
             message: message,
             onDismiss: { viewModel.clearError() }
         )
-        .frame(maxWidth: LocalMLXTheme.contentWidth)
+        .frame(maxWidth: ChatStyle.columnWidth)
     }
 
     private func composerPanel(for model: LocalModel?) -> some View {
@@ -592,7 +595,7 @@ struct ChatView: View {
                     }
                 }
                 .padding(12)
-                .frame(maxWidth: LocalMLXTheme.contentWidth, alignment: .leading)
+                .frame(maxWidth: ChatStyle.columnWidth, alignment: .leading)
                 .background(Color.orange.opacity(0.06), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                 .overlay {
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
@@ -609,7 +612,7 @@ struct ChatView: View {
                     feedbackDismissTask?.cancel()
                 }
                 .padding(.horizontal, 16)
-                .frame(maxWidth: LocalMLXTheme.contentWidth)
+                .frame(maxWidth: ChatStyle.columnWidth)
                 .transition(.opacity.combined(with: .move(edge: .bottom)))
             }
 
@@ -736,7 +739,7 @@ struct ChatView: View {
                     onActivity: viewModel.recordModelActivity
                 )
             }
-            .frame(maxWidth: LocalMLXTheme.contentWidth)
+            .frame(maxWidth: ChatStyle.columnWidth)
             .padding(.horizontal, 16)
             .padding(.bottom, 12)
             .frame(maxWidth: .infinity)

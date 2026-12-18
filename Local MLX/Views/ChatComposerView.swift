@@ -299,15 +299,16 @@ struct ChatComposerView: View {
                     }
                 }
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
-            .background(LocalMLXTheme.cardBackground, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+            .background(LocalMLXTheme.cardBackground, in: RoundedRectangle(cornerRadius: ChatStyle.composerCornerRadius, style: .continuous))
+            .shadow(color: ChatStyle.composerShadow, radius: 12, y: 4)
             .overlay {
                 if isDropTargeted {
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    RoundedRectangle(cornerRadius: ChatStyle.composerCornerRadius, style: .continuous)
                         .strokeBorder(LocalMLXTheme.accent, style: StrokeStyle(lineWidth: 2, dash: [6, 4]))
                 } else {
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    RoundedRectangle(cornerRadius: ChatStyle.composerCornerRadius, style: .continuous)
                         .strokeBorder(
                             isMessageFieldFocused ? LocalMLXTheme.accentOutline : LocalMLXTheme.outline,
                             lineWidth: isMessageFieldFocused ? 1.25 : 1

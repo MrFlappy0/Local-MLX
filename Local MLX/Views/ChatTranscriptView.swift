@@ -96,9 +96,9 @@ struct ChatTranscriptView: View {
                         .id("transcript-bottom")
                 }
                 .padding(.vertical, 28)
-                .frame(maxWidth: LocalMLXTheme.contentWidth)
+                .frame(maxWidth: ChatStyle.columnWidth)
                 .frame(maxWidth: .infinity)
-                .padding(.horizontal, 24)
+                .padding(.horizontal, 20)
             }
             .defaultScrollAnchor(.bottom)
             .scrollIndicators(.hidden)
@@ -372,14 +372,18 @@ private struct ChatMessageBubble: View {
                 Color.clear.frame(height: 22)
             }
         }
-        .padding(message.role == .user ? 12 : 0)
-        .frame(maxWidth: message.role == .user ? 620 : 760, alignment: .leading)
+        .padding(.horizontal, message.role == .user ? 16 : 0)
+        .padding(.vertical, message.role == .user ? 10 : 0)
+        .frame(
+            maxWidth: message.role == .user ? ChatStyle.userBubbleMaxWidth : ChatStyle.columnWidth,
+            alignment: .leading
+        )
         .background(
-            message.role == .user ? LocalMLXTheme.subtleFill : Color.clear,
-            in: RoundedRectangle(cornerRadius: 14, style: .continuous)
+            message.role == .user ? ChatStyle.userBubbleFill : Color.clear,
+            in: RoundedRectangle(cornerRadius: ChatStyle.userBubbleCornerRadius, style: .continuous)
         )
         .overlay {
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
+            RoundedRectangle(cornerRadius: ChatStyle.userBubbleCornerRadius, style: .continuous)
                 .strokeBorder(
                     isBeingEdited
                         ? LocalMLXTheme.accent
