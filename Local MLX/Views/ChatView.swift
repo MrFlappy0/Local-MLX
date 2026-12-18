@@ -172,7 +172,10 @@ struct ChatView: View {
                 isStoppingGeneration: isStoppingGeneration,
                 isGenerating: viewModel.isGenerating,
                 isServingExternalRequest: viewModel.isServingExternalRequest,
-                canStartNewConversation: !viewModel.messages.isEmpty && !viewModel.isBusy,
+                canStartNewConversation: ChatToolbarRules.canStartNewConversation(
+                    messageCount: viewModel.messages.count,
+                    isBusy: viewModel.isBusy
+                ),
                 onShowWorkspaces: { isWorkspacePresented = true },
                 onStop: { stopGenerationAction() },
                 onNewConversation: {

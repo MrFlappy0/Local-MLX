@@ -1,5 +1,13 @@
 import SwiftUI
 
+/// Pure rules behind the chat toolbar, kept free of view state so they can be tested.
+enum ChatToolbarRules {
+    /// A new conversation can start only when the current one has content and no work is running.
+    static func canStartNewConversation(messageCount: Int, isBusy: Bool) -> Bool {
+        messageCount > 0 && !isBusy
+    }
+}
+
 /// Primary toolbar of the chat screen: workspaces, stop or new conversation, and inspector.
 struct ChatToolbarContent: ToolbarContent {
     let isResettingConversation: Bool
