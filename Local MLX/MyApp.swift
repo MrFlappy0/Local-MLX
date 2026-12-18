@@ -161,12 +161,20 @@ private struct LocalMLXCommands: Commands {
             Button("Toggle Inspector") {
                 coordinator.isInspectorPresented.toggle()
             }
-            .keyboardShortcut("i", modifiers: .command)
+            .keyboardShortcut("i", modifiers: [.command, .option])
+        }
 
+        CommandMenu("Chat") {
             Button("Focus Message Input") {
                 coordinator.focusComposer()
             }
             .keyboardShortcut("l", modifiers: .command)
+
+            Button("Regenerate Response") {
+                Task { await coordinator.chatViewModel.regenerateLatestResponse(settings: coordinator.generationSettings.settings) }
+            }
+            .keyboardShortcut("r", modifiers: [.command, .shift])
+            .disabled(coordinator.chatViewModel.isGenerating || !coordinator.chatViewModel.messages.contains { $0.role == .assistant })
 
             Button("Copy Last Response") {
                 if let last = coordinator.chatViewModel.messages.last(where: { $0.role == .assistant && !$0.content.isEmpty }) {
@@ -174,6 +182,14 @@ private struct LocalMLXCommands: Commands {
                 }
             }
             .keyboardShortcut("c", modifiers: [.command, .shift])
+
+            Divider()
+
+            Button("Stop Generation") {
+                Task { await coordinator.chatViewModel.stopGeneration() }
+            }
+            .keyboardShortcut(".", modifiers: .command)
+            .disabled(!coordinator.chatViewModel.isGenerating)
         }
 
         CommandMenu("Model") {
@@ -210,13 +226,17 @@ private struct LocalMLXCommands: Commands {
             .keyboardShortcut("u", modifiers: [.command, .shift])
             .disabled(coordinator.chatViewModel.loadedModelID == nil)
 
-            Divider()
+            if !coordinator.modelLibrary.models.isEmpty {
+                Divider()
 
-            Button("Stop Generation") {
-                Task { await coordinator.chatViewModel.stopGeneration() }
+                ForEach(Array(coordinator.modelLibrary.models.prefix(3).enumerated()), id: \.element.id) { index, model in
+                    Button(model.name) {
+                        coordinator.modelLibrary.selectModel(model)
+                    }
+                    .keyboardShortcut(KeyEquivalent(Character(String(index + 1))), modifiers: [.command, .option])
+                    .disabled(coordinator.chatViewModel.isGenerating)
+                }
             }
-            .keyboardShortcut(".", modifiers: .command)
-            .disabled(!coordinator.chatViewModel.isGenerating)
         }
     }
 }
