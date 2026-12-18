@@ -26,7 +26,7 @@ struct ModelLibraryRepositoryTests {
         try indexData.write(to: modelFolder.appendingPathComponent("model.safetensors.index.json"))
 
         let repository = ModelLibraryRepository(rootURL: temporaryDirectory.url.appendingPathComponent("library"))
-        try await repository.validateModelFolder(at: modelFolder)
+        _ = try await repository.validateModelFolder(at: modelFolder)
     }
 
     @Test("rejects a folder without tokenizer files")
@@ -39,7 +39,7 @@ struct ModelLibraryRepositoryTests {
 
         let repository = ModelLibraryRepository(rootURL: temporaryDirectory.url.appendingPathComponent("library"))
         do {
-            try await repository.validateModelFolder(at: modelFolder)
+            _ = try await repository.validateModelFolder(at: modelFolder)
             Issue.record("A model folder without tokenizer files was accepted.")
         } catch {
             #expect(error.localizedDescription.contains("needs config.json"))
@@ -62,7 +62,7 @@ struct ModelLibraryRepositoryTests {
 
         let repository = ModelLibraryRepository(rootURL: temporaryDirectory.url.appendingPathComponent("library"))
         do {
-            try await repository.validateModelFolder(at: modelFolder)
+            _ = try await repository.validateModelFolder(at: modelFolder)
             Issue.record("An index referencing a missing weight shard was accepted.")
         } catch {
             #expect(error.localizedDescription.contains("invalid model configuration"))
@@ -80,7 +80,7 @@ struct ModelLibraryRepositoryTests {
 
         let repository = ModelLibraryRepository(rootURL: temporaryDirectory.url.appendingPathComponent("library"))
         do {
-            try await repository.validateModelFolder(at: modelFolder)
+            _ = try await repository.validateModelFolder(at: modelFolder)
             Issue.record("A configuration without model_type was accepted.")
         } catch {
             #expect(error.localizedDescription.contains("invalid model configuration"))
@@ -102,7 +102,7 @@ struct ModelLibraryRepositoryTests {
 
         let repository = ModelLibraryRepository(rootURL: temporaryDirectory.url.appendingPathComponent("library"))
         do {
-            try await repository.validateModelFolder(at: modelFolder)
+            _ = try await repository.validateModelFolder(at: modelFolder)
             Issue.record("A vision-language model was accepted by the text-only importer.")
         } catch {
             #expect(error.localizedDescription.contains("vision-language model"))
@@ -127,7 +127,7 @@ struct ModelLibraryRepositoryTests {
 
         let repository = ModelLibraryRepository(rootURL: temporaryDirectory.url.appendingPathComponent("library"))
         do {
-            try await repository.validateModelFolder(at: modelFolder)
+            _ = try await repository.validateModelFolder(at: modelFolder)
             Issue.record("A model folder containing a symbolic link was accepted.")
         } catch {
             #expect(error.localizedDescription.contains("Export or copy the Hugging Face snapshot"))

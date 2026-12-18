@@ -80,6 +80,88 @@ struct ConversationDecouplingTests {
         )
     }
 
+    @Test("tracks reasoning only while generating and clears it when generation ends")
+    func chatOperationStateThinkingSubstate() {
+        var state = ChatOperationState.idle
+
+        state.setThinking(true)
+        #expect(!state.isThinking)
+        #expect(state == .idle)
+
+        let beganGeneration = state.begin(.generation)
+        #expect(beganGeneration)
+        #expect(!state.isThinking)
+
+        state.setThinking(true)
+        #expect(state.isThinking)
+        #expect(state.isGenerating)
+        state.setThinking(false)
+        #expect(!state.isThinking)
+
+        state.setThinking(true)
+        state.finish(.generation)
+        #expect(state == .idle)
+        #expect(!state.isThinking)
+
+        // A late stream batch after generation ended must not resurrect the flag.
+        state.setThinking(true)
+        #expect(state == .idle)
+        #expect(!state.isThinking)
+    }
+
+    @Test("serializes exclusive operations and completes reset after stopped generation")
+    func chatOperationStateTransitions() {
+        var state = ChatOperationState.idle
+
+        let beganModelLoad = state.begin(.modelLoad)
+        #expect(beganModelLoad)
+        #expect(state.isLoadingModel)
+        let resetDuringLoad = state.beginReset(stoppingGeneration: false)
+        #expect(!resetDuringLoad)
+        state.finish(.modelLoad)
+        #expect(state == .idle)
+
+        let beganGeneration = state.begin(.generation)
+        #expect(beganGeneration)
+        #expect(state.isGenerating)
+        #expect(state.isBusy)
+        let beganModelLoadDuringGeneration = state.begin(.modelLoad)
+        #expect(!beganModelLoadDuringGeneration)
+
+        let beganReset = state.beginReset(stoppingGeneration: true)
+        #expect(beganReset)
+        #expect(state.isGenerating)
+        #expect(state.isResettingConversation)
+        state.finish(.generation)
+
+        #expect(!state.isGenerating)
+        #expect(state.isResettingConversation)
+        state.finishReset()
+        #expect(state == .idle)
+
+        let beganUnload = state.begin(.modelUnload)
+        #expect(beganUnload)
+        #expect(state.isUnloadingModel)
+        let generationDuringUnload = state.begin(.generation)
+        #expect(!generationDuringUnload)
+        state.finish(.modelUnload)
+        #expect(state == .idle)
+
+        let beganIdleReset = state.beginReset(stoppingGeneration: false)
+        #expect(beganIdleReset)
+        #expect(state.isResettingConversation)
+        #expect(!state.isGenerating)
+        state.finishReset()
+        #expect(state == .idle)
+
+        let beganBenchmark = state.begin(.benchmark)
+        #expect(beganBenchmark)
+        state.finish(.generation)
+        #expect(state.isBenchmarking)
+        state.finish(.benchmark)
+        #expect(!state.isBusy)
+    }
+
     @Test("opens an existing conversation without any loaded model")
     func opensConversationWithoutLoadedModel() async throws {
         let (store, root) = try makeTempStore()
@@ -274,6 +356,7 @@ struct ConversationDecouplingTests {
         )
 
         #expect(viewModel.loadedModelID == nil)
+        #expect(viewModel.operationState == .idle)
         #expect(viewModel.modelLoadError != nil)
         #expect(viewModel.activeConversationID == conversation.id)
         #expect(viewModel.currentConversationTitle == "Important Thread")
@@ -342,5 +425,101 @@ struct ConversationDecouplingTests {
         #expect(viewModel.messages.isEmpty)
         #expect(viewModel.errorMessage == nil)
         #expect(viewModel.conversationModelID == nil)
+    }
+
+    @Test("invokes sync hooks on rename, pin, project assignment, conflict resolution, and delete")
+    func invokesInjectedSyncHooksOnRenamePinProjectAndDelete() async throws {
+        let (store, root) = try makeTempStore()
+        defer { try? FileManager.default.removeItem(at: root) }
+
+        let first = LocalConversation(
+            title: "Original Title",
+            syncConflictOriginalID: UUID(),
+            messages: [ChatMessage(id: UUID(), role: .user, content: "First")]
+        )
+        let second = LocalConversation(
+            title: "Second Thread",
+            messages: [ChatMessage(id: UUID(), role: .user, content: "Second")]
+        )
+        _ = try await store.save(first)
+        _ = try await store.save(second)
+
+        let recorder = RecordedSyncEvents()
+        let viewModel = LocalChatViewModel(conversationStore: store)
+        viewModel.onConversationSaved = { conversation in
+            await recorder.recordSave(conversation)
+        }
+        viewModel.onConversationDeleted = { id in
+            try await recorder.recordDelete(id)
+        }
+
+        await viewModel.renameConversation(first, to: "Renamed Thread")
+        let loadedAfterRename = try await store.readConversation(id: first.id)
+        let afterRename = try #require(loadedAfterRename)
+        await viewModel.togglePin(for: afterRename)
+        let loadedAfterPin = try await store.readConversation(id: first.id)
+        let afterPin = try #require(loadedAfterPin)
+        await viewModel.setProjectName("MLX Notes", for: afterPin)
+        let loadedAfterProject = try await store.readConversation(id: first.id)
+        let afterProject = try #require(loadedAfterProject)
+        await viewModel.resolveConflictCopy(afterProject)
+        let loadedAfterResolve = try await store.readConversation(id: first.id)
+        let afterResolve = try #require(loadedAfterResolve)
+
+        let savedTitles = await recorder.savedTitles
+        #expect(savedTitles == ["Renamed Thread", "Renamed Thread", "Renamed Thread", "Renamed Thread"])
+        #expect(afterResolve.pinned)
+        #expect(afterResolve.normalizedProjectName == "MLX Notes")
+        #expect(afterResolve.syncConflictOriginalID == nil)
+
+        await viewModel.deleteConversation(afterResolve)
+        #expect(await recorder.deletedIDs == [first.id])
+        #expect(try await store.readConversation(id: first.id) == nil)
+        #expect(viewModel.errorMessage == nil)
+
+        // When remote delete sync fails, local deletion persists and surfaces an actionable error.
+        await recorder.setShouldFailDelete(true)
+        await viewModel.deleteConversation(second)
+        #expect(try await store.readConversation(id: second.id) == nil)
+        #expect(viewModel.errorMessage != nil)
+    }
+
+    @Test("flags the engine for resynchronization and surfaces an error when history restore fails")
+    func failedRollbackRestoreRequestsResynchronization() async throws {
+        // A fresh engine has no loaded model, so restore throws. The view model must not swallow that.
+        let viewModel = LocalChatViewModel(
+            engine: LocalChatEngine(),
+            conversationStore: LocalConversationStore(rootURL: FileManager.default.temporaryDirectory
+                .appendingPathComponent("RestoreFailure-\(UUID().uuidString)", isDirectory: true))
+        )
+        #expect(viewModel.errorMessage == nil)
+
+        await viewModel.restoreEngineHistoryAfterRollback([
+            ChatMessage(id: UUID(), role: .user, content: "Question kept in the transcript")
+        ])
+
+        #expect(viewModel.needsEngineHistorySync)
+        #expect(viewModel.errorMessage != nil)
+    }
+}
+
+private actor RecordedSyncEvents {
+    private(set) var savedTitles: [String] = []
+    private(set) var deletedIDs: [UUID] = []
+    private var shouldFailDelete = false
+
+    func recordSave(_ conversation: LocalConversation) {
+        savedTitles.append(conversation.title)
+    }
+
+    func setShouldFailDelete(_ fail: Bool) {
+        shouldFailDelete = fail
+    }
+
+    func recordDelete(_ id: UUID) throws {
+        if shouldFailDelete {
+            throw iCloudSyncError.containerUnavailable
+        }
+        deletedIDs.append(id)
     }
 }

@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import NaturalLanguage
 
@@ -41,6 +42,7 @@ actor LocalDocumentWorkspaceStore {
     private let rootURL: URL
     private let extractor: LocalDocumentExtractor
     private var searchIndexCache: [UUID: CachedSearchIndex] = [:]
+    private var embeddingCache: [NLLanguage: NLEmbedding] = [:]
 
     init(
         rootURL: URL? = nil,
@@ -119,7 +121,7 @@ actor LocalDocumentWorkspaceStore {
         extracted.reserveCapacity(urls.count)
         for url in urls {
             try Task.checkCancellation()
-            extracted.append(try await extractor.extract(from: url))
+            extracted.append(try await extractor.extract(from: url, includeVisionImageData: false))
         }
 
         let existing = try readWorkspace(id: workspaceID)
@@ -230,7 +232,7 @@ actor LocalDocumentWorkspaceStore {
             }
         }
 
-        var scoredHits: [DocumentWorkspaceSearchHit] = chunks.enumerated().compactMap { chunkIndex, chunk in
+        var scoredEntries: [(hit: DocumentWorkspaceSearchHit, cacheID: String)] = chunks.enumerated().compactMap { chunkIndex, chunk in
             let tokens = tokenizedChunks[chunkIndex]
             guard !tokens.isEmpty else { return nil }
             var frequencies = [String: Int]()
@@ -250,7 +252,7 @@ actor LocalDocumentWorkspaceStore {
                 return partial + inverseFrequency * (frequency * 2.2 / denominator)
             }
 
-            return DocumentWorkspaceSearchHit(
+            let hit = DocumentWorkspaceSearchHit(
                 workspaceID: workspace.id,
                 documentID: chunk.document.id,
                 fileName: chunk.document.fileName,
@@ -259,21 +261,23 @@ actor LocalDocumentWorkspaceStore {
                 isTruncated: chunk.document.isTruncated,
                 relevanceScore: bm25Score
             )
+            return (hit, chunk.cacheID)
         }
-        .sorted { $0.relevanceScore > $1.relevanceScore }
+        .sorted { $0.hit.relevanceScore > $1.hit.relevanceScore }
 
         // Hybrid re-ranking on top candidates using cached on-device Apple NaturalLanguage sentence embeddings when available.
         if let queryText,
            !queryText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-           let (language, embedding) = Self.sentenceEmbedding(for: queryText),
+           let (language, embedding) = sentenceEmbedding(for: queryText),
            let queryVector = embedding.vector(for: queryText) {
             var mutableIndex = index
-            let candidateCount = min(scoredHits.count, 24)
-            var includedIDs = Set<String>()
+            let candidateCount = min(scoredEntries.count, 24)
+            var includedCacheIDs = Set<String>()
             for idx in 0..<candidateCount {
-                let hit = scoredHits[idx]
-                includedIDs.insert(hit.id)
-                let vectorKey = "\(language.rawValue)|\(hit.id)"
+                let entry = scoredEntries[idx]
+                let hit = entry.hit
+                includedCacheIDs.insert(entry.cacheID)
+                let vectorKey = "\(language.rawValue)|\(entry.cacheID)"
                 let chunkVector: [Double]?
                 if let cachedVec = mutableIndex.chunkVectors[vectorKey] {
                     chunkVector = cachedVec
@@ -289,7 +293,7 @@ actor LocalDocumentWorkspaceStore {
                     bm25Score: hit.relevanceScore,
                     semanticSimilarity: similarity
                 )
-                scoredHits[idx] = DocumentWorkspaceSearchHit(
+                scoredEntries[idx].hit = DocumentWorkspaceSearchHit(
                     workspaceID: hit.workspaceID,
                     documentID: hit.documentID,
                     fileName: hit.fileName,
@@ -301,21 +305,12 @@ actor LocalDocumentWorkspaceStore {
             }
 
             // Semantic fallback when lexical BM25 finds fewer than `maximumResults` hits.
-            if scoredHits.count < maximumResults {
+            if scoredEntries.count < maximumResults {
                 var scanned = 0
                 for chunk in chunks where scanned < 64 {
-                    let candidate = DocumentWorkspaceSearchHit(
-                        workspaceID: workspace.id,
-                        documentID: chunk.document.id,
-                        fileName: chunk.document.fileName,
-                        format: chunk.document.format,
-                        segment: chunk.segment,
-                        isTruncated: chunk.document.isTruncated,
-                        relevanceScore: 0
-                    )
-                    guard !includedIDs.contains(candidate.id) else { continue }
+                    guard !includedCacheIDs.contains(chunk.cacheID) else { continue }
                     scanned += 1
-                    let vectorKey = "\(language.rawValue)|\(candidate.id)"
+                    let vectorKey = "\(language.rawValue)|\(chunk.cacheID)"
                     let chunkVector: [Double]?
                     if let cachedVec = mutableIndex.chunkVectors[vectorKey] {
                         chunkVector = cachedVec
@@ -328,28 +323,33 @@ actor LocalDocumentWorkspaceStore {
                     guard let chunkVector else { continue }
                     let similarity = Self.cosineSimilarity(queryVector, chunkVector)
                     guard similarity >= 0.35 else { continue }
-                    scoredHits.append(
-                        DocumentWorkspaceSearchHit(
-                            workspaceID: candidate.workspaceID,
-                            documentID: candidate.documentID,
-                            fileName: candidate.fileName,
-                            format: candidate.format,
-                            segment: candidate.segment,
-                            isTruncated: candidate.isTruncated,
-                            relevanceScore: Self.hybridScore(bm25Score: 0, semanticSimilarity: similarity)
-                        )
+                    let hit = DocumentWorkspaceSearchHit(
+                        workspaceID: workspace.id,
+                        documentID: chunk.document.id,
+                        fileName: chunk.document.fileName,
+                        format: chunk.document.format,
+                        segment: chunk.segment,
+                        isTruncated: chunk.document.isTruncated,
+                        relevanceScore: Self.hybridScore(bm25Score: 0, semanticSimilarity: similarity)
                     )
+                    scoredEntries.append((hit, chunk.cacheID))
                 }
             }
 
+            let validCacheIDs = Set(chunks.map(\.cacheID))
+            mutableIndex.chunkVectors = mutableIndex.chunkVectors.filter { key, _ in
+                guard let separator = key.firstIndex(of: "|") else { return false }
+                let chunkID = String(key[key.index(after: separator)...])
+                return validCacheIDs.contains(chunkID)
+            }
             searchIndexCache[workspace.id] = mutableIndex
-            if mutableIndex.chunkVectors.count > index.chunkVectors.count {
+            if mutableIndex.chunkVectors != index.chunkVectors {
                 saveVectorCache(mutableIndex.chunkVectors, for: workspace.id, updatedAt: workspace.updatedAt)
             }
-            scoredHits.sort { $0.relevanceScore > $1.relevanceScore }
+            scoredEntries.sort { $0.hit.relevanceScore > $1.hit.relevanceScore }
         }
 
-        return Array(scoredHits.prefix(min(maximumResults, 20)))
+        return Array(scoredEntries.prefix(min(maximumResults, 20)).map(\.hit))
     }
 
     nonisolated static func hybridScore(bm25Score: Double, semanticSimilarity: Double?) -> Double {
@@ -374,15 +374,25 @@ actor LocalDocumentWorkspaceStore {
         return max(0, min(dot / denom, 1))
     }
 
-    private static func sentenceEmbedding(for text: String) -> (NLLanguage, NLEmbedding)? {
+    private func sentenceEmbedding(for text: String) -> (NLLanguage, NLEmbedding)? {
         let recognizer = NLLanguageRecognizer()
         recognizer.processString(text)
-        let preferred = recognizer.dominantLanguage ?? .french
+        let preferred = recognizer.dominantLanguage ?? .english
+        if let cached = embeddingCache[preferred] {
+            return (preferred, cached)
+        }
         if let embedding = NLEmbedding.sentenceEmbedding(for: preferred) {
+            embeddingCache[preferred] = embedding
             return (preferred, embedding)
         }
-        if let fallback = NLEmbedding.sentenceEmbedding(for: .english) {
-            return (.english, fallback)
+        if preferred != .english {
+            if let cachedEnglish = embeddingCache[.english] {
+                return (.english, cachedEnglish)
+            }
+            if let fallback = NLEmbedding.sentenceEmbedding(for: .english) {
+                embeddingCache[.english] = fallback
+                return (.english, fallback)
+            }
         }
         return nil
     }
@@ -526,6 +536,7 @@ actor LocalDocumentWorkspaceStore {
     }
 
     private struct Chunk {
+        let cacheID: String
         let document: DocumentWorkspaceDocument
         let segment: DocumentTextSegment
     }
@@ -547,7 +558,8 @@ actor LocalDocumentWorkspaceStore {
     }
 
     private static func chunks(in document: DocumentWorkspaceDocument) -> [Chunk] {
-        document.segments.flatMap { segment -> [Chunk] in
+        var nextChunkIndex = 0
+        return document.segments.flatMap { segment -> [Chunk] in
             let characters = Array(segment.text)
             guard !characters.isEmpty else { return [Chunk]() }
             var result = [Chunk]()
@@ -586,7 +598,14 @@ actor LocalDocumentWorkspaceStore {
                         lineEnd: segment.source.lineStart.map { max($0 + lineOffset, $0 + lineEndOffset) },
                         imageRegion: segment.source.imageRegion
                     )
+                    let digestHex = SHA256.hash(data: Data(text.utf8))
+                        .prefix(8)
+                        .map { String(format: "%02x", $0) }
+                        .joined()
+                    let cacheID = "\(document.id.uuidString)|\(nextChunkIndex)|\(digestHex)"
+                    nextChunkIndex += 1
                     result.append(Chunk(
+                        cacheID: cacheID,
                         document: document,
                         segment: DocumentTextSegment(text: text, source: source)
                     ))

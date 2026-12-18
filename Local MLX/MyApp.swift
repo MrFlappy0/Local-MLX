@@ -1,4 +1,7 @@
 import AppIntents
+#if os(macOS)
+import AppKit
+#endif
 import SwiftUI
 
 @main
@@ -7,6 +10,9 @@ struct MyApp: App {
     @AppStorage("localMLX.interfaceLanguage") private var interfaceLanguage = "en"
     @AppStorage("localMLX.appearance") private var appearance = "system"
     @AppStorage("localMLX.showMenuBarExtra") private var showMenuBarExtra = true
+    #if os(macOS)
+    @Environment(\.openWindow) private var openWindow
+    #endif
 
     init() {
         let coordinator = AppCoordinator()
@@ -28,7 +34,7 @@ struct MyApp: App {
                 #endif
         }
         #if os(macOS)
-        .defaultSize(width: 1_220, height: 800)
+        .defaultSize(width: 1_240, height: 820)
         .windowResizability(.contentMinSize)
         .commands {
             LocalMLXCommands(coordinator: coordinator)
@@ -44,31 +50,34 @@ struct MyApp: App {
         .menuBarExtraStyle(.window)
 
         Settings {
-            TabView {
-                Tab("General", systemImage: "gearshape") {
-                    AppSettingsView(
-                        coordinator: coordinator,
-                        onOpenModels: { coordinator.selectedSection = .models },
-                        onOpenHistory: { coordinator.selectedSection = .history },
-                        onOpenGeneration: { coordinator.selectedSection = .settingsGeneration },
-                        onOpenLocalAPI: { coordinator.selectedSection = .settingsLocalAPI }
-                    )
-                }
-                Tab("Generation", systemImage: "slider.horizontal.3") {
-                    GenerationSettingsView(store: coordinator.generationSettings)
-                }
-                Tab("Local API", systemImage: "network") {
-                    LocalAPIServerSettingsView(server: coordinator.localAPIServer)
-                }
-            }
+            AppSettingsView(
+                coordinator: coordinator,
+                onOpenModels: { openMainWindowSection(.models) },
+                onOpenHistory: { openMainWindowSection(.history) },
+                onOpenGeneration: { openMainWindowSection(.settingsGeneration) },
+                onOpenLocalAPI: { openMainWindowSection(.settingsLocalAPI) }
+            )
             .environment(\.locale, selectedLocale)
             .preferredColorScheme(preferredColorScheme)
-            .frame(minWidth: 680, minHeight: 520)
+            .frame(minWidth: 740, idealWidth: 840, minHeight: 540, idealHeight: 640)
         }
         #endif
     }
 
     #if os(macOS)
+    private func openMainWindowSection(_ section: AppSection) {
+        coordinator.selectedSection = section
+        NSApplication.shared.activate(ignoringOtherApps: true)
+        if let mainWindow = NSApplication.shared.windows.first(where: {
+            $0.canBecomeMain && !($0.identifier?.rawValue.localizedCaseInsensitiveContains("settings") ?? false)
+        }) {
+            mainWindow.makeKeyAndOrderFront(nil)
+        } else {
+            // The main window was closed: reopen it so the requested section is actually shown.
+            openWindow(id: "main")
+        }
+    }
+
     private var menuBarInsertedBinding: Binding<Bool> {
         Binding(
             get: { !isRunningUnitTests && showMenuBarExtra },
@@ -122,13 +131,13 @@ private struct LocalMLXCommands: Commands {
             }
             .keyboardShortcut("1", modifiers: .command)
 
-            Button("Discover") {
-                coordinator.selectedSection = .discover
+            Button("Models") {
+                coordinator.selectedSection = .models
             }
             .keyboardShortcut("2", modifiers: .command)
 
-            Button("Models") {
-                coordinator.selectedSection = .models
+            Button("Discover") {
+                coordinator.selectedSection = .discover
             }
             .keyboardShortcut("3", modifiers: .command)
 
@@ -137,15 +146,20 @@ private struct LocalMLXCommands: Commands {
             }
             .keyboardShortcut("4", modifiers: .command)
 
+            Button("Skills") {
+                coordinator.selectedSection = .skills
+            }
+            .keyboardShortcut("5", modifiers: .command)
+
             Button("History") {
                 coordinator.selectedSection = .history
             }
-            .keyboardShortcut("5", modifiers: .command)
+            .keyboardShortcut("6", modifiers: .command)
 
             Button("Compare Models") {
                 coordinator.selectedSection = .compare
             }
-            .keyboardShortcut("6", modifiers: .command)
+            .keyboardShortcut("7", modifiers: .command)
 
             Divider()
 

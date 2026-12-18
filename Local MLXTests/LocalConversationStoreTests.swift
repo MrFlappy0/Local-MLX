@@ -150,6 +150,86 @@ struct LocalConversationStoreTests {
         #expect(!FileManager.default.fileExists(atPath: damagedURL.path))
         #expect(String(decoding: preservedConversation, as: UTF8.self) == "not a conversation")
     }
+
+    @Test("rolls back a prepared backup import interrupted after a partial file move")
+    func rollsBackPreparedBackupImportAfterPartialMove() async throws {
+        let destination = try HistoryTemporaryDirectory()
+        let source = try HistoryTemporaryDirectory()
+        let destinationStore = LocalConversationStore(rootURL: destination.url)
+        let sourceStore = LocalConversationStore(rootURL: source.url)
+        let existing = LocalConversation(title: "Existing conversation")
+        let firstImport = LocalConversation(title: "First imported conversation")
+        let secondImport = LocalConversation(title: "Second imported conversation")
+        _ = try await destinationStore.save(existing)
+        _ = try await sourceStore.save(firstImport)
+        _ = try await sourceStore.save(secondImport)
+
+        let sourceRoot = try await sourceStore.storageRootURL()
+        let stagingDirectory = ".backup-import-\(UUID().uuidString)"
+        let stagingURL = destination.url.appendingPathComponent(stagingDirectory, isDirectory: true)
+        try FileManager.default.createDirectory(at: stagingURL, withIntermediateDirectories: false)
+
+        let firstData = try Data(contentsOf: sourceRoot.appendingPathComponent("\(firstImport.id.uuidString).json"))
+        let secondData = try Data(contentsOf: sourceRoot.appendingPathComponent("\(secondImport.id.uuidString).json"))
+        try firstData.write(
+            to: destination.url.appendingPathComponent("\(firstImport.id.uuidString).json"),
+            options: .atomic
+        )
+        try secondData.write(
+            to: stagingURL.appendingPathComponent("\(secondImport.id.uuidString).json"),
+            options: .atomic
+        )
+        let journalURL = try writeBackupImportJournal(
+            in: destination.url,
+            stagingDirectory: stagingDirectory,
+            conversationIDs: [firstImport.id, secondImport.id],
+            state: "prepared"
+        )
+
+        let snapshot = try await destinationStore.load()
+
+        #expect(snapshot.conversations.map(\.id) == [existing.id])
+        #expect(!FileManager.default.fileExists(
+            atPath: destination.url.appendingPathComponent("\(firstImport.id.uuidString).json").path
+        ))
+        #expect(!FileManager.default.fileExists(atPath: stagingURL.path))
+        #expect(!FileManager.default.fileExists(atPath: journalURL.path))
+    }
+
+    @Test("completes a committed backup import from its staging files after index loss")
+    func completesCommittedBackupImportWhenIndexIsMissing() async throws {
+        let destination = try HistoryTemporaryDirectory()
+        let source = try HistoryTemporaryDirectory()
+        let destinationStore = LocalConversationStore(rootURL: destination.url)
+        let sourceStore = LocalConversationStore(rootURL: source.url)
+        let imported = LocalConversation(title: "Committed imported conversation")
+        _ = try await sourceStore.save(imported)
+        let sourceRoot = try await sourceStore.storageRootURL()
+
+        let stagingDirectory = ".backup-import-\(UUID().uuidString)"
+        let stagingURL = destination.url.appendingPathComponent(stagingDirectory, isDirectory: true)
+        try FileManager.default.createDirectory(at: stagingURL, withIntermediateDirectories: false)
+        let conversationData = try Data(contentsOf: sourceRoot.appendingPathComponent("\(imported.id.uuidString).json"))
+        try conversationData.write(
+            to: stagingURL.appendingPathComponent("\(imported.id.uuidString).json"),
+            options: .atomic
+        )
+        let journalURL = try writeBackupImportJournal(
+            in: destination.url,
+            stagingDirectory: stagingDirectory,
+            conversationIDs: [imported.id],
+            state: "committed"
+        )
+
+        let snapshot = try await destinationStore.load()
+
+        #expect(snapshot.conversations.map(\.id) == [imported.id])
+        #expect(!FileManager.default.fileExists(atPath: stagingURL.path))
+        #expect(!FileManager.default.fileExists(atPath: journalURL.path))
+        #expect(FileManager.default.fileExists(
+            atPath: destination.url.appendingPathComponent("\(imported.id.uuidString).json").path
+        ))
+    }
 }
 
 private final class HistoryTemporaryDirectory {
@@ -164,4 +244,24 @@ private final class HistoryTemporaryDirectory {
     deinit {
         try? FileManager.default.removeItem(at: url)
     }
+}
+
+private func writeBackupImportJournal(
+    in rootURL: URL,
+    stagingDirectory: String,
+    conversationIDs: [UUID],
+    state: String
+) throws -> URL {
+    let journalURL = rootURL.appendingPathComponent(
+        ".backup-import-\(UUID().uuidString).backup-import.journal.json"
+    )
+    let journal: [String: Any] = [
+        "schemaVersion": 1,
+        "stagingDirectory": stagingDirectory,
+        "conversationIDs": conversationIDs.map(\.uuidString),
+        "state": state,
+    ]
+    let data = try JSONSerialization.data(withJSONObject: journal)
+    try data.write(to: journalURL, options: .atomic)
+    return journalURL
 }

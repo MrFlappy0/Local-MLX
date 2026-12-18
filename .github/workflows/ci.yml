@@ -9,35 +9,118 @@ on:
 jobs:
   macos-tests:
     name: macOS Build & Swift Testing
-    runs-on: macos-latest
-    # Requires Xcode 27.2+ matching MACOSX_DEPLOYMENT_TARGET / IPHONEOS_DEPLOYMENT_TARGET = 27.2
+    runs-on: xcode-27
+    # Xcode 27.2+ builds against MACOSX_DEPLOYMENT_TARGET / IPHONEOS_DEPLOYMENT_TARGET = 27.0
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+
+      - name: Select Xcode 27.3
+        run: |
+          XCODE_APP=$(ls -d /Applications/Xcode_27.3*.app 2>/dev/null | sort -V | tail -n 1 || true)
+          if [ -z "$XCODE_APP" ]; then
+            XCODE_APP=$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -n 1 || true)
+            if [ -n "$XCODE_APP" ]; then
+              echo "Xcode 27.3 bundle not found; using $XCODE_APP"
+            fi
+          fi
+          if [ -z "$XCODE_APP" ] || [ ! -d "$XCODE_APP/Contents/Developer" ]; then
+            echo "error: Expected Xcode 27.x at /Applications/Xcode_27*.app. Installed Xcode bundles:" >&2
+            ls -d /Applications/Xcode*.app 2>/dev/null || true
+            exit 1
+          fi
+          sudo xcode-select --switch "$XCODE_APP/Contents/Developer"
+
+      - name: Trust the pinned Swift macro
+        run: CI_PRIMARY_REPOSITORY_PATH="$GITHUB_WORKSPACE" ./ci_scripts/ci_post_clone.sh
 
       - name: Show Xcode version
-        run: xcodebuild -version
+        run: |
+          xcodebuild -version
+          if ! xcrun metal --version >/dev/null 2>&1; then
+            xcodebuild -downloadComponent MetalToolchain
+            xcrun --kill-cache
+          fi
+          xcrun metal --version
 
       - name: Run macOS unit tests
         run: |
+          RESULT_BUNDLE="$RUNNER_TEMP/Local-MLX-macOS-tests.xcresult"
           xcodebuild test \
             -project "Local MLX.xcodeproj" \
             -scheme "Local MLX" \
+            -destination "platform=macOS" \
+            -resultBundlePath "$RESULT_BUNDLE" \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Write test summary
+        if: always()
+        run: |
+          RESULT_BUNDLE="$RUNNER_TEMP/Local-MLX-macOS-tests.xcresult"
+          if [ -d "$RESULT_BUNDLE" ]; then
+            xcrun xcresulttool get test-results summary \
+              --path "$RESULT_BUNDLE" \
+              --format json >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No xcresult bundle was produced." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload macOS test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: macOS-test-results
+          path: ${{ runner.temp }}/Local-MLX-macOS-tests.xcresult
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Build macOS Release
+        run: |
+          xcodebuild build \
+            -project "Local MLX.xcodeproj" \
+            -scheme "Local MLX" \
+            -configuration Release \
             -destination "platform=macOS" \
             CODE_SIGNING_ALLOWED=NO
 
   ios-build:
     name: iOS Simulator Build
-    runs-on: macos-latest
+    runs-on: xcode-27
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+
+      - name: Select Xcode 27.3
+        run: |
+          XCODE_APP=$(ls -d /Applications/Xcode_27.3*.app 2>/dev/null | sort -V | tail -n 1 || true)
+          if [ -z "$XCODE_APP" ]; then
+            XCODE_APP=$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -n 1 || true)
+            if [ -n "$XCODE_APP" ]; then
+              echo "Xcode 27.3 bundle not found; using $XCODE_APP"
+            fi
+          fi
+          if [ -z "$XCODE_APP" ] || [ ! -d "$XCODE_APP/Contents/Developer" ]; then
+            echo "error: Expected Xcode 27.x at /Applications/Xcode_27*.app. Installed Xcode bundles:" >&2
+            ls -d /Applications/Xcode*.app 2>/dev/null || true
+            exit 1
+          fi
+          sudo xcode-select --switch "$XCODE_APP/Contents/Developer"
+
+      - name: Trust the pinned Swift macro
+        run: CI_PRIMARY_REPOSITORY_PATH="$GITHUB_WORKSPACE" ./ci_scripts/ci_post_clone.sh
 
       - name: Build for iOS Simulator
         run: |
+          xcodebuild -version
+          if ! xcrun metal --version >/dev/null 2>&1; then
+            xcodebuild -downloadComponent MetalToolchain
+            xcrun --kill-cache
+          fi
+          xcrun metal --version
           xcodebuild build \
             -project "Local MLX.xcodeproj" \
             -scheme "Local MLX" \
+            -configuration Release \
             -destination "generic/platform=iOS Simulator" \
             CODE_SIGNING_ALLOWED=NO
 
@@ -46,7 +129,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Verify website files and local links
         run: |
@@ -70,4 +153,121 @@ jobs:
                       print(f"Broken local link in {html}: {target}")
                       sys.exit(1)
           print("Website integrity check passed.")
+          PY
+
+  localization-documentation-check:
+    name: Localization, Project Config & CI Script Integrity
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Validate string catalog, docs, entitlements, project config, and CI scripts
+        run: |
+          sh -n ci_scripts/ci_post_clone.sh
+          TMP_HOME=$(mktemp -d)
+          trap 'rm -rf "$TMP_HOME"' EXIT
+          HOME="$TMP_HOME" CI_PRIMARY_REPOSITORY_PATH="$PWD" sh ci_scripts/ci_post_clone.sh
+          test -s "$TMP_HOME/Library/org.swift.swiftpm/security/macros.json"
+          if HOME="$TMP_HOME" env -u CI_PRIMARY_REPOSITORY_PATH sh ci_scripts/ci_post_clone.sh 2>/dev/null; then
+            echo "ci_post_clone.sh should fail when CI_PRIMARY_REPOSITORY_PATH is unset." >&2
+            exit 1
+          fi
+
+          python3 - <<'PY'
+          import json, pathlib, plistlib, re, sys, urllib.parse
+
+          catalog_path = pathlib.Path("Local MLX/Localizable.xcstrings")
+          try:
+              catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+          except (OSError, json.JSONDecodeError) as error:
+              print(f"Invalid string catalog: {error}")
+              sys.exit(1)
+          strings = catalog.get("strings")
+          if not isinstance(strings, dict):
+              print("String catalog must contain a strings dictionary.")
+              sys.exit(1)
+
+          missing_fr = [
+              key for key, value in strings.items()
+              if key and "fr" not in value.get("localizations", {})
+          ]
+          if missing_fr:
+              print(f"Missing French localizations for {len(missing_fr)} keys: {missing_fr[:10]}")
+              sys.exit(1)
+
+          plist_paths = [
+              "Local MLX-Info.plist",
+              "LocalMLXWidgets-Info.plist",
+              "Local MLX/Local MLX.entitlements",
+              "Local MLX/Local MLX-iOS.entitlements",
+              "LocalMLXWidgets/LocalMLXWidgets.entitlements",
+              "LocalMLXWidgets/LocalMLXWidgets-iOS.entitlements",
+          ]
+          parsed_plists = {}
+          for rel in plist_paths:
+              p = pathlib.Path(rel)
+              if not p.is_file():
+                  print(f"Missing plist/entitlements file: {rel}")
+                  sys.exit(1)
+              parsed_plists[rel] = plistlib.loads(p.read_bytes())
+
+          for ios_ent in ("Local MLX/Local MLX-iOS.entitlements", "LocalMLXWidgets/LocalMLXWidgets-iOS.entitlements"):
+              forbidden = [k for k in parsed_plists[ios_ent] if k.startswith("com.apple.security.app-sandbox") or k.startswith("com.apple.security.network.") or k.startswith("com.apple.security.device.") or k.startswith("com.apple.security.files.")]
+              if forbidden:
+                  print(f"macOS-only sandbox keys found in iOS entitlements {ios_ent}: {forbidden}")
+                  sys.exit(1)
+
+          expected_group = ["group.com.theonoel.LocalMLX"]
+          expected_icloud = ["iCloud.com.theonoel.LocalMLX"]
+          for ent in ("Local MLX/Local MLX.entitlements", "Local MLX/Local MLX-iOS.entitlements"):
+              d = parsed_plists[ent]
+              assert d.get("com.apple.security.application-groups") == expected_group, ent
+              assert d.get("com.apple.developer.icloud-container-identifiers") == expected_icloud, ent
+              assert d.get("com.apple.developer.ubiquity-container-identifiers") == expected_icloud, ent
+              assert d.get("com.apple.developer.icloud-services") == ["CloudDocuments"], ent
+
+          for ent in ("LocalMLXWidgets/LocalMLXWidgets.entitlements", "LocalMLXWidgets/LocalMLXWidgets-iOS.entitlements"):
+              assert parsed_plists[ent].get("com.apple.security.application-groups") == expected_group, ent
+
+          info = parsed_plists["Local MLX-Info.plist"]
+          assert "iCloud.com.theonoel.LocalMLX" in info.get("NSUbiquitousContainers", {}), "Missing NSUbiquitousContainers entry"
+
+          xcproj = pathlib.Path("Local MLX.xcodeproj/project.xcproj").read_text(encoding="utf-8")
+          for ref in (
+              "Local MLX/Local MLX.entitlements",
+              "Local MLX/Local MLX-iOS.entitlements",
+              "LocalMLXWidgets/LocalMLXWidgets.entitlements",
+              "LocalMLXWidgets/LocalMLXWidgets-iOS.entitlements",
+          ):
+              if ref not in xcproj:
+                  print(f"Entitlements path {ref} missing from project.xcproj")
+                  sys.exit(1)
+          if "XROS_DEPLOYMENT_TARGET" in xcproj:
+              print("visionOS deployment target must not be configured in project.xcproj")
+              sys.exit(1)
+          if '"SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD": "NO"' not in xcproj:
+              print("Missing SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO in project.xcproj")
+              sys.exit(1)
+
+          documents = [
+              pathlib.Path("README.md"),
+              pathlib.Path("SECURITY.md"),
+              *pathlib.Path("docs").rglob("*.md"),
+          ]
+          link_pattern = re.compile(r"(?<!!)\[[^\]]+\]\(([^)]+)\)")
+          for document in documents:
+              if not document.is_file():
+                  print(f"Missing documentation file: {document}")
+                  sys.exit(1)
+              text = document.read_text(encoding="utf-8")
+              for match in link_pattern.finditer(text):
+                  target = match.group(1).strip().split()[0].strip("<>")
+                  if target.startswith(("http://", "https://", "mailto:", "#")):
+                      continue
+                  relative_path = urllib.parse.unquote(target.split("#", 1)[0])
+                  if relative_path and not (document.parent / relative_path).exists():
+                      print(f"Broken local Markdown link in {document}: {target}")
+                      sys.exit(1)
+          print(f"Validated {len(strings)} string catalog entries, plists, entitlements, CI scripts, and docs.")
           PY

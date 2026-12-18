@@ -1,3 +1,4 @@
+import Observation
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -9,6 +10,7 @@ private enum MCPConnectionStatus: Equatable {
 
 struct MCPIntegrationsView: View {
     let selectedModelName: String?
+    let isEmbeddedInSettings: Bool
     let onRefreshChatTools: (() async -> Void)?
     let service: LocalMCPClientService
 
@@ -20,7 +22,10 @@ struct MCPIntegrationsView: View {
     @State private var noticeMessage: String?
     @State private var errorMessage: String?
 
+    @Environment(\.locale) private var locale
     @State private var editingServer: LocalMCPServerConfiguration?
+    @State private var serverPendingDeletion: LocalMCPServerConfiguration?
+    @State private var isServerDeletionPresented = false
     @State private var isAddSheetPresented = false
     @State private var isImporterPresented = false
     @State private var exportDocument: MCPConfigExportDocument?
@@ -28,11 +33,13 @@ struct MCPIntegrationsView: View {
 
     init(
         selectedModelName: String? = nil,
+        isEmbeddedInSettings: Bool = false,
         onRefreshChatTools: (() async -> Void)? = nil,
         service: LocalMCPClientService = .shared,
         previewServers: [LocalMCPServerConfiguration]? = nil
     ) {
         self.selectedModelName = selectedModelName
+        self.isEmbeddedInSettings = isEmbeddedInSettings
         self.onRefreshChatTools = onRefreshChatTools
         self.service = service
         if let previewServers {
@@ -54,19 +61,38 @@ struct MCPIntegrationsView: View {
     }
 
     var body: some View {
-        Form {
+        let formContent = Form {
+            Section {
+                LocalMLXPageHeader(
+                    "MCP & Integrations",
+                    subtitle: "Connect optional Model Context Protocol tools with explicit per-call confirmation."
+                ) {
+                    Button {
+                        isAddSheetPresented = true
+                    } label: {
+                        Label("Add Custom Server…", systemImage: "plus")
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
+                }
+            }
+
             if let errorMessage {
                 Section {
-                    Label(errorMessage, systemImage: "exclamationmark.triangle.fill")
-                        .foregroundStyle(.orange)
-                        .font(.caption)
+                    LocalMLXInlineNotice(
+                        tone: .warning,
+                        message: errorMessage,
+                        onDismiss: { self.errorMessage = nil }
+                    )
                 }
             }
             if let noticeMessage {
                 Section {
-                    Label(noticeMessage, systemImage: "checkmark.circle.fill")
-                        .foregroundStyle(.green)
-                        .font(.caption)
+                    LocalMLXInlineNotice(
+                        tone: .success,
+                        message: noticeMessage,
+                        onDismiss: { self.noticeMessage = nil }
+                    )
                 }
             }
 
@@ -77,9 +103,22 @@ struct MCPIntegrationsView: View {
             securityPolicyFooterSection
         }
         .formStyle(.grouped)
+
+        Group {
+            if isEmbeddedInSettings {
+                formContent
+            } else {
+                formContent
+                    .navigationTitle("MCP & Integrations")
+            }
+        }
         .task {
             if servers.isEmpty {
-                servers = (try? await service.servers()) ?? []
+                do {
+                    servers = try await service.servers()
+                } catch {
+                    errorMessage = error.localizedDescription
+                }
             }
         }
         .sheet(isPresented: $isAddSheetPresented) {
@@ -106,6 +145,21 @@ struct MCPIntegrationsView: View {
                 }
             )
         }
+        .confirmationDialog(
+            "Remove this MCP integration?",
+            isPresented: $isServerDeletionPresented,
+            presenting: serverPendingDeletion
+        ) { server in
+            Button("Remove", role: .destructive) {
+                serverPendingDeletion = nil
+                Task { await deleteServer(server.id) }
+            }
+            Button("Cancel", role: .cancel) {
+                serverPendingDeletion = nil
+            }
+        } message: { server in
+            Text(server.name)
+        }
         .fileImporter(
             isPresented: $isImporterPresented,
             allowedContentTypes: [.json],
@@ -116,7 +170,10 @@ struct MCPIntegrationsView: View {
                 guard let url = urls.first else { return }
                 Task { await importConfiguration(from: url) }
             case .failure(let error):
-                errorMessage = error.localizedDescription
+                let nsError = error as NSError
+                if nsError.domain != NSCocoaErrorDomain || nsError.code != NSUserCancelledError {
+                    errorMessage = error.localizedDescription
+                }
             }
         }
         .fileExporter(
@@ -124,7 +181,13 @@ struct MCPIntegrationsView: View {
             document: exportDocument,
             contentType: .json,
             defaultFilename: "local-mlx-mcp-config.json"
-        ) { _ in
+        ) { result in
+            if case .failure(let error) = result {
+                let nsError = error as NSError
+                if nsError.domain != NSCocoaErrorDomain || nsError.code != NSUserCancelledError {
+                    errorMessage = error.localizedDescription
+                }
+            }
             exportDocument = nil
         }
     }
@@ -139,7 +202,10 @@ struct MCPIntegrationsView: View {
                         .foregroundStyle(supportColor(support))
                 }
             } else {
-                LabeledContent("Selected Model", value: "None selected")
+                LabeledContent("Selected Model") {
+                    Text("None selected")
+                        .foregroundStyle(.secondary)
+                }
             }
             Text("Local tool-calling reliability depends on the active model's training and chat template. Unverified or small models may emit malformed tool calls.")
                 .font(.caption)
@@ -149,16 +215,25 @@ struct MCPIntegrationsView: View {
 
     private var builtInCapabilitiesSection: some View {
         Section("Built-In Native Capabilities") {
-            LabeledContent("Document Extraction", value: "PDFKit & Vision OCR (On-Device)")
-            LabeledContent("Document Workspaces", value: "Local BM25 Lexical Search")
-            LabeledContent("Speech Input", value: "On-Device Recognition Only")
+            LabeledContent("Document Extraction") {
+                Text("PDFKit & Vision OCR (On-Device)")
+                    .foregroundStyle(.secondary)
+            }
+            LabeledContent("Document Workspaces") {
+                Text("Local BM25 & On-Device Semantic Search")
+                    .foregroundStyle(.secondary)
+            }
+            LabeledContent("Speech Input") {
+                Text("On-Device Recognition Only")
+                    .foregroundStyle(.secondary)
+            }
         }
     }
 
     private var installedIntegrationsSection: some View {
         Section {
             if servers.isEmpty {
-                Text("No external MCP servers configured. Add a preset from the catalog below or add a custom loopback/stdio server.")
+                Text("No external MCP servers configured. Add a preset from the catalog below or configure a custom loopback/stdio server.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             } else {
@@ -192,45 +267,19 @@ struct MCPIntegrationsView: View {
         let tools = discoveredTools[server.id] ?? []
         let status = statusByServer[server.id]
         return VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 10) {
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: 6) {
-                        Text(server.name)
-                            .font(.subheadline.weight(.medium))
-                        Text(server.transport == .stdio ? "stdio" : "HTTP")
-                            .font(.caption2.monospaced())
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 1)
-                            .background(LocalMLXTheme.subtleFill, in: Capsule())
-                        statusBadge(status)
-                    }
-                    Text(([server.commandOrURL] + server.arguments).joined(separator: " "))
-                        .font(.caption2.monospaced())
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                        .truncationMode(.middle)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 10) {
+                    serverIdentity(server, status: status)
+                    Spacer()
+                    serverRowControls(server, status: status)
                 }
-
-                Spacer()
-
-                Button("Test") {
-                    Task { await testServer(server) }
-                }
-                .buttonStyle(.bordered)
-                .controlSize(.small)
-                .disabled(status == .testing)
-
-                Toggle("", isOn: Binding(
-                    get: { server.isEnabled },
-                    set: { enabled in
-                        var updated = server
-                        updated.isEnabled = enabled
-                        Task { await saveServer(updated) }
+                VStack(alignment: .leading, spacing: 8) {
+                    serverIdentity(server, status: status)
+                    HStack {
+                        Spacer()
+                        serverRowControls(server, status: status)
                     }
-                ))
-                .labelsHidden()
-                .toggleStyle(.switch)
-                .controlSize(.small)
+                }
             }
 
             HStack(spacing: 12) {
@@ -242,7 +291,8 @@ struct MCPIntegrationsView: View {
                 .foregroundStyle(LocalMLXTheme.accent)
 
                 Button("Remove", role: .destructive) {
-                    Task { await deleteServer(server.id) }
+                    serverPendingDeletion = server
+                    isServerDeletionPresented = true
                 }
                 .font(.caption)
                 .buttonStyle(.plain)
@@ -250,9 +300,12 @@ struct MCPIntegrationsView: View {
             }
 
             if case .failed(let message) = status {
-                Text(message)
-                    .font(.caption2)
-                    .foregroundStyle(.orange)
+                LocalMLXInlineNotice(
+                    tone: .warning,
+                    message: message,
+                    actionTitle: "Retry",
+                    onAction: { Task { await testServer(server) } }
+                )
             }
 
             if !tools.isEmpty {
@@ -289,20 +342,68 @@ struct MCPIntegrationsView: View {
         .padding(.vertical, 4)
     }
 
+    private func serverIdentity(_ server: LocalMCPServerConfiguration, status: MCPConnectionStatus?) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            LocalMLXFlowLayout(spacing: 6, lineSpacing: 4) {
+                Text(server.name)
+                    .font(.subheadline.weight(.medium))
+                Text(server.transport == .stdio ? "stdio" : "HTTP")
+                    .font(.caption2.monospaced())
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 2)
+                    .background(LocalMLXTheme.subtleFill, in: Capsule())
+                statusBadge(status)
+            }
+            Text(LocalMCPClientService.displayTarget(for: server))
+                .font(.caption2.monospaced())
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .truncationMode(.middle)
+        }
+    }
+
+    private func serverRowControls(_ server: LocalMCPServerConfiguration, status: MCPConnectionStatus?) -> some View {
+        HStack(spacing: 10) {
+            Button("Test") {
+                Task { await testServer(server) }
+            }
+            .buttonStyle(.bordered)
+            .controlSize(.small)
+            .disabled(status == .testing)
+
+            Toggle("", isOn: Binding(
+                get: { server.isEnabled },
+                set: { enabled in
+                    var updated = server
+                    updated.isEnabled = enabled
+                    Task { await saveServer(updated) }
+                }
+            ))
+            .labelsHidden()
+            .toggleStyle(.switch)
+            .controlSize(.small)
+            .accessibilityLabel(localizedString("Enable \(server.name)", locale: locale))
+        }
+    }
+
     private var availableCatalogSection: some View {
         Section("Integration Catalog") {
             TextField("Filter integrations…", text: $catalogSearch)
                 .textFieldStyle(.roundedBorder)
 
-            ScrollView(.horizontal) {
-                HStack(spacing: 6) {
-                    categoryChip("All", category: nil)
-                    ForEach(LocalMCPIntegrationCategory.allCases) { category in
-                        categoryChip(LocalizedStringKey(category.displayTitle), category: category)
+            LocalMLXFlowLayout(spacing: 6, lineSpacing: 6) {
+                LocalMLXFilterChip(title: "All", isSelected: selectedCategory == nil) {
+                    selectedCategory = nil
+                }
+                ForEach(LocalMCPIntegrationCategory.allCases) { category in
+                    LocalMLXFilterChip(
+                        verbatim: category.displayTitle,
+                        isSelected: selectedCategory == category
+                    ) {
+                        selectedCategory = category
                     }
                 }
             }
-            .scrollIndicators(.hidden)
 
             ForEach(filteredPresets) { preset in
                 let isAdded = servers.contains { $0.name.caseInsensitiveCompare(preset.defaultConfiguration.name) == .orderedSame }
@@ -312,15 +413,15 @@ struct MCPIntegrationsView: View {
                         .frame(width: 22)
                         .padding(.top, 2)
 
-                    VStack(alignment: .leading, spacing: 3) {
-                        HStack(spacing: 6) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        LocalMLXFlowLayout(spacing: 6, lineSpacing: 4) {
                             Text(preset.displayTitle)
                                 .font(.subheadline.weight(.medium))
                             Text(preset.platformBadge)
                                 .font(.caption2)
                                 .foregroundStyle(.secondary)
                                 .padding(.horizontal, 6)
-                                .padding(.vertical, 1)
+                                .padding(.vertical, 2)
                                 .background(LocalMLXTheme.subtleFill, in: Capsule())
                         }
                         Text(preset.summaryDescription)
@@ -346,29 +447,16 @@ struct MCPIntegrationsView: View {
     }
 
     private var securityPolicyFooterSection: some View {
-        Section("Security & Sandboxing") {
-            Text("All integrations start disabled. HTTP servers are restricted to loopback (127.0.0.1 / localhost) with redirects blocked. Tool outputs are treated as untrusted data, and write or side-effect calls always require explicit approval.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-        }
-    }
-
-    private func categoryChip(_ title: LocalizedStringKey, category: LocalMCPIntegrationCategory?) -> some View {
-        let isSelected = selectedCategory == category
-        return Button {
-            selectedCategory = category
-        } label: {
-            Text(title)
-                .font(.caption.weight(isSelected ? .semibold : .regular))
-                .padding(.horizontal, 10)
-                .padding(.vertical, 4)
-                .background(
-                    isSelected ? LocalMLXTheme.accentWash : LocalMLXTheme.subtleFill,
-                    in: Capsule()
+        Section("Permissions & Platform Limits") {
+            LocalMLXInlineNotice(
+                tone: .info,
+                title: "Explicit Approval Required",
+                message: localizedString(
+                    "All integrations start disabled. On macOS, stdio subprocesses are limited to whitelisted npx/uvx tools. Across macOS and iOS, HTTP bridges are restricted to 127.0.0.1/localhost with redirects blocked. Tool outputs are treated as untrusted data and every tool call requires explicit user approval.",
+                    locale: locale
                 )
-                .foregroundStyle(isSelected ? LocalMLXTheme.accent : .secondary)
+            )
         }
-        .buttonStyle(.plain)
     }
 
     @ViewBuilder
@@ -378,12 +466,12 @@ struct MCPIntegrationsView: View {
             ProgressView().controlSize(.mini)
         case .connected(let count):
             Text("\(count) tools")
-                .font(.caption2)
-                .foregroundStyle(.green)
+                .font(.caption2.weight(.medium))
+                .foregroundStyle(LocalMLXTheme.successTint)
         case .failed:
             Text("Error")
-                .font(.caption2)
-                .foregroundStyle(.orange)
+                .font(.caption2.weight(.medium))
+                .foregroundStyle(LocalMLXTheme.warningTint)
         case nil:
             EmptyView()
         }
@@ -391,16 +479,16 @@ struct MCPIntegrationsView: View {
 
     private func supportColor(_ support: LocalModelToolCallingSupport) -> Color {
         switch support {
-        case .supported: .green
-        case .experimental: .orange
-        case .unsupported: .red
+        case .supported: LocalMLXTheme.successTint
+        case .experimental: LocalMLXTheme.warningTint
+        case .unsupported: LocalMLXTheme.dangerTint
         case .unverified: .secondary
         }
     }
 
     private func addPreset(_ preset: LocalMCPServerPreset) async {
         await saveServer(preset.defaultConfiguration)
-        noticeMessage = "Added \"\(preset.displayTitle)\" (disabled by default)."
+        noticeMessage = localizedString("Added \"\(preset.displayTitle)\" (disabled by default).", locale: locale)
     }
 
     private func saveServer(_ config: LocalMCPServerConfiguration) async {
@@ -455,7 +543,7 @@ struct MCPIntegrationsView: View {
             for server in imported {
                 servers = try await service.saveServer(server)
             }
-            noticeMessage = "Imported \(imported.count) MCP server configuration(s) (disabled by default)."
+            noticeMessage = localizedString("Imported \(imported.count) MCP server configuration(s) (disabled by default).", locale: locale)
             await onRefreshChatTools?()
         } catch {
             errorMessage = error.localizedDescription
@@ -508,8 +596,24 @@ private struct MCPServerEditorSheet: View {
                         transport == .stdio ? "Executable (e.g. npx or uvx)" : "Loopback URL (http://127.0.0.1:3000/mcp)",
                         text: $commandOrURL
                     )
+                    #if os(iOS)
+                    .keyboardType(transport == .stdio ? .asciiCapable : .URL)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    #endif
                     if transport == .stdio {
                         TextField("Arguments (space-separated)", text: $argumentsText)
+                        #if os(iOS)
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled()
+                        #endif
+                        Text("Stdio launches are limited to npx and uvx. Every tool invocation requires your one-time approval.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    } else {
+                        Text("Every tool invocation requires your one-time approval because server-declared effects are unverified.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
                     }
                     Toggle("Enable immediately", isOn: $isEnabled)
                 }
@@ -548,23 +652,25 @@ private struct MCPServerEditorSheet: View {
     }
 }
 
-private struct MCPConfigExportDocument: FileDocument {
-    static var readableContentTypes: [UTType] { [.json] }
-    let data: Data
+@Observable
+final class MCPConfigExportDocument: WritableDocument {
+    static let writableContentTypes: [UTType] = [.json]
+
+    var data: Data
 
     init(data: Data) {
         self.data = data
     }
 
-    init(configuration: ReadConfiguration) throws {
-        guard let contents = configuration.file.regularFileContents else {
-            throw CocoaError(.fileReadCorruptFile)
+    nonisolated func writer(configuration: sending WriteConfiguration) -> sending FileWrapperDocumentWriter<Data> {
+        FileWrapperDocumentWriter(configuration) { data, _ in
+            FileWrapper(regularFileWithContents: data)
         }
-        self.data = contents
     }
 
-    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
-        FileWrapper(regularFileWithContents: data)
+    @MainActor
+    func snapshot(contentType: UTType) async throws -> sending Data {
+        data
     }
 }
 

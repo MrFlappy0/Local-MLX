@@ -627,7 +627,9 @@ actor LocalChatEngine {
 
         let warmSession = ChatSession(
             modelContainer,
+            speculativeDecoding: speculativeConfig,
             generateParameters: warmParams,
+            processing: Self.visionProcessing(for: modelKind),
             additionalContext: ["enable_thinking": false]
         )
         do {
@@ -873,6 +875,13 @@ actor LocalChatEngine {
         await generationTask.value
     }
 
+    /// Cancels an active external API completion and waits until synchronization completes.
+    func stopExternalGeneration() async {
+        guard case .externalGenerating = operation, let generationTask else { return }
+        generationTask.cancel()
+        await generationTask.value
+    }
+
     /// Returns only text emitted by the loaded model. Errors are propagated to
     /// the consumer; no fallback response is generated.
     func streamResponse(to prompt: String) throws -> AsyncThrowingStream<String, Error> {
@@ -914,6 +923,15 @@ actor LocalChatEngine {
         guard let session, let modelContainer else {
             throw LocalChatEngineError.modelNotLoaded
         }
+        guard images.isEmpty || modelKind == .vision else {
+            throw LocalChatEngineError.visionModelRequired
+        }
+        let userImages = try images.map { data in
+            guard let image = CIImage(data: data) else {
+                throw LocalChatEngineError.invalidVisionImage
+            }
+            return UserInput.Image.ciImage(image)
+        }
 
         let settings = settings.sanitized
         applyMemoryPolicy(for: settings.performanceProfile)
@@ -929,16 +947,6 @@ actor LocalChatEngine {
         }
         session.additionalContext = ["enable_thinking": settings.enableThinking]
         session.generateParameters = generateParameters
-
-        guard images.isEmpty || modelKind == .vision else {
-            throw LocalChatEngineError.visionModelRequired
-        }
-        let userImages = try images.map { data in
-            guard let image = CIImage(data: data) else {
-                throw LocalChatEngineError.invalidVisionImage
-            }
-            return UserInput.Image.ciImage(image)
-        }
 
         lastProcessedPromptTokenCount = nil
         operation = .generating
@@ -1502,7 +1510,7 @@ nonisolated enum LocalChatEngineUpdate: Sendable {
     case finished(LocalGenerationFinishReason)
 }
 
-private enum LocalChatEngineError: LocalizedError, Sendable {
+nonisolated enum LocalChatEngineError: LocalizedError, Sendable {
     case modelNotLoaded
     case operationInProgress
     case invalidVisionImage

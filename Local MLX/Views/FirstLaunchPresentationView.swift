@@ -14,11 +14,12 @@ struct FirstLaunchPresentationView: View {
     var body: some View {
         VStack(spacing: 0) {
             header
-                .padding(.bottom, 28)
+                .padding(.bottom, 22)
 
             ProgressView(value: Double(page + 1), total: Double(pageCount))
+                .tint(LocalMLXTheme.accent)
                 .accessibilityLabel("Presentation progress")
-                .padding(.bottom, 24)
+                .padding(.bottom, 22)
 
             Group {
                 switch page {
@@ -33,9 +34,9 @@ struct FirstLaunchPresentationView: View {
             .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: page)
 
             footer
-                .padding(.top, 24)
+                .padding(.top, 20)
         }
-        .padding(32)
+        .padding(28)
         .background(LocalMLXTheme.canvasBackground)
         #if os(macOS)
         .frame(minWidth: 560, idealWidth: 720, maxWidth: 820, minHeight: 540, idealHeight: 620)
@@ -48,7 +49,11 @@ struct FirstLaunchPresentationView: View {
                 .font(.system(size: 18, weight: .semibold))
                 .foregroundStyle(LocalMLXTheme.accent)
                 .frame(width: 42, height: 42)
-                .background(LocalMLXTheme.accentWash, in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+                .background(LocalMLXTheme.accentWash, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .strokeBorder(LocalMLXTheme.accentOutline, lineWidth: 1)
+                }
 
             VStack(alignment: .leading, spacing: 2) {
                 Text("Local MLX")
@@ -69,10 +74,10 @@ struct FirstLaunchPresentationView: View {
         presentationPage(
             symbol: "lock.shield.fill",
             title: "Your conversations stay on your device",
-            subtitle: "Local MLX runs compatible language models on your Mac or iPhone.",
+            subtitle: "Local MLX runs compatible language models on your Mac, iPad, or iPhone.",
             detail: "Your conversations and documents are processed locally. The model catalog and model downloads use the internet; chat content is not sent to an AI service."
         ) {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 0) {
                 capabilityRow("bubble.left.and.bubble.right", "Local generation", "Replies are produced by the model you choose.")
                 capabilityRow("doc.text.magnifyingglass", "Private documents", "Files and extracted passages stay on this device.")
             }
@@ -84,11 +89,12 @@ struct FirstLaunchPresentationView: View {
             symbol: "square.grid.2x2.fill",
             title: "A workspace for more than chat",
             subtitle: "Keep everyday work in one place, with clear control over each tool.",
-            detail: "Choose which features you use. Optional microphone and local API access remain under your control."
+            detail: "Choose which features you use. Optional microphone, iCloud conversation sync, MCP integrations, and local API access remain under your control."
         ) {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 0) {
                 capabilityRow("bubble.left.and.bubble.right", "Conversations", "Keep, search, export, and restore your local history.")
                 capabilityRow("books.vertical", "Document collections", "Search local passages and open their source excerpts.")
+                capabilityRow("sparkles.rectangle.stack", "Skills & Integrations", "Attach Markdown skills or approve local MCP tools per call.")
                 capabilityRow("photo", "Images and voice", "Use a compatible vision model or on-device dictation when available.")
                 capabilityRow("network", "Optional local API", "Connect tools on this device when you choose to enable it.")
             }
@@ -102,7 +108,7 @@ struct FirstLaunchPresentationView: View {
             subtitle: "Model size, memory, and the task all affect speed and quality.",
             detail: "Local MLX can suggest a catalog search for your use case. You review the model and start its download yourself; nothing is installed automatically."
         ) {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 10) {
                 Label("Your first model is not included", systemImage: "info.circle")
                     .font(.subheadline.weight(.semibold))
                 Text("You can browse compatible models, import a model folder you already have, or continue and choose later.")
@@ -110,7 +116,7 @@ struct FirstLaunchPresentationView: View {
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(18)
+            .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
             .localMLXSurface(cornerRadius: LocalMLXTheme.mediumCornerRadius)
         }
@@ -125,17 +131,21 @@ struct FirstLaunchPresentationView: View {
     ) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                HStack(alignment: .top, spacing: 18) {
+                HStack(alignment: .top, spacing: 16) {
                     Image(systemName: symbol)
-                        .font(.system(size: 27, weight: .medium))
+                        .font(.system(size: 26, weight: .medium))
                         .foregroundStyle(LocalMLXTheme.accent)
-                        .frame(width: 64, height: 64)
-                        .background(LocalMLXTheme.accentWash, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                        .frame(width: 60, height: 60)
+                        .background(LocalMLXTheme.accentWash, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                .strokeBorder(LocalMLXTheme.accentOutline, lineWidth: 1)
+                        }
                         .accessibilityHidden(true)
 
-                    VStack(alignment: .leading, spacing: 8) {
+                    VStack(alignment: .leading, spacing: 6) {
                         Text(title)
-                            .font(.largeTitle.weight(.bold))
+                            .font(.title.weight(.bold))
                             .fixedSize(horizontal: false, vertical: true)
                         Text(subtitle)
                             .font(.title3)
@@ -162,7 +172,7 @@ struct FirstLaunchPresentationView: View {
             Image(systemName: symbol)
                 .font(.body.weight(.medium))
                 .foregroundStyle(LocalMLXTheme.accent)
-                .frame(width: 22)
+                .frame(width: 24)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
                 Text(title)
@@ -173,9 +183,11 @@ struct FirstLaunchPresentationView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(14)
+        .padding(.vertical, 12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .localMLXSurface(cornerRadius: LocalMLXTheme.mediumCornerRadius)
+        .overlay(alignment: .bottom) {
+            LocalMLXTheme.hairline.frame(height: 1)
+        }
     }
 
     private var footer: some View {
@@ -191,11 +203,15 @@ struct FirstLaunchPresentationView: View {
                     .buttonStyle(.borderedProminent)
                     .tint(LocalMLXTheme.accent)
 
-                    Button(action: onContinue) {
-                        Text("Start Without a Model")
-                            .frame(maxWidth: .infinity)
+                    HStack(spacing: 10) {
+                        Button("Back") { page -= 1 }
+                            .buttonStyle(.bordered)
+                        Button(action: onContinue) {
+                            Text("Start Without a Model")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.bordered)
                     }
-                    .buttonStyle(.bordered)
                 } else {
                     HStack {
                         Button("Back") { page -= 1 }

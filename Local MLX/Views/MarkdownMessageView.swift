@@ -18,11 +18,21 @@ struct MarkdownMessageView: View {
         if text.count <= 1_200 {
             return MarkdownBlockParser.parse(text)
         }
-        return asyncParsedText == text ? asyncBlocks : asyncBlocks
+        return asyncBlocks
+    }
+
+    private var trailingUnparsedText: String {
+        guard text.count > 1_200,
+              !asyncParsedText.isEmpty,
+              text.count > asyncParsedText.count,
+              text.hasPrefix(asyncParsedText)
+        else { return "" }
+        return String(text.dropFirst(asyncParsedText.count))
     }
 
     var body: some View {
         let blocks = activeBlocks
+        let trailing = trailingUnparsedText
         VStack(alignment: .leading, spacing: 10) {
             if blocks.isEmpty && !text.isEmpty {
                 inlineMarkdownText(text)
@@ -55,11 +65,22 @@ struct MarkdownMessageView: View {
                         MarkdownTableView(headers: headers, alignments: alignments, rows: rows)
                     }
                 }
+                if !trailing.isEmpty {
+                    inlineMarkdownText(trailing)
+                }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .task(id: text) {
-            guard text.count > 1_200 else { return }
+            guard text.count > 1_200 else {
+                asyncBlocks = []
+                asyncParsedText = ""
+                return
+            }
+            if isStreaming && !asyncBlocks.isEmpty && (text.count - asyncParsedText.count) < 80 {
+                try? await Task.sleep(for: .milliseconds(80))
+                guard !Task.isCancelled else { return }
+            }
             let snapshot = text
             let parsed = await Task.detached(priority: .userInitiated) {
                 MarkdownBlockParser.parse(snapshot)
@@ -133,6 +154,7 @@ struct MarkdownMessageView: View {
                 .buttonStyle(.borderless)
                 .foregroundStyle(.secondary)
                 .help("Copy LaTeX")
+                .accessibilityLabel("Copy LaTeX")
             }
             ScrollView(.horizontal) {
                 Text(latex)
@@ -222,6 +244,7 @@ private struct MarkdownCodeBlockView: View {
                     .buttonStyle(.borderless)
                     .foregroundStyle(LocalMLXTheme.accent)
                     .help("Preview local artifact")
+                    .accessibilityHint("Preview local artifact")
                 }
 
                 Button {

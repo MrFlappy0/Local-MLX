@@ -5,7 +5,6 @@ import WidgetKit
 struct IOSRootView<DetailContent: View, SidebarContent: View>: View {
     @Bindable var coordinator: AppCoordinator
     @Binding var isCompactHistoryPresented: Bool
-    let onToggleDictation: (Binding<String>) -> Void
     let onOpenHistory: () -> Void
     @ViewBuilder let sidebarContent: () -> SidebarContent
     @ViewBuilder let detailContent: (AppSection?) -> DetailContent
@@ -15,6 +14,15 @@ struct IOSRootView<DetailContent: View, SidebarContent: View>: View {
     @State private var settingsPath: [AppSection] = []
 
     private var chatViewModel: LocalChatViewModel { coordinator.chatViewModel }
+
+    private static func isSettingsSubSection(_ section: AppSection) -> Bool {
+        switch section {
+        case .settingsGeneration, .settingsLocalAPI, .compare, .history, .skills:
+            return true
+        case .chat, .discover, .documents, .models, .settings:
+            return false
+        }
+    }
 
     private var compactTabSelection: Binding<AppSection> {
         Binding(
@@ -27,6 +35,9 @@ struct IOSRootView<DetailContent: View, SidebarContent: View>: View {
                 }
             },
             set: { next in
+                if next == .settings {
+                    settingsPath = []
+                }
                 coordinator.selectedSection = next
             }
         )
@@ -46,7 +57,10 @@ struct IOSRootView<DetailContent: View, SidebarContent: View>: View {
                 Task { await chatViewModel.handleBackgroundTransition() }
                 WidgetCenter.shared.reloadAllTimelines()
             case .active:
-                Task { await chatViewModel.refreshMemorySnapshot() }
+                Task {
+                    await chatViewModel.refreshMemorySnapshot()
+                    await coordinator.refreshICloudAvailability()
+                }
             default:
                 break
             }
@@ -77,6 +91,12 @@ struct IOSRootView<DetailContent: View, SidebarContent: View>: View {
                 }
             }
 
+            Tab("Models", systemImage: "square.stack.3d.up", value: AppSection.models) {
+                NavigationStack {
+                    detailContent(.models)
+                }
+            }
+
             Tab("Discover", systemImage: "globe", value: AppSection.discover) {
                 NavigationStack {
                     detailContent(.discover)
@@ -89,12 +109,6 @@ struct IOSRootView<DetailContent: View, SidebarContent: View>: View {
                 }
             }
 
-            Tab("Models", systemImage: "square.stack.3d.up", value: AppSection.models) {
-                NavigationStack {
-                    detailContent(.models)
-                }
-            }
-
             Tab("Settings", systemImage: "gearshape", value: AppSection.settings) {
                 NavigationStack(path: $settingsPath) {
                     detailContent(.settings)
@@ -103,37 +117,38 @@ struct IOSRootView<DetailContent: View, SidebarContent: View>: View {
                         }
                         .toolbar {
                             ToolbarItem(placement: .topBarTrailing) {
-                                Button {
-                                    coordinator.selectedSection = .compare
+                                Menu {
+                                    Button("History", systemImage: "clock.arrow.circlepath") {
+                                        coordinator.selectedSection = .history
+                                    }
+                                    Button("Skills", systemImage: "sparkles.rectangle.stack") {
+                                        coordinator.selectedSection = .skills
+                                    }
+                                    Button("Compare Models", systemImage: "rectangle.split.2x1") {
+                                        coordinator.selectedSection = .compare
+                                    }
                                 } label: {
-                                    Label("Compare", systemImage: "rectangle.split.2x1")
+                                    Label("More", systemImage: "ellipsis.circle")
                                 }
                             }
                         }
                 }
+                .onAppear {
+                    syncSettingsPath(with: coordinator.selectedSection)
+                }
                 .onChange(of: coordinator.selectedSection) { _, newValue in
-                    switch newValue {
-                    case .settingsGeneration, .settingsLocalAPI, .compare, .history, .skills:
-                        if let section = newValue, settingsPath.last != section {
-                            settingsPath = [section]
-                        }
-                    case .settings:
-                        if !settingsPath.isEmpty {
-                            settingsPath = []
-                        }
-                    default:
-                        break
-                    }
+                    syncSettingsPath(with: newValue)
                 }
                 .onChange(of: settingsPath) { _, newPath in
                     if newPath.isEmpty,
                        let current = coordinator.selectedSection,
-                       [.settingsGeneration, .settingsLocalAPI, .compare, .history, .skills].contains(current) {
+                       Self.isSettingsSubSection(current) {
                         coordinator.selectedSection = .settings
                     }
                 }
             }
         }
+        .tabBarMinimizeBehavior(.onScrollDown)
         .sheet(isPresented: $isCompactHistoryPresented) {
             NavigationStack {
                 sidebarContent()
@@ -155,9 +170,21 @@ struct IOSRootView<DetailContent: View, SidebarContent: View>: View {
         }
     }
 
+    private func syncSettingsPath(with section: AppSection?) {
+        guard let section else { return }
+        if Self.isSettingsSubSection(section) {
+            if settingsPath.last != section {
+                settingsPath = [section]
+            }
+        } else if !settingsPath.isEmpty {
+            settingsPath = []
+        }
+    }
+
     private var regularSplitShell: some View {
         NavigationSplitView {
             sidebarContent()
+                .navigationTitle("Local MLX")
         } detail: {
             detailContent(coordinator.selectedSection)
         }

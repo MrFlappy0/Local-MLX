@@ -31,7 +31,7 @@ struct MenuBarPopoverView: View {
             actionsSection
         }
         .padding(14)
-        .frame(width: 320)
+        .frame(minWidth: 320, idealWidth: 340, maxWidth: 380)
         .task {
             await chat.refreshMemorySnapshot()
         }
@@ -43,7 +43,11 @@ struct MenuBarPopoverView: View {
                 .font(.system(size: 16, weight: .semibold))
                 .foregroundStyle(LocalMLXTheme.accent)
                 .frame(width: 34, height: 34)
-                .localMLXGlass(in: RoundedRectangle(cornerRadius: 10, style: .continuous), tint: LocalMLXTheme.accentWash)
+                .background(LocalMLXTheme.accentWash, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .strokeBorder(LocalMLXTheme.accentOutline, lineWidth: 1)
+                }
 
             VStack(alignment: .leading, spacing: 2) {
                 Text("Local MLX")
@@ -149,6 +153,7 @@ struct MenuBarPopoverView: View {
                     || quickPrompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             )
             .help("Open Local MLX and send this prompt")
+            .accessibilityLabel("Send Message")
         }
     }
 
@@ -161,7 +166,8 @@ struct MenuBarPopoverView: View {
                     Label("Open Window", systemImage: "macwindow")
                         .frame(maxWidth: .infinity)
                 }
-                .localMLXGlassButton(prominent: true)
+                .buttonStyle(.borderedProminent)
+                .tint(LocalMLXTheme.accent)
                 .controlSize(.small)
 
                 Button {
@@ -171,7 +177,7 @@ struct MenuBarPopoverView: View {
                     Label("New Chat", systemImage: "square.and.pencil")
                         .frame(maxWidth: .infinity)
                 }
-                .localMLXGlassButton()
+                .buttonStyle(.bordered)
                 .controlSize(.small)
                 .disabled(chat.isLoadingModel || chat.isResettingConversation)
             }
@@ -184,7 +190,7 @@ struct MenuBarPopoverView: View {
                         Label("Stop Generation", systemImage: "stop.fill")
                             .frame(maxWidth: .infinity)
                     }
-                    .localMLXGlassButton()
+                    .buttonStyle(.bordered)
                     .tint(.red)
                     .controlSize(.small)
                 } else if chat.loadedModelID != nil {
@@ -194,7 +200,7 @@ struct MenuBarPopoverView: View {
                         Label("Unload Model", systemImage: "eject")
                             .frame(maxWidth: .infinity)
                     }
-                    .localMLXGlassButton()
+                    .buttonStyle(.bordered)
                     .controlSize(.small)
                 }
 
@@ -220,7 +226,9 @@ struct MenuBarPopoverView: View {
 
     private func openMainWindow() {
         NSApplication.shared.activate(ignoringOtherApps: true)
-        if let window = NSApplication.shared.windows.first(where: { $0.canBecomeMain }) {
+        if let window = NSApplication.shared.windows.first(where: {
+            $0.canBecomeMain && !($0.identifier?.rawValue.localizedCaseInsensitiveContains("settings") ?? false)
+        }) {
             window.makeKeyAndOrderFront(nil)
         } else {
             openWindow(id: "main")

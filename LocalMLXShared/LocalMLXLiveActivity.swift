@@ -25,6 +25,7 @@ nonisolated struct LocalMLXGenerationAttributes: ActivityAttributes {
 final class LocalMLXLiveActivityManager {
     private var currentActivityID: String?
     private var lastUpdateDate: Date = .distantPast
+    private var pendingOperation: Task<Void, Never>?
 
     func start(
         modelName: String,
@@ -72,7 +73,7 @@ final class LocalMLXLiveActivityManager {
             conversationTitle: conversationTitle
         )
         let content = ActivityContent(state: state, staleDate: now.addingTimeInterval(300))
-        Task.detached {
+        enqueueOperation {
             await Self.performUpdate(activityID: activityID, content: content)
         }
     }
@@ -91,7 +92,7 @@ final class LocalMLXLiveActivityManager {
             conversationTitle: conversationTitle
         )
         let content = ActivityContent(state: state, staleDate: nil)
-        Task.detached {
+        enqueueOperation {
             await Self.performEnd(
                 activityID: activityID,
                 content: content,
@@ -103,12 +104,20 @@ final class LocalMLXLiveActivityManager {
     func endImmediately() {
         guard let activityID = currentActivityID else { return }
         currentActivityID = nil
-        Task.detached {
+        enqueueOperation {
             await Self.performEnd(
                 activityID: activityID,
                 content: nil,
                 dismissalPolicy: .immediate
             )
+        }
+    }
+
+    private func enqueueOperation(_ operation: @escaping @Sendable () async -> Void) {
+        let previous = pendingOperation
+        pendingOperation = Task.detached {
+            _ = await previous?.value
+            await operation()
         }
     }
 

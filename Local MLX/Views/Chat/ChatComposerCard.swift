@@ -1,3 +1,4 @@
+import ImageIO
 import SwiftUI
 import UniformTypeIdentifiers
 #if os(macOS)
@@ -6,7 +7,7 @@ import AppKit
 import UIKit
 #endif
 
-struct ChatComposerView: View {
+struct ChatComposerCard: View {
     @Binding var text: String
     let attachments: [DocumentAttachment]
     let isEnabled: Bool
@@ -83,13 +84,17 @@ struct ChatComposerView: View {
         return min(max(selectedSuggestionIndex, 0), slashSuggestions.count - 1)
     }
 
+    @ScaledMetric(relativeTo: .body) private var typeScale: CGFloat = 1
+
     private var iconButtonSize: CGFloat {
         #if os(iOS)
-        return 40
+        return 40 * typeScale
         #else
-        return 34
+        return 34 * typeScale
         #endif
     }
+
+    private var suggestionIconSize: CGFloat { 22 * typeScale }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -256,6 +261,7 @@ struct ChatComposerView: View {
                         .buttonStyle(.plain)
                         .contentShape(Circle())
                         .disabled(!isEnabled)
+                        .accessibilityLabel(isVoiceInputActive ? "Stop Dictation" : "Dictate a message")
                         .accessibilityValue(isVoiceInputActive ? "Listening" : "Not listening")
                         .help(isVoiceInputActive ? "Stop Dictation" : "Dictate a message")
                     }
@@ -299,11 +305,18 @@ struct ChatComposerView: View {
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
-            .localMLXGlass(in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .background(LocalMLXTheme.cardBackground, in: RoundedRectangle(cornerRadius: ChatStyle.composerCornerRadius, style: .continuous))
+            .shadow(color: ChatStyle.composerShadow, radius: 12, y: 4)
             .overlay {
                 if isDropTargeted {
-                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    RoundedRectangle(cornerRadius: ChatStyle.composerCornerRadius, style: .continuous)
                         .strokeBorder(LocalMLXTheme.accent, style: StrokeStyle(lineWidth: 2, dash: [6, 4]))
+                } else {
+                    RoundedRectangle(cornerRadius: ChatStyle.composerCornerRadius, style: .continuous)
+                        .strokeBorder(
+                            isMessageFieldFocused ? LocalMLXTheme.accentOutline : LocalMLXTheme.outline,
+                            lineWidth: isMessageFieldFocused ? 1.25 : 1
+                        )
                 }
             }
             .onDrop(of: [.fileURL, .image, .pdf, .plainText], isTargeted: $isDropTargeted) { providers in
@@ -338,7 +351,7 @@ struct ChatComposerView: View {
                                 Image(systemName: suggestion.iconName)
                                     .font(.caption.weight(.semibold))
                                     .foregroundStyle(isSelected ? LocalMLXTheme.accent : .secondary)
-                                    .frame(width: 22, height: 22)
+                                    .frame(width: suggestionIconSize, height: suggestionIconSize)
                                     .background(
                                         isSelected ? LocalMLXTheme.accentWash : LocalMLXTheme.subtleFill,
                                         in: RoundedRectangle(cornerRadius: 6, style: .continuous)
@@ -384,7 +397,8 @@ struct ChatComposerView: View {
                 .padding(6)
             }
             .frame(maxHeight: 220)
-            .localMLXGlass(in: RoundedRectangle(cornerRadius: LocalMLXTheme.mediumCornerRadius, style: .continuous))
+            .localMLXSurface(cornerRadius: LocalMLXTheme.mediumCornerRadius)
+            .shadow(color: .black.opacity(0.06), radius: 8, y: 2)
             .onChange(of: activeSuggestionIndex) { _, newIndex in
                 guard slashSuggestions.indices.contains(newIndex) else { return }
                 proxy.scrollTo(slashSuggestions[newIndex].id, anchor: .center)
@@ -430,6 +444,7 @@ struct ChatComposerView: View {
             if attachment.isTruncated {
                 Image(systemName: "exclamationmark.triangle.fill")
                     .foregroundStyle(.orange)
+                    .accessibilityLabel("Text truncated to local limit")
             }
             Button {
                 onRemoveAttachment(attachment.id)
@@ -453,29 +468,11 @@ struct ChatComposerView: View {
     @ViewBuilder
     private func attachmentPreview(for attachment: DocumentAttachment) -> some View {
         if attachment.format == .image, let data = attachment.imageData {
-            #if os(macOS)
-            if let nsImage = NSImage(data: data) {
-                Image(nsImage: nsImage)
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: 22, height: 22)
-                    .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
-            } else {
-                Image(systemName: attachment.format.symbolName)
-                    .accessibilityHidden(true)
-            }
-            #else
-            if let uiImage = UIImage(data: data) {
-                Image(uiImage: uiImage)
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: 22, height: 22)
-                    .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
-            } else {
-                Image(systemName: attachment.format.symbolName)
-                    .accessibilityHidden(true)
-            }
-            #endif
+            AttachmentThumbnailView(
+                attachmentID: attachment.id,
+                imageData: data,
+                fallbackSymbol: attachment.format.symbolName
+            )
         } else {
             Image(systemName: attachment.format.symbolName)
                 .accessibilityHidden(true)
@@ -500,7 +497,7 @@ struct ChatComposerView: View {
         #endif
 
         guard let imageData, !imageData.isEmpty else {
-            onImportFailure(String(localized: "No image found in the clipboard."))
+            onImportFailure(localizedString("No image found in the clipboard.", locale: locale))
             return
         }
         Task.detached(priority: .userInitiated) {
@@ -526,19 +523,42 @@ struct ChatComposerView: View {
         for provider in providers {
             if provider.hasItemConformingToTypeIdentifier(UTType.fileURL.identifier) {
                 handledAny = true
-                provider.loadDataRepresentation(forTypeIdentifier: UTType.fileURL.identifier) { data, _ in
-                    guard let resolvedURL = data.flatMap({ URL(dataRepresentation: $0, relativeTo: nil) }) else { return }
+                provider.loadDataRepresentation(forTypeIdentifier: UTType.fileURL.identifier) { data, error in
+                    if let error {
+                        Task { @MainActor in onImportFailure(error.localizedDescription) }
+                        return
+                    }
+                    guard let resolvedURL = data.flatMap({ URL(dataRepresentation: $0, relativeTo: nil) }) else {
+                        Task { @MainActor in
+                            onImportFailure(localizedString("The dropped item could not be read.", locale: locale))
+                        }
+                        return
+                    }
                     Task { @MainActor in
                         onPickDocuments([resolvedURL])
                     }
                 }
             } else if provider.hasItemConformingToTypeIdentifier(UTType.image.identifier) {
                 handledAny = true
-                provider.loadDataRepresentation(forTypeIdentifier: UTType.image.identifier) { data, _ in
-                    guard let data, !data.isEmpty else { return }
+                provider.loadDataRepresentation(forTypeIdentifier: UTType.image.identifier) { data, error in
+                    if let error {
+                        Task { @MainActor in onImportFailure(error.localizedDescription) }
+                        return
+                    }
+                    guard let data, !data.isEmpty else {
+                        Task { @MainActor in
+                            onImportFailure(localizedString("The dropped item could not be read.", locale: locale))
+                        }
+                        return
+                    }
                     let destination = FileManager.default.temporaryDirectory
                         .appendingPathComponent("dropped-\(UUID().uuidString).png")
-                    guard (try? data.write(to: destination)) != nil else { return }
+                    do {
+                        try data.write(to: destination)
+                    } catch {
+                        Task { @MainActor in onImportFailure(error.localizedDescription) }
+                        return
+                    }
                     Task { @MainActor in
                         onPickDocuments([destination])
                     }
@@ -546,6 +566,59 @@ struct ChatComposerView: View {
             }
         }
         return handledAny
+    }
+}
+
+private struct AttachmentThumbnailView: View {
+    @ScaledMetric(relativeTo: .body) private var thumbnailSize: CGFloat = 22
+
+    let attachmentID: UUID
+    let imageData: Data
+    let fallbackSymbol: String
+
+    @State private var thumbnailImage: Image?
+
+    var body: some View {
+        Group {
+            if let thumbnailImage {
+                thumbnailImage
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: thumbnailSize, height: thumbnailSize)
+                    .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
+            } else {
+                Image(systemName: fallbackSymbol)
+                    .frame(width: thumbnailSize, height: thumbnailSize)
+            }
+        }
+        .accessibilityHidden(true)
+        .task(id: attachmentID) {
+            let data = imageData
+            let cgImage = await Task.detached(priority: .userInitiated) {
+                Self.makeThumbnailCGImage(from: data)
+            }.value
+            guard !Task.isCancelled, let cgImage else { return }
+            #if os(macOS)
+            thumbnailImage = Image(
+                nsImage: NSImage(
+                    cgImage: cgImage,
+                    size: NSSize(width: cgImage.width, height: cgImage.height)
+                )
+            )
+            #else
+            thumbnailImage = Image(uiImage: UIImage(cgImage: cgImage))
+            #endif
+        }
+    }
+
+    nonisolated private static func makeThumbnailCGImage(from data: Data) -> CGImage? {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: 88
+        ]
+        return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
     }
 }
 

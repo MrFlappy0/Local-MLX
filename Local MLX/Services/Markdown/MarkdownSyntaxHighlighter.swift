@@ -287,72 +287,73 @@ nonisolated enum MarkdownSyntaxHighlighter {
         return attributed
     }
 
+    private static let swiftKeywords: Set<String> = [
+        "actor", "as", "async", "await", "break", "case", "catch", "class", "continue",
+        "default", "defer", "do", "else", "enum", "extension", "false", "for", "func",
+        "guard", "if", "import", "in", "init", "inout", "is", "let", "mutating", "nil",
+        "nonisolated", "private", "protocol", "public", "repeat", "return", "self",
+        "Self", "static", "struct", "switch", "throw", "throws", "true", "try",
+        "typealias", "var", "where", "while"
+    ]
+    private static let pythonKeywords: Set<String> = [
+        "and", "as", "assert", "async", "await", "break", "class", "continue", "def",
+        "del", "elif", "else", "except", "False", "finally", "for", "from", "global",
+        "if", "import", "in", "is", "lambda", "None", "nonlocal", "not", "or", "pass",
+        "raise", "return", "self", "True", "try", "while", "with", "yield"
+    ]
+    private static let javascriptKeywords: Set<String> = [
+        "async", "await", "break", "case", "catch", "class", "const", "continue",
+        "default", "delete", "do", "else", "export", "extends", "false", "finally",
+        "for", "function", "if", "import", "in", "instanceof", "interface", "let",
+        "new", "null", "return", "static", "super", "switch", "this", "throw",
+        "true", "try", "type", "typeof", "undefined", "var", "void", "while", "yield"
+    ]
+    private static let rustKeywords: Set<String> = [
+        "as", "async", "await", "break", "const", "continue", "crate", "else", "enum",
+        "extern", "false", "fn", "for", "if", "impl", "in", "let", "loop", "match",
+        "mod", "move", "mut", "pub", "ref", "return", "self", "Self", "static", "struct",
+        "super", "trait", "true", "type", "unsafe", "use", "where", "while"
+    ]
+    private static let goKeywords: Set<String> = [
+        "break", "case", "chan", "const", "continue", "default", "defer", "else",
+        "fallthrough", "false", "for", "func", "go", "goto", "if", "import", "interface",
+        "map", "nil", "package", "range", "return", "select", "struct", "switch", "true",
+        "type", "var"
+    ]
+    private static let cLikeKeywords: Set<String> = [
+        "auto", "bool", "break", "case", "catch", "char", "class", "const", "continue",
+        "default", "do", "double", "else", "enum", "explicit", "extern", "false", "final",
+        "float", "for", "if", "import", "inline", "int", "kernel", "long", "namespace",
+        "new", "null", "nullptr", "override", "private", "protected", "public", "return",
+        "short", "signed", "sizeof", "static", "struct", "switch", "template", "this",
+        "throw", "true", "try", "typedef", "typename", "unsigned", "using", "val", "var",
+        "virtual", "void", "volatile", "while"
+    ]
+    private static let sqlKeywords: Set<String> = [
+        "AND", "AS", "ASC", "BY", "CREATE", "DELETE", "DESC", "DISTINCT", "DROP",
+        "FALSE", "FROM", "GROUP", "HAVING", "IN", "INDEX", "INNER", "INSERT", "INTO",
+        "IS", "JOIN", "LEFT", "LIMIT", "NOT", "NULL", "ON", "OR", "ORDER", "PRIMARY",
+        "RIGHT", "SELECT", "SET", "TABLE", "TRUE", "UNION", "UPDATE", "VALUES", "WHERE"
+    ]
+    private static let jsonKeywords: Set<String> = ["true", "false", "null"]
+    private static let shellKeywords: Set<String> = [
+        "case", "do", "done", "echo", "elif", "else", "esac", "export", "fi", "for",
+        "function", "if", "in", "local", "return", "then", "until", "while"
+    ]
+    private static let markupKeywords: Set<String> = ["true", "false", "null", "important"]
+
     private static func keywords(for language: MarkdownSyntaxLanguage) -> Set<String> {
         switch language {
-        case .swift:
-            return [
-                "actor", "as", "async", "await", "break", "case", "catch", "class", "continue",
-                "default", "defer", "do", "else", "enum", "extension", "false", "for", "func",
-                "guard", "if", "import", "in", "init", "inout", "is", "let", "mutating", "nil",
-                "nonisolated", "private", "protocol", "public", "repeat", "return", "self",
-                "Self", "static", "struct", "switch", "throw", "throws", "true", "try",
-                "typealias", "var", "where", "while"
-            ]
-        case .python:
-            return [
-                "and", "as", "assert", "async", "await", "break", "class", "continue", "def",
-                "del", "elif", "else", "except", "False", "finally", "for", "from", "global",
-                "if", "import", "in", "is", "lambda", "None", "nonlocal", "not", "or", "pass",
-                "raise", "return", "self", "True", "try", "while", "with", "yield"
-            ]
-        case .javascript:
-            return [
-                "async", "await", "break", "case", "catch", "class", "const", "continue",
-                "default", "delete", "do", "else", "export", "extends", "false", "finally",
-                "for", "function", "if", "import", "in", "instanceof", "interface", "let",
-                "new", "null", "return", "static", "super", "switch", "this", "throw",
-                "true", "try", "type", "typeof", "undefined", "var", "void", "while", "yield"
-            ]
-        case .rust:
-            return [
-                "as", "async", "await", "break", "const", "continue", "crate", "else", "enum",
-                "extern", "false", "fn", "for", "if", "impl", "in", "let", "loop", "match",
-                "mod", "move", "mut", "pub", "ref", "return", "self", "Self", "static", "struct",
-                "super", "trait", "true", "type", "unsafe", "use", "where", "while"
-            ]
-        case .go:
-            return [
-                "break", "case", "chan", "const", "continue", "default", "defer", "else",
-                "fallthrough", "false", "for", "func", "go", "goto", "if", "import", "interface",
-                "map", "nil", "package", "range", "return", "select", "struct", "switch", "true",
-                "type", "var"
-            ]
-        case .cLike:
-            return [
-                "auto", "bool", "break", "case", "catch", "char", "class", "const", "continue",
-                "default", "do", "double", "else", "enum", "explicit", "extern", "false", "final",
-                "float", "for", "if", "import", "inline", "int", "kernel", "long", "namespace",
-                "new", "null", "nullptr", "override", "private", "protected", "public", "return",
-                "short", "signed", "sizeof", "static", "struct", "switch", "template", "this",
-                "throw", "true", "try", "typedef", "typename", "unsigned", "using", "val", "var",
-                "virtual", "void", "volatile", "while"
-            ]
-        case .sql:
-            return [
-                "AND", "AS", "ASC", "BY", "CREATE", "DELETE", "DESC", "DISTINCT", "DROP",
-                "FALSE", "FROM", "GROUP", "HAVING", "IN", "INDEX", "INNER", "INSERT", "INTO",
-                "IS", "JOIN", "LEFT", "LIMIT", "NOT", "NULL", "ON", "OR", "ORDER", "PRIMARY",
-                "RIGHT", "SELECT", "SET", "TABLE", "TRUE", "UNION", "UPDATE", "VALUES", "WHERE"
-            ]
-        case .json:
-            return ["true", "false", "null"]
-        case .shell:
-            return [
-                "case", "do", "done", "echo", "elif", "else", "esac", "export", "fi", "for",
-                "function", "if", "in", "local", "return", "then", "until", "while"
-            ]
-        case .html, .css, .yaml:
-            return ["true", "false", "null", "important"]
+        case .swift: swiftKeywords
+        case .python: pythonKeywords
+        case .javascript: javascriptKeywords
+        case .rust: rustKeywords
+        case .go: goKeywords
+        case .cLike: cLikeKeywords
+        case .sql: sqlKeywords
+        case .json: jsonKeywords
+        case .shell: shellKeywords
+        case .html, .css, .yaml: markupKeywords
         }
     }
 }

@@ -65,7 +65,7 @@ nonisolated enum DocumentPromptBuilder {
             return Candidate(
                 order: order,
                 excerpt: Excerpt(
-                    source: Self.safeSourceLabel(segment.source.label),
+                    source: segment.source.label,
                     text: segment.text
                 ),
                 segment: segment,
@@ -76,16 +76,15 @@ nonisolated enum DocumentPromptBuilder {
         let ranked = candidates.sorted { lhs, rhs in
             lhs.relevance == rhs.relevance ? lhs.order < rhs.order : lhs.relevance > rhs.relevance
         }
-        let relevant = queryTerms.isEmpty || ranked.allSatisfy({ $0.relevance == 0 })
-            ? ranked
-            : ranked.filter { $0.relevance > 0 }
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
 
         var selected = [Excerpt]()
         var selectedSegments = [DocumentTextSegment]()
-        for candidate in relevant {
+        for candidate in ranked {
             var fullCandidate = selected
             fullCandidate.append(candidate.excerpt)
-            guard encodedJSON(fullCandidate).count > excerptBudget else {
+            guard encodedJSON(fullCandidate, using: encoder).count > excerptBudget else {
                 selected = fullCandidate
                 selectedSegments.append(candidate.segment)
                 continue
@@ -103,7 +102,7 @@ nonisolated enum DocumentPromptBuilder {
                         text: String(characters.prefix(midpoint))
                     )
                 )
-                if encodedJSON(partialCandidate).count <= excerptBudget {
+                if encodedJSON(partialCandidate, using: encoder).count <= excerptBudget {
                     lowerBound = midpoint
                 } else {
                     upperBound = midpoint - 1
@@ -132,16 +131,14 @@ nonisolated enum DocumentPromptBuilder {
         guard !selected.isEmpty else {
             return DocumentPromptResult(prompt: prompt, sourceSegments: [])
         }
-        let payload = encodedJSON(selected)
+        let payload = encodedJSON(selected, using: encoder)
         return DocumentPromptResult(
             prompt: prefix + payload + suffix,
             sourceSegments: selectedSegments
         )
     }
 
-    private static func encodedJSON(_ excerpts: [Excerpt]) -> String {
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
+    private static func encodedJSON(_ excerpts: [Excerpt], using encoder: JSONEncoder) -> String {
         guard let data = try? encoder.encode(excerpts),
               let value = String(data: data, encoding: .utf8)
         else {
@@ -150,16 +147,6 @@ nonisolated enum DocumentPromptBuilder {
         return value
     }
 
-    private static func safeSourceLabel(_ label: String) -> String {
-        var scalars = String.UnicodeScalarView()
-        for scalar in label.unicodeScalars {
-            scalars.append(CharacterSet.controlCharacters.contains(scalar) ? " " : scalar)
-        }
-        let normalized = String(scalars)
-            .split(whereSeparator: \.isWhitespace)
-            .joined(separator: " ")
-        return String(normalized.prefix(160))
-    }
 }
 
 nonisolated struct DocumentPromptResult: Equatable, Sendable {

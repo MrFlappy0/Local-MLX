@@ -1,3 +1,4 @@
+import Observation
 import SwiftUI
 import UniformTypeIdentifiers
 import WebKit
@@ -10,6 +11,7 @@ struct ArtifactPreviewSheet: View {
     @State private var copied = false
     @State private var exportDocument: ArtifactTextExportDocument?
     @State private var isExporterPresented = false
+    @State private var exportError: String?
 
     private var renderedHTML: String {
         Self.wrapOfflineHTML(language: request.language, code: request.code)
@@ -26,6 +28,15 @@ struct ArtifactPreviewSheet: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
+                if let exportError {
+                    LocalMLXInlineNotice(
+                        tone: .warning,
+                        message: exportError,
+                        onDismiss: { self.exportError = nil }
+                    )
+                    .padding(12)
+                }
+
                 if showSource {
                     ScrollView([.horizontal, .vertical]) {
                         Text(MarkdownSyntaxHighlighter.highlight(request.code, language: request.language == "mermaid" ? "yaml" : request.language))
@@ -43,40 +54,27 @@ struct ArtifactPreviewSheet: View {
 
                 Divider()
 
-                HStack(spacing: 10) {
-                    Label("Offline sandboxed preview", systemImage: "lock.shield")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                    Spacer()
-                    Picker("View mode", selection: $showSource) {
-                        Text("Preview").tag(false)
-                        Text("Source").tag(true)
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 10) {
+                        offlineShieldLabel
+                        Spacer()
+                        modePicker
+                            .frame(maxWidth: 190)
+                        actionButtons
                     }
-                    .pickerStyle(.segmented)
-                    .frame(maxWidth: 190)
 
-                    Button {
-                        LocalMLXClipboard.copy(request.code)
-                        copied = true
-                        Task { @MainActor in
-                            try? await Task.sleep(for: .seconds(1.5))
-                            copied = false
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack {
+                            offlineShieldLabel
+                            Spacer()
+                            modePicker
+                                .frame(maxWidth: 190)
                         }
-                    } label: {
-                        Label(copied ? "Copied" : "Copy", systemImage: copied ? "checkmark" : "doc.on.doc")
+                        HStack(spacing: 8) {
+                            actionButtons
+                            Spacer(minLength: 0)
+                        }
                     }
-                    .localMLXGlassButton()
-                    .controlSize(.small)
-
-                    Button {
-                        let content = request.language == "svg" ? request.code : renderedHTML
-                        exportDocument = ArtifactTextExportDocument(text: content)
-                        isExporterPresented = true
-                    } label: {
-                        Label("Export", systemImage: "square.and.arrow.up")
-                    }
-                    .localMLXGlassButton()
-                    .controlSize(.small)
                 }
                 .padding(12)
                 .background(.bar)
@@ -93,13 +91,61 @@ struct ArtifactPreviewSheet: View {
                 document: exportDocument,
                 contentType: request.language == "svg" ? .svg : .html,
                 defaultFilename: exportFilename
-            ) { _ in
+            ) { result in
+                if case .failure(let error) = result {
+                    let nsError = error as NSError
+                    if nsError.domain != NSCocoaErrorDomain || nsError.code != NSUserCancelledError {
+                        exportError = error.localizedDescription
+                    }
+                }
                 exportDocument = nil
             }
         }
         #if os(macOS)
         .frame(minWidth: 680, minHeight: 520)
         #endif
+    }
+
+    private var offlineShieldLabel: some View {
+        Label("Offline sandboxed preview", systemImage: "lock.shield")
+            .font(.caption)
+            .foregroundStyle(.secondary)
+    }
+
+    private var modePicker: some View {
+        Picker("View mode", selection: $showSource) {
+            Text("Preview").tag(false)
+            Text("Source").tag(true)
+        }
+        .labelsHidden()
+        .pickerStyle(.segmented)
+    }
+
+    @ViewBuilder
+    private var actionButtons: some View {
+        Button {
+            LocalMLXClipboard.copy(request.code)
+            copied = true
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(1.5))
+                copied = false
+            }
+        } label: {
+            Label(copied ? "Copied" : "Copy", systemImage: copied ? "checkmark" : "doc.on.doc")
+        }
+        .localMLXGlassButton()
+        .controlSize(.small)
+
+        Button {
+            exportError = nil
+            let content = request.language == "svg" ? request.code : renderedHTML
+            exportDocument = ArtifactTextExportDocument(text: content)
+            isExporterPresented = true
+        } label: {
+            Label("Export", systemImage: "square.and.arrow.up")
+        }
+        .localMLXGlassButton()
+        .controlSize(.small)
     }
 
     static let strictSVGCSP = #"<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; script-src 'none'; form-action 'none'; base-uri 'none'; frame-src 'none'; object-src 'none'; connect-src 'none';">"#
@@ -260,25 +306,25 @@ struct ArtifactPreviewSheet: View {
     }
 }
 
-private struct ArtifactTextExportDocument: FileDocument {
-    static var readableContentTypes: [UTType] { [.html, .svg, .plainText] }
-    let text: String
+@Observable
+final class ArtifactTextExportDocument: WritableDocument {
+    static let writableContentTypes: [UTType] = [.html, .svg, .plainText]
+
+    var text: String
 
     init(text: String) {
         self.text = text
     }
 
-    init(configuration: ReadConfiguration) throws {
-        guard let data = configuration.file.regularFileContents,
-              let string = String(data: data, encoding: .utf8)
-        else {
-            throw CocoaError(.fileReadCorruptFile)
+    nonisolated func writer(configuration: sending WriteConfiguration) -> sending FileWrapperDocumentWriter<String> {
+        FileWrapperDocumentWriter(configuration) { text, _ in
+            FileWrapper(regularFileWithContents: Data(text.utf8))
         }
-        self.text = string
     }
 
-    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
-        FileWrapper(regularFileWithContents: Data(text.utf8))
+    @MainActor
+    func snapshot(contentType: UTType) async throws -> sending String {
+        text
     }
 }
 

@@ -7,6 +7,8 @@ struct ChatInspectorView: View {
     let generationSettings: GenerationSettingsStore
     let onOpenModels: () -> Void
     let onReloadDraftModel: () -> Void
+    let documentStore: LocalDocumentWorkspaceStore
+    let promptStore: CustomPromptLibraryStore
 
     init(
         selectedModel: LocalModel?,
@@ -14,7 +16,9 @@ struct ChatInspectorView: View {
         viewModel: LocalChatViewModel,
         generationSettings: GenerationSettingsStore,
         onOpenModels: @escaping () -> Void,
-        onReloadDraftModel: @escaping () -> Void = {}
+        onReloadDraftModel: @escaping () -> Void = {},
+        documentStore: LocalDocumentWorkspaceStore = .shared,
+        promptStore: CustomPromptLibraryStore = .shared
     ) {
         self.selectedModel = selectedModel
         self.availableModels = availableModels
@@ -22,6 +26,8 @@ struct ChatInspectorView: View {
         self.generationSettings = generationSettings
         self.onOpenModels = onOpenModels
         self.onReloadDraftModel = onReloadDraftModel
+        self.documentStore = documentStore
+        self.promptStore = promptStore
     }
 
     @Environment(\.locale) private var locale
@@ -35,15 +41,57 @@ struct ChatInspectorView: View {
     @State private var stopSequencesDraft = ""
     @State private var seedDraft = ""
     @State private var isPerformanceDashboardPresented = false
+    @State private var inspectorError: String?
 
     private var isModelBusy: Bool { viewModel.isBusy }
 
+    private func loadInspectorData() async {
+        var errors: [String] = []
+        do {
+            availableWorkspaces = try await documentStore.workspaces()
+        } catch {
+            errors.append(error.localizedDescription)
+        }
+        do {
+            customPrompts = try await promptStore.prompts()
+        } catch {
+            errors.append(error.localizedDescription)
+        }
+        if !errors.isEmpty {
+            inspectorError = errors.joined(separator: "\n")
+        }
+    }
+
+    private func saveCustomPrompt(title: String, content: String) async {
+        do {
+            customPrompts = try await promptStore.add(title: title, content: content)
+        } catch {
+            inspectorError = error.localizedDescription
+        }
+    }
+
+    private func deleteCustomPrompt(_ prompt: CustomSystemPrompt) async {
+        do {
+            customPrompts = try await promptStore.delete(id: prompt.id)
+        } catch {
+            inspectorError = error.localizedDescription
+        }
+    }
+
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 0) {
                 #if DEBUG
                 debugPerformanceBanner
                 #endif
+                if let inspectorError {
+                    LocalMLXInlineNotice(
+                        tone: .warning,
+                        message: inspectorError,
+                        onDismiss: { self.inspectorError = nil }
+                    )
+                    .padding(.bottom, 10)
+                }
                 if PlatformRuntimeMonitor.shared.isThermallyConstrained {
                     HStack(alignment: .top, spacing: 8) {
                         Image(systemName: "thermometer.high")
@@ -68,17 +116,9 @@ struct ChatInspectorView: View {
                     }
                 }
                 modelSection
-                TelemetryChartView(
-                    throughputSamples: viewModel.liveThroughputSamples,
-                    currentTokensPerSecond: viewModel.liveTokensPerSecond,
-                    contextTokenCount: viewModel.contextTokenCount,
-                    maxContextTokens: generationSettings.settings.effectiveMaxKVSize ?? 32_768,
-                    memorySnapshot: viewModel.gpuMemorySnapshot,
-                    hardwareProfile: .current,
-                    performanceProfile: generationSettings.settings.performanceProfile,
-                    lastMetrics: viewModel.messages.last(where: { $0.role == .assistant })?.generationMetrics,
-                    loadDuration: viewModel.lastModelLoadDuration,
-                    thermalState: PlatformRuntimeMonitor.shared.thermalState,
+                InspectorLiveTelemetrySection(
+                    viewModel: viewModel,
+                    generationSettings: generationSettings,
                     onOpenDashboard: { isPerformanceDashboardPresented = true }
                 )
                 thinkingAndSamplingSection
@@ -90,8 +130,7 @@ struct ChatInspectorView: View {
         }
         .scrollIndicators(.hidden)
         .task {
-            availableWorkspaces = (try? await LocalDocumentWorkspaceStore.shared.workspaces()) ?? []
-            customPrompts = (try? await CustomPromptLibraryStore.shared.prompts()) ?? []
+            await loadInspectorData()
         }
         .onAppear {
             if !didSyncInitialInstructions {
@@ -101,19 +140,36 @@ struct ChatInspectorView: View {
             stopSequencesDraft = generationSettings.settings.stopSequences.joined(separator: ", ")
             seedDraft = generationSettings.settings.seed.map(String.init) ?? ""
         }
+        .onChange(of: viewModel.activeConversationID) { _, _ in
+            draftInstructions = viewModel.currentSystemInstruction
+        }
         .onChange(of: viewModel.currentSystemInstruction) { _, updated in
             draftInstructions = updated
+        }
+        .onChange(of: generationSettings.settings.stopSequences) { _, next in
+            let currentParsed = next.joined(separator: ", ")
+            if stopSequencesDraft != currentParsed {
+                stopSequencesDraft = currentParsed
+            }
+        }
+        .onChange(of: generationSettings.settings.seed) { _, next in
+            let nextText = next.map(String.init) ?? ""
+            if seedDraft != nextText {
+                seedDraft = nextText
+            }
         }
         .sheet(isPresented: $isSavePromptSheetPresented) {
             NavigationStack {
                 Form {
                     TextField("Prompt title", text: $newPromptTitle)
                         .textFieldStyle(.roundedBorder)
+                        .accessibilityLabel("Prompt title")
                     Text(draftInstructions)
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .lineLimit(5)
                 }
+                .formStyle(.grouped)
                 .navigationTitle("Save System Prompt")
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
@@ -124,18 +180,18 @@ struct ChatInspectorView: View {
                             let title = newPromptTitle
                             let content = draftInstructions
                             isSavePromptSheetPresented = false
-                            Task {
-                                if let updated = try? await CustomPromptLibraryStore.shared.add(title: title, content: content) {
-                                    customPrompts = updated
-                                }
-                            }
+                            Task { await saveCustomPrompt(title: title, content: content) }
                         }
-                        .disabled(newPromptTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || draftInstructions.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                        .disabled(
+                            newPromptTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                                || draftInstructions.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                                || draftInstructions.count > 8_000
+                        )
                     }
                 }
             }
             #if os(macOS)
-            .frame(minWidth: 340, minHeight: 190)
+            .frame(minWidth: 340, minHeight: 200)
             #endif
             .presentationDetents([.height(250)])
         }
@@ -223,29 +279,19 @@ struct ChatInspectorView: View {
                     .foregroundStyle(LocalMLXTheme.accent)
                 }
 
-                HStack(spacing: 8) {
-                    Button {
-                        Task { _ = await viewModel.runModelBenchmark(settings: generationSettings.settings) }
-                    } label: {
-                        Label(
-                            viewModel.isBenchmarking ? "Benchmarking…" : "Benchmark",
-                            systemImage: "gauge.with.dots.needle.67percent"
-                        )
-                        .frame(maxWidth: .infinity)
-                    }
-                    .localMLXGlassButton()
-                    .controlSize(.small)
-                    .disabled(viewModel.loadedModelID == nil || isModelBusy)
-
-                    if viewModel.loadedModelID != nil {
-                        Button {
-                            Task { _ = await viewModel.unloadModel() }
-                        } label: {
-                            Label("Unload", systemImage: "eject")
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) {
+                        benchmarkButton
+                        if viewModel.loadedModelID != nil {
+                            unloadButton
                         }
-                        .localMLXGlassButton()
-                        .controlSize(.small)
-                        .disabled(isModelBusy)
+                    }
+
+                    VStack(alignment: .leading, spacing: 8) {
+                        benchmarkButton
+                        if viewModel.loadedModelID != nil {
+                            unloadButton
+                        }
                     }
                 }
             } else {
@@ -253,12 +299,42 @@ struct ChatInspectorView: View {
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                 Button("Choose a Model", action: onOpenModels)
-                    .localMLXGlassButton(prominent: true)
+                    .buttonStyle(.borderedProminent)
+                    .tint(LocalMLXTheme.accent)
                     .controlSize(.small)
             }
         }
-        .padding(14)
-        .localMLXSurface(cornerRadius: 14)
+        .padding(.vertical, 14)
+        .overlay(alignment: .bottom) {
+            LocalMLXTheme.outline.frame(height: 1)
+        }
+    }
+
+    private var benchmarkButton: some View {
+        Button {
+            Task { _ = await viewModel.runModelBenchmark(settings: generationSettings.settings) }
+        } label: {
+            Label(
+                viewModel.isBenchmarking ? "Benchmarking…" : "Benchmark",
+                systemImage: "gauge.with.dots.needle.67percent"
+            )
+            .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.bordered)
+        .controlSize(.small)
+        .disabled(viewModel.loadedModelID == nil || isModelBusy)
+    }
+
+    private var unloadButton: some View {
+        Button {
+            Task { _ = await viewModel.unloadModel() }
+        } label: {
+            Label("Unload", systemImage: "eject")
+                .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.bordered)
+        .controlSize(.small)
+        .disabled(isModelBusy)
     }
 
     private var thinkingAndSamplingSection: some View {
@@ -387,6 +463,10 @@ struct ChatInspectorView: View {
                         TextField("Random", text: $seedDraft)
                             .textFieldStyle(.roundedBorder)
                             .font(.caption.monospacedDigit())
+                            #if os(iOS)
+                            .keyboardType(.numberPad)
+                            #endif
+                            .accessibilityLabel("Seed")
                             .onSubmit {
                                 let trimmed = seedDraft.trimmingCharacters(in: .whitespacesAndNewlines)
                                 generationSettings.setSeed(UInt64(trimmed))
@@ -403,6 +483,7 @@ struct ChatInspectorView: View {
                         TextField("e.g. END, </output>", text: $stopSequencesDraft)
                             .textFieldStyle(.roundedBorder)
                             .font(.caption)
+                            .accessibilityLabel("Stop Sequences")
                             .onChange(of: stopSequencesDraft) { _, updated in
                                 let parts = updated.split(separator: ",").map(String.init)
                                 generationSettings.setStopSequences(parts)
@@ -429,14 +510,17 @@ struct ChatInspectorView: View {
                         .lineLimit(2...4)
                         .textFieldStyle(.roundedBorder)
                         .font(.caption.monospaced())
+                        .accessibilityLabel("Optional JSON Schema")
                     }
                 }
                 .padding(.top, 8)
             }
             .font(.caption.weight(.semibold))
         }
-        .padding(14)
-        .localMLXSurface(cornerRadius: 14)
+        .padding(.vertical, 14)
+        .overlay(alignment: .bottom) {
+            LocalMLXTheme.outline.frame(height: 1)
+        }
     }
 
     private var performanceSection: some View {
@@ -445,78 +529,100 @@ struct ChatInspectorView: View {
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
 
-            Picker("MLX Performance Profile", selection: Binding(
-                get: { generationSettings.settings.performanceProfile },
-                set: generationSettings.setPerformanceProfile
-            )) {
-                ForEach(MLXPerformanceProfile.allCases) { profile in
-                    Text(profile.displayTitle).tag(profile)
+            LabeledContent("MLX Performance Profile") {
+                Picker("MLX Performance Profile", selection: Binding(
+                    get: { generationSettings.settings.performanceProfile },
+                    set: generationSettings.setPerformanceProfile
+                )) {
+                    ForEach(MLXPerformanceProfile.allCases) { profile in
+                        Text(LocalizedStringKey(profile.displayTitle)).tag(profile)
+                    }
                 }
+                .labelsHidden()
+                .pickerStyle(.menu)
             }
-            .pickerStyle(.menu)
+            .font(.caption)
 
             Text(generationSettings.settings.performanceProfile.summaryDescription)
                 .font(.caption2)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
 
-            Picker("KV-Cache Quantization", selection: Binding(
-                get: { generationSettings.settings.kvCacheBits ?? 0 },
-                set: { generationSettings.setKVCacheBits($0 == 0 ? nil : $0) }
-            )) {
-                Text("Auto").tag(0)
-                Text("8-bit").tag(8)
-                Text("4-bit").tag(4)
+            LabeledContent("KV-Cache Quantization") {
+                Picker("KV-Cache Quantization", selection: Binding(
+                    get: { generationSettings.settings.kvCacheBits ?? 0 },
+                    set: { generationSettings.setKVCacheBits($0 == 0 ? nil : $0) }
+                )) {
+                    Text("Auto").tag(0)
+                    Text("8-bit").tag(8)
+                    Text("4-bit").tag(4)
+                }
+                .labelsHidden()
+                .pickerStyle(.menu)
             }
-            .pickerStyle(.menu)
+            .font(.caption)
 
-            Picker("KV Compression Scheme", selection: Binding(
-                get: { generationSettings.settings.kvScheme ?? "" },
-                set: { generationSettings.setKVScheme($0.isEmpty ? nil : $0) }
-            )) {
-                Text("Auto").tag("")
-                Text("Affine 8-bit").tag("affine8")
-                Text("Affine 4-bit").tag("affine4")
-                Text("TurboQuant 8v3").tag("turbo8v3")
-                Text("TurboQuant 8v4").tag("turbo8v4")
-                Text("KVarN 4v2").tag("varn4v2")
+            LabeledContent("KV Compression Scheme") {
+                Picker("KV Compression Scheme", selection: Binding(
+                    get: { generationSettings.settings.kvScheme ?? "" },
+                    set: { generationSettings.setKVScheme($0.isEmpty ? nil : $0) }
+                )) {
+                    Text("Auto").tag("")
+                    Text("Affine 8-bit").tag("affine8")
+                    Text("Affine 4-bit").tag("affine4")
+                    Text("TurboQuant 8v3").tag("turbo8v3")
+                    Text("TurboQuant 8v4").tag("turbo8v4")
+                    Text("KVarN 4v2").tag("varn4v2")
+                }
+                .labelsHidden()
+                .pickerStyle(.menu)
             }
-            .pickerStyle(.menu)
+            .font(.caption)
 
             let eligibleDraftModels = availableModels.filter {
                 $0.kind == .text && $0.id != selectedModel?.id
             }
             if selectedModel?.kind == .text && !eligibleDraftModels.isEmpty {
-                Picker("Speculative Draft Model", selection: Binding<UUID?>(
-                    get: { generationSettings.settings.draftModelID },
-                    set: { newID in
-                        generationSettings.setDraftModelID(newID)
-                        onReloadDraftModel()
+                LabeledContent("Speculative Draft Model") {
+                    Picker("Speculative Draft Model", selection: Binding<UUID?>(
+                        get: { generationSettings.settings.draftModelID },
+                        set: { newID in
+                            generationSettings.setDraftModelID(newID)
+                            onReloadDraftModel()
+                        }
+                    )) {
+                        Text("Off").tag(Optional<UUID>.none)
+                        ForEach(eligibleDraftModels) { draft in
+                            Text(draft.name).tag(Optional(draft.id))
+                        }
                     }
-                )) {
-                    Text("Off").tag(Optional<UUID>.none)
-                    ForEach(eligibleDraftModels) { draft in
-                        Text(draft.name).tag(Optional(draft.id))
-                    }
+                    .labelsHidden()
+                    .pickerStyle(.menu)
+                    .disabled(isModelBusy)
                 }
-                .pickerStyle(.menu)
-                .disabled(isModelBusy)
+                .font(.caption)
             }
 
-            Picker("Keep-Alive", selection: Binding(
-                get: { viewModel.currentAutoUnloadIntervalSeconds },
-                set: { viewModel.setAutoUnloadInterval($0) }
-            )) {
-                Text("5 minutes").tag(300)
-                Text("15 minutes").tag(900)
-                Text("30 minutes").tag(1_800)
-                Text("1 hour").tag(3_600)
-                Text("Never unload").tag(0)
+            LabeledContent("Keep-Alive") {
+                Picker("Keep-Alive", selection: Binding(
+                    get: { viewModel.currentAutoUnloadIntervalSeconds },
+                    set: { viewModel.setAutoUnloadInterval($0) }
+                )) {
+                    Text("5 minutes").tag(300)
+                    Text("15 minutes").tag(900)
+                    Text("30 minutes").tag(1_800)
+                    Text("1 hour").tag(3_600)
+                    Text("Never unload").tag(0)
+                }
+                .labelsHidden()
+                .pickerStyle(.menu)
             }
-            .pickerStyle(.menu)
+            .font(.caption)
         }
-        .padding(14)
-        .localMLXSurface(cornerRadius: 14)
+        .padding(.vertical, 14)
+        .overlay(alignment: .bottom) {
+            LocalMLXTheme.outline.frame(height: 1)
+        }
     }
 
     private var toolSection: some View {
@@ -525,20 +631,24 @@ struct ChatInspectorView: View {
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
 
-            Picker("Workspace Tool", selection: Binding<UUID?>(
-                get: { viewModel.activeToolWorkspaceID },
-                set: { newID in
-                    let match = availableWorkspaces.first(where: { $0.id == newID })
-                    viewModel.setActiveToolWorkspace(id: match?.id, name: match?.name)
+            LabeledContent("Workspace Tool") {
+                Picker("Workspace Tool", selection: Binding<UUID?>(
+                    get: { viewModel.activeToolWorkspaceID },
+                    set: { newID in
+                        let match = availableWorkspaces.first(where: { $0.id == newID })
+                        viewModel.setActiveToolWorkspace(id: match?.id, name: match?.name)
+                    }
+                )) {
+                    Text("Off").tag(Optional<UUID>.none)
+                    ForEach(availableWorkspaces) { workspace in
+                        Text(workspace.name).tag(Optional(workspace.id))
+                    }
                 }
-            )) {
-                Text("Off").tag(Optional<UUID>.none)
-                ForEach(availableWorkspaces) { workspace in
-                    Text(workspace.name).tag(Optional(workspace.id))
-                }
+                .labelsHidden()
+                .pickerStyle(.menu)
+                .disabled(isModelBusy)
             }
-            .pickerStyle(.menu)
-            .disabled(isModelBusy)
+            .font(.caption)
 
             Text("Allows the model to search local documents automatically via <tool_call> before replying.")
                 .font(.caption2)
@@ -570,8 +680,10 @@ struct ChatInspectorView: View {
             }
             .disabled(isModelBusy)
         }
-        .padding(14)
-        .localMLXSurface(cornerRadius: 14)
+        .padding(.vertical, 14)
+        .overlay(alignment: .bottom) {
+            LocalMLXTheme.outline.frame(height: 1)
+        }
     }
 
     private var instructionsSection: some View {
@@ -602,11 +714,7 @@ struct ChatInspectorView: View {
                         Menu("Delete Custom Prompt") {
                             ForEach(customPrompts) { item in
                                 Button(item.title, role: .destructive) {
-                                    Task {
-                                        if let remaining = try? await CustomPromptLibraryStore.shared.delete(id: item.id) {
-                                            customPrompts = remaining
-                                        }
-                                    }
+                                    Task { await deleteCustomPrompt(item) }
                                 }
                             }
                         }
@@ -628,6 +736,7 @@ struct ChatInspectorView: View {
                     RoundedRectangle(cornerRadius: 8, style: .continuous)
                         .strokeBorder(LocalMLXTheme.outline, lineWidth: 1)
                 }
+                .accessibilityLabel("System Prompt")
 
             HStack {
                 Text("\(draftInstructions.count)/8,000")
@@ -638,14 +747,15 @@ struct ChatInspectorView: View {
                     newPromptTitle = ""
                     isSavePromptSheetPresented = true
                 }
-                .localMLXGlassButton()
+                .buttonStyle(.bordered)
                 .controlSize(.small)
                 .disabled(draftInstructions.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
 
                 Button("Apply") {
                     Task { await viewModel.updateSystemInstruction(draftInstructions) }
                 }
-                .localMLXGlassButton()
+                .buttonStyle(.borderedProminent)
+                .tint(LocalMLXTheme.accent)
                 .controlSize(.small)
                 .disabled(
                     isModelBusy
@@ -654,8 +764,10 @@ struct ChatInspectorView: View {
                 )
             }
         }
-        .padding(14)
-        .localMLXSurface(cornerRadius: 14)
+        .padding(.vertical, 14)
+        .overlay(alignment: .bottom) {
+            LocalMLXTheme.outline.frame(height: 1)
+        }
     }
 
     private func metricRow(_ label: LocalizedStringKey, value: String) -> some View {
@@ -667,5 +779,27 @@ struct ChatInspectorView: View {
                 .monospacedDigit()
         }
         .font(.caption)
+    }
+}
+
+private struct InspectorLiveTelemetrySection: View {
+    let viewModel: LocalChatViewModel
+    let generationSettings: GenerationSettingsStore
+    let onOpenDashboard: () -> Void
+
+    var body: some View {
+        TelemetryChartView(
+            throughputSamples: viewModel.liveThroughputSamples,
+            currentTokensPerSecond: viewModel.liveTokensPerSecond,
+            contextTokenCount: viewModel.contextTokenCount,
+            maxContextTokens: generationSettings.settings.effectiveMaxKVSize ?? 32_768,
+            memorySnapshot: viewModel.gpuMemorySnapshot,
+            hardwareProfile: .current,
+            performanceProfile: generationSettings.settings.performanceProfile,
+            lastMetrics: viewModel.messages.last(where: { $0.role == .assistant })?.generationMetrics,
+            loadDuration: viewModel.lastModelLoadDuration,
+            thermalState: PlatformRuntimeMonitor.shared.thermalState,
+            onOpenDashboard: onOpenDashboard
+        )
     }
 }

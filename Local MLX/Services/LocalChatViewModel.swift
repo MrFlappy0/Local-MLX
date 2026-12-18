@@ -15,6 +15,92 @@ enum LocalMLXPreferenceKeys {
     static let autoUnloadIntervalSeconds = "localMLX.autoUnloadIntervalSeconds"
 }
 
+enum ChatOperationState: Equatable, Sendable {
+    enum Operation: Sendable {
+        case modelLoad
+        case generation
+        case benchmark
+        case modelUnload
+    }
+
+    case idle
+    case loadingModel
+    /// `isThinking` is a reasoning sub-state of generation: it exists only while generating,
+    /// so it is cleared automatically when generation ends.
+    case generating(isThinking: Bool)
+    case benchmarking
+    case unloadingModel
+    case resettingConversation(stoppingGeneration: Bool)
+
+    var isLoadingModel: Bool { self == .loadingModel }
+    var isGenerating: Bool {
+        if case .generating = self { return true }
+        return self == .resettingConversation(stoppingGeneration: true)
+    }
+    var isThinking: Bool {
+        if case .generating(let isThinking) = self { return isThinking }
+        return false
+    }
+    var isBenchmarking: Bool { self == .benchmarking }
+    var isUnloadingModel: Bool { self == .unloadingModel }
+    var isResettingConversation: Bool {
+        if case .resettingConversation = self { return true }
+        return false
+    }
+    var isBusy: Bool { self != .idle }
+
+    mutating func begin(_ operation: Operation) -> Bool {
+        guard self == .idle else { return false }
+        switch operation {
+        case .modelLoad:
+            self = .loadingModel
+        case .generation:
+            self = .generating(isThinking: false)
+        case .benchmark:
+            self = .benchmarking
+        case .modelUnload:
+            self = .unloadingModel
+        }
+        return true
+    }
+
+    /// Updates the reasoning sub-state. Ignored outside generation, so a late stream batch
+    /// cannot leave a stale "Thinking" flag behind.
+    mutating func setThinking(_ thinking: Bool) {
+        guard case .generating = self else { return }
+        self = .generating(isThinking: thinking)
+    }
+
+    mutating func beginReset(stoppingGeneration: Bool) -> Bool {
+        switch (self, stoppingGeneration) {
+        case (.idle, false), (.generating, true):
+            self = .resettingConversation(stoppingGeneration: stoppingGeneration)
+            return true
+        default:
+            return false
+        }
+    }
+
+    mutating func finish(_ operation: Operation) {
+        switch (operation, self) {
+        case (.modelLoad, .loadingModel),
+             (.benchmark, .benchmarking),
+             (.modelUnload, .unloadingModel),
+             (.generation, .generating):
+            self = .idle
+        case (.generation, .resettingConversation(stoppingGeneration: true)):
+            self = .resettingConversation(stoppingGeneration: false)
+        default:
+            break
+        }
+    }
+
+    mutating func finishReset() {
+        guard isResettingConversation else { return }
+        self = .idle
+    }
+}
+
 @MainActor
 @Observable
 final class LocalChatViewModel {
@@ -29,12 +115,21 @@ final class LocalChatViewModel {
         let initialSettings: GenerationSettings?
     }
 
-    private(set) var messages: [ChatMessage] = []
-    private(set) var isLoadingModel = false
-    private(set) var isGenerating = false
-    private(set) var isThinking = false
-    private(set) var isBenchmarking = false
-    private(set) var isUnloadingModel = false
+    private(set) var messages: [ChatMessage] = [] {
+        didSet {
+            let nonEmpty = !messages.isEmpty
+            if hasMessages != nonEmpty {
+                hasMessages = nonEmpty
+            }
+        }
+    }
+    private(set) var hasMessages = false
+    private(set) var operationState = ChatOperationState.idle
+    var isLoadingModel: Bool { operationState.isLoadingModel }
+    var isGenerating: Bool { operationState.isGenerating }
+    var isThinking: Bool { operationState.isThinking }
+    var isBenchmarking: Bool { operationState.isBenchmarking }
+    var isUnloadingModel: Bool { operationState.isUnloadingModel }
     private(set) var activeExternalRequestCount = 0
     private(set) var errorMessage: String?
     private(set) var modelLoadError: String?
@@ -43,7 +138,7 @@ final class LocalChatViewModel {
     private(set) var loadedModelKind: LocalModelKind = .text
     private(set) var conversationModelID: UUID?
     private(set) var conversationModelName: String?
-    private(set) var isResettingConversation = false
+    var isResettingConversation: Bool { operationState.isResettingConversation }
     private(set) var pendingConversationRestoreID: UUID?
     private(set) var currentConversationTitle = LocalConversation.untitledTitle
     private(set) var currentSystemInstruction = ""
@@ -82,19 +177,18 @@ final class LocalChatViewModel {
     }
 
     var isBusy: Bool {
-        isLoadingModel
-            || isGenerating
-            || isBenchmarking
-            || isServingExternalRequest
-            || isUnloadingModel
-            || isResettingConversation
+        operationState.isBusy || isServingExternalRequest
     }
 
     var onConversationSaved: (@Sendable (LocalConversation) async -> Void)?
+    var onConversationDeleted: (@Sendable (UUID) async throws -> Void)?
 
     private let engine: LocalChatEngine
     private let conversationStore: LocalConversationStore
     private let skillStore: LocalSkillStore
+    private let documentStore: LocalDocumentWorkspaceStore
+    private let benchmarkHistoryStore: BenchmarkHistoryStore
+    private let mcpClient: LocalMCPClientService
     @ObservationIgnored
     private var pendingModelLoad: ModelLoadRequest?
     @ObservationIgnored
@@ -107,7 +201,7 @@ final class LocalChatViewModel {
     @ObservationIgnored
     private var lastModelActivity = Date.now
     @ObservationIgnored
-    private var needsEngineHistorySync = false
+    private(set) var needsEngineHistorySync = false
     @ObservationIgnored
     private var conversationSwitchGeneration: UInt64 = 0
     @ObservationIgnored
@@ -123,6 +217,8 @@ final class LocalChatViewModel {
     private var pendingIsThinking = false
     @ObservationIgnored
     private var streamFirstChunkAt: Date?
+    @ObservationIgnored
+    private var lastThroughputSampleDate: Date = .distantPast
     @ObservationIgnored
     private var approximateTokenEvents = 0
 
@@ -141,12 +237,18 @@ final class LocalChatViewModel {
     init(
         engine: LocalChatEngine = LocalChatEngine(),
         conversationStore: LocalConversationStore = LocalConversationStore(),
-        skillStore: LocalSkillStore = .shared
+        skillStore: LocalSkillStore = .shared,
+        documentStore: LocalDocumentWorkspaceStore = .shared,
+        benchmarkHistoryStore: BenchmarkHistoryStore = .shared,
+        mcpClient: LocalMCPClientService = .shared
     ) {
         let initialID = UUID()
         self.engine = engine
         self.conversationStore = conversationStore
         self.skillStore = skillStore
+        self.documentStore = documentStore
+        self.benchmarkHistoryStore = benchmarkHistoryStore
+        self.mcpClient = mcpClient
         self.conversationID = initialID
         self.activeConversationID = initialID
         PlatformRuntimeMonitor.shared.onMemoryWarning = { [weak self] in
@@ -164,6 +266,7 @@ final class LocalChatViewModel {
         self.loadedModelName = previewModel.name
         self.loadedModelKind = previewModel.kind
         self.messages = messages
+        self.hasMessages = !messages.isEmpty
         self.liveTokensPerSecond = tokensPerSecond
         self.loadedModelMemoryBytes = 2_480_000_000
         self.contextTokenCount = 412
@@ -181,6 +284,7 @@ final class LocalChatViewModel {
         self.conversationModelID = previewConversation.modelID
         self.conversationModelName = previewConversation.modelName
         self.messages = previewConversation.messages
+        self.hasMessages = !previewConversation.messages.isEmpty
         self.currentSystemInstruction = previewConversation.systemInstruction ?? ""
         self.liveTokensPerSecond = previewConversation.messages.last(where: { $0.role == .assistant })?.generationMetrics?.tokensPerSecond
         self.needsEngineHistorySync = true
@@ -193,14 +297,22 @@ final class LocalChatViewModel {
 
     func handleMemoryWarning() async {
         let shouldUnloadIfIdle = AppleSiliconHardwareProfile.current.isMobileDevice
+            && operationState == .idle
+            && !isServingExternalRequest
         let didUnload = await engine.handleMemoryPressure(unloadIfIdle: shouldUnloadIfIdle)
         if didUnload {
             if let activeModelRequest {
                 unloadedModelRequest = activeModelRequest
             }
+            autoUnloadTask?.cancel()
+            autoUnloadTask = nil
             loadedModelID = nil
             loadedModelName = nil
+            loadedModelKind = .text
             loadedModelMemoryBytes = nil
+            contextTokenCount = nil
+            lastModelLoadDuration = nil
+            needsEngineHistorySync = !messages.isEmpty || !currentSystemInstruction.isEmpty
         }
         await refreshMemorySnapshot()
         publishWidgetSnapshot()
@@ -268,6 +380,10 @@ final class LocalChatViewModel {
         pendingModelLoad = nil
         guard loadedModelID != request.modelID else { return }
 
+        guard operationState.begin(.modelLoad) else {
+            pendingModelLoad = request
+            return
+        }
         let isRestoringUnloadedModel = unloadedModelRequest?.modelID == request.modelID
             && unloadedModelRequest?.kind == request.kind
         let hasActiveTranscript = hasOpenConversation
@@ -275,6 +391,7 @@ final class LocalChatViewModel {
         if !isRestoringUnloadedModel {
             guard await saveCurrentConversationIfNeeded() else {
                 pendingModelLoad = request
+                operationState.finish(.modelLoad)
                 return
             }
             if !hasActiveTranscript {
@@ -293,7 +410,6 @@ final class LocalChatViewModel {
 
         autoUnloadTask?.cancel()
         autoUnloadTask = nil
-        isLoadingModel = true
         errorMessage = nil
         modelLoadError = nil
         loadedModelID = nil
@@ -354,7 +470,7 @@ final class LocalChatViewModel {
             modelLoadError = error.localizedDescription
         }
 
-        isLoadingModel = false
+        operationState.finish(.modelLoad)
 
     #if os(iOS) && canImport(ActivityKit)
         liveActivityManager.endImmediately()
@@ -434,6 +550,7 @@ final class LocalChatViewModel {
               let userIndex = messages.firstIndex(where: { $0.id == messageID && $0.role == .user })
         else { return }
 
+        guard operationState.beginReset(stoppingGeneration: false) else { return }
         let previousMessages = messages
         pendingMCPApproval = nil
         let previousUserMessage = messages[userIndex]
@@ -450,19 +567,18 @@ final class LocalChatViewModel {
         messages = historyBeforeUser + [editedUserMessage]
         contextTokenCount = nil
         errorMessage = nil
-        isResettingConversation = true
 
         do {
             // Seed ChatSession strictly with turns before `userIndex` so the edited user prompt is not duplicated.
             try await engine.restore(history: historyBeforeUser, instructions: currentSystemInstruction)
             needsEngineHistorySync = false
-            isResettingConversation = false
+            operationState.finishReset()
             await generateResponse(for: editedUserMessage, settings: settings)
         } catch {
             messages = previousMessages
             errorMessage = error.localizedDescription
-            try? await engine.restore(history: previousMessages, instructions: currentSystemInstruction)
-            isResettingConversation = false
+            await restoreEngineHistoryAfterRollback(previousMessages)
+            operationState.finishReset()
         }
     }
 
@@ -501,6 +617,7 @@ final class LocalChatViewModel {
               messages[assistantIndex - 1].role == .user
         else { return }
 
+        guard operationState.beginReset(stoppingGeneration: false) else { return }
         let userIndex = assistantIndex - 1
         pendingMCPApproval = nil
         let targetUserMessage = messages[userIndex]
@@ -524,23 +641,45 @@ final class LocalChatViewModel {
         messages = Array(messages.prefix(assistantIndex))
         contextTokenCount = nil
         errorMessage = nil
-        isResettingConversation = true
 
         do {
             // Seed ChatSession strictly before `userIndex` so `targetUserMessage` is sent once.
             try await engine.restore(history: historyBeforeUser, instructions: currentSystemInstruction)
             needsEngineHistorySync = false
-            isResettingConversation = false
+            operationState.finishReset()
             await generateResponse(
                 for: targetUserMessage,
                 settings: settings,
-                existingVersions: preservedVersions
+                existingVersions: preservedVersions,
+                rollbackMessages: previousMessages
             )
         } catch {
             messages = previousMessages
             errorMessage = error.localizedDescription
-            try? await engine.restore(history: previousMessages, instructions: currentSystemInstruction)
-            isResettingConversation = false
+            await restoreEngineHistoryAfterRollback(previousMessages)
+            operationState.finishReset()
+        }
+    }
+
+    /// Re-seeds the engine after a rollback. A failure is surfaced and the engine is flagged for
+    /// resynchronization, so the next send rebuilds its context from `messages` instead of diverging.
+    func restoreEngineHistoryAfterRollback(_ history: [ChatMessage]) async {
+        do {
+            try await engine.restore(history: history, instructions: currentSystemInstruction)
+            needsEngineHistorySync = false
+        } catch {
+            needsEngineHistorySync = true
+            let notice = String(localized: "The conversation context could not be restored. It will be resynchronized before your next message.")
+            errorMessage = [errorMessage, notice].compactMap { $0 }.joined(separator: "\n")
+        }
+    }
+
+    /// Persists a benchmark result. The result stays visible even if history saving fails.
+    private func saveBenchmarkEntry(_ result: ModelBenchmarkResult) async {
+        do {
+            _ = try await benchmarkHistoryStore.append(BenchmarkHistoryEntry(result: result))
+        } catch {
+            errorMessage = String(localized: "The benchmark result could not be saved to history.")
         }
     }
 
@@ -552,8 +691,8 @@ final class LocalChatViewModel {
               versions.indices.contains(index)
         else { return }
 
-        isResettingConversation = true
-        defer { isResettingConversation = false }
+        guard operationState.beginReset(stoppingGeneration: false) else { return }
+        defer { operationState.finishReset() }
 
         let previousMessage = messages[messageIndex]
         let version = versions[index]
@@ -583,11 +722,11 @@ final class LocalChatViewModel {
     }
 
     func refreshMCPTools() async {
-        let servers = ((try? await LocalMCPClientService.shared.servers()) ?? []).filter(\.isEnabled)
+        let servers = ((try? await mcpClient.servers()) ?? []).filter(\.isEnabled)
         availableMCPServers = servers
         var collected: [LocalMCPToolDescriptor] = []
         for server in servers {
-            if let tools = try? await LocalMCPClientService.shared.discoverTools(for: server) {
+            if let tools = try? await mcpClient.discoverTools(for: server) {
                 collected.append(contentsOf: tools)
             }
         }
@@ -648,10 +787,9 @@ final class LocalChatViewModel {
               approval.conversationID == conversationID,
               !isGenerating, !isLoadingModel, !isBenchmarking, !isServingExternalRequest, !isUnloadingModel, !isResettingConversation
         else { return }
+        guard operationState.begin(.generation) else { return }
         pendingMCPApproval = nil
 
-        isGenerating = true
-        isThinking = false
         pendingIsThinking = false
         prefillProgress = nil
         errorMessage = nil
@@ -663,7 +801,7 @@ final class LocalChatViewModel {
 
         let toolResultText: String
         do {
-            toolResultText = try await LocalMCPClientService.shared.callTool(
+            toolResultText = try await mcpClient.callTool(
                 name: approval.request.toolName,
                 arguments: approval.request.decodedArguments(),
                 on: approval.server,
@@ -759,13 +897,13 @@ final class LocalChatViewModel {
             return nil
         }
 
-        isBenchmarking = true
+        guard operationState.begin(.benchmark) else { return nil }
         benchmarkProgressText = String(localized: "Running benchmark…")
         errorMessage = nil
         autoUnloadTask?.cancel()
         autoUnloadTask = nil
         defer {
-            isBenchmarking = false
+            operationState.finish(.benchmark)
             benchmarkProgressText = nil
             recordModelActivity()
         }
@@ -773,7 +911,7 @@ final class LocalChatViewModel {
         do {
             let result = try await engine.runBenchmark(modelName: modelName, settings: settings)
             lastBenchmarkResult = result
-            _ = try? await BenchmarkHistoryStore.shared.append(BenchmarkHistoryEntry(result: result))
+            await saveBenchmarkEntry(result)
             await refreshMemorySnapshot()
             return result
         } catch {
@@ -802,12 +940,12 @@ final class LocalChatViewModel {
             return []
         }
 
-        isBenchmarking = true
+        guard operationState.begin(.benchmark) else { return [] }
         errorMessage = nil
         autoUnloadTask?.cancel()
         autoUnloadTask = nil
         defer {
-            isBenchmarking = false
+            operationState.finish(.benchmark)
             benchmarkProgressText = nil
             recordModelActivity()
         }
@@ -845,7 +983,7 @@ final class LocalChatViewModel {
                    }) ?? suite.runs.last {
                     summaryResults.append(representative)
                     lastBenchmarkResult = representative
-                    _ = try? await BenchmarkHistoryStore.shared.append(BenchmarkHistoryEntry(result: representative))
+                    await saveBenchmarkEntry(representative)
                 }
             } catch {
                 errorMessage = error.localizedDescription
@@ -886,11 +1024,23 @@ final class LocalChatViewModel {
         do {
             let updatedSnapshot = try await conversationStore.delete(id: conversation.id)
             recentConversations = updatedSnapshot.conversations
-            try? await iCloudConversationSyncService().deleteRemoteConversation(id: conversation.id)
+            var syncError: String?
+            if let onConversationDeleted {
+                do {
+                    try await onConversationDeleted(conversation.id)
+                } catch {
+                    syncError = String(
+                        localized: "The conversation was deleted on this device, but its deletion could not be synced to iCloud: \(error.localizedDescription)"
+                    )
+                }
+            }
             if conversation.id == conversationID {
                 await newConversation()
             } else {
                 publishWidgetSnapshot()
+            }
+            if let syncError {
+                errorMessage = syncError
             }
         } catch {
             errorMessage = error.localizedDescription
@@ -906,6 +1056,9 @@ final class LocalChatViewModel {
             }
             upsertRecentConversation(updated)
             publishWidgetSnapshot()
+            if let onConversationSaved {
+                await onConversationSaved(updated)
+            }
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -916,6 +1069,9 @@ final class LocalChatViewModel {
             let updated = try await conversationStore.setPinned(!conversation.pinned, id: conversation.id)
             upsertRecentConversation(updated)
             publishWidgetSnapshot()
+            if let onConversationSaved {
+                await onConversationSaved(updated)
+            }
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -926,6 +1082,22 @@ final class LocalChatViewModel {
             let updated = try await conversationStore.setProjectName(projectName, id: conversation.id)
             upsertRecentConversation(updated)
             publishWidgetSnapshot()
+            if let onConversationSaved {
+                await onConversationSaved(updated)
+            }
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    func resolveConflictCopy(_ conversation: LocalConversation) async {
+        do {
+            let updated = try await conversationStore.clearSyncConflictMarker(id: conversation.id)
+            upsertRecentConversation(updated)
+            publishWidgetSnapshot()
+            if let onConversationSaved {
+                await onConversationSaved(updated)
+            }
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -987,6 +1159,7 @@ final class LocalChatViewModel {
             let forwardingTask = Task.detached(priority: .userInitiated) { [weak self] in
                 defer {
                     Task { @MainActor [weak self] in
+                        await self?.engine.stopExternalGeneration()
                         self?.finishExternalRequest()
                     }
                 }
@@ -1056,7 +1229,7 @@ final class LocalChatViewModel {
                 let idleDuration = Date.now.timeIntervalSince(self.lastModelActivity)
                 let remaining = Double(self.autoUnloadIntervalSeconds) - idleDuration
                 if remaining <= 0 {
-                    _ = await self.unloadModel()
+                    _ = await self.performUnloadModel(cancellingAutoUnloadTimer: false)
                     return
                 }
 
@@ -1080,6 +1253,10 @@ final class LocalChatViewModel {
     /// selected model identity, transcript, and conversation instructions.
     @discardableResult
     func unloadModel() async -> Bool {
+        await performUnloadModel(cancellingAutoUnloadTimer: true)
+    }
+
+    private func performUnloadModel(cancellingAutoUnloadTimer: Bool) async -> Bool {
         guard !isLoadingModel,
               !isGenerating,
               !isBenchmarking,
@@ -1089,10 +1266,12 @@ final class LocalChatViewModel {
         else { return false }
         guard loadedModelID != nil else { return true }
 
-        isUnloadingModel = true
-        autoUnloadTask?.cancel()
+        guard operationState.begin(.modelUnload) else { return false }
+        if cancellingAutoUnloadTimer {
+            autoUnloadTask?.cancel()
+        }
         autoUnloadTask = nil
-        defer { isUnloadingModel = false }
+        defer { operationState.finish(.modelUnload) }
 
         await finishPendingGenerationSave()
         guard await saveCurrentConversationIfNeeded() else { return false }
@@ -1114,11 +1293,12 @@ final class LocalChatViewModel {
     private func generateResponse(
         for userMessage: ChatMessage,
         settings: GenerationSettings,
-        existingVersions: [ChatMessageVersion]? = nil
+        existingVersions: [ChatMessageVersion]? = nil,
+        rollbackMessages: [ChatMessage]? = nil
     ) async {
-        guard !isGenerating, !isBenchmarking, !isLoadingModel, !isServingExternalRequest, !isUnloadingModel, !isResettingConversation else { return }
-        isGenerating = true
-        isThinking = false
+        guard !isGenerating, !isBenchmarking, !isLoadingModel, !isServingExternalRequest, !isUnloadingModel, !isResettingConversation,
+              operationState.begin(.generation)
+        else { return }
         pendingIsThinking = false
         prefillProgress = nil
         liveTokensPerSecond = nil
@@ -1211,7 +1391,7 @@ final class LocalChatViewModel {
                 if let workspaceID = activeToolWorkspaceID,
                    let workspaceName = activeToolWorkspaceName,
                    let toolRequest = LocalToolCallParser.parse(currentAssistant.content) {
-                    let retrieved = (try? await LocalDocumentWorkspaceStore.shared.retrievedAttachments(
+                    let retrieved = (try? await documentStore.retrievedAttachments(
                         in: workspaceID,
                         query: toolRequest.query,
                         maximumResults: 4
@@ -1253,7 +1433,7 @@ final class LocalChatViewModel {
                         descriptor: descriptor
                     )
                     if !descriptor.requiresExplicitConfirmation {
-                        let toolResultText = try await LocalMCPClientService.shared.callTool(
+                        let toolResultText = try await mcpClient.callTool(
                             name: mcpRequest.toolName,
                             arguments: mcpRequest.decodedArguments(),
                             on: server,
@@ -1317,17 +1497,23 @@ final class LocalChatViewModel {
             }
         }
 
-        isThinking = false
+        operationState.setThinking(false)
         pendingIsThinking = false
         prefillProgress = nil
 
         await finishPendingGenerationSave()
+        if let rollbackMessages,
+           activeConversationID == conversationID,
+           message(withID: assistantMessageID) == nil {
+            messages = rollbackMessages
+            needsEngineHistorySync = true
+        }
         let finalMessage = message(withID: assistantMessageID)
         let finalChars = finalMessage?.content.count ?? liveGeneratedCharacters
         let finalTPS = finalMessage?.generationMetrics?.tokensPerSecond ?? liveTokensPerSecond
 
+        _ = await saveCurrentConversationIfNeeded(isFinalSave: true)
         finishGeneration()
-        _ = await saveCurrentConversationIfNeeded()
         await refreshMemorySnapshot()
 
         #if os(iOS) && canImport(ActivityKit)
@@ -1358,7 +1544,7 @@ final class LocalChatViewModel {
         conversationSwitchGeneration &+= 1
         openConversationTask?.cancel()
         openConversationTask = nil
-        isResettingConversation = true
+        guard operationState.beginReset(stoppingGeneration: isGenerating) else { return }
         pendingMCPApproval = nil
         if isGenerating {
             stopRequested = true
@@ -1366,7 +1552,7 @@ final class LocalChatViewModel {
             await waitForGenerationToFinish()
         }
         guard await saveCurrentConversationIfNeeded() else {
-            isResettingConversation = false
+            operationState.finishReset()
             return
         }
         pendingConversationRestoreID = nil
@@ -1401,7 +1587,7 @@ final class LocalChatViewModel {
             prefillProgress = nil
             needsEngineHistorySync = false
         }
-        isResettingConversation = false
+        operationState.finishReset()
         publishWidgetSnapshot()
         await loadPendingModelIfPossible()
     }
@@ -1527,9 +1713,7 @@ final class LocalChatViewModel {
     private func applyStreamBatch(_ batch: ChatStreamBatch, for messageID: UUID) {
         if let thinking = batch.isThinking {
             pendingIsThinking = thinking
-            if isThinking != thinking {
-                isThinking = thinking
-            }
+            operationState.setThinking(thinking)
         }
         if batch.clearPrefillProgress {
             prefillProgress = nil
@@ -1543,7 +1727,12 @@ final class LocalChatViewModel {
             if streamFirstChunkAt == nil {
                 streamFirstChunkAt = .now
             }
-            if let index = messages.firstIndex(where: { $0.id == messageID }) {
+            let targetIndex: Int? = if messages.last?.id == messageID {
+                messages.index(before: messages.endIndex)
+            } else {
+                messages.firstIndex(where: { $0.id == messageID })
+            }
+            if let index = targetIndex {
                 if hasText {
                     messages[index].content.append(contentsOf: batch.textDelta)
                 }
@@ -1597,15 +1786,18 @@ final class LocalChatViewModel {
     }
 
     @discardableResult
-    private func saveCurrentConversationIfNeeded() async -> Bool {
+    private func saveCurrentConversationIfNeeded(isFinalSave: Bool = false) async -> Bool {
         guard messages.contains(where: { $0.role == .user }) else { return true }
 
         let savingConversationID = conversationID
         let savingCreatedAt = conversationCreatedAt
         let savingModelID = conversationModelID ?? loadedModelID
         let savingModelName = conversationModelName ?? loadedModelName
+        let savingInstruction = currentSystemInstruction
+        let savingSkillIDs = activeSkillIDs
+        let isStillGenerating = isGenerating && !isFinalSave
         let savingMessages = messages.filter { message in
-            !(isGenerating && message.role == .assistant && message.content.isEmpty && (message.reasoningContent ?? "").isEmpty)
+            !(isStillGenerating && message.role == .assistant && message.content.isEmpty && (message.reasoningContent ?? "").isEmpty)
         }
 
         do {
@@ -1616,10 +1808,10 @@ final class LocalChatViewModel {
                 createdAt: existing?.createdAt ?? savingCreatedAt,
                 modelID: existing?.modelID ?? savingModelID,
                 modelName: existing?.modelName ?? savingModelName,
-                systemInstruction: currentSystemInstruction.isEmpty ? nil : currentSystemInstruction,
+                systemInstruction: savingInstruction.isEmpty ? nil : savingInstruction,
                 isPinned: existing?.isPinned,
                 projectName: existing?.projectName,
-                activeSkillIDs: activeSkillIDs.isEmpty ? nil : activeSkillIDs,
+                activeSkillIDs: savingSkillIDs.isEmpty ? nil : savingSkillIDs,
                 messages: savingMessages
             )
             let savedConversation = try await conversationStore.save(conversation)
@@ -1627,7 +1819,7 @@ final class LocalChatViewModel {
                 currentConversationTitle = savedConversation.title
             }
             upsertRecentConversation(savedConversation)
-            if !isGenerating {
+            if !isGenerating || isFinalSave {
                 publishWidgetSnapshot()
                 if let onConversationSaved {
                     await onConversationSaved(savedConversation)
@@ -1706,7 +1898,7 @@ final class LocalChatViewModel {
     }
 
     private func finishGeneration() {
-        isGenerating = false
+        operationState.finish(.generation)
         stopRequested = false
         #if os(iOS)
         if errorMessage == nil {
@@ -1746,6 +1938,9 @@ final class LocalChatViewModel {
 
     private func recordThroughputSample(_ tokensPerSecond: Double) {
         guard tokensPerSecond.isFinite, tokensPerSecond > 0 else { return }
+        let now = Date.now
+        guard now.timeIntervalSince(lastThroughputSampleDate) >= 0.25 else { return }
+        lastThroughputSampleDate = now
         let nextIndex = (liveThroughputSamples.last?.index ?? 0) + 1
         liveThroughputSamples.append(ThroughputSample(index: nextIndex, tokensPerSecond: tokensPerSecond))
         if liveThroughputSamples.count > 48 {

@@ -160,6 +160,15 @@ struct CommandPaletteView: View {
                 perform: { coordinator.selectedSection = .chat }
             ),
             PaletteItem(
+                id: "nav.models",
+                section: .navigation,
+                title: localizedString("Models", locale: locale),
+                subtitle: nil,
+                symbol: "square.stack.3d.up",
+                isDisabled: false,
+                perform: { coordinator.selectedSection = .models }
+            ),
+            PaletteItem(
                 id: "nav.discover",
                 section: .navigation,
                 title: localizedString("Discover", locale: locale),
@@ -167,15 +176,6 @@ struct CommandPaletteView: View {
                 symbol: "globe",
                 isDisabled: false,
                 perform: { coordinator.selectedSection = .discover }
-            ),
-            PaletteItem(
-                id: "nav.compare",
-                section: .navigation,
-                title: localizedString("Compare Models", locale: locale),
-                subtitle: localizedString("Side-by-side A/B evaluation", locale: locale),
-                symbol: "rectangle.split.2x1",
-                isDisabled: false,
-                perform: { coordinator.selectedSection = .compare }
             ),
             PaletteItem(
                 id: "nav.documents",
@@ -187,13 +187,13 @@ struct CommandPaletteView: View {
                 perform: { coordinator.selectedSection = .documents }
             ),
             PaletteItem(
-                id: "nav.models",
+                id: "nav.skills",
                 section: .navigation,
-                title: localizedString("Models", locale: locale),
+                title: localizedString("Skills", locale: locale),
                 subtitle: nil,
-                symbol: "square.stack.3d.up",
+                symbol: "sparkles.rectangle.stack",
                 isDisabled: false,
-                perform: { coordinator.selectedSection = .models }
+                perform: { coordinator.selectedSection = .skills }
             ),
             PaletteItem(
                 id: "nav.history",
@@ -203,6 +203,15 @@ struct CommandPaletteView: View {
                 symbol: "clock.arrow.circlepath",
                 isDisabled: false,
                 perform: { coordinator.selectedSection = .history }
+            ),
+            PaletteItem(
+                id: "nav.compare",
+                section: .navigation,
+                title: localizedString("Compare Models", locale: locale),
+                subtitle: localizedString("Side-by-side A/B evaluation", locale: locale),
+                symbol: "rectangle.split.2x1",
+                isDisabled: false,
+                perform: { coordinator.selectedSection = .compare }
             ),
             PaletteItem(
                 id: "nav.generation",
@@ -266,6 +275,7 @@ struct CommandPaletteView: View {
                             .foregroundStyle(.secondary)
                     }
                     .buttonStyle(.plain)
+                    .accessibilityLabel("Clear Search")
                 }
                 Button("Close") {
                     dismiss()
@@ -339,7 +349,7 @@ struct CommandPaletteView: View {
             }
         }
         #if os(macOS)
-        .frame(minWidth: 540, minHeight: 380, maxHeight: 500)
+        .frame(minWidth: 520, idealWidth: 600, minHeight: 380, idealHeight: 480)
         #endif
         .background(LocalMLXTheme.canvasBackground)
         .onAppear {

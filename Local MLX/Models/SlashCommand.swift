@@ -28,7 +28,7 @@ nonisolated enum SlashCommandKind: String, CaseIterable, Identifiable, Sendable 
         case .system: "[text | clear]"
         case .skill: "[name | clear]"
         case .temp: "0.0–2.0"
-        case .profile: "balanced | max | low"
+        case .profile: "auto | energy | balanced | max | low"
         case .keepalive: "5m | 30m | never"
         case .new, .clear, .discover, .bench, .unload, .export, .inspector, .help: nil
         }
@@ -78,7 +78,7 @@ nonisolated enum SlashCommandKind: String, CaseIterable, Identifiable, Sendable 
         case .system: "Edit, set, or clear conversation instructions."
         case .skill: "Attach, toggle, or clear a skill for this conversation."
         case .temp: "Inspect or change sampling temperature (0.0–2.0)."
-        case .profile: "Switch MLX performance profile (balanced, max, low)."
+        case .profile: "Switch MLX performance profile (auto, energy, balanced, max, low)."
         case .keepalive: "Set or inspect model keep-alive duration in memory."
         case .export: "Export this conversation as Markdown."
         case .inspector: "Show or hide the generation inspector panel."

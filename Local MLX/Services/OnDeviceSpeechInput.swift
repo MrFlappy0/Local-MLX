@@ -51,6 +51,18 @@ nonisolated enum OnDeviceSpeechInputError: LocalizedError, Equatable, Sendable {
     }
 }
 
+private nonisolated final class SendableRecognitionRequestBox: @unchecked Sendable {
+    private let request: SFSpeechAudioBufferRecognitionRequest
+
+    init(_ request: SFSpeechAudioBufferRecognitionRequest) {
+        self.request = request
+    }
+
+    func append(_ buffer: AVAudioPCMBuffer) {
+        request.append(buffer)
+    }
+}
+
 /// Captures microphone audio and transcribes it only when Apple's recognizer explicitly supports on-device use.
 /// No request is made unless `requiresOnDeviceRecognition` can be honored.
 @MainActor
@@ -118,8 +130,19 @@ final class OnDeviceSpeechInput {
 
     /// Requests the two permissions only when called, normally after the user taps the microphone button.
     func requestAuthorization() async -> LocalSpeechAuthorization {
+        guard state == .idle else {
+            return refreshAuthorization()
+        }
         state = .requestingAuthorization
-        let speechPermission = await requestSpeechPermission()
+        let result = await performAuthorizationRequest()
+        if state == .requestingAuthorization {
+            state = .idle
+        }
+        return result
+    }
+
+    private func performAuthorizationRequest() async -> LocalSpeechAuthorization {
+        let speechPermission = await Self.requestSpeechPermission()
         let microphonePermission: LocalSpeechPermission
         if speechPermission == .authorized {
             microphonePermission = await requestMicrophonePermission()
@@ -131,7 +154,6 @@ final class OnDeviceSpeechInput {
             speech: speechPermission,
             microphone: microphonePermission
         )
-        state = .idle
         return authorization
     }
 
@@ -160,12 +182,14 @@ final class OnDeviceSpeechInput {
         existingDraft = existingText
         transcriptHandler = onTextChange
         state = .requestingAuthorization
-        authorization = await requestAuthorization()
+        authorization = await performAuthorizationRequest()
         guard !Task.isCancelled, state == .requestingAuthorization else {
+            transcriptHandler = nil
             state = .idle
             return
         }
         guard authorization.speech == .authorized else {
+            transcriptHandler = nil
             state = .idle
             if authorization.speech == .restricted {
                 throw OnDeviceSpeechInputError.speechPermissionRestricted
@@ -173,6 +197,7 @@ final class OnDeviceSpeechInput {
             throw OnDeviceSpeechInputError.speechPermissionDenied
         }
         guard authorization.microphone == .authorized else {
+            transcriptHandler = nil
             state = .idle
             throw OnDeviceSpeechInputError.microphonePermissionDenied
         }
@@ -183,6 +208,7 @@ final class OnDeviceSpeechInput {
             try session.setCategory(.record, mode: .measurement, options: [.duckOthers])
             try session.setActive(true)
         } catch {
+            transcriptHandler = nil
             state = .idle
             throw OnDeviceSpeechInputError.audioCaptureFailed(error.localizedDescription)
         }
@@ -192,6 +218,7 @@ final class OnDeviceSpeechInput {
         let inputFormat = inputNode.outputFormat(forBus: 0)
         guard inputFormat.sampleRate > 0, inputFormat.channelCount > 0 else {
             deactivateAudioSession()
+            transcriptHandler = nil
             state = .idle
             throw OnDeviceSpeechInputError.noAudioInput
         }
@@ -202,8 +229,18 @@ final class OnDeviceSpeechInput {
         request.taskHint = .dictation
         request.addsPunctuation = true
         inputNode.removeTap(onBus: 0)
-        inputNode.installTap(onBus: 0, bufferSize: 1_024, format: inputFormat) { buffer, _ in
-            request.append(buffer)
+        let requestBox = SendableRecognitionRequestBox(request)
+        do {
+            try inputNode.installAudioTap(onBus: 0, bufferSize: 1_024, format: inputFormat) { buffer, _ in
+                if let pcmBuffer = Self.makePCMBuffer(from: buffer) {
+                    requestBox.append(pcmBuffer)
+                }
+            }
+        } catch {
+            deactivateAudioSession()
+            transcriptHandler = nil
+            state = .idle
+            throw OnDeviceSpeechInputError.audioCaptureFailed(error.localizedDescription)
         }
         inputTapInstalled = true
 
@@ -213,6 +250,7 @@ final class OnDeviceSpeechInput {
         } catch {
             stopAudioCapture(endRequest: true)
             deactivateAudioSession()
+            transcriptHandler = nil
             state = .idle
             throw OnDeviceSpeechInputError.audioCaptureFailed(error.localizedDescription)
         }
@@ -320,6 +358,10 @@ final class OnDeviceSpeechInput {
 
     private func finishSession(sessionID: UUID) {
         guard activeSessionID == sessionID else { return }
+        if let configObserver {
+            NotificationCenter.default.removeObserver(configObserver)
+            self.configObserver = nil
+        }
         stopAudioCapture(endRequest: false)
         deactivateAudioSession()
         recognitionTask = nil
@@ -344,7 +386,38 @@ final class OnDeviceSpeechInput {
         #endif
     }
 
-    private func requestSpeechPermission() async -> LocalSpeechPermission {
+    private nonisolated static func makePCMBuffer(from readOnlyBuffer: AVReadOnlyAudioPCMBuffer) -> AVAudioPCMBuffer? {
+        let frameLength = AVAudioFrameCount(readOnlyBuffer.frameLength)
+        guard frameLength > 0,
+              let pcmBuffer = AVAudioPCMBuffer(pcmFormat: readOnlyBuffer.format, frameCapacity: frameLength) else {
+            return nil
+        }
+        pcmBuffer.frameLength = frameLength
+
+        readOnlyBuffer.withUnsafeAudioBufferList { sourceList in
+            let sourceBuffers = UnsafeMutableAudioBufferListPointer(UnsafeMutablePointer(mutating: sourceList))
+            let destinationBuffers = UnsafeMutableAudioBufferListPointer(pcmBuffer.mutableAudioBufferList)
+            let bufferCount = min(sourceBuffers.count, destinationBuffers.count)
+            for index in 0..<bufferCount {
+                guard let sourceData = sourceBuffers[index].mData,
+                      let destinationData = destinationBuffers[index].mData else {
+                    continue
+                }
+                let byteCount = min(
+                    Int(sourceBuffers[index].mDataByteSize),
+                    Int(destinationBuffers[index].mDataByteSize)
+                )
+                if byteCount > 0 {
+                    destinationData.copyMemory(from: sourceData, byteCount: byteCount)
+                    destinationBuffers[index].mDataByteSize = UInt32(byteCount)
+                }
+            }
+        }
+
+        return pcmBuffer
+    }
+
+    private nonisolated static func requestSpeechPermission() async -> LocalSpeechPermission {
         await withCheckedContinuation { continuation in
             SFSpeechRecognizer.requestAuthorization { status in
                 let permission: LocalSpeechPermission
@@ -367,11 +440,7 @@ final class OnDeviceSpeechInput {
         case .denied:
             return .denied
         case .undetermined:
-            return await withCheckedContinuation { continuation in
-                AVAudioApplication.requestRecordPermission { granted in
-                    continuation.resume(returning: granted ? .authorized : .denied)
-                }
-            }
+            return await AVAudioApplication.requestRecordPermission() ? .authorized : .denied
         @unknown default:
             return .restricted
         }

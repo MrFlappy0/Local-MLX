@@ -4,6 +4,45 @@ import Testing
 
 @Suite("Local API server")
 struct LocalAPIServerTests {
+    @Test("limits external generation concurrency and rolling request volume")
+    func limitsExternalGenerationRequests() async {
+        let limiter = LocalAPIRequestLimiter()
+        let start = Date(timeIntervalSince1970: 1_000)
+
+        let firstAccepted = await limiter.acquire(at: start)
+        #expect(firstAccepted)
+        let concurrentRejected = await limiter.acquire(at: start)
+        #expect(!concurrentRejected)
+        await limiter.release()
+
+        for offset in 1..<LocalAPIRequestLimiter.maximumRequestsPerMinute {
+            let accepted = await limiter.acquire(at: start.addingTimeInterval(Double(offset)))
+            #expect(accepted)
+            await limiter.release()
+        }
+
+        let rateLimited = await limiter.acquire(at: start.addingTimeInterval(30))
+        #expect(!rateLimited)
+        let acceptedAfterWindow = await limiter.acquire(at: start.addingTimeInterval(61))
+        #expect(acceptedAfterWindow)
+        await limiter.release()
+    }
+
+    @MainActor
+    @Test("terminates a stalled completion stream with gateway timeout")
+    func timesOutStalledCompletionStream() async throws {
+        let (source, sourceContinuation) = AsyncThrowingStream<LocalExternalCompletionEvent, Error>.makeStream()
+        defer { sourceContinuation.finish() }
+        let timed = LocalAPIServer.completionStreamWithTimeout(source, timeout: .milliseconds(5))
+
+        do {
+            for try await _ in timed { }
+            Issue.record("A stalled completion stream finished without a timeout.")
+        } catch let error as LocalAPIHTTPError {
+            #expect(error.status == 504)
+        }
+    }
+
     @Test("parses valid GET and POST HTTP requests and strips query parameters")
     func parsesValidRequests() throws {
         let getRaw = Data("GET /v1/models?filter=mlx HTTP/1.1\r\nHost: 127.0.0.1\r\nAuthorization: Bearer abc\r\n\r\n".utf8)

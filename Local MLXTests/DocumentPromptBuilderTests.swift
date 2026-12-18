@@ -68,6 +68,43 @@ struct DocumentPromptBuilderTests {
         #expect(result.contains("\"source\""))
     }
 
+    @Test("uses the same bounded source label in the prompt and visible citations")
+    func keepsPromptAndVisibleCitationLabelsInSync() throws {
+        let attachment = DocumentAttachment(
+            id: UUID(),
+            fileName: String(repeating: "report ", count: 30) + "\n[metadata]\t",
+            format: .plainText,
+            segments: [
+                DocumentTextSegment(
+                    text: "The report states a measurable result.",
+                    source: DocumentSourceReference(
+                        fileName: String(repeating: "report ", count: 30) + "\n[metadata]\t",
+                        pageNumber: 4,
+                        lineStart: nil,
+                        lineEnd: nil,
+                        imageRegion: nil
+                    )
+                ),
+            ],
+            isTruncated: false
+        )
+
+        let result = DocumentPromptBuilder.buildResult(
+            prompt: "Summarize the report.",
+            attachments: [attachment]
+        )
+
+        let citation = try #require(result.sourceSegments.first)
+        let label = citation.source.label
+        #expect(result.sourceSegments.count == 1)
+        #expect(label.count <= 160)
+        #expect(!label.contains("\n"))
+        #expect(!label.contains("\t"))
+        #expect(result.prompt.contains("\"source\":\"\(label)\""))
+        #expect(result.prompt.contains("\"text\":\"The report states a measurable result.\""))
+        #expect(citation.text == "The report states a measurable result.")
+    }
+
     @Test("preserves a question that already exceeds the available prompt budget")
     func doesNotTruncateLongQuestion() {
         let question = String(repeating: "question ", count: 500)

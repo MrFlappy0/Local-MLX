@@ -6,6 +6,8 @@ actor ModelLibraryRepository {
     private let fileManager = FileManager.default
     private let indexFileName = "library.json"
     private let injectedRootURL: URL?
+    private var activeOperationFolders: Set<String> = []
+    private var didCleanupOrphanedDirectories = false
 
     init(rootURL: URL? = nil) {
         injectedRootURL = rootURL
@@ -23,8 +25,8 @@ actor ModelLibraryRepository {
             let data = try Data(contentsOf: indexURL)
             index = try JSONDecoder().decode(ModelLibraryIndex.self, from: data)
         } catch {
-            let quarantineURL = rootURL.appendingPathComponent("library.corrupt-\(Int(Date.now.timeIntervalSince1970)).json")
-            try? fileManager.moveItem(at: indexURL, to: quarantineURL)
+            let quarantineURL = rootURL.appendingPathComponent("library.corrupted-\(UUID().uuidString).json")
+            try fileManager.moveItem(at: indexURL, to: quarantineURL)
             return ModelLibrarySnapshot(models: [], selectedModelID: nil)
         }
         let models = index.models.filter { model in
@@ -66,7 +68,10 @@ actor ModelLibraryRepository {
             importedAt: .now
         )
 
-        let stagingURL = rootURL.appendingPathComponent(".\(directoryName).importing", isDirectory: true)
+        let stagingFolderName = ".\(directoryName).importing"
+        let stagingURL = rootURL.appendingPathComponent(stagingFolderName, isDirectory: true)
+        activeOperationFolders.insert(stagingFolderName)
+        defer { activeOperationFolders.remove(stagingFolderName) }
 
         do {
             try fileManager.copyItem(at: selectedURL, to: stagingURL)
@@ -109,7 +114,10 @@ actor ModelLibraryRepository {
         let directoryName = id.uuidString
         let rootURL = try libraryRootURL()
         let destinationURL = rootURL.appendingPathComponent(directoryName, isDirectory: true)
-        let stagingURL = rootURL.appendingPathComponent(".\(directoryName).importing", isDirectory: true)
+        let stagingFolderName = ".\(directoryName).importing"
+        let stagingURL = rootURL.appendingPathComponent(stagingFolderName, isDirectory: true)
+        activeOperationFolders.insert(stagingFolderName)
+        defer { activeOperationFolders.remove(stagingFolderName) }
         let model = LocalModel(
             id: id,
             name: name,
@@ -184,13 +192,17 @@ actor ModelLibraryRepository {
             throw ModelLibraryError.modelNotFound
         }
 
+        let removalFolderName = ".\(model.id.uuidString).removing"
         let removalURL = rootURL.appendingPathComponent(
-            ".\(model.id.uuidString).removing",
+            removalFolderName,
             isDirectory: true
         )
-        guard !fileManager.fileExists(atPath: removalURL.path) else {
+        guard !fileManager.fileExists(atPath: removalURL.path),
+              !activeOperationFolders.contains(removalFolderName) else {
             throw ModelLibraryError.operationInProgress
         }
+        activeOperationFolders.insert(removalFolderName)
+        defer { activeOperationFolders.remove(removalFolderName) }
 
         let remainingModels = snapshot.models.filter { $0.id != modelID }
         let nextSelectedModelID = snapshot.selectedModelID == modelID
@@ -318,7 +330,10 @@ actor ModelLibraryRepository {
                 at: injectedRootURL,
                 withIntermediateDirectories: true
             )
-            removeOrphanedImportDirectories(in: injectedRootURL)
+            if !didCleanupOrphanedDirectories {
+                didCleanupOrphanedDirectories = true
+                removeOrphanedImportDirectories(in: injectedRootURL)
+            }
             return injectedRootURL
         }
 
@@ -333,7 +348,10 @@ actor ModelLibraryRepository {
             .appendingPathComponent("Local MLX", isDirectory: true)
             .appendingPathComponent("Models", isDirectory: true)
         try fileManager.createDirectory(at: rootURL, withIntermediateDirectories: true)
-        removeOrphanedImportDirectories(in: rootURL)
+        if !didCleanupOrphanedDirectories {
+            didCleanupOrphanedDirectories = true
+            removeOrphanedImportDirectories(in: rootURL)
+        }
         return rootURL
     }
 
@@ -368,6 +386,7 @@ actor ModelLibraryRepository {
 
         for url in contents {
             let name = url.lastPathComponent
+            guard !activeOperationFolders.contains(name) else { continue }
             let operationSuffix: String
             if name.hasSuffix(".importing") {
                 operationSuffix = ".importing"

@@ -50,7 +50,7 @@ nonisolated struct AppleSiliconHardwareProfile: Equatable, Sendable {
     }
 
     static var defaultIsMobileDevice: Bool {
-        #if os(iOS) || os(tvOS) || os(visionOS)
+        #if os(iOS)
         true
         #else
         false

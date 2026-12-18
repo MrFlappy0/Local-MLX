@@ -9,6 +9,8 @@ import Observation
 private final class ModelCenterDownloadRateSampler {
     private var tracker: ModelDownloadProgressTracker
     private var lastEmittedAt: Date?
+    private var lastProgress: Progress?
+    private var currentStage: ModelDownloadStage = .preparing
 
     init(expectedTotalBytes: Int64?, totalFiles: Int) {
         self.tracker = ModelDownloadProgressTracker(
@@ -36,6 +38,8 @@ private final class ModelCenterDownloadRateSampler {
     }
 
     func snapshot(from progress: Progress, now: Date = .now) -> ModelCenterDownloadProgress {
+        lastProgress = progress
+        currentStage = .downloading
         let sanitizedFileName = ModelDownloadProgressTracker.sanitizeCurrentFileName(progress.localizedAdditionalDescription)
             ?? ModelDownloadProgressTracker.sanitizeCurrentFileName(progress.localizedDescription)
         return tracker.update(
@@ -47,8 +51,20 @@ private final class ModelCenterDownloadRateSampler {
         )
     }
 
+    func heartbeat(now: Date = .now) -> ModelCenterDownloadProgress? {
+        if let lastEmittedAt, now.timeIntervalSince(lastEmittedAt) < 0.95 {
+            return nil
+        }
+        lastEmittedAt = now
+        if let lastProgress {
+            return snapshot(from: lastProgress, now: now)
+        }
+        return tracker.transition(to: currentStage, now: now)
+    }
+
     func transition(to stage: ModelDownloadStage, currentFileName: String? = nil, now: Date = .now) -> ModelCenterDownloadProgress {
-        tracker.transition(to: stage, currentFileName: currentFileName, now: now)
+        currentStage = stage
+        return tracker.transition(to: stage, currentFileName: currentFileName, now: now)
     }
 }
 
@@ -58,6 +74,7 @@ actor ModelCenterService {
         let estimatedWeightBytes: Int64?
         let parameterCount: Int64?
         let license: String?
+        let selectedFileSizes: [String: Int64]
     }
 
     private let client = HubClient()
@@ -90,21 +107,14 @@ actor ModelCenterService {
         for model in response.items {
             try Task.checkCancellation()
             if let entry = await catalogEntry(for: model, kind: kind) {
-                let partialBytes = partialCacheBytes(forRepositoryID: entry.id)
                 if let cached = metadataCache["\(entry.id)@\(entry.revision)"] {
                     entries.append(entry.withHydratedMetadata(
                         estimatedSizeBytes: cached.estimatedSizeBytes,
                         estimatedWeightBytes: cached.estimatedWeightBytes,
                         parameterCount: cached.parameterCount,
                         license: cached.license,
-                        cachedPartialBytes: partialBytes
-                    ))
-                } else if partialBytes > 0 {
-                    entries.append(entry.withHydratedMetadata(
-                        estimatedSizeBytes: nil,
-                        estimatedWeightBytes: nil,
-                        parameterCount: nil,
-                        cachedPartialBytes: partialBytes
+                        cachedPartialBytes: entry.cachedPartialBytes,
+                        selectedFileSizes: cached.selectedFileSizes
                     ))
                 } else {
                     entries.append(entry)
@@ -126,7 +136,8 @@ actor ModelCenterService {
                 estimatedWeightBytes: cached.estimatedWeightBytes,
                 parameterCount: cached.parameterCount,
                 license: cached.license,
-                cachedPartialBytes: partialBytes
+                cachedPartialBytes: partialBytes,
+                selectedFileSizes: cached.selectedFileSizes
             )
         }
 
@@ -156,14 +167,16 @@ actor ModelCenterService {
                 estimatedSizeBytes: totalBytes,
                 estimatedWeightBytes: weightBytes,
                 parameterCount: parameterCount,
-                license: license
+                license: license,
+                selectedFileSizes: sizeEstimate.fileSizes
             )
             return entry.withHydratedMetadata(
                 estimatedSizeBytes: totalBytes,
                 estimatedWeightBytes: weightBytes,
                 parameterCount: parameterCount,
                 license: license,
-                cachedPartialBytes: partialBytes
+                cachedPartialBytes: partialBytes,
+                selectedFileSizes: sizeEstimate.fileSizes
             )
         } catch {
             return entry.withHydratedMetadata(
@@ -213,6 +226,21 @@ actor ModelCenterService {
             progressHandler(rateSampler.transition(to: .resolvingFiles))
         }
 
+        let heartbeatTask = Task { @MainActor in
+            while !Task.isCancelled {
+                do {
+                    try await Task.sleep(for: .seconds(1))
+                } catch {
+                    return
+                }
+                guard !Task.isCancelled else { return }
+                if let update = rateSampler.heartbeat() {
+                    progressHandler(update)
+                }
+            }
+        }
+        defer { heartbeatTask.cancel() }
+
         do {
             _ = try await client.downloadSnapshot(
                 of: repositoryID,
@@ -226,6 +254,7 @@ actor ModelCenterService {
                     progressHandler(rateSampler.snapshot(from: progress, now: now))
                 }
             )
+            heartbeatTask.cancel()
             try Task.checkCancellation()
             await MainActor.run {
                 progressHandler(rateSampler.transition(to: .verifying))
@@ -351,6 +380,9 @@ actor ModelCenterService {
         let totalBytes = sizeEstimate.totalBytes ?? model.usedStorage.map(Int64.init)
         let weightBytes = sizeEstimate.weightBytes ?? model.usedStorage.map(Int64.init)
         let parameterCount = ModelCenterCatalogPolicy.extractParameterCount(from: model.safetensors)
+        let architectures = configuration["architectures"] as? [String] ?? []
+        let architecture = ModelCenterCatalogPolicy.safeMetadataLabel(architectures.first)
+            ?? ModelCenterCatalogPolicy.safeMetadataLabel(modelType)
 
         return ModelCatalogEntry(
             id: repositoryID,
@@ -358,6 +390,7 @@ actor ModelCenterService {
             author: model.author,
             revision: model.sha ?? "main",
             downloadFiles: downloadFiles,
+            selectedFileSizes: sizeEstimate.fileSizes,
             estimatedSizeBytes: totalBytes,
             estimatedWeightBytes: weightBytes,
             parameterCount: parameterCount,
@@ -366,7 +399,12 @@ actor ModelCenterService {
             maximumContextTokens: ModelCenterCatalogPolicy.maximumContextTokens(from: contextConfiguration),
             estimatedKVCacheBytesPerToken: ModelCenterCatalogPolicy.kvCacheBytesPerToken(from: contextConfiguration),
             downloads: model.downloads,
-            likes: model.likes
+            likes: model.likes,
+            pipelineTag: ModelCenterCatalogPolicy.safeMetadataLabel(model.pipelineTag),
+            architecture: architecture,
+            languages: ModelCenterCatalogPolicy.languages(fromCardData: model.cardData, tags: model.tags),
+            baseModels: ModelCenterCatalogPolicy.baseModels(fromCardData: model.cardData, tags: model.tags),
+            tags: ModelCenterCatalogPolicy.catalogTags(from: model.tags)
         )
     }
 }

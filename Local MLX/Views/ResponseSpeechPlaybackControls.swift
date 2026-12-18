@@ -8,6 +8,7 @@ final class ResponseSpeechCoordinator {
     static let shared = ResponseSpeechCoordinator()
 
     private(set) var activeMessageID: String?
+    private(set) var errorMessage: String?
     private let synthesizer = AVSpeechSynthesizer()
     private let delegate = ResponseSpeechPlaybackDelegate()
 
@@ -32,8 +33,16 @@ final class ResponseSpeechCoordinator {
 
         #if os(iOS)
         let session = AVAudioSession.sharedInstance()
-        try? session.setCategory(.playback, mode: .spokenAudio, options: .duckOthers)
-        try? session.setActive(true)
+        do {
+            try session.setCategory(.playback, mode: .spokenAudio, options: .duckOthers)
+            try session.setActive(true)
+        } catch {
+            errorMessage = localizedString(
+                "Speech playback could not be started: \(error.localizedDescription)",
+                locale: locale
+            )
+            return
+        }
         #endif
 
         synthesizer.stopSpeaking(at: .immediate)
@@ -47,6 +56,10 @@ final class ResponseSpeechCoordinator {
         if let id, activeMessageID != id { return }
         synthesizer.stopSpeaking(at: .immediate)
         activeMessageID = nil
+    }
+
+    func dismissError() {
+        errorMessage = nil
     }
 
     nonisolated static func plainSpeechText(from markdown: String) -> String {
@@ -80,10 +93,15 @@ private final class ResponseSpeechPlaybackDelegate: NSObject, AVSpeechSynthesize
 /// A shared control for reading an assistant response aloud on device (stopping any prior utterance and stripping Markdown).
 struct ResponseSpeechPlaybackControls: View {
     let text: String
-    var locale: Locale = .current
+    var localeOverride: Locale? = nil
 
+    @Environment(\.locale) private var environmentLocale
     @State private var controlID = UUID().uuidString
     private let coordinator = ResponseSpeechCoordinator.shared
+
+    private var activeLocale: Locale {
+        localeOverride ?? environmentLocale
+    }
 
     private var isSpeaking: Bool {
         coordinator.activeMessageID == controlID
@@ -94,8 +112,12 @@ struct ResponseSpeechPlaybackControls: View {
             isSpeaking ? "Stop Reading" : "Read Response",
             systemImage: isSpeaking ? "stop.fill" : "speaker.wave.2"
         ) {
-            coordinator.toggleSpeaking(id: controlID, markdownText: text, locale: locale)
+            coordinator.toggleSpeaking(id: controlID, markdownText: text, locale: activeLocale)
         }
+        .buttonStyle(.borderless)
+        #if os(iOS)
+        .frame(minHeight: 44)
+        #endif
         .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !isSpeaking)
         .onChange(of: text) {
             coordinator.stop(id: controlID)

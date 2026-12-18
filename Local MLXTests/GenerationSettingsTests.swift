@@ -6,6 +6,8 @@ import Testing
 struct GenerationSettingsTests {
     @Test("keeps sampling and MLX performance values inside safe ranges")
     func settingsAreSanitized() {
+        #expect(GenerationSettings().performanceProfile == .automatic)
+
         let settings = GenerationSettings(
             temperature: 8,
             topP: -1,

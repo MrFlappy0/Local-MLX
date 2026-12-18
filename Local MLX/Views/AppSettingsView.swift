@@ -1,15 +1,14 @@
 import SwiftUI
 
-enum SettingsCategory: String, CaseIterable, Identifiable {
+enum SettingsCategory: String, CaseIterable, Hashable, Identifiable {
     case general
-    case appearance
     case chatAndGeneration
     case performance
     case storage
+    case iCloud
     case skills
     case mcp
     case localAPI
-    case iCloud
     case privacy
 
     var id: String { rawValue }
@@ -17,44 +16,55 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
     var title: LocalizedStringKey {
         switch self {
         case .general: "General"
-        case .appearance: "Appearance"
         case .chatAndGeneration: "Chat & Generation"
         case .performance: "Performance"
         case .storage: "Models & Storage"
+        case .iCloud: "iCloud Sync"
         case .skills: "Skills"
         case .mcp: "MCP & Integrations"
         case .localAPI: "Local API"
-        case .iCloud: "iCloud Sync"
         case .privacy: "Privacy & About"
+        }
+    }
+
+    func localizedTitle(locale: Locale) -> String {
+        switch self {
+        case .general: localizedString("General", locale: locale)
+        case .chatAndGeneration: localizedString("Chat & Generation", locale: locale)
+        case .performance: localizedString("Performance", locale: locale)
+        case .storage: localizedString("Models & Storage", locale: locale)
+        case .iCloud: localizedString("iCloud Sync", locale: locale)
+        case .skills: localizedString("Skills", locale: locale)
+        case .mcp: localizedString("MCP & Integrations", locale: locale)
+        case .localAPI: localizedString("Local API", locale: locale)
+        case .privacy: localizedString("Privacy & About", locale: locale)
         }
     }
 
     var searchTerms: String {
         switch self {
-        case .general: "general language startup menu bar history"
-        case .appearance: "appearance theme light dark system"
-        case .chatAndGeneration: "chat generation sampling temperature top-p thinking seed context"
-        case .performance: "performance mlx hardware memory unload benchmark profile gpu"
-        case .storage: "models storage hugging face cache clear download folder"
-        case .skills: "skills import markdown zip instructions"
-        case .mcp: "mcp tools integrations filesystem git sqlite localhost"
-        case .localAPI: "local api server loopback token openai"
-        case .iCloud: "icloud sync drive backup conversations"
-        case .privacy: "privacy security shortcuts about license github"
+        case .general: "general appearance theme light dark system language region menu bar intro history général apparence thème clair sombre langue barre menus historique"
+        case .chatAndGeneration: "chat generation sampling temperature top-p thinking seed context json stop génération échantillonnage température réflexion graine contexte"
+        case .performance: "performance mlx hardware memory unload benchmark profile gpu bandwidth matériel mémoire décharger profil bande passante"
+        case .storage: "models storage hugging face cache clear download folder modèles stockage cache téléchargement dossier"
+        case .iCloud: "icloud sync drive backup conversations container conflict tombstones synchronisation sauvegarde conteneur conflits"
+        case .skills: "skills import markdown zip instructions safety permissions compétences importer sécurité autorisations"
+        case .mcp: "mcp tools integrations filesystem git sqlite localhost stdio outils intégrations système fichiers local"
+        case .localAPI: "local api server loopback token openai keychain serveur local jeton trousseau"
+        case .privacy: "privacy security shortcuts about license github confidentialité sécurité raccourcis à propos licence"
         }
     }
 
     var symbol: String {
         switch self {
         case .general: "gearshape"
-        case .appearance: "paintbrush"
         case .chatAndGeneration: "slider.horizontal.3"
         case .performance: "gauge.with.dots.needle.67percent"
         case .storage: "internaldrive"
+        case .iCloud: "icloud"
         case .skills: "sparkles.rectangle.stack"
         case .mcp: "wrench.and.screwdriver"
         case .localAPI: "network"
-        case .iCloud: "icloud"
         case .privacy: "lock.shield"
         }
     }
@@ -66,22 +76,26 @@ struct AppSettingsView: View {
     let onOpenHistory: () -> Void
     let onOpenGeneration: () -> Void
     let onOpenLocalAPI: () -> Void
+    let benchmarkHistoryStore: BenchmarkHistoryStore
 
     init(
         coordinator: AppCoordinator? = nil,
         onOpenModels: @escaping () -> Void,
         onOpenHistory: @escaping () -> Void,
         onOpenGeneration: @escaping () -> Void,
-        onOpenLocalAPI: @escaping () -> Void
+        onOpenLocalAPI: @escaping () -> Void,
+        benchmarkHistoryStore: BenchmarkHistoryStore = .shared
     ) {
         self.coordinator = coordinator
         self.onOpenModels = onOpenModels
         self.onOpenHistory = onOpenHistory
         self.onOpenGeneration = onOpenGeneration
         self.onOpenLocalAPI = onOpenLocalAPI
+        self.benchmarkHistoryStore = benchmarkHistoryStore
     }
 
     @Environment(\.locale) private var locale
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @AppStorage("localMLX.appearance") private var appearance = "system"
     @AppStorage("localMLX.interfaceLanguage") private var interfaceLanguage = "en"
     @AppStorage(LocalMLXPreferenceKeys.autoUnloadIntervalSeconds) private var autoUnloadIntervalSeconds = 1_800
@@ -94,8 +108,10 @@ struct AppSettingsView: View {
     @State private var huggingFaceCachePath: String?
     @State private var isClearingHFCache = false
     @State private var isClearHFCacheConfirmationPresented = false
+    @State private var cacheNoticeTone: LocalMLXNoticeTone = .info
     @State private var cacheNotice: String?
     @State private var benchmarkHistory: [BenchmarkHistoryEntry] = []
+    @State private var benchmarkHistoryError: String?
     @State private var isPerformanceDashboardPresented = false
 
     private let hardwareProfile = AppleSiliconHardwareProfile.current
@@ -103,40 +119,55 @@ struct AppSettingsView: View {
     private var filteredCategories: [SettingsCategory] {
         let query = settingsSearch.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !query.isEmpty else { return SettingsCategory.allCases }
-        return SettingsCategory.allCases.filter { $0.searchTerms.localizedStandardContains(query) }
+        return SettingsCategory.allCases.filter { category in
+            category.localizedTitle(locale: locale).localizedStandardContains(query)
+                || category.searchTerms.localizedStandardContains(query)
+        }
     }
 
     var body: some View {
         Group {
             #if os(macOS)
-            HSplitView {
-                macOSSettingsSidebar
-                    .frame(minWidth: 205, idealWidth: 230, maxWidth: 270)
+            HStack(spacing: 0) {
+                settingsSidebar
+                    .frame(minWidth: 200, idealWidth: 224, maxWidth: 280)
+
+                Divider()
 
                 settingsDetailView
-                    .frame(minWidth: 420, maxWidth: .infinity, maxHeight: .infinity)
+                    .id(selectedCategory)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             #else
-            VStack(spacing: 0) {
-                Picker("Category", selection: $selectedCategory) {
-                    ForEach(SettingsCategory.allCases) { category in
-                        Text(category.title).tag(category)
-                    }
+            if horizontalSizeClass == .regular {
+                HStack(spacing: 0) {
+                    settingsSidebar
+                        .frame(minWidth: 200, idealWidth: 236, maxWidth: 300)
+
+                    Divider()
+
+                    settingsDetailView
+                        .id(selectedCategory)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
-                .pickerStyle(.menu)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 8)
-                Divider()
-                settingsDetailView
+            } else {
+                compactCategoryLayout
             }
             #endif
         }
         .background(LocalMLXTheme.canvasBackground)
         .navigationTitle("Settings")
         .tint(LocalMLXTheme.accent)
+        .onChange(of: settingsSearch) { _, _ in
+            if let firstMatch = filteredCategories.first, !filteredCategories.contains(selectedCategory) {
+                selectedCategory = firstMatch
+            }
+        }
         .task {
             await refreshHuggingFaceCacheInfo()
-            benchmarkHistory = await BenchmarkHistoryStore.shared.load()
+            benchmarkHistory = await benchmarkHistoryStore.load()
+            await coordinator?.refreshICloudAvailability()
         }
         .sheet(isPresented: $isPerformanceDashboardPresented) {
             if let coordinator {
@@ -144,6 +175,7 @@ struct AppSettingsView: View {
                     || coordinator.chatViewModel.isLoadingModel
                     || coordinator.chatViewModel.isServingExternalRequest
                 PerformanceDashboardSheet(
+                    benchmarkHistoryStore: benchmarkHistoryStore,
                     throughputSamples: coordinator.chatViewModel.liveThroughputSamples,
                     currentTokensPerSecond: coordinator.chatViewModel.liveTokensPerSecond,
                     contextTokenCount: coordinator.chatViewModel.contextTokenCount,
@@ -161,17 +193,18 @@ struct AppSettingsView: View {
                         _ = await coordinator.chatViewModel.runModelBenchmark(
                             settings: coordinator.generationSettings.settings
                         )
-                        benchmarkHistory = await BenchmarkHistoryStore.shared.load()
+                        benchmarkHistory = await benchmarkHistoryStore.load()
                     },
                     onRunProfileSuite: {
                         _ = await coordinator.chatViewModel.runReproducibleBenchmarkSuite(
                             settings: coordinator.generationSettings.settings
                         )
-                        benchmarkHistory = await BenchmarkHistoryStore.shared.load()
+                        benchmarkHistory = await benchmarkHistoryStore.load()
                     }
                 )
             } else {
                 PerformanceDashboardSheet(
+                    benchmarkHistoryStore: benchmarkHistoryStore,
                     throughputSamples: [],
                     currentTokensPerSecond: nil,
                     contextTokenCount: nil,
@@ -202,53 +235,113 @@ struct AppSettingsView: View {
         }
     }
 
-    #if os(macOS)
-    private var macOSSettingsSidebar: some View {
-        VStack(spacing: 8) {
-            TextField("Search settings", text: $settingsSearch)
-                .textFieldStyle(.roundedBorder)
-                .padding(.horizontal, 12)
-                .padding(.top, 12)
+    private var compactCategoryLayout: some View {
+        VStack(spacing: 0) {
+            VStack(spacing: 8) {
+                TextField("Search settings", text: $settingsSearch)
+                    .textFieldStyle(.roundedBorder)
 
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: 2) {
-                    ForEach(filteredCategories) { category in
-                        let isSelected = selectedCategory == category
-                        Button {
-                            selectedCategory = category
-                        } label: {
-                            Label(category.title, systemImage: category.symbol)
-                                .font(.subheadline.weight(isSelected ? .semibold : .regular))
-                                .foregroundStyle(isSelected ? LocalMLXTheme.accent : .primary)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 7)
-                                .background(
-                                    isSelected ? LocalMLXTheme.accentWash : Color.clear,
-                                    in: RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                )
-                                .contentShape(Rectangle())
+                if !filteredCategories.isEmpty {
+                    ScrollView(.horizontal) {
+                        HStack(spacing: 8) {
+                            ForEach(filteredCategories) { category in
+                                LocalMLXFilterChip(
+                                    title: category.title,
+                                    symbol: category.symbol,
+                                    isSelected: selectedCategory == category
+                                ) {
+                                    selectedCategory = category
+                                }
+                            }
                         }
-                        .buttonStyle(.plain)
+                        .padding(.vertical, 2)
                     }
+                    .scrollIndicators(.hidden)
                 }
-                .padding(.horizontal, 10)
-                .padding(.bottom, 12)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+
+            Divider()
+
+            if filteredCategories.isEmpty {
+                ContentUnavailableView.search(text: settingsSearch)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                settingsDetailView
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
     }
-    #endif
+
+    private var settingsSidebar: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
+                Image(systemName: "magnifyingglass")
+                    .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
+                TextField("Search settings", text: $settingsSearch)
+                    .textFieldStyle(.plain)
+                if !settingsSearch.isEmpty {
+                    Button {
+                        settingsSearch = ""
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .foregroundStyle(.secondary)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Clear search")
+                }
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 7)
+            .localMLXSurface(cornerRadius: LocalMLXTheme.compactCornerRadius)
+            .padding(.horizontal, 12)
+            .padding(.top, 12)
+
+            if filteredCategories.isEmpty {
+                ContentUnavailableView.search(text: settingsSearch)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 3) {
+                        ForEach(filteredCategories) { category in
+                            let isSelected = selectedCategory == category
+                            Button {
+                                selectedCategory = category
+                            } label: {
+                                Label(category.title, systemImage: category.symbol)
+                                    .font(.subheadline.weight(isSelected ? .semibold : .regular))
+                                    .foregroundStyle(isSelected ? LocalMLXTheme.accent : .primary)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .padding(.horizontal, 10)
+                                    .padding(.vertical, 8)
+                                    .background(
+                                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                            .fill(isSelected ? LocalMLXTheme.accentWash : Color.clear)
+                                    )
+                                    .contentShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    .padding(.horizontal, 10)
+                    .padding(.bottom, 12)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background(LocalMLXTheme.surface)
+    }
 
     @ViewBuilder
     private var settingsDetailView: some View {
         switch selectedCategory {
         case .general:
             generalForm
-        case .appearance:
-            appearanceForm
         case .chatAndGeneration:
             if let coordinator {
-                GenerationSettingsView(store: coordinator.generationSettings)
+                GenerationSettingsView(store: coordinator.generationSettings, isEmbeddedInSettings: true)
             } else {
                 Form {
                     Section("Generation") {
@@ -261,22 +354,24 @@ struct AppSettingsView: View {
             performanceForm
         case .storage:
             storageForm
+        case .iCloud:
+            iCloudForm
         case .skills:
             SkillsCenterView(
                 chatViewModel: coordinator?.chatViewModel,
                 isEmbeddedInSettings: true
             )
-            .padding(16)
         case .mcp:
             MCPIntegrationsView(
                 selectedModelName: coordinator?.modelLibrary.selectedModel?.name,
+                isEmbeddedInSettings: true,
                 onRefreshChatTools: {
                     await coordinator?.chatViewModel.refreshMCPTools()
                 }
             )
         case .localAPI:
             if let coordinator {
-                LocalAPIServerSettingsView(server: coordinator.localAPIServer)
+                LocalAPIServerSettingsView(server: coordinator.localAPIServer, isEmbeddedInSettings: true)
             } else {
                 Form {
                     Section("Local API") {
@@ -285,8 +380,6 @@ struct AppSettingsView: View {
                 }
                 .formStyle(.grouped)
             }
-        case .iCloud:
-            iCloudForm
         case .privacy:
             privacyAndAboutForm
         }
@@ -300,7 +393,14 @@ struct AppSettingsView: View {
             }
             #endif
 
-            Section("Language & Region") {
+            Section("Appearance & Language") {
+                Picker("Appearance", selection: $appearance) {
+                    Text("System").tag("system")
+                    Text("Light").tag("light")
+                    Text("Dark").tag("dark")
+                }
+                .pickerStyle(.segmented)
+
                 Picker("Interface language", selection: $interfaceLanguage) {
                     Text("English").tag("en")
                     Text("Français").tag("fr")
@@ -317,25 +417,16 @@ struct AppSettingsView: View {
             }
             #endif
 
-            Section("Quick Navigation") {
+            Section("Workspaces & Shortcuts") {
                 Button("Manage Installed Models…", action: onOpenModels)
                 Button("Conversation History & Backups…", action: onOpenHistory)
                 Button("Generation Defaults…", action: onOpenGeneration)
                 Button("Loopback Local API…", action: onOpenLocalAPI)
-            }
-        }
-        .formStyle(.grouped)
-    }
-
-    private var appearanceForm: some View {
-        Form {
-            Section("Theme") {
-                Picker("Appearance", selection: $appearance) {
-                    Text("System").tag("system")
-                    Text("Light").tag("light")
-                    Text("Dark").tag("dark")
+                if let coordinator {
+                    Button("Open Introduction Guide") {
+                        coordinator.isFirstLaunchPresentationPresented = true
+                    }
                 }
-                .pickerStyle(.segmented)
             }
         }
         .formStyle(.grouped)
@@ -343,6 +434,16 @@ struct AppSettingsView: View {
 
     private var performanceForm: some View {
         Form {
+            if let benchmarkHistoryError {
+                Section {
+                    LocalMLXInlineNotice(
+                        tone: .warning,
+                        message: benchmarkHistoryError,
+                        onDismiss: { self.benchmarkHistoryError = nil }
+                    )
+                }
+            }
+
             Section("Apple Silicon Hardware") {
                 LabeledContent("Chip", value: hardwareProfile.chipName)
                 LabeledContent(
@@ -373,7 +474,7 @@ struct AppSettingsView: View {
                     )
                     Picker("Performance Profile", selection: profileBinding) {
                         ForEach(MLXPerformanceProfile.allCases) { profile in
-                            Text(profile.displayTitle).tag(profile)
+                            Text(LocalizedStringKey(profile.displayTitle)).tag(profile)
                         }
                     }
                     Text(coordinator.generationSettings.settings.performanceProfile.summaryDescription)
@@ -406,10 +507,16 @@ struct AppSettingsView: View {
                             _ = await coordinator.chatViewModel.runModelBenchmark(
                                 settings: coordinator.generationSettings.settings
                             )
-                            benchmarkHistory = await BenchmarkHistoryStore.shared.load()
+                            benchmarkHistory = await benchmarkHistoryStore.load()
                         }
                     }
                     .disabled(coordinator.chatViewModel.loadedModelID == nil || coordinator.chatViewModel.isBusy)
+
+                    if coordinator.chatViewModel.loadedModelID == nil {
+                        Text("Load a model in Chat to run a deterministic benchmark.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
 
                     if let result = coordinator.chatViewModel.lastBenchmarkResult {
                         LabeledContent(result.modelName) {
@@ -439,8 +546,15 @@ struct AppSettingsView: View {
                         }
                         Button("Clear Benchmark History", role: .destructive) {
                             Task {
-                                try? await BenchmarkHistoryStore.shared.clear()
-                                benchmarkHistory = []
+                                do {
+                                    try await benchmarkHistoryStore.clear()
+                                    benchmarkHistory = []
+                                } catch {
+                                    benchmarkHistoryError = localizedString(
+                                        "Could not clear benchmark history: \(error.localizedDescription)",
+                                        locale: locale
+                                    )
+                                }
                             }
                         }
                     }
@@ -476,9 +590,11 @@ struct AppSettingsView: View {
                 .disabled(isClearingHFCache || (huggingFaceCacheBytes ?? 0) == 0)
 
                 if let cacheNotice {
-                    Text(cacheNotice)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    LocalMLXInlineNotice(
+                        tone: cacheNoticeTone,
+                        message: cacheNotice,
+                        onDismiss: { self.cacheNotice = nil }
+                    )
                 }
             }
         }
@@ -495,41 +611,119 @@ struct AppSettingsView: View {
                         }
                     }
 
-                Text("Syncs conversations, branches, titles, projects, pinned status, and custom prompts. Model weights, GPU caches, API keys, MCP secrets, and local documents never leave this device.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-
                 if let coordinator {
                     LabeledContent("Container Status") {
                         if coordinator.isSyncingICloud {
                             ProgressView().controlSize(.small)
-                        } else if coordinator.iCloudAvailability == .available {
-                            Label("iCloud Drive ready", systemImage: "icloud.and.arrow.up")
-                                .foregroundStyle(LocalMLXTheme.accent)
                         } else {
-                            Label("Unavailable in this build", systemImage: "icloud.slash")
+                            switch coordinator.iCloudAvailability {
+                            case .available:
+                                LocalMLXStatusPill(
+                                    title: "Connected",
+                                    symbol: "icloud.and.arrow.up",
+                                    tint: LocalMLXTheme.successTint
+                                )
+                            case .signedOut:
+                                LocalMLXStatusPill(
+                                    title: "Signed Out",
+                                    symbol: "icloud.slash",
+                                    tint: LocalMLXTheme.warningTint
+                                )
+                            case .containerUnavailable:
+                                LocalMLXStatusPill(
+                                    title: "Unavailable",
+                                    symbol: "icloud.slash",
+                                    tint: LocalMLXTheme.warningTint
+                                )
+                            }
+                        }
+                    }
+
+                    LabeledContent("Container ID") {
+                        Text(iCloudConversationSyncService.containerIdentifier)
+                            .font(.caption.monospaced())
+                            .foregroundStyle(.secondary)
+                            .textSelection(.enabled)
+                    }
+
+                    if let lastSync = coordinator.lastICloudSyncDate {
+                        LabeledContent("Last Sync") {
+                            Text(lastSync, format: .dateTime.month(.abbreviated).day().hour().minute())
+                                .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
                     }
+
+                    if let message = coordinator.lastICloudSyncMessage {
+                        LabeledContent("Last Summary", value: message)
+                    }
+
+                    if coordinator.iCloudAvailability == .signedOut {
+                        LocalMLXInlineNotice(
+                            tone: .warning,
+                            title: "Sign In Required",
+                            message: localizedString(
+                                "Sign in to iCloud in System Settings on this device to sync conversations across your Apple devices.",
+                                locale: locale
+                            )
+                        )
+                    } else if coordinator.iCloudAvailability == .containerUnavailable {
+                        LocalMLXInlineNotice(
+                            tone: .warning,
+                            title: "iCloud Container Unavailable",
+                            message: localizedString(
+                                "Container \(iCloudConversationSyncService.containerIdentifier) is unavailable on this build or Apple Account. Verify your Apple Account iCloud Drive settings and Xcode signing capability.",
+                                locale: locale
+                            )
+                        )
+                    }
+
+                    if coordinator.lastICloudConflictCount > 0 {
+                        LocalMLXInlineNotice(
+                            tone: .warning,
+                            title: "Sync Conflict Copies Created",
+                            message: localizedString(
+                                "\(coordinator.lastICloudConflictCount) divergent edit(s) were preserved as conflict copies in History.",
+                                locale: locale
+                            ),
+                            actionTitle: "Open History",
+                            onAction: onOpenHistory
+                        )
+                    }
+
+                    if let error = coordinator.iCloudSyncError {
+                        LocalMLXInlineNotice(
+                            tone: .error,
+                            title: "iCloud Sync Error",
+                            message: error,
+                            actionTitle: "Retry",
+                            onAction: {
+                                Task { await coordinator.syncICloudNow() }
+                            }
+                        )
+                    }
+
                     Button("Sync Now") {
                         Task { await coordinator.syncICloudNow() }
                     }
                     .disabled(!iCloudSyncEnabled || coordinator.isSyncingICloud)
-
-                    if let message = coordinator.lastICloudSyncMessage {
-                        Text(message)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                    if let error = coordinator.iCloudSyncError {
-                        Text(error)
-                            .font(.caption)
-                            .foregroundStyle(.orange)
-                    }
                 }
+            }
+
+            Section("What Syncs vs. What Stays Local") {
+                LocalMLXInlineNotice(
+                    tone: .info,
+                    message: localizedString(
+                        "Syncs conversations, deletion tombstones, titles, pinned flags, project labels, and custom prompts across your private iCloud Drive. Model weights, GPU caches, API keys, MCP secrets, and document workspaces stay strictly on this device.",
+                        locale: locale
+                    )
+                )
             }
         }
         .formStyle(.grouped)
+        .task {
+            await coordinator?.refreshICloudAvailability()
+        }
     }
 
     private var privacyAndAboutForm: some View {
@@ -537,11 +731,12 @@ struct AppSettingsView: View {
         let buildNumber = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"
         return Form {
             Section("Privacy & Security Guarantees") {
-                Text("Inference, document extraction, OCR, and BM25 retrieval run locally on Apple Silicon. Hugging Face is contacted only when browsing or downloading models. The optional Local API binds strictly to 127.0.0.1 with an ephemeral bearer token.")
+                Text("Inference, document extraction, OCR, and BM25/NaturalLanguage retrieval run locally on Apple Silicon. Hugging Face is contacted only when browsing or downloading models. The optional Local API binds strictly to 127.0.0.1 with a bearer token.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }
 
+            #if os(macOS)
             Section("Keyboard Shortcuts") {
                 LabeledContent("New Conversation", value: "⌘N")
                 LabeledContent("Command Palette", value: "⌘K")
@@ -549,6 +744,7 @@ struct AppSettingsView: View {
                 LabeledContent("Toggle Inspector", value: "⌘I")
                 LabeledContent("Stop Generation", value: "⌘.")
             }
+            #endif
 
             Section("About Local MLX") {
                 LabeledContent("Version", value: "\(appVersion) (\(buildNumber))")
@@ -576,8 +772,10 @@ struct AppSettingsView: View {
         do {
             try await service.clearHuggingFaceCache()
             await refreshHuggingFaceCacheInfo()
+            cacheNoticeTone = .success
             cacheNotice = localizedString("Hugging Face download cache cleared.", locale: locale)
         } catch {
+            cacheNoticeTone = .error
             cacheNotice = error.localizedDescription
         }
     }

@@ -1,19 +1,27 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// Local document collections with bounded lexical retrieval and source labels.
+/// Local document collections with bounded retrieval and source labels.
 @MainActor
 struct DocumentWorkspaceView: View {
     private let store: LocalDocumentWorkspaceStore
+    private let isPresentedAsSheet: Bool
     private let onUseInChat: (([DocumentAttachment], String) -> Void)?
+
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.locale) private var locale
 
     @State private var workspaces = [DocumentWorkspace]()
     @State private var selectedWorkspaceID: UUID?
     @State private var searchText = ""
     @State private var searchResults = [DocumentWorkspaceSearchHit]()
+    @State private var hasSearchedCurrentQuery = false
+    @State private var activeSearchRequestID = UUID()
     @State private var importWorkspaceID: UUID?
     @State private var isFileImporterPresented = false
     @State private var isCreateSheetPresented = false
+    @State private var workspaceToRename: DocumentWorkspace?
     @State private var workspaceToRemove: DocumentWorkspace?
     @State private var documentToRemove: DocumentWorkspaceDocument?
     @State private var isWorkspaceRemovalPresented = false
@@ -21,13 +29,16 @@ struct DocumentWorkspaceView: View {
     @State private var isWorking = false
     @State private var isLoading = true
     @State private var isSearching = false
-    @State private var errorMessage: String?
+    @State private var noticeTone: LocalMLXNoticeTone = .warning
+    @State private var noticeMessage: String?
 
     init(
         store: LocalDocumentWorkspaceStore = .shared,
+        isPresentedAsSheet: Bool = false,
         onUseInChat: (([DocumentAttachment], String) -> Void)? = nil
     ) {
         self.store = store
+        self.isPresentedAsSheet = isPresentedAsSheet
         self.onUseInChat = onUseInChat
     }
 
@@ -36,37 +47,71 @@ struct DocumentWorkspaceView: View {
         return workspaces.first { $0.id == selectedWorkspaceID }
     }
 
-    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-
     var body: some View {
+        Group {
+            if isPresentedAsSheet {
+                NavigationStack {
+                    mainContent
+                }
+            } else {
+                mainContent
+            }
+        }
+    }
+
+    private var mainContent: some View {
         Group {
             if isLoading {
                 ProgressView("Loading Workspaces")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else if horizontalSizeClass == .compact {
-                if let workspace = selectedWorkspace {
-                    workspaceDetail(workspace)
-                } else if workspaces.isEmpty {
-                    emptyWorkspacesState
-                } else {
-                    workspaceSidebar
-                }
             } else {
-                HStack(spacing: 0) {
+                #if os(macOS)
+                HSplitView {
                     workspaceSidebar
-                        .frame(width: 240)
-                        .background(LocalMLXTheme.cardBackground)
-
-                    Divider()
+                        .frame(minWidth: 210, idealWidth: 250, maxWidth: 320)
 
                     workspaceDetailPane
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .frame(minWidth: 380, maxWidth: .infinity, maxHeight: .infinity)
                 }
+                #else
+                if horizontalSizeClass == .compact {
+                    if let workspace = selectedWorkspace {
+                        workspaceDetail(workspace)
+                    } else if workspaces.isEmpty {
+                        emptyWorkspacesState
+                    } else {
+                        workspaceSidebar
+                    }
+                } else {
+                    HStack(spacing: 0) {
+                        workspaceSidebar
+                            .frame(minWidth: 220, idealWidth: 250, maxWidth: 300)
+
+                        Divider()
+
+                        workspaceDetailPane
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    }
+                }
+                #endif
+            }
+        }
+        .overlay(alignment: .bottom) {
+            if isWorking {
+                ProgressView("Updating Workspace…")
+                    .padding()
+                    .frame(maxWidth: .infinity)
+                    .background(.regularMaterial)
             }
         }
         .background(LocalMLXTheme.canvasBackground)
         .navigationTitle(selectedWorkspace?.name ?? "Document Workspaces")
         .toolbar {
+            if isPresentedAsSheet {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Close") { dismiss() }
+                }
+            }
             if horizontalSizeClass == .compact, selectedWorkspace != nil {
                 ToolbarItem(placement: .navigation) {
                     Button {
@@ -84,15 +129,20 @@ struct DocumentWorkspaceView: View {
                 }
                 .help("Create a local collection for related documents")
             }
-            if selectedWorkspace != nil {
+            if let selectedWorkspace {
                 ToolbarItem(placement: .automatic) {
-                    Button(role: .destructive) {
-                        workspaceToRemove = selectedWorkspace
-                        isWorkspaceRemovalPresented = true
+                    Menu {
+                        Button("Rename Workspace…", systemImage: "pencil") {
+                            workspaceToRename = selectedWorkspace
+                        }
+                        Divider()
+                        Button("Remove Workspace", systemImage: "trash", role: .destructive) {
+                            workspaceToRemove = selectedWorkspace
+                            isWorkspaceRemovalPresented = true
+                        }
                     } label: {
-                        Label("Remove Workspace", systemImage: "trash")
+                        Label("Workspace Actions", systemImage: "ellipsis.circle")
                     }
-                    .help("Remove this workspace and its extracted text")
                 }
             }
         }
@@ -100,8 +150,14 @@ struct DocumentWorkspaceView: View {
             await reloadWorkspaces()
         }
         .onChange(of: selectedWorkspaceID) { _, _ in
+            invalidateSearchRequest()
             searchText = ""
             searchResults = []
+            hasSearchedCurrentQuery = false
+        }
+        .onChange(of: searchText) { _, _ in
+            searchResults = []
+            hasSearchedCurrentQuery = false
         }
         .fileImporter(
             isPresented: $isFileImporterPresented,
@@ -110,8 +166,25 @@ struct DocumentWorkspaceView: View {
             onCompletion: handleFileImport
         )
         .sheet(isPresented: $isCreateSheetPresented) {
-            CreateDocumentWorkspaceSheet { name in
+            WorkspaceNameSheet(
+                title: "Create Workspace",
+                subtitle: "Group related documents in a searchable local collection.",
+                confirmTitle: "Create",
+                initialName: "",
+                symbol: "folder.badge.plus"
+            ) { name in
                 Task { await createWorkspace(named: name) }
+            }
+        }
+        .sheet(item: $workspaceToRename) { workspace in
+            WorkspaceNameSheet(
+                title: "Rename Workspace",
+                subtitle: "Rename this local document collection without modifying your original files.",
+                confirmTitle: "Save",
+                initialName: workspace.name,
+                symbol: "pencil"
+            ) { updatedName in
+                Task { await renameWorkspace(workspace, to: updatedName) }
             }
         }
         .confirmationDialog(
@@ -139,18 +212,6 @@ struct DocumentWorkspaceView: View {
         } message: { document in
             Text("This removes the extracted text for \(document.fileName) from this workspace. The original file is not changed.")
         }
-        .alert("Document Workspaces", isPresented: Binding(
-            get: { errorMessage != nil },
-            set: { if !$0 { errorMessage = nil } }
-        )) {
-            Button("OK", role: .cancel) { errorMessage = nil }
-        } message: {
-            if let errorMessage {
-                Text(errorMessage)
-            } else {
-                Text("An unexpected error occurred.")
-            }
-        }
     }
 
     @ViewBuilder
@@ -170,38 +231,68 @@ struct DocumentWorkspaceView: View {
     }
 
     private var emptyWorkspacesState: some View {
-        ContentUnavailableView {
-            Label("No Workspaces Yet", systemImage: "folder.badge.plus")
-        } description: {
-            Text("Create a local workspace to organize documents and search their contents.")
-        } actions: {
-            Button("Create Workspace") {
-                isCreateSheetPresented = true
+        VStack(spacing: LocalMLXTheme.Spacing.md) {
+            if let noticeMessage {
+                LocalMLXInlineNotice(
+                    tone: noticeTone,
+                    message: noticeMessage,
+                    onDismiss: { self.noticeMessage = nil }
+                )
+                .frame(maxWidth: 520)
             }
-            .buttonStyle(.borderedProminent)
-            .tint(LocalMLXTheme.accent)
+
+            ContentUnavailableView {
+                Label("No Workspaces Yet", systemImage: "folder.badge.plus")
+            } description: {
+                Text("Create a local workspace to index PDFs, notes, CSV files, and images locally on your device.")
+            } actions: {
+                Button("Create Workspace") {
+                    isCreateSheetPresented = true
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(LocalMLXTheme.accent)
+            }
         }
+        .padding(24)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     private var workspaceSidebar: some View {
-        List(selection: $selectedWorkspaceID) {
+        List {
             ForEach(workspaces) { workspace in
-                VStack(alignment: .leading, spacing: 5) {
-                    Text(workspace.name)
-                        .font(.body.weight(.medium))
-                        .lineLimit(1)
-                    HStack(spacing: 5) {
-                        Image(systemName: "doc.text")
-                        Text("\(workspace.documents.count) documents")
+                let isSelected = selectedWorkspaceID == workspace.id
+                Button {
+                    selectedWorkspaceID = workspace.id
+                } label: {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 5) {
+                            Text(workspace.name)
+                                .font(.body.weight(.medium))
+                                .foregroundStyle(.primary)
+                                .lineLimit(1)
+                            HStack(spacing: 5) {
+                                Image(systemName: "doc.text")
+                                Text("\(workspace.documents.count) documents")
+                            }
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        }
+                        Spacer(minLength: 4)
                     }
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .padding(.vertical, 4)
+                    .contentShape(Rectangle())
                 }
-                .tag(workspace.id)
-                .padding(.vertical, 4)
+                .buttonStyle(.plain)
+                .listRowBackground(
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        .fill(isSelected ? LocalMLXTheme.accentWash : Color.clear)
+                )
                 .contextMenu {
-                    Button("Remove Workspace", role: .destructive) {
+                    Button("Rename Workspace…", systemImage: "pencil") {
+                        workspaceToRename = workspace
+                    }
+                    Divider()
+                    Button("Remove Workspace", systemImage: "trash", role: .destructive) {
                         workspaceToRemove = workspace
                         isWorkspaceRemovalPresented = true
                     }
@@ -209,97 +300,122 @@ struct DocumentWorkspaceView: View {
             }
         }
         .listStyle(.sidebar)
-        .overlay(alignment: .bottom) {
-            if isWorking {
-                ProgressView("Updating Workspace…")
-                    .padding()
-                    .frame(maxWidth: .infinity)
-                    .background(.regularMaterial)
-            }
-        }
     }
 
     private func workspaceDetail(_ workspace: DocumentWorkspace) -> some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
-                VStack(alignment: .leading, spacing: 12) {
-                    Text(workspace.name)
-                        .font(.largeTitle.weight(.bold))
-                        .lineLimit(2)
+            VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.lg) {
+                LocalMLXPageHeader(
+                    verbatim: workspace.name,
+                    subtitle: "Extracted text and search indexes stay strictly on this device. Original user files remain untouched.",
+                    statusTitle: "On Device",
+                    statusSymbol: "lock.shield",
+                    statusTint: LocalMLXTheme.successTint
+                ) {
+                    LocalMLXFlowLayout(spacing: 8, lineSpacing: 6) {
+                        LocalMLXMetricBadge(
+                            text: localizedString("\(workspace.documents.count) documents", locale: locale),
+                            symbol: "doc.text"
+                        )
+                        Button {
+                            workspaceToRename = workspace
+                        } label: {
+                            Label("Rename", systemImage: "pencil")
+                        }
+                        .buttonStyle(.bordered)
+                        .controlSize(.small)
 
-                    HStack(spacing: 10) {
-                        Label("\(workspace.documents.count) documents", systemImage: "doc.text")
-                        LocalMLXStatusPill(title: "On Device", symbol: "lock.shield")
+                        Button {
+                            importWorkspaceID = workspace.id
+                            isFileImporterPresented = true
+                        } label: {
+                            Label("Add Files", systemImage: "plus")
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .tint(LocalMLXTheme.accent)
+                        .controlSize(.small)
+                        .disabled(isWorking)
                     }
-                    .font(.subheadline)
+                }
 
-                    Text("Files and extracted text are stored on this device. Original files are not copied into the workspace.")
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
+                if let noticeMessage {
+                    LocalMLXInlineNotice(
+                        tone: noticeTone,
+                        message: noticeMessage,
+                        onDismiss: { self.noticeMessage = nil }
+                    )
                 }
 
                 searchPanel(for: workspace)
-                documentsPanel(for: workspace)
                 searchResultsPanel(for: workspace)
+                documentsPanel(for: workspace)
             }
-            .padding(30)
+            .padding(.horizontal, 28)
+            .padding(.vertical, 24)
             .frame(maxWidth: LocalMLXTheme.contentWidth, alignment: .leading)
             .frame(maxWidth: .infinity, alignment: .topLeading)
         }
+        .scrollEdgeEffectStyle(.soft, for: .top)
         .background(LocalMLXTheme.canvasBackground)
     }
 
     private func searchPanel(for workspace: DocumentWorkspace) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Label("Search this workspace", systemImage: "magnifyingglass")
-                .font(.headline)
-            Text("Keyword search runs locally. Results are ranked by matching words and are not semantic embeddings.")
-                .font(.callout)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
+        VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.md) {
+            LocalMLXSectionHeader(
+                "Search Passages",
+                subtitle: "Local BM25 keyword search with optional on-device Apple NaturalLanguage semantic reranking when available."
+            )
 
-            HStack(spacing: 10) {
-                TextField("Search this workspace", text: $searchText)
-                    .textFieldStyle(.roundedBorder)
-                    .onSubmit { Task { await searchWorkspace(workspace.id) } }
-                    .disabled(isWorking || isSearching)
-                Button("Search") {
-                    Task { await searchWorkspace(workspace.id) }
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 10) {
+                    searchField(for: workspace)
+                    searchButton(for: workspace)
                 }
-                .buttonStyle(.bordered)
-                .disabled(searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || isWorking || isSearching)
+                VStack(alignment: .trailing, spacing: 8) {
+                    searchField(for: workspace)
+                    searchButton(for: workspace)
+                }
             }
+
             if isSearching {
-                ProgressView()
+                ProgressView("Searching passages…")
                     .controlSize(.small)
-                    .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
-        .padding(18)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .localMLXSurface(cornerRadius: 18)
+        .padding(16)
+        .localMLXSurface(cornerRadius: LocalMLXTheme.mediumCornerRadius)
+    }
+
+    private func searchField(for workspace: DocumentWorkspace) -> some View {
+        TextField("Search this workspace", text: $searchText)
+            .textFieldStyle(.roundedBorder)
+            .onSubmit { Task { await searchWorkspace(workspace.id) } }
+            .disabled(isWorking || isSearching)
+    }
+
+    private func searchButton(for workspace: DocumentWorkspace) -> some View {
+        Button("Search") {
+            Task { await searchWorkspace(workspace.id) }
+        }
+        .buttonStyle(.borderedProminent)
+        .tint(LocalMLXTheme.accent)
+        .disabled(searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || isWorking || isSearching)
     }
 
     private func documentsPanel(for workspace: DocumentWorkspace) -> some View {
         VStack(alignment: .leading, spacing: 14) {
-            HStack(alignment: .center) {
-                VStack(alignment: .leading, spacing: 3) {
-                    Text("Documents")
-                        .font(.title2.weight(.semibold))
-                    Text("Add PDF, text, Markdown, CSV, or image files. Local OCR is used for images.")
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
-                }
-                Spacer(minLength: 10)
+            LocalMLXSectionHeader(
+                "Documents",
+                subtitle: "Add PDF, text, Markdown, CSV, or image files. On-device Vision OCR extracts text from images."
+            ) {
                 Button {
                     importWorkspaceID = workspace.id
                     isFileImporterPresented = true
                 } label: {
                     Label("Add Files", systemImage: "plus")
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(LocalMLXTheme.accent)
+                .buttonStyle(.bordered)
+                .controlSize(.small)
                 .disabled(isWorking)
             }
 
@@ -316,44 +432,44 @@ struct DocumentWorkspaceView: View {
                         documentRow(document)
                     }
                 }
+                .padding(.horizontal, 14)
+                .localMLXSurface(cornerRadius: LocalMLXTheme.mediumCornerRadius)
             }
         }
-        .padding(20)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .localMLXSurface(cornerRadius: 18)
     }
 
     @ViewBuilder
     private func searchResultsPanel(for workspace: DocumentWorkspace) -> some View {
         if !searchResults.isEmpty {
             VStack(alignment: .leading, spacing: 12) {
-                HStack {
-                    Text("Matching Passages")
-                        .font(.title2.weight(.semibold))
-                    Spacer(minLength: 8)
+                LocalMLXSectionHeader("Matching Passages") {
                     if let onUseInChat {
                         Button("Use Sources in Chat") {
                             Task { await useSearchResults(in: workspace.id, callback: onUseInChat) }
                         }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.borderedProminent)
+                        .tint(LocalMLXTheme.accent)
+                        .controlSize(.small)
                         .disabled(isWorking || isSearching)
                     }
                 }
-                ForEach(searchResults) { hit in
-                    searchHitCard(hit)
+
+                VStack(spacing: 0) {
+                    ForEach(searchResults) { hit in
+                        searchHitCard(hit)
+                    }
                 }
+                .padding(.horizontal, 14)
+                .localMLXSurface(cornerRadius: LocalMLXTheme.mediumCornerRadius)
             }
-            .padding(20)
-            .localMLXSurface(cornerRadius: 18)
-        } else if !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !isWorking && !isSearching {
+        } else if hasSearchedCurrentQuery && !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !isWorking && !isSearching {
             ContentUnavailableView(
                 "No Matching Passages",
                 systemImage: "magnifyingglass",
-                description: Text("Try different words from the documents.")
+                description: Text("Try different keywords or run a search across the indexed documents.")
             )
-            .frame(minHeight: 140)
+            .frame(minHeight: 130)
             .frame(maxWidth: .infinity)
-            .localMLXSurface(cornerRadius: 18)
         }
     }
 
@@ -368,11 +484,13 @@ struct DocumentWorkspaceView: View {
                     .font(.subheadline.weight(.semibold))
                     .lineLimit(1)
                     .truncationMode(.middle)
-                HStack(spacing: 8) {
+                LocalMLXFlowLayout(spacing: 8, lineSpacing: 4) {
                     Text(document.format.rawValue.uppercased())
                     Text("Added \(document.addedAt, format: .dateTime.month().day().year())")
+                    Text("\(document.segments.count) sections")
                     if document.isTruncated {
                         Label("Text extraction reached its local limit", systemImage: "exclamationmark.triangle.fill")
+                            .foregroundStyle(LocalMLXTheme.warningTint)
                     }
                 }
                 .font(.caption)
@@ -393,7 +511,7 @@ struct DocumentWorkspaceView: View {
         .padding(.vertical, 10)
         .frame(maxWidth: .infinity, alignment: .leading)
         .overlay(alignment: .bottom) {
-            Divider()
+            LocalMLXTheme.hairline.frame(height: 1)
         }
     }
 
@@ -410,12 +528,10 @@ struct DocumentWorkspaceView: View {
                     .foregroundStyle(.secondary)
             }
         }
-        .padding(14)
+        .padding(.vertical, 12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(LocalMLXTheme.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .strokeBorder(LocalMLXTheme.outline, lineWidth: 1)
+        .overlay(alignment: .bottom) {
+            LocalMLXTheme.hairline.frame(height: 1)
         }
     }
 
@@ -425,7 +541,11 @@ struct DocumentWorkspaceView: View {
         case .success(let urls):
             Task { await importFiles(urls, into: workspaceID) }
         case .failure(let error):
-            errorMessage = error.localizedDescription
+            let nsError = error as NSError
+            guard !(nsError.domain == NSCocoaErrorDomain && nsError.code == NSUserCancelledError) else {
+                return
+            }
+            presentError(error.localizedDescription)
         }
     }
 
@@ -443,7 +563,7 @@ struct DocumentWorkspaceView: View {
                 selectedWorkspaceID = loaded.first?.id
             }
         } catch {
-            errorMessage = error.localizedDescription
+            presentError(error.localizedDescription)
         }
     }
 
@@ -452,9 +572,23 @@ struct DocumentWorkspaceView: View {
             let workspace = try await store.createWorkspace(named: name)
             searchText = ""
             searchResults = []
+            hasSearchedCurrentQuery = false
             await reloadWorkspaces(preferredID: workspace.id)
         } catch {
-            errorMessage = error.localizedDescription
+            presentError(error.localizedDescription)
+        }
+    }
+
+    private func renameWorkspace(_ workspace: DocumentWorkspace, to name: String) async {
+        do {
+            let renamed = try await store.renameWorkspace(id: workspace.id, to: name)
+            searchResults = []
+            hasSearchedCurrentQuery = false
+            await reloadWorkspaces(preferredID: renamed.id)
+            noticeTone = .success
+            noticeMessage = localizedString("Workspace renamed to \"\(renamed.name)\".", locale: locale)
+        } catch {
+            presentError(error.localizedDescription)
         }
     }
 
@@ -464,24 +598,39 @@ struct DocumentWorkspaceView: View {
         do {
             let updated = try await store.addDocuments(from: urls, to: workspaceID)
             searchResults = []
+            hasSearchedCurrentQuery = false
             await reloadWorkspaces(preferredID: updated.id)
         } catch is CancellationError {
             // A cancelled import publishes no workspace change.
         } catch {
-            errorMessage = error.localizedDescription
+            presentError(error.localizedDescription)
         }
     }
 
     private func searchWorkspace(_ workspaceID: UUID) async {
         guard !isSearching else { return }
+        let requestID = UUID()
+        activeSearchRequestID = requestID
+        let query = searchText
         isSearching = true
-        defer { isSearching = false }
+        defer {
+            if activeSearchRequestID == requestID {
+                isSearching = false
+            }
+        }
         do {
-            let results = try await store.search(in: workspaceID, query: searchText)
-            guard selectedWorkspaceID == workspaceID else { return }
+            let results = try await store.search(in: workspaceID, query: query)
+            guard activeSearchRequestID == requestID,
+                  selectedWorkspaceID == workspaceID,
+                  searchText == query
+            else { return }
             searchResults = results
+            hasSearchedCurrentQuery = true
         } catch {
-            errorMessage = error.localizedDescription
+            guard activeSearchRequestID == requestID,
+                  selectedWorkspaceID == workspaceID
+            else { return }
+            presentError(error.localizedDescription)
         }
     }
 
@@ -490,18 +639,37 @@ struct DocumentWorkspaceView: View {
         callback: ([DocumentAttachment], String) -> Void
     ) async {
         guard !isSearching else { return }
+        let requestID = UUID()
+        activeSearchRequestID = requestID
+        let query = searchText
         isSearching = true
-        defer { isSearching = false }
+        defer {
+            if activeSearchRequestID == requestID {
+                isSearching = false
+            }
+        }
         do {
             let attachments = try await store.retrievedAttachments(
                 in: workspaceID,
-                query: searchText
+                query: query
             )
-            guard selectedWorkspaceID == workspaceID, !attachments.isEmpty else { return }
-            callback(attachments, searchText)
+            guard activeSearchRequestID == requestID,
+                  selectedWorkspaceID == workspaceID,
+                  searchText == query,
+                  !attachments.isEmpty
+            else { return }
+            callback(attachments, query)
         } catch {
-            errorMessage = error.localizedDescription
+            guard activeSearchRequestID == requestID,
+                  selectedWorkspaceID == workspaceID
+            else { return }
+            presentError(error.localizedDescription)
         }
+    }
+
+    private func invalidateSearchRequest() {
+        activeSearchRequestID = UUID()
+        isSearching = false
     }
 
     private func removeDocument(_ document: DocumentWorkspaceDocument, from workspaceID: UUID) async {
@@ -512,9 +680,10 @@ struct DocumentWorkspaceView: View {
             let updated = try await store.removeDocument(id: document.id, from: workspaceID)
             documentToRemove = nil
             searchResults = []
+            hasSearchedCurrentQuery = false
             await reloadWorkspaces(preferredID: updated.id)
         } catch {
-            errorMessage = error.localizedDescription
+            presentError(error.localizedDescription)
         }
     }
 
@@ -527,10 +696,16 @@ struct DocumentWorkspaceView: View {
             workspaceToRemove = nil
             searchText = ""
             searchResults = []
+            hasSearchedCurrentQuery = false
             await reloadWorkspaces()
         } catch {
-            errorMessage = error.localizedDescription
+            presentError(error.localizedDescription)
         }
+    }
+
+    private func presentError(_ message: String) {
+        noticeTone = .warning
+        noticeMessage = message
     }
 
     private static let supportedFileTypes: [UTType] = [
@@ -544,37 +719,58 @@ struct DocumentWorkspaceView: View {
 }
 
 @MainActor
-private struct CreateDocumentWorkspaceSheet: View {
+private struct WorkspaceNameSheet: View {
     @Environment(\.dismiss) private var dismiss
-    @State private var name = ""
-    let onCreate: (String) -> Void
+    let title: LocalizedStringKey
+    let subtitle: LocalizedStringKey
+    let confirmTitle: LocalizedStringKey
+    let symbol: String
+    @State private var name: String
+    let onSubmitName: (String) -> Void
+
+    init(
+        title: LocalizedStringKey,
+        subtitle: LocalizedStringKey,
+        confirmTitle: LocalizedStringKey,
+        initialName: String,
+        symbol: String,
+        onSubmitName: @escaping (String) -> Void
+    ) {
+        self.title = title
+        self.subtitle = subtitle
+        self.confirmTitle = confirmTitle
+        self.symbol = symbol
+        _name = State(initialValue: initialName)
+        self.onSubmitName = onSubmitName
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack(spacing: 12) {
-                Image(systemName: "folder.badge.plus")
+                Image(systemName: symbol)
                     .font(.title2)
                     .foregroundStyle(LocalMLXTheme.accent)
                     .frame(width: 44, height: 44)
                     .background(LocalMLXTheme.accentWash, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Create Workspace")
+                    Text(title)
                         .font(.title2.weight(.semibold))
-                    Text("Group related documents in a searchable local collection.")
+                    Text(subtitle)
                         .font(.callout)
                         .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
 
             TextField("Workspace name", text: $name)
                 .textFieldStyle(.roundedBorder)
                 .controlSize(.large)
-                .onSubmit(create)
+                .onSubmit(submit)
 
             HStack {
                 Spacer()
                 Button("Cancel", role: .cancel) { dismiss() }
-                Button("Create") { create() }
+                Button(confirmTitle) { submit() }
                     .keyboardShortcut(.defaultAction)
                     .buttonStyle(.borderedProminent)
                     .tint(LocalMLXTheme.accent)
@@ -587,10 +783,10 @@ private struct CreateDocumentWorkspaceSheet: View {
         #endif
     }
 
-    private func create() {
+    private func submit() {
         let value = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !value.isEmpty else { return }
-        onCreate(value)
+        onSubmitName(value)
         dismiss()
     }
 }

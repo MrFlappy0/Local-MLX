@@ -119,10 +119,15 @@ struct ConversationInstructionsSheet: View {
                 TextEditor(text: $instruction)
                     .frame(minHeight: 180)
                     .accessibilityLabel("Conversation Instructions")
-                HStack {
+                HStack(spacing: 6) {
                     Text("These instructions apply to this conversation and stay on this device.")
                         .foregroundStyle(.secondary)
                     Spacer()
+                    if instruction.count > 8_000 {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .foregroundStyle(.red)
+                            .accessibilityHidden(true)
+                    }
                     Text("\(instruction.count)/8,000")
                         .monospacedDigit()
                         .foregroundStyle(instruction.count > 8_000 ? Color.red : Color.secondary)
@@ -140,6 +145,7 @@ struct ConversationInstructionsSheet: View {
                 }
             }
         }
+        .formStyle(.grouped)
         .navigationTitle("Conversation Instructions")
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
@@ -150,6 +156,9 @@ struct ConversationInstructionsSheet: View {
                     .disabled(instruction.count > 8_000)
             }
         }
+        #if os(macOS)
+        .frame(minWidth: 480, minHeight: 380)
+        #endif
     }
 }
 
@@ -245,13 +254,13 @@ struct ChatEmptyState: View {
                             Label("Manage Models", systemImage: "square.stack.3d.up")
                         }
                         .buttonStyle(.bordered)
+                        .controlSize(.large)
                     }
                 }
             }
-            .padding(28)
+            .padding(.horizontal, 28)
+            .padding(.vertical, 24)
             .frame(maxWidth: 560, alignment: .leading)
-            .localMLXSurface(cornerRadius: LocalMLXTheme.cardCornerRadius)
-            .padding(24)
             .frame(maxWidth: .infinity, minHeight: 420, alignment: .center)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -264,8 +273,6 @@ struct ChatReadyState: View {
     let onChoosePrompt: (String) -> Void
     let onShowSlashHelp: () -> Void
 
-    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-
     private let starterTemplates: [ChatPromptTemplate] = [
         .summarize,
         .explainCode,
@@ -273,43 +280,34 @@ struct ChatReadyState: View {
         .makePlan
     ]
 
-    private var gridColumns: [GridItem] {
-        #if os(macOS)
-        return [
-            GridItem(.flexible(minimum: 240), spacing: 12, alignment: .leading),
-            GridItem(.flexible(minimum: 240), spacing: 12, alignment: .leading)
-        ]
-        #else
-        if horizontalSizeClass == .regular {
-            return [
-                GridItem(.flexible(minimum: 240), spacing: 12, alignment: .leading),
-                GridItem(.flexible(minimum: 240), spacing: 12, alignment: .leading)
-            ]
-        }
-        return [GridItem(.flexible(), alignment: .leading)]
-        #endif
-    }
+    private let gridColumns: [GridItem] = [
+        GridItem(.adaptive(minimum: 240), spacing: 12, alignment: .leading)
+    ]
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 VStack(alignment: .leading, spacing: 6) {
-                    HStack(spacing: 8) {
-                        Label(
-                            isModelLoaded ? "Ready on this device" : "Model will load when you send",
-                            systemImage: isModelLoaded ? "checkmark.circle.fill" : "memorychip"
-                        )
-                        .font(.caption.weight(.medium))
-                        .foregroundStyle(.secondary)
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 8) {
+                            readyStatusLabel
+                            Text("·")
+                                .foregroundStyle(.tertiary)
+                            Text(modelName)
+                                .font(.caption.weight(.medium))
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
+                                .truncationMode(.middle)
+                        }
 
-                        Text("·")
-                            .foregroundStyle(.tertiary)
-
-                        Text(modelName)
-                            .font(.caption.weight(.medium))
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
-                            .truncationMode(.middle)
+                        VStack(alignment: .leading, spacing: 2) {
+                            readyStatusLabel
+                            Text(modelName)
+                                .font(.caption.weight(.medium))
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
+                                .truncationMode(.middle)
+                        }
                     }
 
                     Text("What would you like to work on?")
@@ -336,7 +334,7 @@ struct ChatReadyState: View {
                                     .font(.body.weight(.medium))
                                     .foregroundStyle(LocalMLXTheme.accent)
                                     .frame(width: 24, height: 24)
-                                    .background(LocalMLXTheme.accentWash, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+                                    .background(LocalMLXTheme.subtleFill, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
 
                                 VStack(alignment: .leading, spacing: 3) {
                                     Text(template.title)
@@ -352,11 +350,7 @@ struct ChatReadyState: View {
                             .padding(.horizontal, 14)
                             .padding(.vertical, 12)
                             .frame(maxWidth: .infinity, minHeight: 62, alignment: .leading)
-                            .background(LocalMLXTheme.subtleFill, in: RoundedRectangle(cornerRadius: LocalMLXTheme.mediumCornerRadius, style: .continuous))
-                            .overlay {
-                                RoundedRectangle(cornerRadius: LocalMLXTheme.mediumCornerRadius, style: .continuous)
-                                    .strokeBorder(LocalMLXTheme.outline, lineWidth: 0.75)
-                            }
+                            .localMLXSurface(cornerRadius: LocalMLXTheme.mediumCornerRadius)
                             .contentShape(RoundedRectangle(cornerRadius: LocalMLXTheme.mediumCornerRadius, style: .continuous))
                         }
                         .buttonStyle(.plain)
@@ -379,5 +373,14 @@ struct ChatReadyState: View {
             .frame(maxWidth: .infinity, minHeight: 420, alignment: .center)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private var readyStatusLabel: some View {
+        Label(
+            isModelLoaded ? "Ready on this device" : "Model will load when you send",
+            systemImage: isModelLoaded ? "checkmark.circle.fill" : "memorychip"
+        )
+        .font(.caption.weight(.medium))
+        .foregroundStyle(.secondary)
     }
 }
