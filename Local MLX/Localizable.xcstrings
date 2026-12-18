@@ -18463,6 +18463,38 @@
         }
       }
     },
+    "Add to Message" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add to Message"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter au message"
+          }
+        }
+      }
+    },
+    "Add files, commands or prompt templates" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add files, commands or prompt templates"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter des fichiers, des commandes ou des modèles de prompt"
+          }
+        }
+      }
+    },
     "Tick" : {
       "localizations" : {
         "en" : {

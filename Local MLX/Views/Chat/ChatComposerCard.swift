@@ -188,64 +188,43 @@ struct ChatComposerCard: View {
                         Button("Paste Image", systemImage: "photo.on.rectangle") {
                             pasteImageFromClipboard()
                         }
-                    } label: {
-                        Image(systemName: "paperclip")
-                            .font(.subheadline.weight(.medium))
-                            .frame(width: iconButtonSize, height: iconButtonSize)
-                            .background(LocalMLXTheme.subtleFill, in: Circle())
-                    }
-                    .menuStyle(.borderlessButton)
-                    .contentShape(Circle())
-                    .disabled(!isEnabled)
-                    .help("Attach Documents or Paste Image")
-                    .accessibilityLabel("Attach Documents")
 
-                    Button {
-                        if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                            text = "/"
-                        } else if !text.hasPrefix("/") {
-                            text = "/\(text)"
+                        Divider()
+
+                        Button("Slash Commands", systemImage: "apple.terminal") {
+                            if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                                text = "/"
+                            } else if !text.hasPrefix("/") {
+                                text = "/\(text)"
+                            }
+                            isCommandPopupDismissed = false
+                            isMessageFieldFocused = true
                         }
-                        isCommandPopupDismissed = false
-                        isMessageFieldFocused = true
-                    } label: {
-                        Image(systemName: "apple.terminal")
-                            .font(.subheadline.weight(.medium))
-                            .frame(width: iconButtonSize, height: iconButtonSize)
-                            .background(
-                                text.hasPrefix("/") ? LocalMLXTheme.accentWash : LocalMLXTheme.subtleFill,
-                                in: Circle()
-                            )
-                            .foregroundStyle(text.hasPrefix("/") ? LocalMLXTheme.accent : .primary)
-                    }
-                    .buttonStyle(.plain)
-                    .contentShape(Circle())
-                    .disabled(!isEnabled)
-                    .help("Slash Commands (/offthink, /onthink, /help)")
-                    .accessibilityLabel("Slash Commands")
 
-                    Menu {
-                        ForEach(ChatPromptCategory.allCases) { category in
-                            Section(category.title) {
-                                ForEach(ChatPromptTemplate.allCases.filter { $0.category == category }) { template in
-                                    Button(template.title, systemImage: template.symbol) {
-                                        onChoosePrompt(template.prompt)
-                                        isMessageFieldFocused = true
+                        Menu("Prompt Templates", systemImage: "text.quote") {
+                            ForEach(ChatPromptCategory.allCases) { category in
+                                Menu(category.title) {
+                                    ForEach(ChatPromptTemplate.allCases.filter { $0.category == category }) { template in
+                                        Button(template.title, systemImage: template.symbol) {
+                                            onChoosePrompt(template.prompt)
+                                            isMessageFieldFocused = true
+                                        }
                                     }
                                 }
                             }
                         }
                     } label: {
-                        Image(systemName: "text.quote")
+                        Image(systemName: "plus")
                             .font(.subheadline.weight(.medium))
                             .frame(width: iconButtonSize, height: iconButtonSize)
                             .background(LocalMLXTheme.subtleFill, in: Circle())
                     }
                     .menuStyle(.borderlessButton)
+                    .menuIndicator(.hidden)
                     .contentShape(Circle())
                     .disabled(!isEnabled)
-                    .help("Choose a reusable prompt")
-                    .accessibilityLabel("Prompt Templates")
+                    .help("Add files, commands or prompt templates")
+                    .accessibilityLabel("Add to Message")
 
                     if let onVoiceInput {
                         Button { onVoiceInput($text) } label: {
