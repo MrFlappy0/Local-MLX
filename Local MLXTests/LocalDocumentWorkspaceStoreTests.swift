@@ -78,6 +78,30 @@ struct LocalDocumentWorkspaceStoreTests {
         #expect(attachments.first?.fileName == "mlx-notes.txt")
     }
 
+    @Test("keeps search working when the vector cache file is unreadable")
+    func corruptVectorCacheDoesNotBreakSearch() async throws {
+        let root = try makeTempDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+
+        let docsDir = try makeTempDirectory()
+        defer { try? FileManager.default.removeItem(at: docsDir) }
+
+        let file = docsDir.appendingPathComponent("mlx-notes.txt")
+        try Data("Quantification KV-cache 4-bit MLX sur GPU Metal.\n".utf8).write(to: file)
+
+        let store = LocalDocumentWorkspaceStore(rootURL: root)
+        let workspace = try await store.createWorkspace(named: "Cache corrompu")
+        _ = try await store.addDocuments(from: [file], to: workspace.id)
+
+        let cacheURL = root.appendingPathComponent("vectors-\(workspace.id.uuidString.lowercased()).json")
+        try Data("not a vector archive".utf8).write(to: cacheURL)
+
+        // A fresh store has no in-memory index, so the damaged cache file is read from disk.
+        let reopened = LocalDocumentWorkspaceStore(rootURL: root)
+        let hits = try await reopened.search(in: workspace.id, query: "quantification Metal", maximumResults: 5)
+        #expect(hits.first?.fileName == "mlx-notes.txt")
+    }
+
     @Test("rejects invalid names, symlink roots, and corrupt workspace archives")
     func validationAndIntegrityGuards() async throws {
         let root = try makeTempDirectory()

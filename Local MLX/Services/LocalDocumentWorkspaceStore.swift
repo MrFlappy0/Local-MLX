@@ -174,7 +174,15 @@ actor LocalDocumentWorkspaceStore {
         }
         try validateArchiveFile(at: url)
         try fileManager.removeItem(at: url)
-        try? fileManager.removeItem(at: vectorCacheURL(for: id))
+        let cacheURL = vectorCacheURL(for: id)
+        if fileManager.fileExists(atPath: cacheURL.path) {
+            do {
+                try fileManager.removeItem(at: cacheURL)
+            } catch {
+                // The archive is already gone. A stale cache is ignored on load, so this is only logged.
+                StoreDiagnostics.recordFailure(error, during: "Removing workspace vector cache")
+            }
+        }
         searchIndexCache.removeValue(forKey: id)
     }
 
@@ -652,10 +660,16 @@ actor LocalDocumentWorkspaceStore {
 
     private func loadVectorCache(for workspaceID: UUID, expectedUpdatedAt: Date) -> [String: [Double]] {
         let url = vectorCacheURL(for: workspaceID)
-        guard fileManager.fileExists(atPath: url.path),
-              let data = try? Data(contentsOf: url),
-              let archive = try? JSONDecoder().decode(VectorCacheArchive.self, from: data),
-              archive.schemaVersion == Self.schemaVersion,
+        guard fileManager.fileExists(atPath: url.path) else { return [:] }
+        let archive: VectorCacheArchive
+        do {
+            archive = try JSONDecoder().decode(VectorCacheArchive.self, from: Data(contentsOf: url))
+        } catch {
+            // An unreadable cache is rebuilt from the archive, so search still works without it.
+            StoreDiagnostics.recordFailure(error, during: "Reading workspace vector cache")
+            return [:]
+        }
+        guard archive.schemaVersion == Self.schemaVersion,
               abs(archive.workspaceUpdatedAt.timeIntervalSince(expectedUpdatedAt)) < 0.001
         else { return [:] }
         return archive.vectors
@@ -667,9 +681,14 @@ actor LocalDocumentWorkspaceStore {
             workspaceUpdatedAt: updatedAt,
             vectors: vectors
         )
-        guard let data = try? JSONEncoder().encode(archive) else { return }
-        try? fileManager.createDirectory(at: rootURL, withIntermediateDirectories: true)
-        try? data.write(to: vectorCacheURL(for: workspaceID), options: [.atomic])
+        do {
+            let data = try JSONEncoder().encode(archive)
+            try fileManager.createDirectory(at: rootURL, withIntermediateDirectories: true)
+            try data.write(to: vectorCacheURL(for: workspaceID), options: [.atomic])
+        } catch {
+            // The cache is an optimisation. Search falls back to computing vectors again.
+            StoreDiagnostics.recordFailure(error, during: "Writing workspace vector cache")
+        }
     }
 
     private static func tokens(in text: String) -> [String] {

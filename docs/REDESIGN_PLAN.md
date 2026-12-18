@@ -82,8 +82,7 @@ Work one screen at a time. Each screen is one commit, after its build and visual
 
 ## Open items from the earlier audit
 
-- `try?` writes in `Services/LocalConversationStore.swift`: lines 453, 488-500, 580, 590 (journal writes).
-- `try?` writes in `Services/LocalDocumentWorkspaceStore.swift`: lines 175, 637-653 (vector-cache reads and writes).
+- Done: silent `try?` failures in `LocalConversationStore` and `LocalDocumentWorkspaceStore` are now logged through `StoreDiagnostics` (OSLog). Journal updates after the index commit stay non-throwing on purpose: a throw there would roll back committed imports. Covered by a corrupt vector-cache test.
 - Remaining `.shared` singletons read from view bodies.
 - Remaining fixed icon sizes outside the chat screen (`ModelLibraryView`, `SkillsCenterView`, `DocumentWorkspaceView`, `MenuBarPopoverView`).
 - Missing tests: MCP injection with a fake client, and deep links and Handoff.

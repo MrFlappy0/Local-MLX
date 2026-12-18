@@ -1,4 +1,18 @@
 import Foundation
+import OSLog
+
+/// Records failures of best-effort store operations that must not stop the caller.
+/// Messages are logged as private, because they can contain user file paths.
+nonisolated enum StoreDiagnostics {
+    private static let logger = Logger(
+        subsystem: Bundle.main.bundleIdentifier ?? "LocalMLX",
+        category: "Stores"
+    )
+
+    static func recordFailure(_ error: Error, during operation: String) {
+        logger.error("\(operation, privacy: .public) failed: \(error.localizedDescription, privacy: .private)")
+    }
+}
 
 nonisolated struct LocalConversationSnapshot: Sendable {
     let conversations: [LocalConversation]
@@ -464,7 +478,13 @@ actor LocalConversationStore {
         let stagingURL = rootURL.appendingPathComponent(".backup-import-\(transactionID.uuidString)", isDirectory: true)
         let journalURL = backupImportJournalURL(for: transactionID, in: rootURL)
         try fileManager.createDirectory(at: stagingURL, withIntermediateDirectories: false)
-        defer { try? fileManager.removeItem(at: stagingURL) }
+        defer {
+            do {
+                try fileManager.removeItem(at: stagingURL)
+            } catch {
+                StoreDiagnostics.recordFailure(error, during: "Removing backup import staging folder")
+            }
+        }
 
         var stagedFiles: [(source: URL, destination: URL)] = []
         let encoder = JSONEncoder()
@@ -497,10 +517,21 @@ actor LocalConversationStore {
                 .map(\.id)
             try writeIndex(mergedIDs, to: rootURL)
 
+            // The index already names the imported conversations, so the import is committed.
+            // These journal updates must not throw: a throw would roll back committed files.
+            // Recovery treats a batch named in the index as committed if the journal is stale.
             var committedJournal = journal
             committedJournal.state = .committed
-            try? writeBackupImportJournal(committedJournal, to: journalURL)
-            try? fileManager.removeItem(at: journalURL)
+            do {
+                try writeBackupImportJournal(committedJournal, to: journalURL)
+            } catch {
+                StoreDiagnostics.recordFailure(error, during: "Marking backup import journal committed")
+            }
+            do {
+                try fileManager.removeItem(at: journalURL)
+            } catch {
+                StoreDiagnostics.recordFailure(error, during: "Removing committed backup import journal")
+            }
         } catch {
             var rollbackSucceeded = true
             for file in stagedFiles where fileManager.fileExists(atPath: file.destination.path) {
@@ -511,7 +542,11 @@ actor LocalConversationStore {
                 }
             }
             if rollbackSucceeded {
-                try? fileManager.removeItem(at: journalURL)
+                do {
+                    try fileManager.removeItem(at: journalURL)
+                } catch {
+                    StoreDiagnostics.recordFailure(error, during: "Removing rolled-back backup import journal")
+                }
             } else {
                 throw StoreError.couldNotCommitImport
             }
@@ -568,6 +603,15 @@ actor LocalConversationStore {
         return candidate
     }
 
+    /// Moves a damaged journal aside. Failing to do so is logged, and recovery retries on the next launch.
+    private func quarantineJournal(_ journalURL: URL, in rootURL: URL) {
+        do {
+            try quarantine(journalURL, in: rootURL)
+        } catch {
+            StoreDiagnostics.recordFailure(error, during: "Quarantining backup import journal")
+        }
+    }
+
     private func recoverBackupImports(
         in rootURL: URL,
         indexedIDs: [UUID],
@@ -591,7 +635,8 @@ actor LocalConversationStore {
                 }
                 journal = try JSONDecoder().decode(BackupImportJournal.self, from: Data(contentsOf: journalURL))
             } catch {
-                try? quarantine(journalURL, in: rootURL)
+                StoreDiagnostics.recordFailure(error, during: "Reading backup import journal")
+                quarantineJournal(journalURL, in: rootURL)
                 continue
             }
 
@@ -601,7 +646,7 @@ actor LocalConversationStore {
                   journal.stagingDirectory.hasPrefix(".backup-import-"),
                   !journal.stagingDirectory.contains("/")
             else {
-                try? quarantine(journalURL, in: rootURL)
+                quarantineJournal(journalURL, in: rootURL)
                 continue
             }
 
