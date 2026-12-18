@@ -242,7 +242,10 @@ struct AppSettingsView: View {
         VStack(spacing: 0) {
             VStack(spacing: 8) {
                 TextField("Search settings", text: $settingsSearch)
-                    .textFieldStyle(.roundedBorder)
+                    .textFieldStyle(.plain)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 7)
+                    .localMLXGlass(in: Capsule(), interactive: true)
 
                 if !filteredCategories.isEmpty {
                     ScrollView(.horizontal) {
