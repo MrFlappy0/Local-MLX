@@ -285,7 +285,10 @@ struct CommandPaletteView: View {
                 .foregroundStyle(.secondary)
                 .keyboardShortcut(.cancelAction)
             }
-            .padding(14)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+            .localMLXGlass(in: Capsule(), interactive: true)
+            .padding(12)
 
             Divider()
                 .overlay(LocalMLXTheme.outline)
