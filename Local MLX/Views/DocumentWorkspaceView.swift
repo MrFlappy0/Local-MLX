@@ -388,7 +388,10 @@ struct DocumentWorkspaceView: View {
 
     private func searchField(for workspace: DocumentWorkspace) -> some View {
         TextField("Search this workspace", text: $searchText)
-            .textFieldStyle(.roundedBorder)
+            .textFieldStyle(.plain)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 7)
+            .localMLXGlass(in: Capsule(), interactive: true)
             .onSubmit { Task { await searchWorkspace(workspace.id) } }
             .disabled(isWorking || isSearching)
     }

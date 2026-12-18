@@ -312,16 +312,11 @@ struct ConversationHistoryView: View {
                     .font(.caption.weight(activeProject != nil ? .semibold : .medium))
                     .padding(.horizontal, 11)
                     .padding(.vertical, 6)
-                    .background(
-                        activeProject != nil ? LocalMLXTheme.accentWash : LocalMLXTheme.cardBackground,
-                        in: Capsule()
+                    .localMLXGlass(
+                        in: Capsule(),
+                        tint: activeProject != nil ? LocalMLXTheme.accent : nil,
+                        interactive: true
                     )
-                    .overlay {
-                        Capsule().strokeBorder(
-                            activeProject != nil ? LocalMLXTheme.accentOutline : LocalMLXTheme.outline,
-                            lineWidth: 1
-                        )
-                    }
                 }
                 .menuStyle(.borderlessButton)
                 .foregroundStyle({
