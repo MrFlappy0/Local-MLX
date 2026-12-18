@@ -15,10 +15,39 @@ enum LocalMLXTheme {
     static let surface = Color.primary.opacity(0.035)
     static let raisedSurface = Color.primary.opacity(0.06)
     static let outline = Color.primary.opacity(0.10)
-    static let compactCornerRadius: CGFloat = 10
-    static let mediumCornerRadius: CGFloat = 14
-    static let cardCornerRadius: CGFloat = 18
+    static let compactCornerRadius: CGFloat = Radius.small
+    static let mediumCornerRadius: CGFloat = Radius.medium
+    static let cardCornerRadius: CGFloat = Radius.large
     static let contentWidth: CGFloat = 860
+}
+
+/// Corner radius tokens. Values match the existing theme radii so adopting them changes no layout.
+enum Radius {
+    static let small: CGFloat = 10
+    static let medium: CGFloat = 14
+    static let large: CGFloat = 18
+}
+
+/// Text style roles. Each maps to a Dynamic Type text style, so user font scaling still applies.
+enum Typography {
+    static let sectionTitle: Font = .headline
+    static let body: Font = .body
+    static let caption: Font = .caption
+    static let metadata: Font = .caption2.monospacedDigit()
+}
+
+/// Animation helper. Returns nil, meaning no animation, when Reduce Motion is on.
+enum Motion {
+    static func resolved(_ animation: Animation?, reduceMotion: Bool) -> Animation? {
+        reduceMotion ? nil : animation
+    }
+}
+
+extension View {
+    /// Shared card shadow, identical to the one used by `localMLXSurface`.
+    func cardShadow() -> some View {
+        shadow(color: .black.opacity(0.04), radius: 6, y: 2)
+    }
 }
 
 func localizedString(_ key: String.LocalizationValue, locale: Locale) -> String {
@@ -35,7 +64,7 @@ private struct LocalMLXSurfaceModifier: ViewModifier {
                 RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
                     .strokeBorder(LocalMLXTheme.outline, lineWidth: 1)
             }
-            .shadow(color: .black.opacity(0.04), radius: 6, y: 2)
+            .cardShadow()
     }
 }
 
