@@ -245,7 +245,7 @@ struct TelemetryChartView: View {
                                 .frame(width: max(0, proxy.size.width * cacheRatio))
                             Spacer(minLength: 0)
                         }
-                        .background(Color.primary.opacity(0.08))
+                        .background(LocalMLXTheme.subtleFill)
                         .clipShape(Capsule())
                     }
                     .frame(height: 8)
