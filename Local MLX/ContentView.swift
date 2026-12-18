@@ -236,16 +236,11 @@ struct ContentView: View {
                         Label("New Chat", systemImage: "square.and.pencil")
                             .font(.subheadline.weight(.medium))
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 9)
-                            .background(LocalMLXTheme.accentWash, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
-                            .overlay {
-                                RoundedRectangle(cornerRadius: 9, style: .continuous)
-                                    .strokeBorder(LocalMLXTheme.accentOutline, lineWidth: 1)
-                            }
-                            .contentShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+                            .padding(.horizontal, 4)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.glassProminent)
+                    .buttonBorderShape(.capsule)
+                    .controlSize(.large)
                     .disabled(chatViewModel.isLoadingModel || chatViewModel.isResettingConversation)
 
                     Button {
@@ -254,16 +249,10 @@ struct ContentView: View {
                     } label: {
                         Image(systemName: "magnifyingglass")
                             .font(.subheadline.weight(.medium))
-                            .foregroundStyle(.secondary)
-                            .frame(width: 34, height: 34)
-                            .background(LocalMLXTheme.subtleFill, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
-                            .overlay {
-                                RoundedRectangle(cornerRadius: 9, style: .continuous)
-                                    .strokeBorder(LocalMLXTheme.outline, lineWidth: 1)
-                            }
-                            .contentShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.glass)
+                    .buttonBorderShape(.circle)
+                    .controlSize(.large)
                     .help("Command Palette (⌘K)")
                     .accessibilityLabel("Command Palette")
                 }
