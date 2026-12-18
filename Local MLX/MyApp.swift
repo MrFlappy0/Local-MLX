@@ -10,6 +10,9 @@ struct MyApp: App {
     @AppStorage("localMLX.interfaceLanguage") private var interfaceLanguage = "en"
     @AppStorage("localMLX.appearance") private var appearance = "system"
     @AppStorage("localMLX.showMenuBarExtra") private var showMenuBarExtra = true
+    #if os(macOS)
+    @Environment(\.openWindow) private var openWindow
+    #endif
 
     init() {
         let coordinator = AppCoordinator()
@@ -69,6 +72,9 @@ struct MyApp: App {
             $0.canBecomeMain && !($0.identifier?.rawValue.localizedCaseInsensitiveContains("settings") ?? false)
         }) {
             mainWindow.makeKeyAndOrderFront(nil)
+        } else {
+            // The main window was closed: reopen it so the requested section is actually shown.
+            openWindow(id: "main")
         }
     }
 

@@ -9,6 +9,7 @@ All notable changes to **Local MLX** are documented in this file.
 - Benchmark results that fail to save to history now report an error instead of being discarded silently.
 - The "Thinking" state is now part of the generation state, so it cannot outlive a generation or be set by a late stream batch.
 - Chat toolbar, message actions, citations and the artifact preview now expose VoiceOver hints that match their visible help text.
+- Settings shortcuts (models, history, generation, Local API) reopen the main window when it was closed, and the Settings sidebar and Local API port field no longer truncate longer French labels.
 - MCP tool discovery and tool calls go through an injectable client, so chat view-model tests no longer depend on the shared MCP service.
 
 ### Platform & Toolchain Modernization

@@ -130,7 +130,7 @@ struct AppSettingsView: View {
             #if os(macOS)
             HStack(spacing: 0) {
                 settingsSidebar
-                    .frame(width: 224)
+                    .frame(minWidth: 200, idealWidth: 224, maxWidth: 280)
 
                 Divider()
 
@@ -143,7 +143,7 @@ struct AppSettingsView: View {
             if horizontalSizeClass == .regular {
                 HStack(spacing: 0) {
                     settingsSidebar
-                        .frame(width: 236)
+                        .frame(minWidth: 200, idealWidth: 236, maxWidth: 300)
 
                     Divider()
 
