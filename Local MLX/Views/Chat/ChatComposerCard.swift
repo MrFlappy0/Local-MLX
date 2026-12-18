@@ -306,7 +306,6 @@ struct ChatComposerCard: View {
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
             .background(LocalMLXTheme.cardBackground, in: RoundedRectangle(cornerRadius: ChatStyle.composerCornerRadius, style: .continuous))
-            .shadow(color: ChatStyle.composerShadow, radius: 12, y: 4)
             .overlay {
                 if isDropTargeted {
                     RoundedRectangle(cornerRadius: ChatStyle.composerCornerRadius, style: .continuous)

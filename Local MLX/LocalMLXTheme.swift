@@ -80,7 +80,6 @@ enum ChatStyle {
     static let userBubbleCornerRadius: CGFloat = LocalMLXTheme.Radius.bubble
     static let userBubbleFill = Color.primary.opacity(0.07)
     static let composerCornerRadius: CGFloat = LocalMLXTheme.Radius.composer
-    static let composerShadow = Color.black.opacity(0.06)
 }
 
 func localizedString(_ key: String.LocalizationValue, locale: Locale) -> String {

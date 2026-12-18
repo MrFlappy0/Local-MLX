@@ -1,7 +1,6 @@
 import SwiftUI
 
 struct ChatMessageRow: View {
-    @ScaledMetric(relativeTo: .body) private var avatarSize: CGFloat = 24
     let message: ChatMessage
     let displayModelName: String
     let isGenerating: Bool
@@ -104,7 +103,7 @@ struct ChatMessageRow: View {
                 }
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)
-                .localMLXSurface(cornerRadius: LocalMLXTheme.Radius.medium)
+                .background(LocalMLXTheme.surface, in: RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.medium, style: .continuous))
             }
 
             ForEach(extracted.cards) { card in
@@ -121,7 +120,7 @@ struct ChatMessageRow: View {
                 }
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)
-                .localMLXSurface(cornerRadius: LocalMLXTheme.Radius.medium)
+                .background(LocalMLXTheme.surface, in: RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.medium, style: .continuous))
             }
 
             if !extracted.cleanedText.isEmpty {
@@ -296,17 +295,21 @@ struct ChatMessageRow: View {
                             copiedResponse ? "Copied" : "Copy",
                             systemImage: copiedResponse ? "checkmark" : "doc.on.doc"
                         )
+                        .labelStyle(.iconOnly)
                         #if os(iOS)
                         .frame(minHeight: 44)
                         #endif
                     }
                     .buttonStyle(.borderless)
+                    .help(copiedResponse ? "Copied" : "Copy Response")
+                    .accessibilityLabel(copiedResponse ? "Copied" : "Copy Response")
                     .foregroundStyle(copiedResponse ? LocalMLXTheme.accent : .secondary)
                 }
 
                 if canEdit {
                     Button(action: onEdit) {
                         Label("Edit Prompt", systemImage: "pencil")
+                            .labelStyle(.iconOnly)
                             #if os(iOS)
                             .frame(minHeight: 44)
                             #endif
@@ -317,6 +320,7 @@ struct ChatMessageRow: View {
                 } else if canRegenerate {
                     Button(action: onRegenerate) {
                         Label("Regenerate Response", systemImage: "arrow.clockwise")
+                            .labelStyle(.iconOnly)
                             #if os(iOS)
                             .frame(minHeight: 44)
                             #endif
@@ -353,21 +357,14 @@ struct ChatMessageRow: View {
         }
     }
 
+    /// A quiet model attribution above the reply, in place of an avatar badge.
     private var messageHeader: some View {
-        HStack(spacing: 8) {
-            Image(systemName: "cpu.fill")
-                .font(.caption2.weight(.semibold))
-                .foregroundStyle(LocalMLXTheme.accent)
-                .frame(width: avatarSize, height: avatarSize)
-                .background(LocalMLXTheme.accentWash, in: Circle())
-
-            Text(displayModelName)
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-                .truncationMode(.middle)
-        }
-        .accessibilityElement(children: .combine)
+        Text(displayModelName)
+            .font(LocalMLXTheme.Typography.metadata.weight(.medium))
+            .foregroundStyle(.tertiary)
+            .lineLimit(1)
+            .truncationMode(.middle)
+            .accessibilityLabel(Text("Model: \(displayModelName)"))
     }
 }
 

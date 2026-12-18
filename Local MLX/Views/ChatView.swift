@@ -241,6 +241,9 @@ struct ChatView: View {
         .onChange(of: viewModel.activeConversationID) { _, _ in
             editingMessageID = nil
         }
+        .onChange(of: viewModel.isGenerating) { _, isGenerating in
+            if !isGenerating { isStoppingGeneration = false }
+        }
         .onAppear {
             viewModel.recordModelActivity()
         }
@@ -643,11 +646,12 @@ struct ChatView: View {
         }
     }
 
+    /// The "stopping" state lasts until generation really ends, not just until the stop call returns.
     private func stopGenerationAction() {
+        guard viewModel.isGenerating, !isStoppingGeneration else { return }
+        isStoppingGeneration = true
         Task {
-            isStoppingGeneration = true
             await viewModel.stopGeneration()
-            isStoppingGeneration = false
         }
     }
 
