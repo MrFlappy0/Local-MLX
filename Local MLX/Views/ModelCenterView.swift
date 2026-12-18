@@ -687,14 +687,7 @@ struct ModelCenterView: View {
         .disabled(viewModel.downloadingModelID != nil)
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
-        .background(
-            LocalMLXTheme.cardBackground,
-            in: RoundedRectangle(cornerRadius: LocalMLXTheme.compactCornerRadius, style: .continuous)
-        )
-        .overlay {
-            RoundedRectangle(cornerRadius: LocalMLXTheme.compactCornerRadius, style: .continuous)
-                .strokeBorder(LocalMLXTheme.outline, lineWidth: 1)
-        }
+        .localMLXGlass(in: Capsule(), interactive: true)
     }
 
     private func resetFilters() {
