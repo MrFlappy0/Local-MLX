@@ -284,17 +284,14 @@ struct ChatComposerCard: View {
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
-            .background(LocalMLXTheme.cardBackground, in: RoundedRectangle(cornerRadius: ChatStyle.composerCornerRadius, style: .continuous))
+            .localMLXFloatingGlass(interactive: true)
             .overlay {
                 if isDropTargeted {
                     RoundedRectangle(cornerRadius: ChatStyle.composerCornerRadius, style: .continuous)
                         .strokeBorder(LocalMLXTheme.accent, style: StrokeStyle(lineWidth: 2, dash: [6, 4]))
-                } else {
+                } else if isMessageFieldFocused {
                     RoundedRectangle(cornerRadius: ChatStyle.composerCornerRadius, style: .continuous)
-                        .strokeBorder(
-                            isMessageFieldFocused ? LocalMLXTheme.accentOutline : LocalMLXTheme.outline,
-                            lineWidth: isMessageFieldFocused ? 1.25 : 1
-                        )
+                        .strokeBorder(LocalMLXTheme.accentOutline, lineWidth: 1.25)
                 }
             }
             .onDrop(of: [.fileURL, .image, .pdf, .plainText], isTargeted: $isDropTargeted) { providers in
@@ -375,8 +372,7 @@ struct ChatComposerCard: View {
                 .padding(6)
             }
             .frame(maxHeight: 220)
-            .localMLXSurface(cornerRadius: LocalMLXTheme.mediumCornerRadius)
-            .shadow(color: .black.opacity(0.06), radius: 8, y: 2)
+            .localMLXFloatingGlass()
             .onChange(of: activeSuggestionIndex) { _, newIndex in
                 guard slashSuggestions.indices.contains(newIndex) else { return }
                 proxy.scrollTo(slashSuggestions[newIndex].id, anchor: .center)
@@ -437,10 +433,7 @@ struct ChatComposerCard: View {
         .font(.caption)
         .padding(.horizontal, 10)
         .padding(.vertical, 5)
-        .background(LocalMLXTheme.cardBackground, in: Capsule())
-        .overlay {
-            Capsule().strokeBorder(LocalMLXTheme.outline, lineWidth: 1)
-        }
+        .localMLXGlass(in: Capsule())
     }
 
     @ViewBuilder
