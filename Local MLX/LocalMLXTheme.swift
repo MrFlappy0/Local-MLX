@@ -41,27 +41,41 @@ enum LocalMLXTheme {
         }
     }
 
-    static let accent = Color(red: 0.23, green: 0.48, blue: 0.82)
-    static let accentWash = accent.opacity(0.11)
-    static let accentOutline = accent.opacity(0.24)
+    /// Builds a colour that adapts to light and dark appearance without asset catalog entries.
+    static func adaptive(light: (Double, Double, Double), dark: (Double, Double, Double)) -> Color {
+        #if os(macOS)
+        Color(nsColor: NSColor(name: nil) { appearance in
+            let isDark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+            let (r, g, b) = isDark ? dark : light
+            return NSColor(red: r, green: g, blue: b, alpha: 1)
+        })
+        #else
+        Color(uiColor: UIColor { traits in
+            let (r, g, b) = traits.userInterfaceStyle == .dark ? dark : light
+            return UIColor(red: r, green: g, blue: b, alpha: 1)
+        })
+        #endif
+    }
+
+    /// Terracotta accent: warm, legible on both canvases, distinct from system blue.
+    static let accent = adaptive(light: (0.78, 0.39, 0.24), dark: (0.90, 0.56, 0.41))
+    static let accentWash = accent.opacity(0.12)
+    static let accentOutline = accent.opacity(0.30)
     static let successTint = Color.green
     static let warningTint = Color.orange
     static let dangerTint = Color.red
 
-#if os(macOS)
-    static let canvasBackground = Color(nsColor: .windowBackgroundColor)
-    static let cardBackground = Color(nsColor: .controlBackgroundColor)
-#else
-    static let canvasBackground = Color(uiColor: .systemBackground)
-    static let cardBackground = Color(uiColor: .secondarySystemBackground)
-#endif
+    /// Warm paper canvas in light mode, a softened graphite in dark mode.
+    static let canvasBackground = adaptive(light: (0.98, 0.977, 0.96), dark: (0.15, 0.15, 0.14))
+    /// Raised surfaces (composer, cards, menus) sit one step lighter than the canvas.
+    static let cardBackground = adaptive(light: (1.0, 1.0, 1.0), dark: (0.20, 0.20, 0.19))
 
-    static let subtleFill = Color.primary.opacity(0.045)
-    static let surface = Color.primary.opacity(0.035)
-    static let raisedSurface = Color.primary.opacity(0.06)
-    static let outline = Color.primary.opacity(0.10)
+    static let subtleFill = Color.primary.opacity(0.05)
+    static let surface = Color.primary.opacity(0.04)
+    static let raisedSurface = Color.primary.opacity(0.07)
+    static let outline = Color.primary.opacity(0.11)
     static let hairline = Color.primary.opacity(0.08)
-    static let cardShadow = Color.black.opacity(0.08)
+    static let cardShadow = Color.black.opacity(0.06)
 
     static let compactCornerRadius: CGFloat = Radius.small
     static let mediumCornerRadius: CGFloat = Radius.medium
@@ -78,7 +92,8 @@ enum ChatStyle {
     static let columnWidth: CGFloat = 760
     static let userBubbleMaxWidth: CGFloat = 560
     static let userBubbleCornerRadius: CGFloat = LocalMLXTheme.Radius.bubble
-    static let userBubbleFill = Color.primary.opacity(0.07)
+    /// Warm, quiet bubble for the user's prompts: it reads as a note, not as a second accent.
+    static let userBubbleFill = LocalMLXTheme.adaptive(light: (0.94, 0.93, 0.90), dark: (0.25, 0.24, 0.23))
     static let composerCornerRadius: CGFloat = LocalMLXTheme.Radius.composer
 }
 
