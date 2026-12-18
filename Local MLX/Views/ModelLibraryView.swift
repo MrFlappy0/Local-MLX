@@ -470,29 +470,15 @@ private struct LocalModelRow: View {
     @State private var storageDetails: LocalModelStorageDetails?
 
     var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(alignment: .top, spacing: 14) {
-                modelIcon
-                modelDetails
-                Spacer(minLength: 10)
-                rowControls
-            }
-
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(alignment: .top, spacing: 12) {
-                    modelIcon
-                    modelDetails
-                    Spacer(minLength: 0)
-                    optionsMenu
-                }
-                HStack {
-                    Spacer()
-                    selectionButtons
-                }
-            }
+        HStack(spacing: 14) {
+            modelIcon
+            modelDetails
+            Spacer(minLength: 10)
+            selectionButtons
+            optionsMenu
         }
         .padding(.horizontal, 4)
-        .padding(.vertical, 14)
+        .padding(.vertical, 12)
         .overlay(alignment: .bottom) {
             LocalMLXTheme.hairline
                 .frame(height: 1)
@@ -503,49 +489,38 @@ private struct LocalModelRow: View {
     }
 
     private var modelIcon: some View {
-        Image(systemName: isLoaded ? "bolt.circle.fill" : (isSelected ? "checkmark" : (model.kind == .vision ? "eye.fill" : "cpu.fill")))
-            .font(.system(size: iconSize, weight: .semibold))
+        Image(systemName: isLoaded ? "bolt.fill" : (model.kind == .vision ? "eye" : "text.alignleft"))
+            .font(.system(size: iconSize, weight: .medium))
             .foregroundStyle(isLoaded ? LocalMLXTheme.successTint : LocalMLXTheme.accent)
-            .frame(width: 42, height: 42)
+            .frame(width: 36, height: 36)
             .background(
                 (isLoaded ? LocalMLXTheme.successTint.opacity(0.12) : LocalMLXTheme.accentWash),
-                in: RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.large, style: .continuous)
+                in: RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.medium, style: .continuous)
             )
+            .accessibilityHidden(true)
     }
 
+    /// Name on one line, one quiet facts line beneath it.
     private var modelDetails: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 3) {
             Text(model.name)
-                .font(.headline)
-                .lineLimit(2)
+                .font(.body.weight(.semibold))
+                .lineLimit(1)
                 .truncationMode(.middle)
 
-            LocalMLXFlowLayout(spacing: 8, lineSpacing: 4) {
-                LocalMLXStatusPill(
-                    title: model.kind == .vision ? "Vision Model" : "Text Model",
-                    symbol: model.kind == .vision ? "eye" : "text.alignleft"
-                )
-                Text("Imported \(model.importedAt, format: .dateTime.month(.abbreviated).day().year())")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-            }
-
-            LocalMLXFlowLayout(spacing: 12, lineSpacing: 4) {
-                if let byteCount = storageDetails?.byteCount, byteCount > 0 {
-                    Label("Local copy: \(byteCount.formatted(.byteCount(style: .file)))", systemImage: "internaldrive")
-                        .help("Size of the installed Local MLX copy. The shared Hugging Face cache is not included.")
-                }
+            HStack(spacing: 6) {
+                Text(model.kind == .vision ? "Vision Model" : "Text Model")
                 if let quantizationBits = storageDetails?.quantizationBits {
-                    Label("\(quantizationBits)-bit weights", systemImage: "square.stack.3d.up")
+                    Text("·").accessibilityHidden(true)
+                    Text("\(quantizationBits)-bit weights")
                 }
-                if let maximumContextTokens = storageDetails?.maximumContextTokens {
-                    Label("Configured context: \(maximumContextTokens.formatted()) tokens", systemImage: "arrow.left.and.right")
+                if let byteCount = storageDetails?.byteCount, byteCount > 0 {
+                    Text("·").accessibilityHidden(true)
+                    Text(byteCount.formatted(.byteCount(style: .file)))
                 }
-                if let architecture = storageDetails?.architecture {
-                    Label(architecture, systemImage: "cpu")
-                        .help("Architecture reported by config.json")
-                }
+                Text("·").accessibilityHidden(true)
+                Text("Imported \(model.importedAt, format: .dateTime.month(.abbreviated).day().year())")
+                    .lineLimit(1)
             }
             .font(.caption)
             .foregroundStyle(.secondary)
