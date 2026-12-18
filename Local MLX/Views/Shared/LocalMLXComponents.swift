@@ -390,16 +390,11 @@ struct LocalMLXFilterChip: View {
             .lineLimit(1)
             .padding(.horizontal, 11)
             .padding(.vertical, 6)
-            .background(
-                isSelected ? LocalMLXTheme.accentWash : LocalMLXTheme.cardBackground,
-                in: Capsule()
+            .localMLXGlass(
+                in: Capsule(),
+                tint: isSelected ? LocalMLXTheme.accent : nil,
+                interactive: true
             )
-            .overlay {
-                Capsule().strokeBorder(
-                    isSelected ? LocalMLXTheme.accentOutline : LocalMLXTheme.outline,
-                    lineWidth: 1
-                )
-            }
         }
         .buttonStyle(.plain)
         .foregroundStyle(isSelected ? LocalMLXTheme.accent : .secondary)
