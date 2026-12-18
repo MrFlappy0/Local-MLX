@@ -118,7 +118,7 @@ struct MarkdownMessageView: View {
         }
         .padding(.vertical, 4)
         .padding(.horizontal, 10)
-        .background(LocalMLXTheme.subtleFill, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .background(LocalMLXTheme.subtleFill, in: RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.small, style: .continuous))
     }
 
     private func listView(ordered: Bool, items: [String]) -> some View {
@@ -299,9 +299,9 @@ private struct MarkdownCodeBlockView: View {
             }
             .scrollIndicators(.hidden)
         }
-        .background(Color.primary.opacity(0.03), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .background(Color.primary.opacity(0.03), in: RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.medium, style: .continuous))
         .overlay {
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
+            RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.medium, style: .continuous)
                 .strokeBorder(LocalMLXTheme.outline, lineWidth: 1)
         }
     }
@@ -334,10 +334,10 @@ private struct MarkdownTableView: View {
             }
         }
         .scrollIndicators(.hidden)
-        .background(Color.primary.opacity(0.02), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .background(Color.primary.opacity(0.02), in: RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.medium, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.medium, style: .continuous))
         .overlay {
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
+            RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.medium, style: .continuous)
                 .strokeBorder(LocalMLXTheme.outline, lineWidth: 1)
         }
     }

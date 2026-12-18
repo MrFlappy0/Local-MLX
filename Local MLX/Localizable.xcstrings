@@ -18447,6 +18447,22 @@
         }
       }
     },
+    "Tokens per second" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tokens per second"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jetons par seconde"
+          }
+        }
+      }
+    },
     "Tick" : {
       "localizations" : {
         "en" : {

@@ -115,3 +115,23 @@ Also check, on the working Mac:
 - Text selection, scroll position, and streaming updates in the transcript are easy to break during a layout change.
 - Splitting `SkillsCenterView` changes the view identity. Check that selection and sheets still reset as before.
 - The plan's line counts and commit references were out of date. Re-check them before starting each lot.
+
+## Status after the implementation pass
+
+Verified: macOS build, iOS Simulator build, macOS tests (all pass).
+
+| Lot | Done | Not done (needs visual review or a decision) |
+| --- | --- | --- |
+| A Settings | Caption text uses `Typography.metadata`. Radii 8/12/14 use `Radius`. The monitor is injected, not read from `.shared` in `body`. | Section header restyle, card grouping, minimum-width check. Needs screenshots. |
+| B Models | Fixed icon sizes converted to `@ScaledMetric`. Radii mapped. | Ad hoc pills not yet replaced with `LocalMLXStatusPill` / `LocalMLXMetricBadge`: this changes the look and needs review. |
+| C Discover | Shares the Models code path, so the radii and icon changes apply. | No separate restyle. |
+| D Documents | Radii mapped. | Card restyle to `localMLXSurface` not done: needs review. |
+| E Skills | `SkillsCenterView` split: main 384 lines, `+List` 183, `+Detail` 206, `+Actions` 128, `SkillsCenterSheets` 293. Members are no longer `private`, because they cross files. | Logic unchanged; still needs a run-through of selection and sheets. |
+| F Compare and Telemetry | `AXChartDescriptor` added to the decode-speed and benchmark-history charts. | Compare view not reviewed. |
+| G History and inspector | Inspector reads `runtimeMonitor` instead of `.shared`. Icon sizes scaled. | Row and section alignment not changed. |
+| H Menu bar | Duplicate window lookup moved to `MainWindowPresenter` (in `MyApp.swift`). | None. |
+| I Accessibility and localization | `Tokens per second` added to the catalog with a French translation. | Deep-link and Handoff tests: no such code exists in this repository, so there is nothing to test. MCP fake-client tests: need a protocol around `LocalMCPClientService`, not done. Dynamic Type review on each screen: not done. |
+
+Open items:
+- Radii 2, 5, 6, 7, 9, 10, 11, 16 pt are still hard-coded. Each needs a visual check before it maps to a token.
+- `.shared` defaults remain in `init` parameters. This is intentional; only reads in `body` were removed.

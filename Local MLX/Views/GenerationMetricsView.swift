@@ -110,7 +110,7 @@ struct GenerationMetricsView: View {
                 }
                 .padding(12)
                 .frame(maxWidth: 340, alignment: .leading)
-                .localMLXSurface(cornerRadius: 12)
+                .localMLXSurface(cornerRadius: LocalMLXTheme.Radius.medium)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

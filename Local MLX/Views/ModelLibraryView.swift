@@ -26,6 +26,7 @@ private enum LibraryKindFilter: String, CaseIterable, Identifiable {
 }
 
 struct ModelLibraryView: View {
+    @ScaledMetric(relativeTo: .title) private var heroIconSize: CGFloat = 24
     let library: LocalModelLibrary
     let loadedModelID: UUID?
     let isModelBusy: Bool
@@ -369,7 +370,7 @@ struct ModelLibraryView: View {
     private var emptyModelsState: some View {
         VStack(spacing: 20) {
             Image(systemName: library.errorMessage == nil ? "cpu.fill" : "exclamationmark.triangle")
-                .font(.system(size: 24, weight: .semibold))
+                .font(.system(size: heroIconSize, weight: .semibold))
                 .foregroundStyle(library.errorMessage == nil ? LocalMLXTheme.accent : LocalMLXTheme.warningTint)
                 .frame(width: 56, height: 56)
                 .background(
@@ -455,6 +456,7 @@ struct ModelLibraryView: View {
 }
 
 private struct LocalModelRow: View {
+    @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 15
     let model: LocalModel
     let library: LocalModelLibrary
     let isSelected: Bool
@@ -502,12 +504,12 @@ private struct LocalModelRow: View {
 
     private var modelIcon: some View {
         Image(systemName: isLoaded ? "bolt.circle.fill" : (isSelected ? "checkmark" : (model.kind == .vision ? "eye.fill" : "cpu.fill")))
-            .font(.system(size: 15, weight: .semibold))
+            .font(.system(size: iconSize, weight: .semibold))
             .foregroundStyle(isLoaded ? LocalMLXTheme.successTint : LocalMLXTheme.accent)
             .frame(width: 42, height: 42)
             .background(
                 (isLoaded ? LocalMLXTheme.successTint.opacity(0.12) : LocalMLXTheme.accentWash),
-                in: RoundedRectangle(cornerRadius: 14, style: .continuous)
+                in: RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.large, style: .continuous)
             )
     }
 

@@ -3,6 +3,8 @@ import SwiftUI
 /// A short first-run introduction. The app shell owns persistence and routing so this
 /// presentation can also be previewed without touching real user preferences.
 struct FirstLaunchPresentationView: View {
+    @ScaledMetric(relativeTo: .title3) private var titleIconSize: CGFloat = 18
+    @ScaledMetric(relativeTo: .largeTitle) private var heroIconSize: CGFloat = 26
     let onChooseModel: () -> Void
     let onContinue: () -> Void
 
@@ -46,12 +48,12 @@ struct FirstLaunchPresentationView: View {
     private var header: some View {
         HStack(spacing: 12) {
             Image(systemName: "cpu.fill")
-                .font(.system(size: 18, weight: .semibold))
+                .font(.system(size: titleIconSize, weight: .semibold))
                 .foregroundStyle(LocalMLXTheme.accent)
                 .frame(width: 42, height: 42)
-                .background(LocalMLXTheme.accentWash, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .background(LocalMLXTheme.accentWash, in: RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.medium, style: .continuous))
                 .overlay {
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.medium, style: .continuous)
                         .strokeBorder(LocalMLXTheme.accentOutline, lineWidth: 1)
                 }
 
@@ -133,7 +135,7 @@ struct FirstLaunchPresentationView: View {
             VStack(alignment: .leading, spacing: 20) {
                 HStack(alignment: .top, spacing: 16) {
                     Image(systemName: symbol)
-                        .font(.system(size: 26, weight: .medium))
+                        .font(.system(size: heroIconSize, weight: .medium))
                         .foregroundStyle(LocalMLXTheme.accent)
                         .frame(width: 60, height: 60)
                         .background(LocalMLXTheme.accentWash, in: RoundedRectangle(cornerRadius: 16, style: .continuous))

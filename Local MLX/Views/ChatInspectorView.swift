@@ -9,6 +9,7 @@ struct ChatInspectorView: View {
     let onReloadDraftModel: () -> Void
     let documentStore: LocalDocumentWorkspaceStore
     let promptStore: CustomPromptLibraryStore
+    let runtimeMonitor: PlatformRuntimeMonitor
 
     init(
         selectedModel: LocalModel?,
@@ -18,7 +19,8 @@ struct ChatInspectorView: View {
         onOpenModels: @escaping () -> Void,
         onReloadDraftModel: @escaping () -> Void = {},
         documentStore: LocalDocumentWorkspaceStore = .shared,
-        promptStore: CustomPromptLibraryStore = .shared
+        promptStore: CustomPromptLibraryStore = .shared,
+        runtimeMonitor: PlatformRuntimeMonitor = .shared
     ) {
         self.selectedModel = selectedModel
         self.availableModels = availableModels
@@ -28,6 +30,7 @@ struct ChatInspectorView: View {
         self.onReloadDraftModel = onReloadDraftModel
         self.documentStore = documentStore
         self.promptStore = promptStore
+        self.runtimeMonitor = runtimeMonitor
     }
 
     @Environment(\.locale) private var locale
@@ -92,7 +95,7 @@ struct ChatInspectorView: View {
                     )
                     .padding(.bottom, 10)
                 }
-                if PlatformRuntimeMonitor.shared.isThermallyConstrained {
+                if runtimeMonitor.isThermallyConstrained {
                     HStack(alignment: .top, spacing: 8) {
                         Image(systemName: "thermometer.high")
                             .foregroundStyle(.orange)
@@ -109,9 +112,9 @@ struct ChatInspectorView: View {
                     }
                     .padding(10)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Color.orange.opacity(0.10), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .background(Color.orange.opacity(0.10), in: RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.medium, style: .continuous))
                     .overlay {
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.medium, style: .continuous)
                             .strokeBorder(Color.orange.opacity(0.28), lineWidth: 1)
                     }
                 }
@@ -119,6 +122,7 @@ struct ChatInspectorView: View {
                 InspectorLiveTelemetrySection(
                     viewModel: viewModel,
                     generationSettings: generationSettings,
+                    thermalState: runtimeMonitor.thermalState,
                     onOpenDashboard: { isPerformanceDashboardPresented = true }
                 )
                 thinkingAndSamplingSection
@@ -206,7 +210,7 @@ struct ChatInspectorView: View {
                 performanceProfile: generationSettings.settings.performanceProfile,
                 lastMetrics: viewModel.messages.last(where: { $0.role == .assistant })?.generationMetrics,
                 loadDuration: viewModel.lastModelLoadDuration,
-                thermalState: PlatformRuntimeMonitor.shared.thermalState,
+                thermalState: runtimeMonitor.thermalState,
                 canRunBenchmark: viewModel.loadedModelID != nil && !isModelBusy,
                 isBenchmarking: viewModel.isBenchmarking,
                 benchmarkProgressText: viewModel.benchmarkProgressText,
@@ -731,9 +735,9 @@ struct ChatInspectorView: View {
                 .font(.caption)
                 .frame(minHeight: 88, maxHeight: 160)
                 .padding(6)
-                .background(Color.primary.opacity(0.03), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .background(Color.primary.opacity(0.03), in: RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.small, style: .continuous))
                 .overlay {
-                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.small, style: .continuous)
                         .strokeBorder(LocalMLXTheme.outline, lineWidth: 1)
                 }
                 .accessibilityLabel("System Prompt")
@@ -785,6 +789,7 @@ struct ChatInspectorView: View {
 private struct InspectorLiveTelemetrySection: View {
     let viewModel: LocalChatViewModel
     let generationSettings: GenerationSettingsStore
+    let thermalState: ProcessInfo.ThermalState
     let onOpenDashboard: () -> Void
 
     var body: some View {
@@ -798,7 +803,7 @@ private struct InspectorLiveTelemetrySection: View {
             performanceProfile: generationSettings.settings.performanceProfile,
             lastMetrics: viewModel.messages.last(where: { $0.role == .assistant })?.generationMetrics,
             loadDuration: viewModel.lastModelLoadDuration,
-            thermalState: PlatformRuntimeMonitor.shared.thermalState,
+            thermalState: thermalState,
             onOpenDashboard: onOpenDashboard
         )
     }

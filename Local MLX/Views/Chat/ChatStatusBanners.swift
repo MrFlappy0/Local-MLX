@@ -44,7 +44,7 @@ struct ChatMissingModelBanner: View {
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 8)
-        .localMLXSurface(cornerRadius: 12)
+        .localMLXSurface(cornerRadius: LocalMLXTheme.Radius.medium)
         .frame(maxWidth: ChatStyle.columnWidth)
     }
 

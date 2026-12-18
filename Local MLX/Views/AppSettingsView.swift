@@ -77,6 +77,7 @@ struct AppSettingsView: View {
     let onOpenGeneration: () -> Void
     let onOpenLocalAPI: () -> Void
     let benchmarkHistoryStore: BenchmarkHistoryStore
+    let runtimeMonitor: PlatformRuntimeMonitor
 
     init(
         coordinator: AppCoordinator? = nil,
@@ -84,7 +85,8 @@ struct AppSettingsView: View {
         onOpenHistory: @escaping () -> Void,
         onOpenGeneration: @escaping () -> Void,
         onOpenLocalAPI: @escaping () -> Void,
-        benchmarkHistoryStore: BenchmarkHistoryStore = .shared
+        benchmarkHistoryStore: BenchmarkHistoryStore = .shared,
+        runtimeMonitor: PlatformRuntimeMonitor = .shared
     ) {
         self.coordinator = coordinator
         self.onOpenModels = onOpenModels
@@ -92,6 +94,7 @@ struct AppSettingsView: View {
         self.onOpenGeneration = onOpenGeneration
         self.onOpenLocalAPI = onOpenLocalAPI
         self.benchmarkHistoryStore = benchmarkHistoryStore
+        self.runtimeMonitor = runtimeMonitor
     }
 
     @Environment(\.locale) private var locale
@@ -185,7 +188,7 @@ struct AppSettingsView: View {
                     performanceProfile: coordinator.generationSettings.settings.performanceProfile,
                     lastMetrics: coordinator.chatViewModel.messages.last(where: { $0.role == .assistant })?.generationMetrics,
                     loadDuration: coordinator.chatViewModel.lastModelLoadDuration,
-                    thermalState: PlatformRuntimeMonitor.shared.thermalState,
+                    thermalState: runtimeMonitor.thermalState,
                     canRunBenchmark: coordinator.chatViewModel.loadedModelID != nil && !isBusy,
                     isBenchmarking: coordinator.chatViewModel.isBenchmarking,
                     benchmarkProgressText: coordinator.chatViewModel.benchmarkProgressText,
@@ -214,7 +217,7 @@ struct AppSettingsView: View {
                     performanceProfile: .platformDefault,
                     lastMetrics: nil,
                     loadDuration: nil,
-                    thermalState: PlatformRuntimeMonitor.shared.thermalState,
+                    thermalState: runtimeMonitor.thermalState,
                     canRunBenchmark: false,
                     isBenchmarking: false,
                     onRunBenchmark: nil
@@ -317,10 +320,10 @@ struct AppSettingsView: View {
                                     .padding(.horizontal, 10)
                                     .padding(.vertical, 8)
                                     .background(
-                                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                        RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.small, style: .continuous)
                                             .fill(isSelected ? LocalMLXTheme.accentWash : Color.clear)
                                     )
-                                    .contentShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                                    .contentShape(RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.small, style: .continuous))
                             }
                             .buttonStyle(.plain)
                         }
@@ -412,7 +415,7 @@ struct AppSettingsView: View {
             Section("Menu Bar") {
                 Toggle("Show Local MLX in menu bar", isOn: $showMenuBarExtra)
                 Text("Displays GPU memory, decode speed, and quick prompt entry from the macOS menu bar.")
-                    .font(.caption)
+                    .font(LocalMLXTheme.Typography.metadata)
                     .foregroundStyle(.secondary)
             }
             #endif
@@ -478,7 +481,7 @@ struct AppSettingsView: View {
                         }
                     }
                     Text(coordinator.generationSettings.settings.performanceProfile.summaryDescription)
-                        .font(.caption)
+                        .font(LocalMLXTheme.Typography.metadata)
                         .foregroundStyle(.secondary)
                 }
 
@@ -490,7 +493,7 @@ struct AppSettingsView: View {
                     Text("60 minutes").tag(3_600)
                 }
                 Text("Releases GPU memory when idle without removing downloaded files. Browsing conversations never forces a model reload.")
-                    .font(.caption)
+                    .font(LocalMLXTheme.Typography.metadata)
                     .foregroundStyle(.secondary)
             }
 
@@ -514,7 +517,7 @@ struct AppSettingsView: View {
 
                     if coordinator.chatViewModel.loadedModelID == nil {
                         Text("Load a model in Chat to run a deterministic benchmark.")
-                            .font(.caption)
+                            .font(LocalMLXTheme.Typography.metadata)
                             .foregroundStyle(.secondary)
                     }
 
@@ -649,7 +652,7 @@ struct AppSettingsView: View {
                     if let lastSync = coordinator.lastICloudSyncDate {
                         LabeledContent("Last Sync") {
                             Text(lastSync, format: .dateTime.month(.abbreviated).day().hour().minute())
-                                .font(.caption)
+                                .font(LocalMLXTheme.Typography.metadata)
                                 .foregroundStyle(.secondary)
                         }
                     }

@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct ModelCatalogRow: View {
+    @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 15
     let model: ModelCatalogEntry
     let installedModel: LocalModel?
     let isDownloading: Bool
@@ -117,12 +118,12 @@ struct ModelCatalogRow: View {
     private var rowIdentity: some View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: model.kind == .vision ? "eye.fill" : "cpu.fill")
-                .font(.system(size: 15, weight: .semibold))
+                .font(.system(size: iconSize, weight: .semibold))
                 .foregroundStyle(LocalMLXTheme.accent)
                 .frame(width: 40, height: 40)
-                .background(LocalMLXTheme.accentWash, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .background(LocalMLXTheme.accentWash, in: RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.medium, style: .continuous))
                 .overlay {
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.medium, style: .continuous)
                         .strokeBorder(LocalMLXTheme.accentOutline, lineWidth: 1)
                 }
                 .accessibilityHidden(true)

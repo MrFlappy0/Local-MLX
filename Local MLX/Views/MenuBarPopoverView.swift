@@ -3,6 +3,7 @@ import AppKit
 import SwiftUI
 
 struct MenuBarPopoverView: View {
+    @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 16
     let coordinator: AppCoordinator
 
     @Environment(\.openWindow) private var openWindow
@@ -40,7 +41,7 @@ struct MenuBarPopoverView: View {
     private var headerSection: some View {
         HStack(spacing: 10) {
             Image(systemName: "cpu.fill")
-                .font(.system(size: 16, weight: .semibold))
+                .font(.system(size: iconSize, weight: .semibold))
                 .foregroundStyle(LocalMLXTheme.accent)
                 .frame(width: 34, height: 34)
                 .background(LocalMLXTheme.accentWash, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
@@ -127,7 +128,7 @@ struct MenuBarPopoverView: View {
             }
         }
         .padding(10)
-        .localMLXSurface(cornerRadius: 12)
+        .localMLXSurface(cornerRadius: LocalMLXTheme.Radius.medium)
     }
 
     private var quickAskSection: some View {
@@ -225,12 +226,7 @@ struct MenuBarPopoverView: View {
     }
 
     private func openMainWindow() {
-        NSApplication.shared.activate(ignoringOtherApps: true)
-        if let window = NSApplication.shared.windows.first(where: {
-            $0.canBecomeMain && !($0.identifier?.rawValue.localizedCaseInsensitiveContains("settings") ?? false)
-        }) {
-            window.makeKeyAndOrderFront(nil)
-        } else {
+        if !MainWindowPresenter.bringToFront() {
             openWindow(id: "main")
         }
     }

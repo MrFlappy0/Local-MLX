@@ -665,6 +665,7 @@ struct ConversationHistoryView: View {
 }
 
 private struct ConversationHistoryRow: View {
+    @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 14
     let conversation: LocalConversation
     let onOpen: () -> Void
     let onRename: () -> Void
@@ -678,7 +679,7 @@ private struct ConversationHistoryRow: View {
                 Button(action: onOpen) {
                     HStack(alignment: .top, spacing: 12) {
                         Image(systemName: conversation.pinned ? "pin.fill" : "bubble.left.and.bubble.right")
-                            .font(.system(size: 14, weight: .medium))
+                            .font(.system(size: iconSize, weight: .medium))
                             .foregroundStyle(LocalMLXTheme.accent)
                             .frame(width: 24, height: 24)
                             .padding(.top, 2)

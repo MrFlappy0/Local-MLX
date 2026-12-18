@@ -104,7 +104,7 @@ struct ChatMessageRow: View {
                 }
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)
-                .localMLXSurface(cornerRadius: 12)
+                .localMLXSurface(cornerRadius: LocalMLXTheme.Radius.medium)
             }
 
             ForEach(extracted.cards) { card in
@@ -121,7 +121,7 @@ struct ChatMessageRow: View {
                 }
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)
-                .localMLXSurface(cornerRadius: 12)
+                .localMLXSurface(cornerRadius: LocalMLXTheme.Radius.medium)
             }
 
             if !extracted.cleanedText.isEmpty {

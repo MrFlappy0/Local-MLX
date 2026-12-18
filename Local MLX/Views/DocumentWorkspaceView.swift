@@ -284,7 +284,7 @@ struct DocumentWorkspaceView: View {
                 }
                 .buttonStyle(.plain)
                 .listRowBackground(
-                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.small, style: .continuous)
                         .fill(isSelected ? LocalMLXTheme.accentWash : Color.clear)
                 )
                 .contextMenu {
@@ -751,7 +751,7 @@ private struct WorkspaceNameSheet: View {
                     .font(.title2)
                     .foregroundStyle(LocalMLXTheme.accent)
                     .frame(width: 44, height: 44)
-                    .background(LocalMLXTheme.accentWash, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .background(LocalMLXTheme.accentWash, in: RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.large, style: .continuous))
                 VStack(alignment: .leading, spacing: 4) {
                     Text(title)
                         .font(.title2.weight(.semibold))

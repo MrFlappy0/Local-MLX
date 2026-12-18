@@ -1,0 +1,183 @@
+import Observation
+import SwiftUI
+import UniformTypeIdentifiers
+
+extension SkillsCenterView {
+    var permissionsSafetyNotice: some View {
+        LocalMLXInlineNotice(
+            tone: .info,
+            title: "Permissions & Execution Limits",
+            message: localizedString(
+                "Skills inject Markdown instructions into prompts within your context budget. They cannot run scripts, touch files, or access the network. Any executable script detected in an imported folder or ZIP archive is skipped and never executed.",
+                locale: locale
+            )
+        )
+    }
+
+    var skillsListColumn: some View {
+        VStack(spacing: 0) {
+            skillsFilterBar
+                .padding(.horizontal, 12)
+                .padding(.vertical, 10)
+
+            Divider()
+
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 4) {
+                    if !customSkills.isEmpty {
+                        Text("Installed & Custom")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                            .padding(.horizontal, 10)
+                            .padding(.top, 8)
+                        ForEach(customSkills) { skill in
+                            selectableSkillRow(skill)
+                        }
+                    }
+
+                    if !builtInSkills.isEmpty {
+                        Text("Built-In")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                            .padding(.horizontal, 10)
+                            .padding(.top, 8)
+                        ForEach(builtInSkills) { skill in
+                            selectableSkillRow(skill)
+                        }
+                    }
+                }
+                .padding(8)
+            }
+            .overlay {
+                if !isLoading && filteredSkills.isEmpty {
+                    ContentUnavailableView.search(text: searchText)
+                }
+            }
+        }
+    }
+
+    var skillsFilterBar: some View {
+        LocalMLXFlowLayout(spacing: 6, lineSpacing: 6) {
+            LocalMLXFilterChip(title: "All", isSelected: selectedFilter == .all) {
+                selectedFilter = .all
+            }
+            LocalMLXFilterChip(title: "Favorites", isSelected: selectedFilter == .favorites) {
+                selectedFilter = .favorites
+            }
+            LocalMLXFilterChip(title: "Enabled", isSelected: selectedFilter == .enabled) {
+                selectedFilter = .enabled
+            }
+            ForEach(LocalSkillCategory.allCases) { category in
+                LocalMLXFilterChip(
+                    verbatim: category.displayTitle,
+                    isSelected: selectedFilter == .category(category)
+                ) {
+                    selectedFilter = .category(category)
+                }
+            }
+        }
+    }
+
+    func selectableSkillRow(_ skill: LocalSkill) -> some View {
+        let isSelected = selectedSkill?.id == skill.id
+        return Button {
+            selectedSkillID = skill.id
+            showingCompactDetail = true
+        } label: {
+            skillListRow(skill)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 8)
+                .background(
+                    isSelected ? LocalMLXTheme.accentWash : Color.clear,
+                    in: RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.small, style: .continuous)
+                )
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    func skillListRow(_ skill: LocalSkill) -> some View {
+        let isAttached = chatViewModel?.activeSkillIDs.contains(skill.id) == true
+        return HStack(spacing: 10) {
+            Image(systemName: skill.category.symbolName)
+                .foregroundStyle(skill.isEnabled ? LocalMLXTheme.accent : .secondary)
+                .frame(width: 22)
+
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 4) {
+                    Text(skill.name)
+                        .font(.subheadline.weight(.medium))
+                        .lineLimit(1)
+                    if skill.isFavorite {
+                        Image(systemName: "star.fill")
+                            .font(.caption2)
+                            .foregroundStyle(.orange)
+                    }
+                    if isAttached {
+                        Image(systemName: "checkmark.circle.fill")
+                            .font(.caption2)
+                            .foregroundStyle(LocalMLXTheme.accent)
+                    }
+                    if !skill.unsupportedScripts.isEmpty {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .font(.caption2)
+                            .foregroundStyle(.orange)
+                            .help("Contains unsupported scripts that are never executed.")
+                    }
+                }
+                Text(skill.summary)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+
+            Spacer(minLength: 4)
+
+            if isEmbeddedInSettings {
+                Toggle("", isOn: Binding(
+                    get: { skill.isEnabled },
+                    set: { _ in Task { await toggleEnabled(skill.id) } }
+                ))
+                .labelsHidden()
+                .toggleStyle(.switch)
+                .controlSize(.small)
+                .accessibilityLabel(localizedString("Enable \(skill.name)", locale: locale))
+            } else {
+                Text("~\(skill.estimatedTokenCount) tok")
+                    .font(.caption2.monospacedDigit())
+                    .foregroundStyle(.tertiary)
+            }
+        }
+        .opacity(skill.isEnabled ? 1 : 0.6)
+        .contextMenu {
+            if let chatViewModel, skill.isEnabled {
+                Button(isAttached ? "Remove from Active Chat" : "Use in Active Chat") {
+                    Task { await chatViewModel.toggleConversationSkill(skill.id) }
+                }
+            }
+            Button(skill.isEnabled ? "Disable" : "Enable") {
+                Task { await toggleEnabled(skill.id) }
+            }
+            Button(skill.isFavorite ? "Unfavorite" : "Favorite") {
+                Task { await toggleFavorite(skill.id) }
+            }
+            Divider()
+            Button("Duplicate") {
+                Task { await duplicateSkill(skill.id) }
+            }
+            Button("Export SKILL.md…") {
+                exportSkill(skill)
+            }
+            if !skill.isBuiltIn {
+                Button("Edit…") {
+                    editingSkill = skill
+                }
+                Button("Delete", role: .destructive) {
+                    skillPendingDeletion = skill
+                    isDeleteConfirmationPresented = true
+                }
+            }
+        }
+    }
+
+}

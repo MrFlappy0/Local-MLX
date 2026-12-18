@@ -319,7 +319,7 @@ struct ChatView: View {
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 8)
-            .localMLXSurface(cornerRadius: 12)
+            .localMLXSurface(cornerRadius: LocalMLXTheme.Radius.medium)
             .frame(maxWidth: LocalMLXTheme.chatComposerWidth)
             .padding(.horizontal, 16)
             .padding(.top, 8)
@@ -493,9 +493,9 @@ struct ChatView: View {
                 }
                 .padding(12)
                 .frame(maxWidth: ChatStyle.columnWidth, alignment: .leading)
-                .background(Color.orange.opacity(0.06), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .background(Color.orange.opacity(0.06), in: RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.large, style: .continuous))
                 .overlay {
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.large, style: .continuous)
                         .strokeBorder(Color.orange.opacity(0.28), lineWidth: 1)
                 }
                 .padding(.horizontal, 16)

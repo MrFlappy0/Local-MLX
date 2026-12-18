@@ -145,6 +145,7 @@ struct TelemetryChartView: View {
                         .chartYAxis(.hidden)
                         .frame(height: 54)
                         .accessibilityLabel("Decode Speed")
+                        .accessibilityChartDescriptor(ThroughputChartDescriptor(samples: throughputSamples))
                         .accessibilityValue(
                             (currentTokensPerSecond ?? throughputSamples.last?.tokensPerSecond).map {
                                 "\($0.formatted(.number.precision(.fractionLength(1)).locale(locale))) tok/s"
@@ -275,7 +276,7 @@ struct TelemetryChartView: View {
             }
         }
         .padding(14)
-        .localMLXSurface(cornerRadius: 14)
+        .localMLXSurface(cornerRadius: LocalMLXTheme.Radius.large)
     }
 
     private var thermalBadge: some View {
@@ -590,7 +591,7 @@ struct PerformanceDashboardSheet: View {
             }
         }
         .padding(14)
-        .localMLXSurface(cornerRadius: 14)
+        .localMLXSurface(cornerRadius: LocalMLXTheme.Radius.large)
     }
 
     private func hardwareItem(title: LocalizedStringKey, value: String) -> some View {
@@ -634,6 +635,10 @@ struct PerformanceDashboardSheet: View {
                 .frame(maxWidth: .infinity, minHeight: 160)
             } else {
                 let recent = Array(entries.prefix(12).reversed())
+                let chartPoints: [(label: String, value: Double)] = recent.enumerated().compactMap { index, entry in
+                    guard let value = metricValue(for: entry) else { return nil }
+                    return (label: "#\(index + 1) \(shortLabel(for: entry))", value: value)
+                }
                 Chart(Array(recent.enumerated()), id: \.element.id) { index, entry in
                     if let yValue = metricValue(for: entry) {
                         BarMark(
@@ -646,6 +651,12 @@ struct PerformanceDashboardSheet: View {
                 }
                 .frame(height: 190)
                 .accessibilityLabel("Benchmark History")
+                .accessibilityChartDescriptor(
+                    BenchmarkChartDescriptor(
+                        metricTitle: String(localized: String.LocalizationValue(selectedMetric.rawValue)),
+                        points: chartPoints
+                    )
+                )
 
                 Divider()
 
@@ -695,7 +706,7 @@ struct PerformanceDashboardSheet: View {
             }
         }
         .padding(14)
-        .localMLXSurface(cornerRadius: 14)
+        .localMLXSurface(cornerRadius: LocalMLXTheme.Radius.large)
     }
 
     private var metricPicker: some View {
@@ -826,4 +837,78 @@ final class BenchmarkExportDocument: WritableDocument {
             ),
         ]
     )
+}
+
+/// VoiceOver description of the live decode-speed chart: each sample is readable, not only the latest value.
+private struct ThroughputChartDescriptor: AXChartDescriptorRepresentable {
+    let samples: [ThroughputSample]
+
+    func makeChartDescriptor() -> AXChartDescriptor {
+        let speeds = samples.map(\.tokensPerSecond)
+        let lower = min(speeds.min() ?? 0, 0)
+        let upper = max(speeds.max() ?? 0, lower + 1)
+        let xAxis = AXNumericDataAxisDescriptor(
+            title: String(localized: "Tick"),
+            range: 0...Double(max(samples.count - 1, 1)),
+            gridlinePositions: []
+        ) { value in
+            String(Int(value.rounded()))
+        }
+        let yAxis = AXNumericDataAxisDescriptor(
+            title: String(localized: "Tokens per second"),
+            range: lower...upper,
+            gridlinePositions: []
+        ) { value in
+            value.formatted(.number.precision(.fractionLength(1)))
+        }
+        let series = AXDataSeriesDescriptor(
+            name: String(localized: "Decode Speed"),
+            isContinuous: true,
+            dataPoints: samples.map { AXDataPoint(x: Double($0.index), y: $0.tokensPerSecond) }
+        )
+        return AXChartDescriptor(
+            title: String(localized: "Decode Speed"),
+            summary: nil,
+            xAxis: xAxis,
+            yAxis: yAxis,
+            additionalAxes: [],
+            series: [series]
+        )
+    }
+}
+
+/// VoiceOver description of the benchmark history chart, one readable value per run.
+private struct BenchmarkChartDescriptor: AXChartDescriptorRepresentable {
+    let metricTitle: String
+    let points: [(label: String, value: Double)]
+
+    func makeChartDescriptor() -> AXChartDescriptor {
+        let values = points.map(\.value)
+        let lower = min(values.min() ?? 0, 0)
+        let upper = max(values.max() ?? 0, lower + 1)
+        let xAxis = AXCategoricalDataAxisDescriptor(
+            title: String(localized: "Run"),
+            categoryOrder: points.map(\.label)
+        )
+        let yAxis = AXNumericDataAxisDescriptor(
+            title: metricTitle,
+            range: lower...upper,
+            gridlinePositions: []
+        ) { value in
+            value.formatted(.number.precision(.fractionLength(1)))
+        }
+        let series = AXDataSeriesDescriptor(
+            name: metricTitle,
+            isContinuous: false,
+            dataPoints: points.map { AXDataPoint(x: $0.label, y: $0.value) }
+        )
+        return AXChartDescriptor(
+            title: String(localized: "Benchmark History"),
+            summary: nil,
+            xAxis: xAxis,
+            yAxis: yAxis,
+            additionalAxes: [],
+            series: [series]
+        )
+    }
 }

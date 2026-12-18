@@ -163,6 +163,7 @@ struct ConversationInstructionsSheet: View {
 }
 
 struct ChatEmptyState: View {
+    @ScaledMetric(relativeTo: .title2) private var iconSize: CGFloat = 22
     let onOpenDiscover: () -> Void
     let onOpenModels: () -> Void
 
@@ -171,7 +172,7 @@ struct ChatEmptyState: View {
             VStack(alignment: .leading, spacing: 22) {
                 HStack(spacing: 14) {
                     Image(systemName: "cpu.fill")
-                        .font(.system(size: 22, weight: .semibold))
+                        .font(.system(size: iconSize, weight: .semibold))
                         .foregroundStyle(LocalMLXTheme.accent)
                         .frame(width: 52, height: 52)
                         .background(

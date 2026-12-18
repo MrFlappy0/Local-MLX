@@ -67,12 +67,7 @@ struct MyApp: App {
     #if os(macOS)
     private func openMainWindowSection(_ section: AppSection) {
         coordinator.selectedSection = section
-        NSApplication.shared.activate(ignoringOtherApps: true)
-        if let mainWindow = NSApplication.shared.windows.first(where: {
-            $0.canBecomeMain && !($0.identifier?.rawValue.localizedCaseInsensitiveContains("settings") ?? false)
-        }) {
-            mainWindow.makeKeyAndOrderFront(nil)
-        } else {
+        if !MainWindowPresenter.bringToFront() {
             // The main window was closed: reopen it so the requested section is actually shown.
             openWindow(id: "main")
         }
@@ -223,6 +218,23 @@ private struct LocalMLXCommands: Commands {
             .keyboardShortcut(".", modifiers: .command)
             .disabled(!coordinator.chatViewModel.isGenerating)
         }
+    }
+}
+#endif
+
+#if os(macOS)
+/// Shared lookup for the main window, used by the app scene and the menu bar popover.
+enum MainWindowPresenter {
+    /// Activates the app and brings the main window forward. Returns false when the window was closed.
+    static func bringToFront() -> Bool {
+        NSApplication.shared.activate(ignoringOtherApps: true)
+        guard let window = NSApplication.shared.windows.first(where: {
+            $0.canBecomeMain && !($0.identifier?.rawValue.localizedCaseInsensitiveContains("settings") ?? false)
+        }) else {
+            return false
+        }
+        window.makeKeyAndOrderFront(nil)
+        return true
     }
 }
 #endif
