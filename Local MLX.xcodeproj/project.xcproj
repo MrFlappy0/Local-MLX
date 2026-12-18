@@ -8,6 +8,7 @@
     "development": "en",
     "supported": [
       "Base",
+      "fr",
     ],
   },
   "packages": [
@@ -34,7 +35,7 @@
       "name": "Products",
       "children": [
         { "path": "<PRODUCTS>/Local MLX.app", "id": "000000000000000000000120", "type": "wrapper.application", "index": false },
-        { "path": "<PRODUCTS>/LocalMLXWidgets.appex", "id": "000000000000000000000220", "type": "wrapper.app-extension", "index": false },
+        { "path": "<PRODUCTS>/LocalMLXWidgets.appex", "id": "000000000000000000000220", "type": "wrapper.app-extension", "index": false, "target-membership": [ { "build-phase": "Local MLX/copy/Embed Foundation Extensions", "header-preservation": "remove-on-copy" } ] },
         { "path": "<PRODUCTS>/Local MLXTests.xctest", "id": "E4DDFCE530CE03E400FFFFFF", "type": "wrapper.cfbundle", "index": false },
       ],
     },
@@ -60,6 +61,11 @@
         "compile-sources",
         "frameworks",
         "resources",
+        {
+          "kind": "copy",
+          "name": "Embed Foundation Extensions",
+          "bundle-base-path": "plugins-directory",
+        },
       ],
       "package-product-members": [
         {
