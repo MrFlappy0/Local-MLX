@@ -15,3 +15,12 @@ struct ChatToolbarRulesTests {
         #expect(ChatToolbarRules.canStartNewConversation(messageCount: 0, isBusy: true) == false)
     }
 }
+
+@Suite("Theme motion rules")
+struct ThemeMotionRulesTests {
+    @Test("disables animation when Reduce Motion is on and keeps it otherwise")
+    func reduceMotionDisablesAnimation() {
+        #expect(LocalMLXTheme.Motion.resolved(LocalMLXTheme.Motion.standard, reduceMotion: true) == nil)
+        #expect(LocalMLXTheme.Motion.resolved(LocalMLXTheme.Motion.standard, reduceMotion: false) != nil)
+    }
+}

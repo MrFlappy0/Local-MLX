@@ -11,6 +11,36 @@ enum LocalMLXTheme {
         static let xxl: CGFloat = 32
     }
 
+    /// Corner radii shared by cards, notices, bubbles and the composer.
+    enum Radius {
+        static let small: CGFloat = 8
+        static let medium: CGFloat = 12
+        static let large: CGFloat = 14
+        static let bubble: CGFloat = 18
+        static let composer: CGFloat = 22
+    }
+
+    /// Semantic type roles, so screens name what text does instead of choosing a size.
+    enum Typography {
+        static let screenTitle: Font = .title3.weight(.semibold)
+        static let sectionTitle: Font = .headline
+        static let body: Font = .body
+        static let metadata: Font = .caption
+        static let sectionLabel: Font = .caption.weight(.semibold)
+        static let code: Font = .system(.caption, design: .monospaced)
+    }
+
+    /// Short, restrained motion. Pass `reduceMotion` so animations switch off when the user asks.
+    enum Motion {
+        static let quick: Animation = .easeOut(duration: 0.15)
+        static let standard: Animation = .smooth(duration: 0.25)
+
+        /// Returns nil (no animation) when Reduce Motion is on.
+        static func resolved(_ animation: Animation, reduceMotion: Bool) -> Animation? {
+            reduceMotion ? nil : animation
+        }
+    }
+
     static let accent = Color(red: 0.23, green: 0.48, blue: 0.82)
     static let accentWash = accent.opacity(0.11)
     static let accentOutline = accent.opacity(0.24)
@@ -31,10 +61,11 @@ enum LocalMLXTheme {
     static let raisedSurface = Color.primary.opacity(0.06)
     static let outline = Color.primary.opacity(0.10)
     static let hairline = Color.primary.opacity(0.08)
+    static let cardShadow = Color.black.opacity(0.08)
 
-    static let compactCornerRadius: CGFloat = 8
-    static let mediumCornerRadius: CGFloat = 12
-    static let cardCornerRadius: CGFloat = 14
+    static let compactCornerRadius: CGFloat = Radius.small
+    static let mediumCornerRadius: CGFloat = Radius.medium
+    static let cardCornerRadius: CGFloat = Radius.large
     static let contentWidth: CGFloat = 800
     static let wideContentWidth: CGFloat = 1_120
     /// Aligned with the transcript column so the composer and messages share one reading edge.
@@ -46,9 +77,9 @@ enum ChatStyle {
     /// Reading column for assistant text and the composer (macOS, iPad and iPhone margins apply outside it).
     static let columnWidth: CGFloat = 760
     static let userBubbleMaxWidth: CGFloat = 560
-    static let userBubbleCornerRadius: CGFloat = 18
+    static let userBubbleCornerRadius: CGFloat = LocalMLXTheme.Radius.bubble
     static let userBubbleFill = Color.primary.opacity(0.07)
-    static let composerCornerRadius: CGFloat = 22
+    static let composerCornerRadius: CGFloat = LocalMLXTheme.Radius.composer
     static let composerShadow = Color.black.opacity(0.06)
 }
 
