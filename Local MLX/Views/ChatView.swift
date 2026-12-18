@@ -168,6 +168,7 @@ struct ChatView: View {
                     Label("Document Workspaces", systemImage: "folder")
                 }
                 .help("Search local document collections")
+                .accessibilityHint("Search local document collections")
             }
 
             ToolbarItem(placement: .primaryAction) {
@@ -185,6 +186,7 @@ struct ChatView: View {
                         Label("Stop Generation", systemImage: "stop.fill")
                     }
                     .help("Stop the current response")
+                    .accessibilityHint("Stop the current response")
                 } else if viewModel.isServingExternalRequest {
                     LocalMLXStatusPill(title: "Serving Local API", symbol: "network")
                 } else {
@@ -198,6 +200,7 @@ struct ChatView: View {
                     }
                     .disabled(viewModel.messages.isEmpty || viewModel.isBusy)
                     .help("Start a new conversation")
+                    .accessibilityHint("Start a new conversation")
                 }
             }
 
@@ -208,6 +211,7 @@ struct ChatView: View {
                     Label("Inspector", systemImage: "sidebar.right")
                 }
                 .help("Show or hide model and sampling inspector")
+                .accessibilityHint("Show or hide model and sampling inspector")
             }
         }
         #if os(iOS)

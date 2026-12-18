@@ -188,6 +188,7 @@ final class LocalChatViewModel {
     private let skillStore: LocalSkillStore
     private let documentStore: LocalDocumentWorkspaceStore
     private let benchmarkHistoryStore: BenchmarkHistoryStore
+    private let mcpClient: LocalMCPClientService
     @ObservationIgnored
     private var pendingModelLoad: ModelLoadRequest?
     @ObservationIgnored
@@ -238,7 +239,8 @@ final class LocalChatViewModel {
         conversationStore: LocalConversationStore = LocalConversationStore(),
         skillStore: LocalSkillStore = .shared,
         documentStore: LocalDocumentWorkspaceStore = .shared,
-        benchmarkHistoryStore: BenchmarkHistoryStore = .shared
+        benchmarkHistoryStore: BenchmarkHistoryStore = .shared,
+        mcpClient: LocalMCPClientService = .shared
     ) {
         let initialID = UUID()
         self.engine = engine
@@ -246,6 +248,7 @@ final class LocalChatViewModel {
         self.skillStore = skillStore
         self.documentStore = documentStore
         self.benchmarkHistoryStore = benchmarkHistoryStore
+        self.mcpClient = mcpClient
         self.conversationID = initialID
         self.activeConversationID = initialID
         PlatformRuntimeMonitor.shared.onMemoryWarning = { [weak self] in
@@ -719,11 +722,11 @@ final class LocalChatViewModel {
     }
 
     func refreshMCPTools() async {
-        let servers = ((try? await LocalMCPClientService.shared.servers()) ?? []).filter(\.isEnabled)
+        let servers = ((try? await mcpClient.servers()) ?? []).filter(\.isEnabled)
         availableMCPServers = servers
         var collected: [LocalMCPToolDescriptor] = []
         for server in servers {
-            if let tools = try? await LocalMCPClientService.shared.discoverTools(for: server) {
+            if let tools = try? await mcpClient.discoverTools(for: server) {
                 collected.append(contentsOf: tools)
             }
         }
@@ -798,7 +801,7 @@ final class LocalChatViewModel {
 
         let toolResultText: String
         do {
-            toolResultText = try await LocalMCPClientService.shared.callTool(
+            toolResultText = try await mcpClient.callTool(
                 name: approval.request.toolName,
                 arguments: approval.request.decodedArguments(),
                 on: approval.server,
@@ -1430,7 +1433,7 @@ final class LocalChatViewModel {
                         descriptor: descriptor
                     )
                     if !descriptor.requiresExplicitConfirmation {
-                        let toolResultText = try await LocalMCPClientService.shared.callTool(
+                        let toolResultText = try await mcpClient.callTool(
                             name: mcpRequest.toolName,
                             arguments: mcpRequest.decodedArguments(),
                             on: server,

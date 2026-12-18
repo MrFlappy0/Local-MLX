@@ -15688,6 +15688,22 @@
         }
       }
     },
+    "Show the next version of this response" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show the next version of this response"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher la version suivante de cette réponse"
+          }
+        }
+      }
+    },
     "Side-by-side A/B evaluation" : {
       "localizations" : {
         "en" : {

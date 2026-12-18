@@ -355,6 +355,7 @@ private struct ChatMessageBubble: View {
                             }
                             .buttonStyle(.plain)
                             .help("Show source excerpt")
+                            .accessibilityHint("Show source excerpt")
                         }
                     }
                     .padding(.top, 8)
@@ -427,6 +428,7 @@ private struct ChatMessageBubble: View {
                         .buttonStyle(.borderless)
                         .disabled(currentIdx >= message.versionCount - 1)
                         .accessibilityLabel("Next response version")
+                        .accessibilityHint("Show the next version of this response")
                     }
                     .padding(.horizontal, 7)
                     .padding(.vertical, 3)
@@ -463,6 +465,7 @@ private struct ChatMessageBubble: View {
                     }
                     .buttonStyle(.borderless)
                     .help("Edit this question and branch the conversation from here.")
+                    .accessibilityHint("Edit this question and branch the conversation from here.")
                 } else if canRegenerate {
                     Button(action: onRegenerate) {
                         Label("Regenerate Response", systemImage: "arrow.clockwise")
@@ -472,6 +475,7 @@ private struct ChatMessageBubble: View {
                     }
                     .buttonStyle(.borderless)
                     .help("Regenerate this response.")
+                    .accessibilityHint("Regenerate this response.")
 
                     if availableModels.count > 1 {
                         Menu {

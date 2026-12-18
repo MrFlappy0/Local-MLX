@@ -244,6 +244,7 @@ private struct MarkdownCodeBlockView: View {
                     .buttonStyle(.borderless)
                     .foregroundStyle(LocalMLXTheme.accent)
                     .help("Preview local artifact")
+                    .accessibilityHint("Preview local artifact")
                 }
 
                 Button {
