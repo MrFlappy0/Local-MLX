@@ -18495,6 +18495,54 @@
         }
       }
     },
+    "Chat with a model on this device" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chat with a model on this device"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discuter avec un modèle sur cet appareil"
+          }
+        }
+      }
+    },
+    "Choose a model to start. Everything runs locally, and vision models can read images." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a model to start. Everything runs locally, and vision models can read images."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez un modèle pour commencer. Tout fonctionne en local, et les modèles vision peuvent lire les images."
+          }
+        }
+      }
+    },
+    "Private on this device" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Private on this device"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privé sur cet appareil"
+          }
+        }
+      }
+    },
     "Tick" : {
       "localizations" : {
         "en" : {

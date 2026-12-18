@@ -163,108 +163,75 @@ struct ConversationInstructionsSheet: View {
 }
 
 struct ChatEmptyState: View {
-    @ScaledMetric(relativeTo: .title2) private var iconSize: CGFloat = 22
+    @ScaledMetric(relativeTo: .largeTitle) private var heroSize: CGFloat = 26
     let onOpenDiscover: () -> Void
     let onOpenModels: () -> Void
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 22) {
-                HStack(spacing: 14) {
-                    Image(systemName: "cpu.fill")
-                        .font(.system(size: iconSize, weight: .semibold))
-                        .foregroundStyle(LocalMLXTheme.accent)
-                        .frame(width: 52, height: 52)
-                        .background(
-                            LocalMLXTheme.accentWash,
-                            in: RoundedRectangle(cornerRadius: LocalMLXTheme.mediumCornerRadius, style: .continuous)
-                        )
-                        .overlay {
-                            RoundedRectangle(cornerRadius: LocalMLXTheme.mediumCornerRadius, style: .continuous)
-                                .strokeBorder(LocalMLXTheme.accentOutline, lineWidth: 1)
-                        }
+        VStack(spacing: 28) {
+            Spacer(minLength: 0)
 
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Start with a local model")
-                            .font(.title2.weight(.bold))
-                            .fixedSize(horizontal: false, vertical: true)
-                        Text("Choose or import a model to start chatting privately on this device.")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
+            VStack(spacing: 16) {
+                Image(systemName: "sparkles")
+                    .font(.system(size: heroSize, weight: .medium))
+                    .foregroundStyle(LocalMLXTheme.accent)
+                    .frame(width: 64, height: 64)
+                    .background(LocalMLXTheme.accentWash, in: Circle())
+                    .accessibilityHidden(true)
 
-                Divider()
-
-                VStack(alignment: .leading, spacing: 12) {
-                    Label {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Your conversations stay on this device")
-                                .font(.subheadline.weight(.semibold))
-                            Text("Model discovery and downloads use the network. Once available, models run locally.")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                    } icon: {
-                        Image(systemName: "lock.shield")
-                            .foregroundStyle(LocalMLXTheme.accent)
-                    }
-
-                    Label {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Models can support text or vision")
-                                .font(.subheadline.weight(.semibold))
-                            Text("Choose a model marked Vision to discuss image content. MLX checks its architecture, tokenizer, tensors, and memory when it loads.")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                    } icon: {
-                        Image(systemName: "eye")
-                            .foregroundStyle(LocalMLXTheme.accent)
-                    }
-                }
-
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 10) {
-                        Button(action: onOpenDiscover) {
-                            Label("Browse Hugging Face", systemImage: "globe")
-                        }
-                        .buttonStyle(.borderedProminent)
-                        .tint(LocalMLXTheme.accent)
-                        .controlSize(.large)
-
-                        Button(action: onOpenModels) {
-                            Label("Manage Models", systemImage: "square.stack.3d.up")
-                        }
-                        .buttonStyle(.bordered)
-                        .controlSize(.large)
-                    }
-
-                    VStack(alignment: .leading, spacing: 10) {
-                        Button(action: onOpenDiscover) {
-                            Label("Browse Hugging Face", systemImage: "globe")
-                        }
-                        .buttonStyle(.borderedProminent)
-                        .tint(LocalMLXTheme.accent)
-                        .controlSize(.large)
-
-                        Button(action: onOpenModels) {
-                            Label("Manage Models", systemImage: "square.stack.3d.up")
-                        }
-                        .buttonStyle(.bordered)
-                        .controlSize(.large)
-                    }
+                VStack(spacing: 8) {
+                    Text("Chat with a model on this device")
+                        .font(.title2.weight(.semibold))
+                        .multilineTextAlignment(.center)
+                    Text("Choose a model to start. Everything runs locally, and vision models can read images.")
+                        .font(.body)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            .padding(.horizontal, 28)
-            .padding(.vertical, 24)
-            .frame(maxWidth: 560, alignment: .leading)
-            .frame(maxWidth: .infinity, minHeight: 420, alignment: .center)
+
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 10) {
+                    primaryAction
+                    secondaryAction
+                }
+                VStack(spacing: 10) {
+                    primaryAction
+                    secondaryAction
+                }
+            }
+
+            Label("Private on this device", systemImage: "lock.fill")
+                .font(.caption)
+                .foregroundStyle(.tertiary)
+
+            Spacer(minLength: 0)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(.horizontal, 32)
+        .frame(maxWidth: 560, maxHeight: .infinity)
+        .frame(maxWidth: .infinity)
+    }
+
+    private var primaryAction: some View {
+        Button(action: onOpenDiscover) {
+            Label("Browse Hugging Face", systemImage: "globe")
+                .frame(minWidth: 180)
+        }
+        .buttonStyle(.borderedProminent)
+        .buttonBorderShape(.capsule)
+        .tint(LocalMLXTheme.accent)
+        .controlSize(.large)
+    }
+
+    private var secondaryAction: some View {
+        Button(action: onOpenModels) {
+            Label("Manage Models", systemImage: "square.stack.3d.up")
+                .frame(minWidth: 180)
+        }
+        .buttonStyle(.bordered)
+        .buttonBorderShape(.capsule)
+        .controlSize(.large)
     }
 }
 
