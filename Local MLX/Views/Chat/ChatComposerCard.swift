@@ -7,7 +7,7 @@ import AppKit
 import UIKit
 #endif
 
-struct ChatComposerView: View {
+struct ChatComposerCard: View {
     @Binding var text: String
     let attachments: [DocumentAttachment]
     let isEnabled: Bool
@@ -84,13 +84,17 @@ struct ChatComposerView: View {
         return min(max(selectedSuggestionIndex, 0), slashSuggestions.count - 1)
     }
 
+    @ScaledMetric(relativeTo: .body) private var typeScale: CGFloat = 1
+
     private var iconButtonSize: CGFloat {
         #if os(iOS)
-        return 40
+        return 40 * typeScale
         #else
-        return 34
+        return 34 * typeScale
         #endif
     }
+
+    private var suggestionIconSize: CGFloat { 22 * typeScale }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -347,7 +351,7 @@ struct ChatComposerView: View {
                                 Image(systemName: suggestion.iconName)
                                     .font(.caption.weight(.semibold))
                                     .foregroundStyle(isSelected ? LocalMLXTheme.accent : .secondary)
-                                    .frame(width: 22, height: 22)
+                                    .frame(width: suggestionIconSize, height: suggestionIconSize)
                                     .background(
                                         isSelected ? LocalMLXTheme.accentWash : LocalMLXTheme.subtleFill,
                                         in: RoundedRectangle(cornerRadius: 6, style: .continuous)
@@ -566,6 +570,8 @@ struct ChatComposerView: View {
 }
 
 private struct AttachmentThumbnailView: View {
+    @ScaledMetric(relativeTo: .body) private var thumbnailSize: CGFloat = 22
+
     let attachmentID: UUID
     let imageData: Data
     let fallbackSymbol: String
@@ -578,11 +584,11 @@ private struct AttachmentThumbnailView: View {
                 thumbnailImage
                     .resizable()
                     .scaledToFill()
-                    .frame(width: 22, height: 22)
+                    .frame(width: thumbnailSize, height: thumbnailSize)
                     .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
             } else {
                 Image(systemName: fallbackSymbol)
-                    .frame(width: 22, height: 22)
+                    .frame(width: thumbnailSize, height: thumbnailSize)
             }
         }
         .accessibilityHidden(true)

@@ -28,7 +28,7 @@ struct ChatView: View {
     let autoLoadsSelectedModel: Bool
     @Binding private var workspaceHandoff: ChatWorkspaceHandoff?
     @Binding private var pendingPromptDraft: String?
-    @Binding private var isInspectorPresented: Bool
+    @Binding var isInspectorPresented: Bool
 
     init(
         library: LocalModelLibrary,
@@ -60,24 +60,24 @@ struct ChatView: View {
         self.onOpenSkills = onOpenSkills
     }
 
-    @Environment(\.locale) private var locale
+    @Environment(\.locale) var locale
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
-    @State private var draftMessage = ""
-    @State private var selectedAttachments: [DocumentAttachment] = []
+    @State var draftMessage = ""
+    @State var selectedAttachments: [DocumentAttachment] = []
     @State private var isExtractingAttachments = false
-    @State private var isInstructionsPresented = false
+    @State var isInstructionsPresented = false
     @State private var isWorkspacePresented = false
-    @State private var isSlashHelpPresented = false
-    @State private var draftSystemInstruction = ""
-    @State private var editingMessageID: UUID?
+    @State var isSlashHelpPresented = false
+    @State var draftSystemInstruction = ""
+    @State var editingMessageID: UUID?
     @State private var isStoppingGeneration = false
-    @State private var composerFocusTrigger = 0
+    @State var composerFocusTrigger = 0
     @State private var feedbackBanner: ChatFeedbackBannerState?
     @State private var feedbackDismissTask: Task<Void, Never>?
-    @State private var exportDocument: ConversationMarkdownExportDocument?
-    @State private var exportFilename = "Conversation.md"
-    @State private var isExportSheetPresented = false
+    @State var exportDocument: ConversationMarkdownExportDocument?
+    @State var exportFilename = "Conversation.md"
+    @State var isExportSheetPresented = false
 
     private var activeSlashSuggestions: [SlashCommandSuggestion] {
         SlashCommandParser.suggestions(
@@ -151,10 +151,11 @@ struct ChatView: View {
             } else if library.selectedModel != nil || viewModel.hasOpenConversation {
                 // The composer floats over the transcript: messages scroll beneath it and
                 // SwiftUI keeps it above the keyboard on iOS without a manual offset.
-                conversationWorkspaceContent(selectedModel: library.selectedModel)
-                    .safeAreaInset(edge: .bottom, spacing: 0) {
-                        composerPanel(for: library.selectedModel)
-                    }
+                ChatScreen {
+                    conversationWorkspaceContent(selectedModel: library.selectedModel)
+                } composer: {
+                    composerPanel(for: library.selectedModel)
+                }
             } else {
                 ChatEmptyState(
                     onOpenDiscover: onOpenDiscover ?? onOpenModels,
@@ -166,58 +167,22 @@ struct ChatView: View {
         .background(LocalMLXTheme.canvasBackground)
         .navigationTitle(viewModel.currentConversationTitle)
         .toolbar {
-            ToolbarItem(placement: .automatic) {
-                Button {
-                    isWorkspacePresented = true
-                } label: {
-                    Label("Document Workspaces", systemImage: "folder")
-                }
-                .help("Search local document collections")
-                .accessibilityHint("Search local document collections")
-            }
-
-            ToolbarItem(placement: .primaryAction) {
-                if viewModel.isResettingConversation {
-                    ProgressView()
-                        .controlSize(.small)
-                        .accessibilityLabel("Starting a New Conversation")
-                } else if isStoppingGeneration {
-                    ProgressView("Stopping Generation")
-                        .controlSize(.small)
-                } else if viewModel.isGenerating {
-                    Button {
-                        stopGenerationAction()
-                    } label: {
-                        Label("Stop Generation", systemImage: "stop.fill")
+            ChatToolbarContent(
+                isResettingConversation: viewModel.isResettingConversation,
+                isStoppingGeneration: isStoppingGeneration,
+                isGenerating: viewModel.isGenerating,
+                isServingExternalRequest: viewModel.isServingExternalRequest,
+                canStartNewConversation: !viewModel.messages.isEmpty && !viewModel.isBusy,
+                onShowWorkspaces: { isWorkspacePresented = true },
+                onStop: { stopGenerationAction() },
+                onNewConversation: {
+                    Task {
+                        await viewModel.newConversation()
+                        draftMessage = ""
                     }
-                    .help("Stop the current response")
-                    .accessibilityHint("Stop the current response")
-                } else if viewModel.isServingExternalRequest {
-                    LocalMLXStatusPill(title: "Serving Local API", symbol: "network")
-                } else {
-                    Button {
-                        Task {
-                            await viewModel.newConversation()
-                            draftMessage = ""
-                        }
-                    } label: {
-                        Label("New Conversation", systemImage: "square.and.pencil")
-                    }
-                    .disabled(viewModel.messages.isEmpty || viewModel.isBusy)
-                    .help("Start a new conversation")
-                    .accessibilityHint("Start a new conversation")
-                }
-            }
-
-            ToolbarItem(placement: .automatic) {
-                Button {
-                    isInspectorPresented.toggle()
-                } label: {
-                    Label("Inspector", systemImage: "sidebar.right")
-                }
-                .help("Show or hide model and sampling inspector")
-                .accessibilityHint("Show or hide model and sampling inspector")
-            }
+                },
+                onToggleInspector: { isInspectorPresented.toggle() }
+            )
         }
         #if os(iOS)
         .sheet(isPresented: Binding(
@@ -360,19 +325,35 @@ struct ChatView: View {
         if let loadError = viewModel.modelLoadError ?? library.errorMessage,
            !viewModel.isLoadingModel,
            (selectedModel.map { viewModel.loadedModelID != $0.id } ?? true) {
-            inlineModelLoadErrorBanner(loadError, retryModel: selectedModel)
-                .padding(.horizontal, 16)
-                .padding(.top, 8)
+            ChatModelLoadErrorBanner(
+                message: loadError,
+                onRetry: selectedModel.map { target in
+                    { Task { await loadModel(target) } }
+                },
+                onOpenModels: onOpenModels,
+                onDismiss: {
+                    viewModel.clearModelLoadError()
+                    library.clearError()
+                }
+            )
+            .padding(.horizontal, 16)
+            .padding(.top, 8)
         } else if let originalName = viewModel.conversationModelName,
                   let originalID = viewModel.conversationModelID,
                   !library.models.contains(where: { $0.id == originalID }) {
-            inlineMissingModelBanner(originalName: originalName, selectedModel: selectedModel)
-                .padding(.horizontal, 16)
-                .padding(.top, 8)
+            ChatMissingModelBanner(
+                originalName: originalName,
+                selectedModel: selectedModel,
+                models: library.models,
+                onSelectModel: { library.selectModel($0) },
+                onFindModel: onOpenDiscover ?? onOpenModels
+            )
+            .padding(.horizontal, 16)
+            .padding(.top, 8)
         }
 
         if let chatError = viewModel.errorMessage {
-            inlineChatErrorBanner(chatError)
+            ChatErrorBanner(message: chatError, onDismiss: { viewModel.clearError() })
                 .padding(.horizontal, 16)
                 .padding(.top, 8)
         }
@@ -448,97 +429,10 @@ struct ChatView: View {
                     Task {
                         await viewModel.selectMessageVersion(messageID: messageID, index: versionIndex)
                     }
-                }
+                },
+                speechCoordinator: .shared
             )
         }
-    }
-
-    @ViewBuilder
-    private func inlineModelLoadErrorBanner(_ message: String, retryModel: LocalModel?) -> some View {
-        LocalMLXInlineNotice(
-            tone: .warning,
-            title: "Couldn't Load Model",
-            message: message,
-            actionTitle: retryModel != nil ? "Retry" : nil,
-            onAction: retryModel.map { target in
-                { Task { await loadModel(target) } }
-            },
-            secondaryActionTitle: "Models",
-            onSecondaryAction: onOpenModels,
-            onDismiss: {
-                viewModel.clearModelLoadError()
-                library.clearError()
-            }
-        )
-        .frame(maxWidth: LocalMLXTheme.chatComposerWidth)
-    }
-
-    @ViewBuilder
-    private func inlineMissingModelBanner(originalName: String, selectedModel: LocalModel?) -> some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(alignment: .center, spacing: 10) {
-                missingModelMessage(originalName: originalName, selectedModel: selectedModel)
-                Spacer(minLength: 8)
-                missingModelActions(selectedModel: selectedModel)
-            }
-            VStack(alignment: .leading, spacing: 8) {
-                missingModelMessage(originalName: originalName, selectedModel: selectedModel)
-                missingModelActions(selectedModel: selectedModel)
-            }
-        }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 8)
-        .localMLXSurface(cornerRadius: 12)
-        .frame(maxWidth: ChatStyle.columnWidth)
-    }
-
-    private func missingModelMessage(originalName: String, selectedModel: LocalModel?) -> some View {
-        HStack(alignment: .center, spacing: 10) {
-            Image(systemName: selectedModel == nil ? "cpu" : "arrow.triangle.swap")
-                .foregroundStyle(selectedModel == nil ? .orange : LocalMLXTheme.accent)
-            Group {
-                if let selectedModel {
-                    Text("Original model \"\(originalName)\" is not installed. Continuing with \(selectedModel.name).")
-                } else {
-                    Text("Original model \"\(originalName)\" is not installed on this device. History remains readable.")
-                }
-            }
-            .font(.caption)
-            .foregroundStyle(.secondary)
-            .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
-    @ViewBuilder
-    private func missingModelActions(selectedModel: LocalModel?) -> some View {
-        if (!library.models.isEmpty && selectedModel == nil) || selectedModel == nil {
-            HStack(spacing: 8) {
-                if !library.models.isEmpty && selectedModel == nil {
-                    Menu("Select Model") {
-                        ForEach(library.models) { candidate in
-                            Button(candidate.name) {
-                                library.selectModel(candidate)
-                            }
-                        }
-                    }
-                    .controlSize(.small)
-                }
-                if selectedModel == nil {
-                    Button("Find in Model Center", action: onOpenDiscover ?? onOpenModels)
-                        .buttonStyle(.bordered)
-                        .controlSize(.small)
-                }
-            }
-        }
-    }
-
-    private func inlineChatErrorBanner(_ message: String) -> some View {
-        LocalMLXInlineNotice(
-            tone: .warning,
-            message: message,
-            onDismiss: { viewModel.clearError() }
-        )
-        .frame(maxWidth: ChatStyle.columnWidth)
     }
 
     private func composerPanel(for model: LocalModel?) -> some View {
@@ -713,7 +607,7 @@ struct ChatView: View {
                     .padding(.horizontal, 6)
                 }
 
-                ChatComposerView(
+                ChatComposerCard(
                     text: $draftMessage,
                     attachments: selectedAttachments,
                     isEnabled: !viewModel.isLoadingModel
@@ -793,405 +687,7 @@ struct ChatView: View {
         }
     }
 
-    private func handleSlashCommand(
-        _ invocation: SlashCommandInvocation,
-        rawDraft: String,
-        for model: LocalModel?
-    ) {
-        switch invocation.command {
-        case .offthink:
-            if let inlinePrompt = invocation.argument {
-                var perTurnSettings = generationSettings.settings
-                perTurnSettings.enableThinking = false
-                showFeedback(
-                    icon: "bolt.fill",
-                    message: localizedString("Sent in fast mode (thinking off for this turn).", locale: locale)
-                )
-                dispatchPrompt(inlinePrompt, for: model, settings: perTurnSettings)
-            } else {
-                generationSettings.setEnableThinking(false)
-                draftMessage = ""
-                showFeedback(
-                    icon: "bolt.fill",
-                    message: localizedString("Fast mode enabled (thinking off).", locale: locale)
-                )
-                composerFocusTrigger += 1
-            }
-
-        case .onthink:
-            if let inlinePrompt = invocation.argument {
-                var perTurnSettings = generationSettings.settings
-                perTurnSettings.enableThinking = true
-                showFeedback(
-                    icon: "brain.head.profile",
-                    message: localizedString("Sent with thinking enabled for this turn.", locale: locale)
-                )
-                dispatchPrompt(inlinePrompt, for: model, settings: perTurnSettings)
-            } else {
-                generationSettings.setEnableThinking(true)
-                draftMessage = ""
-                showFeedback(
-                    icon: "brain.head.profile",
-                    message: localizedString("Thinking mode enabled.", locale: locale)
-                )
-                composerFocusTrigger += 1
-            }
-
-        case .new, .clear:
-            draftMessage = ""
-            selectedAttachments = []
-            editingMessageID = nil
-            Task {
-                await viewModel.newConversation()
-                showFeedback(
-                    icon: "square.and.pencil",
-                    message: localizedString("Started a new conversation.", locale: locale)
-                )
-                composerFocusTrigger += 1
-            }
-
-        case .discover:
-            draftMessage = ""
-            (onOpenDiscover ?? onOpenModels)()
-
-        case .model:
-            guard let query = invocation.argument else {
-                draftMessage = ""
-                onOpenModels()
-                return
-            }
-            if let exactMatch = library.models.first(where: { $0.name.caseInsensitiveCompare(query) == .orderedSame }) {
-                library.selectModel(exactMatch)
-                draftMessage = ""
-                if !viewModel.isGenerating {
-                    Task { await loadModel(exactMatch) }
-                }
-                showFeedback(
-                    icon: "cpu",
-                    message: localizedString("Switched model to \(exactMatch.name).", locale: locale)
-                )
-                return
-            }
-            let partialMatches = library.models.filter { $0.name.localizedStandardContains(query) }
-            if partialMatches.count == 1, let match = partialMatches.first {
-                library.selectModel(match)
-                draftMessage = ""
-                if !viewModel.isGenerating {
-                    Task { await loadModel(match) }
-                }
-                showFeedback(
-                    icon: "cpu",
-                    message: localizedString("Switched model to \(match.name).", locale: locale)
-                )
-            } else {
-                draftMessage = rawDraft
-                showFeedback(
-                    icon: "exclamationmark.circle",
-                    isWarning: true,
-                    message: partialMatches.isEmpty
-                        ? localizedString("No local model matches \"\(query)\".", locale: locale)
-                        : localizedString("Multiple models match \"\(query)\"; refine the name or use /model.", locale: locale)
-                )
-                composerFocusTrigger += 1
-            }
-
-        case .bench:
-            draftMessage = ""
-            guard let model else {
-                showFeedback(
-                    icon: "cpu",
-                    isWarning: true,
-                    message: localizedString("Select or download a model before running a benchmark.", locale: locale)
-                )
-                return
-            }
-            Task {
-                if viewModel.loadedModelID != model.id {
-                    await loadModel(model)
-                }
-                guard viewModel.loadedModelID == model.id else { return }
-                if let result = await viewModel.runModelBenchmark(settings: generationSettings.settings) {
-                    let speedText = (result.generationTokensPerSecond ?? 0).formatted(
-                        .number.precision(.fractionLength(1)).locale(locale)
-                    )
-                    let ttftText = (result.timeToFirstToken ?? 0).formatted(
-                        .number.precision(.fractionLength(2)).locale(locale)
-                    )
-                    isInspectorPresented = true
-                    showFeedback(
-                        icon: "speedometer",
-                        message: localizedString("Benchmark: \(speedText) tok/s · TTFT \(ttftText) s", locale: locale)
-                    )
-                }
-            }
-
-        case .unload:
-            draftMessage = ""
-            Task {
-                if await viewModel.unloadModel() {
-                    showFeedback(
-                        icon: "eject",
-                        message: localizedString("Model unloaded from GPU memory.", locale: locale)
-                    )
-                }
-            }
-
-        case .system:
-            guard let argument = invocation.argument else {
-                draftMessage = ""
-                draftSystemInstruction = viewModel.currentSystemInstruction
-                isInstructionsPresented = true
-                return
-            }
-            let cleanedArgument = (argument.lowercased() == "clear" || argument == "-") ? "" : argument
-            draftMessage = ""
-            Task {
-                await viewModel.updateSystemInstruction(cleanedArgument)
-                showFeedback(
-                    icon: "text.alignleft",
-                    message: localizedString(
-                        cleanedArgument.isEmpty
-                            ? "Conversation instructions cleared."
-                            : "Conversation instructions updated.",
-                        locale: locale
-                    )
-                )
-                composerFocusTrigger += 1
-            }
-
-        case .skill:
-            guard let argument = invocation.argument else {
-                draftMessage = ""
-                onOpenSkills?()
-                return
-            }
-            draftMessage = ""
-            if argument.lowercased() == "clear" || argument == "-" {
-                Task {
-                    await viewModel.clearConversationSkills()
-                    showFeedback(
-                        icon: "sparkles.rectangle.stack",
-                        message: localizedString("Cleared active conversation skills.", locale: locale)
-                    )
-                }
-                composerFocusTrigger += 1
-                return
-            }
-            if let match = viewModel.installedSkills.first(where: {
-                $0.isEnabled && ($0.name.caseInsensitiveCompare(argument) == .orderedSame
-                    || $0.slug.caseInsensitiveCompare(argument) == .orderedSame
-                    || $0.name.localizedStandardContains(argument))
-            }) {
-                Task {
-                    await viewModel.toggleConversationSkill(match.id)
-                    let isActive = viewModel.activeSkillIDs.contains(match.id)
-                    showFeedback(
-                        icon: "sparkles.rectangle.stack",
-                        message: localizedString(
-                            isActive
-                                ? "Attached skill \"\(match.name)\"."
-                                : "Removed skill \"\(match.name)\".",
-                            locale: locale
-                        )
-                    )
-                }
-            } else {
-                draftMessage = rawDraft
-                showFeedback(
-                    icon: "exclamationmark.circle",
-                    isWarning: true,
-                    message: localizedString("No enabled skill matches \"\(argument)\".", locale: locale)
-                )
-            }
-            composerFocusTrigger += 1
-
-        case .temp:
-            guard let argument = invocation.argument else {
-                draftMessage = ""
-                let formatted = generationSettings.settings.temperature.formatted(
-                    .number.precision(.fractionLength(2)).locale(locale)
-                )
-                showFeedback(
-                    icon: "thermometer.medium",
-                    message: localizedString("Current temperature: \(formatted)", locale: locale)
-                )
-                composerFocusTrigger += 1
-                return
-            }
-            if let parsedTemp = SlashCommandParser.parseTemperature(argument) {
-                generationSettings.setTemperature(parsedTemp)
-                draftMessage = ""
-                let formatted = parsedTemp.formatted(
-                    .number.precision(.fractionLength(2)).locale(locale)
-                )
-                showFeedback(
-                    icon: "thermometer.medium",
-                    message: localizedString("Temperature set to \(formatted).", locale: locale)
-                )
-            } else {
-                draftMessage = rawDraft
-                showFeedback(
-                    icon: "exclamationmark.circle",
-                    isWarning: true,
-                    message: localizedString("Enter a temperature between 0.0 and 2.0 (example: /temp 0.4).", locale: locale)
-                )
-            }
-            composerFocusTrigger += 1
-
-        case .profile:
-            guard let argument = invocation.argument else {
-                draftMessage = ""
-                let title = profileDisplayTitle(generationSettings.settings.performanceProfile)
-                showFeedback(
-                    icon: "gauge.with.dots.needle.67percent",
-                    message: localizedString("Current MLX profile: \(title)", locale: locale)
-                )
-                composerFocusTrigger += 1
-                return
-            }
-            if let parsedProfile = SlashCommandParser.parseProfile(argument) {
-                generationSettings.setPerformanceProfile(parsedProfile)
-                draftMessage = ""
-                let title = profileDisplayTitle(parsedProfile)
-                showFeedback(
-                    icon: "gauge.with.dots.needle.67percent",
-                    message: localizedString("MLX profile set to \(title).", locale: locale)
-                )
-            } else {
-                draftMessage = rawDraft
-                showFeedback(
-                    icon: "exclamationmark.circle",
-                    isWarning: true,
-                    message: localizedString("Unknown profile. Use auto, energy, balanced, max, or low.", locale: locale)
-                )
-            }
-            composerFocusTrigger += 1
-
-        case .keepalive:
-            guard let argument = invocation.argument else {
-                draftMessage = ""
-                let seconds = viewModel.currentAutoUnloadIntervalSeconds
-                let label = keepAliveDisplayText(seconds)
-                showFeedback(
-                    icon: "clock.arrow.2.circlepath",
-                    message: localizedString("Current keep-alive: \(label)", locale: locale)
-                )
-                composerFocusTrigger += 1
-                return
-            }
-            if let parsedSeconds = SlashCommandParser.parseKeepAliveSeconds(argument) {
-                viewModel.setAutoUnloadInterval(parsedSeconds)
-                draftMessage = ""
-                let label = keepAliveDisplayText(parsedSeconds)
-                showFeedback(
-                    icon: "clock.arrow.2.circlepath",
-                    message: localizedString("Keep-alive set to \(label).", locale: locale)
-                )
-            } else {
-                draftMessage = rawDraft
-                showFeedback(
-                    icon: "exclamationmark.circle",
-                    isWarning: true,
-                    message: localizedString("Use 5m, 15m, 30m, 1h, or never.", locale: locale)
-                )
-            }
-            composerFocusTrigger += 1
-
-        case .export:
-            draftMessage = ""
-            guard let snapshot = viewModel.currentConversationSnapshot() else {
-                showFeedback(
-                    icon: "square.and.arrow.up",
-                    isWarning: true,
-                    message: localizedString("There are no messages to export yet.", locale: locale)
-                )
-                return
-            }
-            let markdown = LocalConversationStore.markdown(for: snapshot)
-            exportDocument = ConversationMarkdownExportDocument(text: markdown)
-            let sanitizedTitle = snapshot.title
-                .replacingOccurrences(of: "/", with: "-")
-                .replacingOccurrences(of: ":", with: "-")
-                .trimmingCharacters(in: .whitespacesAndNewlines)
-            exportFilename = "\(sanitizedTitle.isEmpty ? "Conversation" : sanitizedTitle).md"
-            isExportSheetPresented = true
-
-        case .inspector:
-            draftMessage = ""
-            isInspectorPresented.toggle()
-            composerFocusTrigger += 1
-
-        case .help:
-            draftMessage = ""
-            isSlashHelpPresented = true
-        }
-    }
-
-    private func profileDisplayTitle(_ profile: MLXPerformanceProfile) -> String {
-        switch profile {
-        case .automatic: localizedString("Automatic", locale: locale)
-        case .energyEfficient: localizedString("Energy Efficient", locale: locale)
-        case .balanced: localizedString("Balanced", locale: locale)
-        case .maxPerformance: localizedString("Max Speed", locale: locale)
-        case .lowMemory: localizedString("Low Memory", locale: locale)
-        }
-    }
-
-    private func keepAliveDisplayText(_ seconds: Int) -> String {
-        if seconds <= 0 {
-            return localizedString("Never unload", locale: locale)
-        }
-        let minutes = max(1, seconds / 60)
-        return localizedString("\(minutes) min", locale: locale)
-    }
-
-    private func dispatchPrompt(
-        _ prompt: String,
-        for model: LocalModel?,
-        settings: GenerationSettings
-    ) {
-        guard let model else {
-            showFeedback(
-                icon: "cpu",
-                isWarning: true,
-                message: localizedString("Select or download a model before sending a message.", locale: locale)
-            )
-            return
-        }
-        let attachments = selectedAttachments
-        let targetEditID = editingMessageID
-        draftMessage = ""
-        selectedAttachments = []
-        editingMessageID = nil
-
-        Task {
-            if viewModel.loadedModelID != model.id {
-                await loadModel(model)
-            }
-            guard viewModel.loadedModelID == model.id else {
-                draftMessage = prompt
-                selectedAttachments = attachments
-                editingMessageID = targetEditID
-                return
-            }
-            if let targetEditID {
-                await viewModel.editPrompt(
-                    messageID: targetEditID,
-                    newContent: prompt,
-                    attachments: attachments,
-                    settings: settings
-                )
-            } else {
-                await viewModel.send(
-                    prompt,
-                    attachments: attachments,
-                    settings: settings
-                )
-            }
-        }
-    }
-
-    private func showFeedback(icon: String, isWarning: Bool = false, message: String) {
+    func showFeedback(icon: String, isWarning: Bool = false, message: String) {
         feedbackDismissTask?.cancel()
         let nextBanner = ChatFeedbackBannerState(
             id: UUID(),
@@ -1277,7 +773,7 @@ struct ChatView: View {
         )
     }
 
-    private func loadModel(_ model: LocalModel) async {
+    func loadModel(_ model: LocalModel) async {
         do {
             library.clearError()
             let directoryURL = try await library.directoryURL(for: model)
