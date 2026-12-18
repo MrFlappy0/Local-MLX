@@ -152,94 +152,128 @@ struct LocalMLXStatusWidget: Widget {
 
 #if os(iOS) && canImport(ActivityKit)
 struct LocalMLXLiveActivityWidget: Widget {
-    private let widgetAccent = Color(red: 0.23, green: 0.48, blue: 0.82)
+    /// Same terracotta as the app accent (dark appearance), so the island matches the chat.
+    private let widgetAccent = Color(red: 0.90, green: 0.56, blue: 0.41)
 
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: LocalMLXGenerationAttributes.self) { context in
-            VStack(alignment: .leading, spacing: 8) {
-                HStack {
+            // Lock Screen and Mac menu bar presentation.
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(alignment: .firstTextBaseline) {
                     Label(context.attributes.modelName, systemImage: "cpu.fill")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.headline)
                         .lineLimit(1)
-                    Spacer()
+                    Spacer(minLength: 8)
                     phaseLabel(context.state)
                 }
 
-                HStack {
-                    Text(context.state.conversationTitle)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                    Spacer()
-                    if let tps = context.state.tokensPerSecond {
-                        Text("\(tps, format: .number.precision(.fractionLength(1))) tok/s")
-                            .font(.caption.weight(.medium).monospacedDigit())
-                            .foregroundStyle(widgetAccent)
-                    }
+                HStack(alignment: .firstTextBaseline, spacing: 16) {
+                    metric(
+                        value: context.state.tokensPerSecond.map { $0.formatted(.number.precision(.fractionLength(1))) } ?? "–",
+                        caption: "tok/s"
+                    )
+                    metric(
+                        value: context.state.generatedCharacters.formatted(),
+                        caption: "characters"
+                    )
+                    Spacer(minLength: 8)
                     if context.state.phase != .completed {
-                        Button(intent: StopGenerationIntent()) {
-                            Label("Stop", systemImage: "stop.fill")
-                                .font(.caption.weight(.semibold))
-                        }
-                        .buttonStyle(.borderedProminent)
-                        .tint(.red)
-                        .controlSize(.mini)
+                        stopButton
                     }
                 }
+
+                Text(context.state.conversationTitle)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
             }
-            .padding()
+            .padding(16)
             .environment(\.colorScheme, .dark)
-            .activityBackgroundTint(.black.opacity(0.75))
+            .activityBackgroundTint(.black.opacity(0.72))
             .activitySystemActionForegroundColor(.white)
             .widgetURL(URL(string: "localmlx://chat"))
         } dynamicIsland: { context in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
-                    Label(context.attributes.modelName, systemImage: "cpu.fill")
-                        .font(.caption.weight(.semibold))
-                        .lineLimit(1)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(context.attributes.modelName)
+                            .font(.subheadline.weight(.semibold))
+                            .lineLimit(1)
+                        phaseLabel(context.state)
+                    }
+                    .padding(.leading, 4)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    if let tps = context.state.tokensPerSecond {
-                        Text("\(tps, format: .number.precision(.fractionLength(1))) tok/s")
-                            .font(.caption.weight(.semibold).monospacedDigit())
+                    VStack(alignment: .trailing, spacing: 0) {
+                        Text(context.state.tokensPerSecond.map { $0.formatted(.number.precision(.fractionLength(0))) } ?? "–")
+                            .font(.title2.weight(.semibold).monospacedDigit())
                             .foregroundStyle(widgetAccent)
+                        Text("tok/s")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
                     }
+                    .padding(.trailing, 4)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    HStack(spacing: 10) {
-                        phaseLabel(context.state)
-                        Spacer()
-                        Text("\(context.state.generatedCharacters.formatted()) chars")
-                            .font(.caption2.monospacedDigit())
-                            .foregroundStyle(.secondary)
+                    VStack(spacing: 10) {
                         if context.state.phase != .completed {
-                            Button(intent: StopGenerationIntent()) {
-                                Label("Stop", systemImage: "stop.fill")
-                                    .font(.caption2.weight(.semibold))
+                            ProgressView()
+                                .progressViewStyle(.linear)
+                                .tint(widgetAccent)
+                        }
+                        HStack(spacing: 10) {
+                            Text(context.state.conversationTitle)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
+                            Spacer(minLength: 8)
+                            if context.state.phase != .completed {
+                                stopButton
                             }
-                            .buttonStyle(.borderedProminent)
-                            .tint(.red)
-                            .controlSize(.mini)
                         }
                     }
+                    .padding(.horizontal, 4)
                 }
             } compactLeading: {
                 Image(systemName: context.state.phase == .thinking ? "sparkles" : "cpu.fill")
                     .foregroundStyle(widgetAccent)
             } compactTrailing: {
                 if let tps = context.state.tokensPerSecond {
-                    Text("\(Int(tps.rounded()))/s")
-                        .font(.caption2.weight(.semibold).monospacedDigit())
+                    Text(tps.formatted(.number.precision(.fractionLength(0))))
+                        .font(.caption.weight(.semibold).monospacedDigit())
                 } else {
-                    Image(systemName: "waveform")
+                    Image(systemName: context.state.phase == .completed ? "checkmark" : "waveform")
+                        .foregroundStyle(.secondary)
                 }
             } minimal: {
-                Image(systemName: "cpu.fill")
+                Image(systemName: context.state.phase == .completed ? "checkmark" : "cpu.fill")
                     .foregroundStyle(widgetAccent)
             }
             .widgetURL(URL(string: "localmlx://chat"))
             .keylineTint(widgetAccent)
+        }
+    }
+
+    private var stopButton: some View {
+        Button(intent: StopGenerationIntent()) {
+            Label("Stop", systemImage: "stop.fill")
+                .font(.caption.weight(.semibold))
+                .labelStyle(.titleAndIcon)
+        }
+        .buttonStyle(.borderedProminent)
+        .buttonBorderShape(.capsule)
+        .tint(.red)
+        .controlSize(.small)
+    }
+
+    private func metric(value: String, caption: LocalizedStringKey) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(value)
+                .font(.title3.weight(.semibold).monospacedDigit())
+                .foregroundStyle(widgetAccent)
+            Text(caption)
+                .font(.caption2)
+                .foregroundStyle(.secondary)
         }
     }
 
