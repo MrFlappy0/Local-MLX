@@ -282,16 +282,25 @@ final class AppCoordinator {
             if let idString = url.pathComponents.dropFirst().first,
                let uuid = UUID(uuidString: idString) {
                 Task {
-                    if let conversation = try? await conversationStore.readConversation(id: uuid) {
-                        openConversation(conversation)
-                    } else {
+                    do {
+                        if let conversation = try await conversationStore.readConversation(id: uuid) {
+                            openConversation(conversation)
+                        } else {
+                            selectedSection = .history
+                        }
+                    } catch {
                         selectedSection = .history
+                        chatViewModel.reportError(Self.unreadableConversationMessage)
                     }
                 }
             }
         default:
             selectedSection = .chat
         }
+    }
+
+    private static var unreadableConversationMessage: String {
+        String(localized: "The conversation could not be read. Its file may be damaged, so it was not opened.")
     }
 
     func handleUserActivity(_ userActivity: NSUserActivity) {
@@ -301,8 +310,14 @@ final class AppCoordinator {
         else { return }
 
         Task {
-            if let local = try? await conversationStore.readConversation(id: uuid) {
-                openConversation(local)
+            do {
+                if let local = try await conversationStore.readConversation(id: uuid) {
+                    openConversation(local)
+                    return
+                }
+            } catch {
+                selectedSection = .history
+                chatViewModel.reportError(Self.unreadableConversationMessage)
                 return
             }
 

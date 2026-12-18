@@ -17426,6 +17426,22 @@
         }
       }
     },
+    "The conversation could not be read. Its file may be damaged, so it was not opened." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The conversation could not be read. Its file may be damaged, so it was not opened."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La conversation n’a pas pu être lue. Son fichier est peut-être endommagé, elle n’a donc pas été ouverte."
+          }
+        }
+      }
+    },
     "The dropped item could not be read." : {
       "localizations" : {
         "en" : {

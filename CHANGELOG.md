@@ -7,6 +7,7 @@ All notable changes to **Local MLX** are documented in this file.
 ### Reliability
 - Conversation rollbacks no longer drop engine-restore failures silently: the chat shows a notice and the engine is resynchronized before the next message.
 - Benchmark results that fail to save to history now report an error instead of being discarded silently.
+- Opening a conversation from a deep link or Handoff now reports an unreadable conversation file instead of failing silently.
 - The "Thinking" state is now part of the generation state, so it cannot outlive a generation or be set by a late stream batch.
 - Chat toolbar, message actions, citations and the artifact preview now expose VoiceOver hints that match their visible help text.
 - Settings shortcuts (models, history, generation, Local API) reopen the main window when it was closed, and the Settings sidebar and Local API port field no longer truncate longer French labels.
@@ -22,7 +23,7 @@ All notable changes to **Local MLX** are documented in this file.
 - Redesigned core screens across Chat, History, Document Workspaces, Model Center, Hugging Face Discover, Skills Center, MCP Integrations, Telemetry & Benchmarks, and 9-category Settings (`General`, `Chat & Generation`, `Performance`, `Models & Storage`, `iCloud Sync`, `Skills`, `MCP & Integrations`, `Local API`, `Privacy & About`).
 - Made compact iOS drawer/sheet navigation (`sidebarLink`, `.searchable`, `DocumentWorkspaceView` sheet, `FirstLaunchPresentationView` iPad/Back controls) and macOS/iPad regular split views adaptive without fixed-width truncation.
 - Wrapped telemetry charts, benchmark history pickers, inspector sheets, attachment thumbnails (off-main-thread `ImageIO` downsampling), and form sheets in native `ViewThatFits`, `LabeledContent`, `LocalMLXFlowLayout`, and `confirmationDialog` confirmation gates.
-- Eliminated bare `String(localized:)` UI calls in favor of `@Environment(\.locale)`-aware `localizedString(..., locale:)` and `LocalizedStringKey` across views and completed French translation coverage (`1,414` keys in main app catalog, `17` keys in widgets, `0` untranslated entries).
+- Eliminated bare `String(localized:)` UI calls in favor of `@Environment(\.locale)`-aware `localizedString(..., locale:)` and `LocalizedStringKey` across views and completed French translation coverage (`1,415` keys in main app catalog, `17` keys in widgets, `0` untranslated entries).
 
 ### Engine, Concurrency, Persistence & Security Hardening
 - **LocalSkillStore**: Pre-scans ZIP imports for size/entry caps and symlinks, prevents `unzip` pipe deadlocks with non-blocking pipe collection, enforces zero-redirect GitHub Markdown fetches (`512 KB` limit), writes atomic UUID quarantine files with `schemaVersion`, and strictly blocks script execution.

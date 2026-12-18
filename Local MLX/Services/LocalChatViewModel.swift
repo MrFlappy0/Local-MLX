@@ -201,7 +201,7 @@ final class LocalChatViewModel {
     @ObservationIgnored
     private var lastModelActivity = Date.now
     @ObservationIgnored
-    private var needsEngineHistorySync = false
+    private(set) var needsEngineHistorySync = false
     @ObservationIgnored
     private var conversationSwitchGeneration: UInt64 = 0
     @ObservationIgnored
@@ -663,7 +663,7 @@ final class LocalChatViewModel {
 
     /// Re-seeds the engine after a rollback. A failure is surfaced and the engine is flagged for
     /// resynchronization, so the next send rebuilds its context from `messages` instead of diverging.
-    private func restoreEngineHistoryAfterRollback(_ history: [ChatMessage]) async {
+    func restoreEngineHistoryAfterRollback(_ history: [ChatMessage]) async {
         do {
             try await engine.restore(history: history, instructions: currentSystemInstruction)
             needsEngineHistorySync = false

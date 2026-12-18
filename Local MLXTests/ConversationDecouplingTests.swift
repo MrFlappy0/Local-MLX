@@ -483,6 +483,24 @@ struct ConversationDecouplingTests {
         #expect(try await store.readConversation(id: second.id) == nil)
         #expect(viewModel.errorMessage != nil)
     }
+
+    @Test("flags the engine for resynchronization and surfaces an error when history restore fails")
+    func failedRollbackRestoreRequestsResynchronization() async throws {
+        // A fresh engine has no loaded model, so restore throws. The view model must not swallow that.
+        let viewModel = LocalChatViewModel(
+            engine: LocalChatEngine(),
+            conversationStore: LocalConversationStore(rootURL: FileManager.default.temporaryDirectory
+                .appendingPathComponent("RestoreFailure-\(UUID().uuidString)", isDirectory: true))
+        )
+        #expect(viewModel.errorMessage == nil)
+
+        await viewModel.restoreEngineHistoryAfterRollback([
+            ChatMessage(id: UUID(), role: .user, content: "Question kept in the transcript")
+        ])
+
+        #expect(viewModel.needsEngineHistorySync)
+        #expect(viewModel.errorMessage != nil)
+    }
 }
 
 private actor RecordedSyncEvents {
