@@ -9121,6 +9121,40 @@
         }
       }
     },
+    "The benchmark result could not be saved to history." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The benchmark result could not be saved to history."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le résultat du benchmark n’a pas pu être enregistré dans l’historique."
+          }
+        }
+      }
+    },
+    "The conversation context could not be restored. It will be resynchronized before your next message." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The conversation context could not be restored. It will be resynchronized before your next message."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le contexte de la conversation n’a pas pu être restauré. Il sera resynchronisé avant votre prochain message."
+          }
+        }
+      }
+    },
     "Load a local model before sending a message." : {
       "extractionState" : "manual",
       "localizations" : {

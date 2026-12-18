@@ -216,7 +216,7 @@ xcodebuild build \
   CODE_SIGNING_ALLOWED=NO
 ```
 
-### Verify Localization (`1,411` Main + `17` Widget Keys) & Static Website Locally
+### Verify Localization (`1,413` Main + `17` Widget Keys) & Static Website Locally
 
 ```sh
 python3 -c '

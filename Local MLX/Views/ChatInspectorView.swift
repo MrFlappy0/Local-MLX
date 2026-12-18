@@ -7,6 +7,8 @@ struct ChatInspectorView: View {
     let generationSettings: GenerationSettingsStore
     let onOpenModels: () -> Void
     let onReloadDraftModel: () -> Void
+    let documentStore: LocalDocumentWorkspaceStore
+    let promptStore: CustomPromptLibraryStore
 
     init(
         selectedModel: LocalModel?,
@@ -14,7 +16,9 @@ struct ChatInspectorView: View {
         viewModel: LocalChatViewModel,
         generationSettings: GenerationSettingsStore,
         onOpenModels: @escaping () -> Void,
-        onReloadDraftModel: @escaping () -> Void = {}
+        onReloadDraftModel: @escaping () -> Void = {},
+        documentStore: LocalDocumentWorkspaceStore = .shared,
+        promptStore: CustomPromptLibraryStore = .shared
     ) {
         self.selectedModel = selectedModel
         self.availableModels = availableModels
@@ -22,6 +26,8 @@ struct ChatInspectorView: View {
         self.generationSettings = generationSettings
         self.onOpenModels = onOpenModels
         self.onReloadDraftModel = onReloadDraftModel
+        self.documentStore = documentStore
+        self.promptStore = promptStore
     }
 
     @Environment(\.locale) private var locale
@@ -42,12 +48,12 @@ struct ChatInspectorView: View {
     private func loadInspectorData() async {
         var errors: [String] = []
         do {
-            availableWorkspaces = try await LocalDocumentWorkspaceStore.shared.workspaces()
+            availableWorkspaces = try await documentStore.workspaces()
         } catch {
             errors.append(error.localizedDescription)
         }
         do {
-            customPrompts = try await CustomPromptLibraryStore.shared.prompts()
+            customPrompts = try await promptStore.prompts()
         } catch {
             errors.append(error.localizedDescription)
         }
@@ -58,7 +64,7 @@ struct ChatInspectorView: View {
 
     private func saveCustomPrompt(title: String, content: String) async {
         do {
-            customPrompts = try await CustomPromptLibraryStore.shared.add(title: title, content: content)
+            customPrompts = try await promptStore.add(title: title, content: content)
         } catch {
             inspectorError = error.localizedDescription
         }
@@ -66,7 +72,7 @@ struct ChatInspectorView: View {
 
     private func deleteCustomPrompt(_ prompt: CustomSystemPrompt) async {
         do {
-            customPrompts = try await CustomPromptLibraryStore.shared.delete(id: prompt.id)
+            customPrompts = try await promptStore.delete(id: prompt.id)
         } catch {
             inspectorError = error.localizedDescription
         }

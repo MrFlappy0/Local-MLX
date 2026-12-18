@@ -80,6 +80,35 @@ struct ConversationDecouplingTests {
         )
     }
 
+    @Test("tracks reasoning only while generating and clears it when generation ends")
+    func chatOperationStateThinkingSubstate() {
+        var state = ChatOperationState.idle
+
+        state.setThinking(true)
+        #expect(!state.isThinking)
+        #expect(state == .idle)
+
+        let beganGeneration = state.begin(.generation)
+        #expect(beganGeneration)
+        #expect(!state.isThinking)
+
+        state.setThinking(true)
+        #expect(state.isThinking)
+        #expect(state.isGenerating)
+        state.setThinking(false)
+        #expect(!state.isThinking)
+
+        state.setThinking(true)
+        state.finish(.generation)
+        #expect(state == .idle)
+        #expect(!state.isThinking)
+
+        // A late stream batch after generation ended must not resurrect the flag.
+        state.setThinking(true)
+        #expect(state == .idle)
+        #expect(!state.isThinking)
+    }
+
     @Test("serializes exclusive operations and completes reset after stopped generation")
     func chatOperationStateTransitions() {
         var state = ChatOperationState.idle

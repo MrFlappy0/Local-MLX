@@ -25,14 +25,21 @@ enum ChatOperationState: Equatable, Sendable {
 
     case idle
     case loadingModel
-    case generating
+    /// `isThinking` is a reasoning sub-state of generation: it exists only while generating,
+    /// so it is cleared automatically when generation ends.
+    case generating(isThinking: Bool)
     case benchmarking
     case unloadingModel
     case resettingConversation(stoppingGeneration: Bool)
 
     var isLoadingModel: Bool { self == .loadingModel }
     var isGenerating: Bool {
-        self == .generating || self == .resettingConversation(stoppingGeneration: true)
+        if case .generating = self { return true }
+        return self == .resettingConversation(stoppingGeneration: true)
+    }
+    var isThinking: Bool {
+        if case .generating(let isThinking) = self { return isThinking }
+        return false
     }
     var isBenchmarking: Bool { self == .benchmarking }
     var isUnloadingModel: Bool { self == .unloadingModel }
@@ -48,13 +55,20 @@ enum ChatOperationState: Equatable, Sendable {
         case .modelLoad:
             self = .loadingModel
         case .generation:
-            self = .generating
+            self = .generating(isThinking: false)
         case .benchmark:
             self = .benchmarking
         case .modelUnload:
             self = .unloadingModel
         }
         return true
+    }
+
+    /// Updates the reasoning sub-state. Ignored outside generation, so a late stream batch
+    /// cannot leave a stale "Thinking" flag behind.
+    mutating func setThinking(_ thinking: Bool) {
+        guard case .generating = self else { return }
+        self = .generating(isThinking: thinking)
     }
 
     mutating func beginReset(stoppingGeneration: Bool) -> Bool {
@@ -113,7 +127,7 @@ final class LocalChatViewModel {
     private(set) var operationState = ChatOperationState.idle
     var isLoadingModel: Bool { operationState.isLoadingModel }
     var isGenerating: Bool { operationState.isGenerating }
-    private(set) var isThinking = false
+    var isThinking: Bool { operationState.isThinking }
     var isBenchmarking: Bool { operationState.isBenchmarking }
     var isUnloadingModel: Bool { operationState.isUnloadingModel }
     private(set) var activeExternalRequestCount = 0
@@ -172,6 +186,8 @@ final class LocalChatViewModel {
     private let engine: LocalChatEngine
     private let conversationStore: LocalConversationStore
     private let skillStore: LocalSkillStore
+    private let documentStore: LocalDocumentWorkspaceStore
+    private let benchmarkHistoryStore: BenchmarkHistoryStore
     @ObservationIgnored
     private var pendingModelLoad: ModelLoadRequest?
     @ObservationIgnored
@@ -220,12 +236,16 @@ final class LocalChatViewModel {
     init(
         engine: LocalChatEngine = LocalChatEngine(),
         conversationStore: LocalConversationStore = LocalConversationStore(),
-        skillStore: LocalSkillStore = .shared
+        skillStore: LocalSkillStore = .shared,
+        documentStore: LocalDocumentWorkspaceStore = .shared,
+        benchmarkHistoryStore: BenchmarkHistoryStore = .shared
     ) {
         let initialID = UUID()
         self.engine = engine
         self.conversationStore = conversationStore
         self.skillStore = skillStore
+        self.documentStore = documentStore
+        self.benchmarkHistoryStore = benchmarkHistoryStore
         self.conversationID = initialID
         self.activeConversationID = initialID
         PlatformRuntimeMonitor.shared.onMemoryWarning = { [weak self] in
@@ -554,7 +574,7 @@ final class LocalChatViewModel {
         } catch {
             messages = previousMessages
             errorMessage = error.localizedDescription
-            try? await engine.restore(history: previousMessages, instructions: currentSystemInstruction)
+            await restoreEngineHistoryAfterRollback(previousMessages)
             operationState.finishReset()
         }
     }
@@ -633,8 +653,30 @@ final class LocalChatViewModel {
         } catch {
             messages = previousMessages
             errorMessage = error.localizedDescription
-            try? await engine.restore(history: previousMessages, instructions: currentSystemInstruction)
+            await restoreEngineHistoryAfterRollback(previousMessages)
             operationState.finishReset()
+        }
+    }
+
+    /// Re-seeds the engine after a rollback. A failure is surfaced and the engine is flagged for
+    /// resynchronization, so the next send rebuilds its context from `messages` instead of diverging.
+    private func restoreEngineHistoryAfterRollback(_ history: [ChatMessage]) async {
+        do {
+            try await engine.restore(history: history, instructions: currentSystemInstruction)
+            needsEngineHistorySync = false
+        } catch {
+            needsEngineHistorySync = true
+            let notice = String(localized: "The conversation context could not be restored. It will be resynchronized before your next message.")
+            errorMessage = [errorMessage, notice].compactMap { $0 }.joined(separator: "\n")
+        }
+    }
+
+    /// Persists a benchmark result. The result stays visible even if history saving fails.
+    private func saveBenchmarkEntry(_ result: ModelBenchmarkResult) async {
+        do {
+            _ = try await benchmarkHistoryStore.append(BenchmarkHistoryEntry(result: result))
+        } catch {
+            errorMessage = String(localized: "The benchmark result could not be saved to history.")
         }
     }
 
@@ -745,7 +787,6 @@ final class LocalChatViewModel {
         guard operationState.begin(.generation) else { return }
         pendingMCPApproval = nil
 
-        isThinking = false
         pendingIsThinking = false
         prefillProgress = nil
         errorMessage = nil
@@ -867,7 +908,7 @@ final class LocalChatViewModel {
         do {
             let result = try await engine.runBenchmark(modelName: modelName, settings: settings)
             lastBenchmarkResult = result
-            _ = try? await BenchmarkHistoryStore.shared.append(BenchmarkHistoryEntry(result: result))
+            await saveBenchmarkEntry(result)
             await refreshMemorySnapshot()
             return result
         } catch {
@@ -939,7 +980,7 @@ final class LocalChatViewModel {
                    }) ?? suite.runs.last {
                     summaryResults.append(representative)
                     lastBenchmarkResult = representative
-                    _ = try? await BenchmarkHistoryStore.shared.append(BenchmarkHistoryEntry(result: representative))
+                    await saveBenchmarkEntry(representative)
                 }
             } catch {
                 errorMessage = error.localizedDescription
@@ -1255,7 +1296,6 @@ final class LocalChatViewModel {
         guard !isGenerating, !isBenchmarking, !isLoadingModel, !isServingExternalRequest, !isUnloadingModel, !isResettingConversation,
               operationState.begin(.generation)
         else { return }
-        isThinking = false
         pendingIsThinking = false
         prefillProgress = nil
         liveTokensPerSecond = nil
@@ -1348,7 +1388,7 @@ final class LocalChatViewModel {
                 if let workspaceID = activeToolWorkspaceID,
                    let workspaceName = activeToolWorkspaceName,
                    let toolRequest = LocalToolCallParser.parse(currentAssistant.content) {
-                    let retrieved = (try? await LocalDocumentWorkspaceStore.shared.retrievedAttachments(
+                    let retrieved = (try? await documentStore.retrievedAttachments(
                         in: workspaceID,
                         query: toolRequest.query,
                         maximumResults: 4
@@ -1454,7 +1494,7 @@ final class LocalChatViewModel {
             }
         }
 
-        isThinking = false
+        operationState.setThinking(false)
         pendingIsThinking = false
         prefillProgress = nil
 
@@ -1670,9 +1710,7 @@ final class LocalChatViewModel {
     private func applyStreamBatch(_ batch: ChatStreamBatch, for messageID: UUID) {
         if let thinking = batch.isThinking {
             pendingIsThinking = thinking
-            if isThinking != thinking {
-                isThinking = thinking
-            }
+            operationState.setThinking(thinking)
         }
         if batch.clearPrefillProgress {
             prefillProgress = nil

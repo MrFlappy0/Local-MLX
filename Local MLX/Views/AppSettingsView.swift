@@ -76,19 +76,22 @@ struct AppSettingsView: View {
     let onOpenHistory: () -> Void
     let onOpenGeneration: () -> Void
     let onOpenLocalAPI: () -> Void
+    let benchmarkHistoryStore: BenchmarkHistoryStore
 
     init(
         coordinator: AppCoordinator? = nil,
         onOpenModels: @escaping () -> Void,
         onOpenHistory: @escaping () -> Void,
         onOpenGeneration: @escaping () -> Void,
-        onOpenLocalAPI: @escaping () -> Void
+        onOpenLocalAPI: @escaping () -> Void,
+        benchmarkHistoryStore: BenchmarkHistoryStore = .shared
     ) {
         self.coordinator = coordinator
         self.onOpenModels = onOpenModels
         self.onOpenHistory = onOpenHistory
         self.onOpenGeneration = onOpenGeneration
         self.onOpenLocalAPI = onOpenLocalAPI
+        self.benchmarkHistoryStore = benchmarkHistoryStore
     }
 
     @Environment(\.locale) private var locale
@@ -163,7 +166,7 @@ struct AppSettingsView: View {
         }
         .task {
             await refreshHuggingFaceCacheInfo()
-            benchmarkHistory = await BenchmarkHistoryStore.shared.load()
+            benchmarkHistory = await benchmarkHistoryStore.load()
             await coordinator?.refreshICloudAvailability()
         }
         .sheet(isPresented: $isPerformanceDashboardPresented) {
@@ -172,6 +175,7 @@ struct AppSettingsView: View {
                     || coordinator.chatViewModel.isLoadingModel
                     || coordinator.chatViewModel.isServingExternalRequest
                 PerformanceDashboardSheet(
+                    benchmarkHistoryStore: benchmarkHistoryStore,
                     throughputSamples: coordinator.chatViewModel.liveThroughputSamples,
                     currentTokensPerSecond: coordinator.chatViewModel.liveTokensPerSecond,
                     contextTokenCount: coordinator.chatViewModel.contextTokenCount,
@@ -189,17 +193,18 @@ struct AppSettingsView: View {
                         _ = await coordinator.chatViewModel.runModelBenchmark(
                             settings: coordinator.generationSettings.settings
                         )
-                        benchmarkHistory = await BenchmarkHistoryStore.shared.load()
+                        benchmarkHistory = await benchmarkHistoryStore.load()
                     },
                     onRunProfileSuite: {
                         _ = await coordinator.chatViewModel.runReproducibleBenchmarkSuite(
                             settings: coordinator.generationSettings.settings
                         )
-                        benchmarkHistory = await BenchmarkHistoryStore.shared.load()
+                        benchmarkHistory = await benchmarkHistoryStore.load()
                     }
                 )
             } else {
                 PerformanceDashboardSheet(
+                    benchmarkHistoryStore: benchmarkHistoryStore,
                     throughputSamples: [],
                     currentTokensPerSecond: nil,
                     contextTokenCount: nil,
@@ -502,7 +507,7 @@ struct AppSettingsView: View {
                             _ = await coordinator.chatViewModel.runModelBenchmark(
                                 settings: coordinator.generationSettings.settings
                             )
-                            benchmarkHistory = await BenchmarkHistoryStore.shared.load()
+                            benchmarkHistory = await benchmarkHistoryStore.load()
                         }
                     }
                     .disabled(coordinator.chatViewModel.loadedModelID == nil || coordinator.chatViewModel.isBusy)
@@ -542,7 +547,7 @@ struct AppSettingsView: View {
                         Button("Clear Benchmark History", role: .destructive) {
                             Task {
                                 do {
-                                    try await BenchmarkHistoryStore.shared.clear()
+                                    try await benchmarkHistoryStore.clear()
                                     benchmarkHistory = []
                                 } catch {
                                     benchmarkHistoryError = localizedString(

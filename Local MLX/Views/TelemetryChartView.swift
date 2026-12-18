@@ -327,6 +327,8 @@ struct PerformanceDashboardSheet: View {
         }
     }
 
+    var benchmarkHistoryStore: BenchmarkHistoryStore = .shared
+
     let throughputSamples: [ThroughputSample]
     let currentTokensPerSecond: Double?
     let contextTokenCount: Int?
@@ -435,7 +437,7 @@ struct PerformanceDashboardSheet: View {
                         Button {
                             Task {
                                 await onRunBenchmark()
-                                entries = await BenchmarkHistoryStore.shared.load()
+                                entries = await benchmarkHistoryStore.load()
                             }
                         } label: {
                             Label(isBenchmarking ? "Running…" : "Quick Benchmark", systemImage: "gauge.with.dots.needle.67percent")
@@ -447,7 +449,7 @@ struct PerformanceDashboardSheet: View {
                         Button {
                             Task {
                                 await onRunProfileSuite()
-                                entries = await BenchmarkHistoryStore.shared.load()
+                                entries = await benchmarkHistoryStore.load()
                             }
                         } label: {
                             Label("Run 5-Profile Suite", systemImage: "square.grid.3x2")
@@ -486,7 +488,7 @@ struct PerformanceDashboardSheet: View {
                         Button("Clear History", role: .destructive) {
                             Task {
                                 do {
-                                    try await BenchmarkHistoryStore.shared.clear()
+                                    try await benchmarkHistoryStore.clear()
                                     entries = []
                                 } catch {
                                     benchmarkHistoryError = localizedString(
@@ -509,7 +511,7 @@ struct PerformanceDashboardSheet: View {
             }
             .task {
                 if previewEntries == nil {
-                    entries = await BenchmarkHistoryStore.shared.load()
+                    entries = await benchmarkHistoryStore.load()
                 }
             }
             .fileExporter(
