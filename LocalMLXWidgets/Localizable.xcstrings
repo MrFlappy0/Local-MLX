@@ -141,6 +141,22 @@
         }
       }
     },
+    "characters" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "characters"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "caract\u00e8res"
+          }
+        }
+      }
+    },
     "Stop" : {
       "localizations" : {
         "fr" : {
