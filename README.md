@@ -194,7 +194,7 @@ Local MLX cleanly separates **controlled Debug (`-Onone`) harness runs** from **
 - Apple Silicon Mac with **macOS 27.0+** and **Xcode 27.3** (`Swift 6.0`, iOS deployment target **27.0+**).
 - Note on Xcode Project Configuration: when building signed App Store archives locally in Xcode, verify that **Embed Foundation Extensions** includes `LocalMLXWidgets.appex` and that your Apple Developer App ID (`com.theonoel.LocalMLX`) has iCloud container `iCloud.com.theonoel.LocalMLX` enabled.
 
-### Run macOS Tests (`142` `@Test` Cases Across `19` `@Suite`s)
+### Run macOS Tests (`153` `@Test` Cases Across `21` `@Suite`s)
 
 ```sh
 xcodebuild test \
@@ -216,7 +216,7 @@ xcodebuild build \
   CODE_SIGNING_ALLOWED=NO
 ```
 
-### Verify Localization (`1,415` Main + `17` Widget Keys) & Static Website Locally
+### Verify Localization (`1,422` Main + `17` Widget Keys) & Static Website Locally
 
 ```sh
 python3 -c '

@@ -12,7 +12,7 @@
 - **Targets**:
   - `Local MLX` (`com.theonoel.LocalMLX`) — primary macOS & iOS/iPadOS SwiftUI app
   - `LocalMLXWidgets` (`com.theonoel.LocalMLX.Widgets`) — WidgetKit widgets + Live Activity (`LocalMLXShared`), App Group `group.com.theonoel.LocalMLX`
-  - `Local MLXTests` — **142** Swift Testing `@Test` cases across **19** `@Suite`s (141 deterministic unit/integration tests + 1 opt-in `TEST_RUNNER_LOCAL_MLX_RUN_BENCHMARKS=1` benchmark suite)
+  - `Local MLXTests` — **153** Swift Testing `@Test` cases across **21** `@Suite`s (152 deterministic unit/integration tests + 1 opt-in `TEST_RUNNER_LOCAL_MLX_RUN_BENCHMARKS=1` benchmark suite)
 
 ## Architecture & Screen Map
 
@@ -27,7 +27,7 @@
   - **Skills (`SkillsCenterView`, `LocalSkillStore`)**: **10** built-in skills across **7** categories (`Development`, `Writing`, `Research`, `Analysis`, `Planning`, `Productivity`, `Custom`), `12,000`-char (`~3,000`-token) system context ceiling, ZIP pre-scan (`5 MiB` / `60` entries, symlink rejection), zero-redirect GitHub Markdown import (`512 KB`), zero script execution.
   - **MCP & Integrations (`MCPIntegrationsView`, `LocalMCPClientService`)**: **3** native built-in capabilities (`PDFKit & Vision OCR`, `Document Workspaces`, `Speech Input`) + **8** disabled-by-default presets (`stdio` restricted to `npx`/`uvx` on macOS, loopback HTTP with redirects blocked and `2 MB` cap across macOS/iOS, mandatory per-call user confirmation).
   - **Local API (`LocalAPIServer`, `LocalAPIServerSettingsView`)**: `127.0.0.1` loopback HTTP/1.1, configurable port (`1–65535`), Keychain Bearer auth, `30 req/min` rate limit, single-flight serialized turns, `300 s` timeout.
-  - **Settings (`AppSettingsView`)**: **9** categories (`General`, `Chat & Generation`, `Performance`, `Models & Storage`, `iCloud Sync`, `Skills`, `MCP & Integrations`, `Local API`, `Privacy & About`) + **Localization**: English (`en`) source default with 100% French (`fr`) parity in `Local MLX/Localizable.xcstrings` (`1,415` keys) and `LocalMLXWidgets/Localizable.xcstrings` (`17` keys).
+  - **Settings (`AppSettingsView`)**: **9** categories (`General`, `Chat & Generation`, `Performance`, `Models & Storage`, `iCloud Sync`, `Skills`, `MCP & Integrations`, `Local API`, `Privacy & About`) + **Localization**: English (`en`) source default with 100% French (`fr`) parity in `Local MLX/Localizable.xcstrings` (`1,422` keys) and `LocalMLXWidgets/Localizable.xcstrings` (`17` keys).
 
 ## Privacy & iCloud Drive Scope (`iCloudConversationSyncService`)
 
