@@ -12,14 +12,15 @@ struct IOSRootView<DetailContent: View, SidebarContent: View>: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.scenePhase) private var scenePhase
     @State private var settingsPath: [AppSection] = []
+    @State private var modelsPath: [AppSection] = []
 
     private var chatViewModel: LocalChatViewModel { coordinator.chatViewModel }
 
     private static func isSettingsSubSection(_ section: AppSection) -> Bool {
         switch section {
-        case .settingsGeneration, .settingsLocalAPI, .compare, .history, .skills:
+        case .settingsGeneration, .settingsLocalAPI, .compare, .skills:
             return true
-        case .chat, .discover, .documents, .models, .settings:
+        case .chat, .discover, .documents, .models, .settings, .history:
             return false
         }
     }
@@ -28,15 +29,20 @@ struct IOSRootView<DetailContent: View, SidebarContent: View>: View {
         Binding(
             get: {
                 switch coordinator.selectedSection {
-                case .chat, .discover, .documents, .models, .settings:
+                case .chat, .models, .history, .settings:
                     return coordinator.selectedSection ?? .chat
-                case .compare, .history, .skills, .settingsGeneration, .settingsLocalAPI, nil:
+                case .discover, .documents:
+                    return .models
+                case .compare, .skills, .settingsGeneration, .settingsLocalAPI, nil:
                     return .settings
                 }
             },
             set: { next in
                 if next == .settings {
                     settingsPath = []
+                }
+                if next == .models {
+                    modelsPath = []
                 }
                 coordinator.selectedSection = next
             }
@@ -92,20 +98,41 @@ struct IOSRootView<DetailContent: View, SidebarContent: View>: View {
             }
 
             Tab("Models", systemImage: "square.stack.3d.up", value: AppSection.models) {
-                NavigationStack {
+                NavigationStack(path: $modelsPath) {
                     detailContent(.models)
+                        .navigationDestination(for: AppSection.self) { section in
+                            detailContent(section)
+                        }
+                        .toolbar {
+                            ToolbarItem(placement: .topBarTrailing) {
+                                Menu {
+                                    Button("Discover", systemImage: "globe") {
+                                        coordinator.selectedSection = .discover
+                                    }
+                                    Button("Documents", systemImage: "doc.text.magnifyingglass") {
+                                        coordinator.selectedSection = .documents
+                                    }
+                                } label: {
+                                    Label("More", systemImage: "ellipsis.circle")
+                                }
+                            }
+                        }
+                }
+                .onChange(of: coordinator.selectedSection) { _, newValue in
+                    syncModelsPath(with: newValue)
+                }
+                .onChange(of: modelsPath) { _, newPath in
+                    if newPath.isEmpty,
+                       let current = coordinator.selectedSection,
+                       current == .discover || current == .documents {
+                        coordinator.selectedSection = .models
+                    }
                 }
             }
 
-            Tab("Discover", systemImage: "globe", value: AppSection.discover) {
+            Tab("History", systemImage: "clock.arrow.circlepath", value: AppSection.history) {
                 NavigationStack {
-                    detailContent(.discover)
-                }
-            }
-
-            Tab("Documents", systemImage: "doc.text.magnifyingglass", value: AppSection.documents) {
-                NavigationStack {
-                    detailContent(.documents)
+                    detailContent(.history)
                 }
             }
 
@@ -118,9 +145,6 @@ struct IOSRootView<DetailContent: View, SidebarContent: View>: View {
                         .toolbar {
                             ToolbarItem(placement: .topBarTrailing) {
                                 Menu {
-                                    Button("History", systemImage: "clock.arrow.circlepath") {
-                                        coordinator.selectedSection = .history
-                                    }
                                     Button("Skills", systemImage: "sparkles.rectangle.stack") {
                                         coordinator.selectedSection = .skills
                                     }
@@ -167,6 +191,17 @@ struct IOSRootView<DetailContent: View, SidebarContent: View>: View {
                     }
             }
             .presentationDetents([.medium, .large])
+        }
+    }
+
+    private func syncModelsPath(with section: AppSection?) {
+        guard let section else { return }
+        if section == .discover || section == .documents {
+            if modelsPath.last != section {
+                modelsPath = [section]
+            }
+        } else if !modelsPath.isEmpty {
+            modelsPath = []
         }
     }
 
