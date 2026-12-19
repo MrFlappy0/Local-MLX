@@ -16,6 +16,15 @@ enum LocalModelState: Equatable, Sendable {
         }
     }
 
+    /// Resolves the state shown for the selected model. A loading or failed load wins over a loaded model.
+    static func resolve(selectedName: String?, isLoaded: Bool, isLoading: Bool, hasLoadError: Bool) -> LocalModelState {
+        guard let name = selectedName else { return .none }
+        if isLoading { return .loading(name: name) }
+        if hasLoadError { return .failed(name: name) }
+        if isLoaded { return .ready(name: name) }
+        return .none
+    }
+
     var modelName: String? {
         switch self {
         case .none: nil
