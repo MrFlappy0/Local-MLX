@@ -10,7 +10,7 @@
 
 **Spec:** [docs/superpowers/specs/2026-12-19-refonte-premium-design.md](../specs/2026-12-19-refonte-premium-design.md)
 
-**Révision v2 (2026-12-19)** : la v1 supposait une coque et des composants à créer. Le code réel (commit `64c2d6d`) a déjà : l'inspecteur replié par défaut (`AppCoordinator.isInspectorPresented = false`), le sélecteur de modèle et les pastilles d'état dans `Views/Chat/ChatHeaderView.swift`, les composants partagés (`LocalMLXPageHeader`, `LocalMLXInlineNotice`, `LocalMLXFilterChip`, `LocalMLXSectionHeader`, `LocalMLXStatusPill`, `LocalMLXMetricBadge`, `LocalMLXGlassGroup`), la décomposition de `SkillsCenterView` en `+Detail`, `+List`, `+Actions`, `SheetS`. La v2 ne refait que ce qui manque, avec les vrais chemins.
+**Révision v2 (2026-12-19)** : la v1 supposait une coque et des composants à créer. Le code réel (commit `64c2d6d`) a déjà : l'inspecteur replié par défaut (`AppCoordinator.isInspectorPresented = false`), le sélecteur de modèle et les pastilles d'état dans `Views/Chat/ChatHeaderView.swift`, les composants partagés (`LocalMLXPageHeader`, `LocalMLXInlineNotice`, `LocalMLXFilterChip`, `LocalMLXSectionHeader`, `LocalMLXStatusPill`, `LocalMLXMetricBadge`, `LocalMLXGlassGroup`), la décomposition de `SkillsCenterView` en `+Detail`, `+List`, `+Actions`, `SkillsCenterSheets`. La v2 ne refait que ce qui manque, avec les vrais chemins.
 
 ## Global Constraints
 
