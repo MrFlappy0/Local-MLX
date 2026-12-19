@@ -283,10 +283,19 @@ struct ChatHeaderView: View {
         }
     }
 
+    private var modelState: LocalModelState {
+        LocalModelState.resolve(
+            selectedName: selectedModel?.name ?? "",
+            isLoaded: isModelLoaded,
+            isLoading: isLoadingModel,
+            hasLoadError: hasModelLoadError
+        )
+    }
+
     @ViewBuilder
     private var statusIndicator: some View {
         if isLoadingModel {
-            LocalMLXStatusPill(title: "Loading Model", symbol: "arrow.triangle.2.circlepath", tint: LocalMLXTheme.warningTint)
+            LocalMLXModelStateBadge(state: modelState)
         } else if isBenchmarking {
             LocalMLXStatusPill(title: "Benchmarking…", symbol: "speedometer", tint: LocalMLXTheme.accent)
         } else if isUnloadingModel {
@@ -302,9 +311,9 @@ struct ChatHeaderView: View {
                 tint: LocalMLXTheme.accent
             )
         } else if isModelLoaded {
-            LocalMLXStatusPill(title: "Ready", symbol: "checkmark.circle.fill", tint: LocalMLXTheme.successTint)
+            LocalMLXModelStateBadge(state: modelState)
         } else if hasModelLoadError {
-            LocalMLXStatusPill(title: "Load Error", symbol: "exclamationmark.triangle.fill", tint: LocalMLXTheme.warningTint)
+            LocalMLXModelStateBadge(state: modelState)
         } else if selectedModel != nil {
             LocalMLXStatusPill(title: "Model Unloaded", symbol: "memorychip", tint: .secondary)
         } else if conversationModelName != nil {

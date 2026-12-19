@@ -264,7 +264,7 @@ struct LocalMLXModelStateBadge: View {
         HStack(spacing: LocalMLXTheme.Spacing.xs) {
             Image(systemName: symbol)
             Text(state.title)
-            if let name = state.modelName {
+            if let name = state.modelName, !name.isEmpty {
                 Text(name).foregroundStyle(.secondary)
             }
         }
