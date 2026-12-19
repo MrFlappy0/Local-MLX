@@ -57,6 +57,20 @@ enum LocalMLXTheme {
         #endif
     }
 
+    /// Named surfaces for screens. They point at the existing colours, so no screen changes colour yet.
+    enum Surface {
+        static let canvas: Color = LocalMLXTheme.canvasBackground
+        static let card: Color = LocalMLXTheme.cardBackground
+        static let subtle: Color = LocalMLXTheme.subtleFill
+        static let hairline: Color = LocalMLXTheme.hairline
+    }
+
+    /// Named elevations. `floating` is the shadow used by cards and floating controls.
+    enum Elevation {
+        static let none: Color = .clear
+        static let floating: Color = LocalMLXTheme.cardShadow
+    }
+
     /// Terracotta accent: warm, legible on both canvases, distinct from system blue.
     static let accent = adaptive(light: (0.78, 0.39, 0.24), dark: (0.90, 0.56, 0.41))
     static let accentWash = accent.opacity(0.12)
