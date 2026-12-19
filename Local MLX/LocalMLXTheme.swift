@@ -237,3 +237,72 @@ struct LocalMLXMetricBadge: View {
             .accessibilityElement(children: .combine)
     }
 }
+
+/// Shows the model state with a symbol, its title and, when there is one, the model name.
+struct LocalMLXModelStateBadge: View {
+    let state: LocalModelState
+
+    private var tint: Color {
+        switch state {
+        case .none: .secondary
+        case .loading: LocalMLXTheme.warningTint
+        case .ready: LocalMLXTheme.successTint
+        case .failed: LocalMLXTheme.dangerTint
+        }
+    }
+
+    private var symbol: String {
+        switch state {
+        case .none: "circle"
+        case .loading: "arrow.triangle.2.circlepath"
+        case .ready: "checkmark.circle.fill"
+        case .failed: "exclamationmark.triangle.fill"
+        }
+    }
+
+    var body: some View {
+        HStack(spacing: LocalMLXTheme.Spacing.xs) {
+            Image(systemName: symbol)
+            Text(state.title)
+            if let name = state.modelName {
+                Text(name).foregroundStyle(.secondary)
+            }
+        }
+        .font(LocalMLXTheme.Typography.metadata.weight(.medium))
+        .foregroundStyle(tint)
+        .lineLimit(1)
+        .padding(.horizontal, LocalMLXTheme.Spacing.sm)
+        .padding(.vertical, LocalMLXTheme.Spacing.xs)
+        .background(tint.opacity(0.11), in: Capsule())
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// A grouped container on the shared surface, used for settings and detail cards.
+struct LocalMLXCard<Content: View>: View {
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        content
+            .padding(LocalMLXTheme.Spacing.lg)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .localMLXSurface()
+    }
+}
+
+/// A list row with a leading block, a flexible gap and a trailing accessory.
+struct LocalMLXListRow<Leading: View, Trailing: View>: View {
+    @ViewBuilder var leading: Leading
+    @ViewBuilder var trailing: Trailing
+
+    var body: some View {
+        HStack(spacing: LocalMLXTheme.Spacing.md) {
+            leading
+            Spacer(minLength: LocalMLXTheme.Spacing.sm)
+            trailing
+        }
+        .padding(.vertical, LocalMLXTheme.Spacing.sm)
+        .padding(.horizontal, LocalMLXTheme.Spacing.md)
+        .contentShape(Rectangle())
+    }
+}

@@ -20837,6 +20837,17 @@
           }
         }
       }
+    },
+    "Failed to load" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Échec du chargement"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
