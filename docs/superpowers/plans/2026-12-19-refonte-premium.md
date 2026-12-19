@@ -1,384 +1,187 @@
-# Refonte premium de Local MLX — plan d'implémentation
+# Refonte premium de Local MLX — plan d'implémentation (v2)
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Refondre toute l'interface de Local MLX (macOS, iPadOS, iPhone) dans un registre premium et natif, avec un usage quotidien centré sur la conversation et les réglages avancés repliés, sans changer la logique métier.
+**Goal:** Donner à Local MLX une interface premium, sobre et native (macOS, iPadOS, iPhone), avec un usage quotidien centré sur la conversation et les réglages avancés repliés, sans changer la logique métier.
 
-**Architecture:** Fondations partagées d'abord (tokens dans `LocalMLXTheme.swift`, composants communs), puis la coque de navigation, puis le chat, puis les lots A à I du plan existant `docs/REDESIGN_PLAN.md`. Chaque tâche compile seule et se termine par un commit.
+**Architecture:** Le design system existe déjà (`Local MLX/LocalMLXTheme.swift`, `Local MLX/Views/Shared/LocalMLXComponents.swift`). La refonte s'appuie dessus : on complète les composants, puis on applique la grammaire à chaque écran réel. Chaque tâche compile seule et se termine par un commit.
 
-**Tech Stack:** SwiftUI (Swift 6, `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor`), Swift Testing, Xcode 27.3, Swift Charts pour la télémétrie.
+**Tech Stack:** SwiftUI (Swift 6, `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor`), Swift Testing, Xcode 27.3, Swift Charts.
 
 **Spec:** [docs/superpowers/specs/2026-12-19-refonte-premium-design.md](../specs/2026-12-19-refonte-premium-design.md)
+
+**Révision v2 (2026-12-19)** : la v1 supposait une coque et des composants à créer. Le code réel (commit `64c2d6d`) a déjà : l'inspecteur replié par défaut (`AppCoordinator.isInspectorPresented = false`), le sélecteur de modèle et les pastilles d'état dans `Views/Chat/ChatHeaderView.swift`, les composants partagés (`LocalMLXPageHeader`, `LocalMLXInlineNotice`, `LocalMLXFilterChip`, `LocalMLXSectionHeader`, `LocalMLXStatusPill`, `LocalMLXMetricBadge`, `LocalMLXGlassGroup`), la décomposition de `SkillsCenterView` en `+Detail`, `+List`, `+Actions`, `SheetS`. La v2 ne refait que ce qui manque, avec les vrais chemins.
 
 ## Global Constraints
 
 - macOS 27.0 et iOS / iPadOS 27.0 minimum ; pas de visionOS.
-- Chaînes UI en anglais dans le code ; chaque chaîne nouvelle ou modifiée a une traduction `fr` `translated` dans `Localizable.xcstrings`.
+- Chaînes UI en anglais dans le code ; chaque chaîne nouvelle ou modifiée a une traduction `fr` `translated` dans `Local MLX/Localizable.xcstrings`. Réutiliser une clé existante quand elle existe (la génération de symboles refuse deux clés qui ne diffèrent que par la casse).
 - Aucune modification de la logique de génération MLX, de la persistance, d'iCloud, de l'API locale, de MCP ou des confirmations existantes.
-- Liquid Glass uniquement sur la couche de navigation et de contrôle (`localMLXGlass`, `localMLXGlassButton`, `localMLXFloatingGlass`) ; le contenu reste sur `localMLXSurface`.
-- Réduire les animations : toute animation passe par `LocalMLXTheme.Motion.resolved`.
-- Dynamic Type, VoiceOver, navigation clavier macOS (⌘N, ⌘K, ⌘1–7, ⌘I, ⌘L, ⇧⌘C, ⇧⌘T, ⇧⌘B, ⇧⌘M, ⇧⌘U, ⌘.) conservés.
+- Liquid Glass uniquement sur la couche de contrôle (`localMLXGlass`, `localMLXGlassButton`, `localMLXFloatingGlass`) ; le contenu reste sur `localMLXSurface`.
+- Animations : passer par `LocalMLXTheme.Motion.resolved` (Réduire les animations).
+- Dynamic Type, VoiceOver, raccourcis clavier macOS conservés (⌘N, ⌘K, ⌘1–7, ⌘I, ⌘L, ⇧⌘C, ⇧⌘T, ⇧⌘B, ⇧⌘M, ⇧⌘U, ⌘.).
 - Pas de nouvelle dépendance.
-- Le fichier `Local MLX.xcodeproj/xcuserdata/.../xcschememanagement.plist` modifié avant ce plan n'est jamais ajouté aux commits.
-- Commit après chaque tâche terminée, un seul sujet par commit, sans ligne d'attribution.
+- Le fichier `Local MLX.xcodeproj/xcuserdata/.../xcschememanagement.plist` n'est jamais ajouté aux commits.
+- Build macOS et iOS Simulator avant chaque commit d'écran ; commit par tâche.
+- Contrôle visuel : par `RenderPreview` (Xcode) quand une vue est isolable ; le reste est noté « à vérifier sur le Mac » dans le journal.
 
 ## Review Focus
 
-1. Texte français long (+30 %) dans un bouton ou un libellé de pastille : aucune troncature qui cache l'action. Test : build + contrôle visuel en `fr` à la taille de texte la plus grande.
-2. Aucun modèle installé ni chargé : l'état vide propose une action claire (ouvrir Modèles). Test : `ModelStateTests` (Tâche 2).
-3. Téléchargement interrompu : la pastille passe en erreur sans perdre la progression affichée. Test : contrôle visuel + tests `HubCache` existants.
-4. Réduire les animations activé : aucune transition du composeur ni de l'inspecteur. Test : contrôle visuel.
-5. Fenêtre à la largeur minimale (920 pt) : la barre latérale et la barre d'outils ne se chevauchent pas. Test : contrôle visuel sur macOS.
+1. Texte français long : aucune troncature qui cache l'action (libellés de pastilles et boutons).
+2. Aucun modèle installé ou chargé : l'état vide propose une action claire.
+3. Téléchargement interrompu : la pastille passe en erreur sans perdre la progression.
+4. Réduire les animations : aucune transition du composeur ni de l'inspecteur.
+5. Fenêtre à la largeur minimale (920 pt) : barre latérale et barre d'outils ne se chevauchent pas.
 
 ---
 
-## Phase 1 — Fondations
+## Phase 1 — État du modèle dans la conversation
 
-### Task 1: Tokens de thème consolidés
-
-**Files:**
-- Modify: `Local MLX/LocalMLXTheme.swift`
-
-**Interfaces:**
-- Consumes: rien.
-- Produces: `LocalMLXTheme.Radius` (inchangé), `LocalMLXTheme.Surface` (nouveau namespace : `canvas`, `card`, `subtle`, `hairline`), `LocalMLXTheme.Elevation` (nouveau : `none` et `floating` à partir de `cardShadow`). Les alias existants (`canvasBackground`, `cardBackground`, `subtleFill`, `hairline`, `cardShadow`) restent et renvoient vers les nouveaux tokens, pour ne casser aucun écran.
-
-- [ ] **Step 1: Écrire le test de cohérence des tokens**
-
-Créer `Local MLXTests/LocalMLXThemeTests.swift` avec un suite `@Suite("Theme tokens")` contenant un `@Test` qui vérifie que `LocalMLXTheme.Radius.small < Radius.medium < Radius.large < Radius.bubble < Radius.composer`.
-
-- [ ] **Step 2: Lancer le test, vérifier qu'il échoue**
-
-Run: `xcodebuild test -project "Local MLX.xcodeproj" -scheme "Local MLX" -destination "platform=macOS" CODE_SIGNING_ALLOWED=NO -only-testing:"Local MLXTests/Theme tokens"`
-Expected: échec de compilation tant que le suite n'est pas branché au target de test (sinon PASS, auquel cas passer à l'étape 3).
-
-- [ ] **Step 3: Ajouter les namespaces `Surface` et `Elevation`**
-
-Dans `LocalMLXTheme.swift`, ajouter `enum Surface` (propriétés `static let` qui pointent vers `canvasBackground`, `cardBackground`, `subtleFill`, `hairline`) et `enum Elevation` (`none: Color = .clear`, `floating: Color = cardShadow`). Ne rien supprimer.
-
-- [ ] **Step 4: Relancer le test et le build macOS**
-
-Run: `xcodebuild build -project "Local MLX.xcodeproj" -scheme "Local MLX" -destination "platform=macOS" CODE_SIGNING_ALLOWED=NO`
-Expected: BUILD SUCCEEDED, test PASS.
-
-- [ ] **Step 5: Commit**
-
-```bash
-git add "Local MLX/LocalMLXTheme.swift" "Local MLXTests/LocalMLXThemeTests.swift"
-git commit -m "Theme: consolidate surface and elevation tokens"
-```
-
-### Task 2: Composants communs et état du modèle
+### Task 1: Mapping de l'état du modèle (logique testée)
 
 **Files:**
-- Modify: `Local MLX/LocalMLXTheme.swift` (ajout des composants, à côté de `LocalMLXStatusPill` et `LocalMLXMetricBadge`)
-- Create: `Local MLX/Models/LocalModelState.swift`
-- Create: `Local MLXTests/LocalModelStateTests.swift`
+- Modify: `Local MLX/Models/LocalModelState.swift`
+- Modify: `Local MLXTests/LocalModelStateTests.swift`
 
 **Interfaces:**
-- Consumes: `LocalMLXTheme.Surface`, `LocalMLXTheme.Typography` (Tâche 1).
-- Produces:
-  - `enum LocalModelState: Equatable, Sendable { case none, loading(name: String), ready(name: String), failed(name: String) }` avec `var title: LocalizedStringResource`.
-  - `struct LocalMLXModelStateBadge: View` (init `state: LocalModelState`).
-  - `struct LocalMLXCard<Content: View>: View` (init `@ViewBuilder content`, utilise `localMLXSurface`).
-  - `struct LocalMLXListRow<Leading: View, Trailing: View>: View`.
-  - `struct LocalMLXSectionHeader: View` (init `title: LocalizedStringResource`).
+- Consumes: `LocalModelState` (commit `64c2d6d`).
+- Produces: `static func resolve(selectedName: String?, isLoaded: Bool, isLoading: Bool, hasLoadError: Bool) -> LocalModelState` : renvoie `.none` sans nom ; `.loading` si `isLoading` ; `.failed` si `hasLoadError` ; `.ready` si `isLoaded` ; sinon `.none`... avec un nom mais non chargé : `.none` (le modèle n'est pas prêt).
 
-- [ ] **Step 1: Test de l'état du modèle**
+- [ ] **Step 1: Tests** — ajouter `@Test` pour chaque branche (sans nom, chargement, erreur, prêt, nom sans chargement).
+- [ ] **Step 2: RED** — `xcodebuild test ... -only-testing:"Local MLXTests/LocalModelStateTests"` échoue (membre absent).
+- [ ] **Step 3: Implémenter `resolve`** — ordre : pas de nom → `.none` ; chargement → `.loading` ; erreur → `.failed` ; chargé → `.ready` ; sinon `.none`.
+- [ ] **Step 4: GREEN** — même commande, PASS.
+- [ ] **Step 5: Commit** — `Model state: resolve state from loader flags`.
 
-`LocalModelStateTests` : `@Test` vérifiant que `LocalModelState.none.title` est différent de `.ready(name: "x").title` et que `.loading` et `.failed` ont des titres distincts.
-
-- [ ] **Step 2: Lancer le test, vérifier qu'il échoue**
-
-Run: `xcodebuild test -project "Local MLX.xcodeproj" -scheme "Local MLX" -destination "platform=macOS" CODE_SIGNING_ALLOWED=NO -only-testing:"Local MLXTests/LocalModelStateTests"`
-Expected: FAIL (type non défini).
-
-- [ ] **Step 3: Implémenter `LocalModelState` dans `Local MLX/Models/LocalModelState.swift`**
-
-Enum et propriété `title` comme dans Produces. Les chaînes passent par `LocalizedStringResource` avec des clés en anglais.
-
-- [ ] **Step 4: Implémenter les composants dans `LocalMLXTheme.swift`**
-
-`LocalMLXModelStateBadge` reprend `LocalMLXStatusPill` (couleurs `successTint`, `warningTint`, `dangerTint`, `accentWash`). `LocalMLXCard`, `LocalMLXListRow`, `LocalMLXSectionHeader` utilisent `Typography.sectionLabel` et `Spacing`. Aucun écran n'est encore migré.
-
-- [ ] **Step 5: Test vert + build macOS et iOS Simulator**
-
-Run: `xcodebuild test -project "Local MLX.xcodeproj" -scheme "Local MLX" -destination "platform=macOS" CODE_SIGNING_ALLOWED=NO -only-testing:"Local MLXTests/LocalModelStateTests"`
-Run: `xcodebuild build -project "Local MLX.xcodeproj" -scheme "Local MLX" -destination "generic/platform=iOS Simulator" CODE_SIGNING_ALLOWED=NO`
-Expected: PASS et BUILD SUCCEEDED.
-
-- [ ] **Step 6: Traductions**
-
-Ajouter les clés `LocalModelState` (en anglais, `fr` `translated`) dans `Local MLX/Localizable.xcstrings`.
-
-- [ ] **Step 7: Commit**
-
-```bash
-git add "Local MLX/LocalMLXTheme.swift" "Local MLX/Models/LocalModelState.swift" "Local MLXTests/LocalModelStateTests.swift" "Local MLX/Localizable.xcstrings"
-git commit -m "Components: shared card, row, header and model state badge"
-```
-
----
-
-## Phase 2 — Coque de navigation
-
-### Task 3: Coque macOS et iPadOS
+### Task 2: Pastille d'état dans l'en-tête du chat
 
 **Files:**
-- Modify: `Local MLX/ContentView.swift` (ou `MacOSRootView` selon l'emplacement actuel)
-- Modify: `Local MLX/Views/ChatInspectorView.swift` (inspecteur replié par défaut)
+- Modify: `Local MLX/Views/Chat/ChatHeaderView.swift` (pastilles lignes ~288–305 : `Loading Model`, `Ready`, erreur)
 
 **Interfaces:**
-- Consumes: `LocalModelState`, `LocalMLXModelStateBadge` (Tâche 2).
-- Produces: barre latérale à sections (Nouvelle conversation, conversations récentes, Modèles, Découvrir, Documents, Skills, MCP, Comparer) ; sélecteur de modèle dans la barre d'outils, affichant `LocalMLXModelStateBadge`.
+- Consumes: `LocalModelState.resolve` (Tâche 1), `LocalMLXModelStateBadge` (commit `64c2d6d`).
+- Produces: aucune API publique.
 
-- [ ] **Step 1: Lire la coque actuelle et noter les raccourcis**
+- [ ] **Step 1: Lire le bloc des pastilles** et lister celles qui concernent le modèle (chargement, prêt, erreur) ; garder celles de benchmark, décharge, API locale et nouvelle conversation telles quelles.
+- [ ] **Step 2: Remplacer les trois pastilles du modèle** par `LocalMLXModelStateBadge(state: LocalModelState.resolve(...))`.
+- [ ] **Step 3: Build macOS + iOS Simulator**, puis `RenderPreview` de l'en-tête si possible.
+- [ ] **Step 4: Commit** — `Chat header: model state badge`.
 
-Ouvrir `ContentView.swift`, repérer les `.keyboardShortcut` et les `NavigationSplitView`. Aucun raccourci ne doit disparaître.
+## Phase 2 — Navigation
 
-- [ ] **Step 2: Déplacer le sélecteur de modèle dans la barre d'outils**
-
-Remplacer l'affichage actuel du modèle par un sélecteur `Menu` contenant `LocalMLXModelStateBadge`.
-
-- [ ] **Step 3: Replier l'inspecteur par défaut**
-
-Dans `ChatInspectorView`, l'état initial est fermé. ⌘I l'ouvre.
-
-- [ ] **Step 4: Build et contrôle visuel**
-
-Run: `xcodebuild build -project "Local MLX.xcodeproj" -scheme "Local MLX" -destination "platform=macOS" CODE_SIGNING_ALLOWED=NO`
-Contrôle : fenêtre à 920 pt, mode clair et sombre, raccourcis ⌘1–7 et ⌘I toujours actifs.
-
-- [ ] **Step 5: Commit**
-
-```bash
-git add "Local MLX/ContentView.swift" "Local MLX/Views/ChatInspectorView.swift"
-git commit -m "Shell: macOS sidebar, model picker in toolbar, collapsed inspector"
-```
-
-### Task 4: Coque iPhone
+### Task 3: Barre latérale macOS
 
 **Files:**
-- Modify: `Local MLX/IOSRootView.swift` (ou équivalent)
-- Modify: `Local MLX/Views/AppSettingsView.swift` (point d'entrée pour les réglages avancés)
+- Modify: `Local MLX/ContentView.swift` (666 lignes ; `sidebar` et raccourcis)
+- Read: `Local MLX/Platforms/macOS/MacOSRootView.swift` (19 lignes, simple wrapper)
 
 **Interfaces:**
-- Consumes: `LocalMLXModelStateBadge` (Tâche 2).
-- Produces: `TabView` à quatre onglets (Chat, Modèles, Historique, Réglages). Les paramètres de génération s'ouvrent en feuille depuis la conversation.
+- Consumes: `AppSection` existant.
+- Produces: aucune API publique.
 
-- [ ] **Step 1: Relever les onglets et les feuilles actuelles**
+- [ ] **Step 1: Relever l'ordre actuel des sections et les raccourcis** (`.keyboardShortcut` dans `ContentView.swift`).
+- [ ] **Step 2: Réordonner** la barre latérale en : Nouvelle conversation, conversations récentes, Modèles, Découvrir, Documents, Skills, MCP, Comparer. Aucun raccourci ne change ; aucune section ne disparaît.
+- [ ] **Step 3: Build macOS**, contrôle à 920 pt (à vérifier sur le Mac si `RenderPreview` ne suffit pas).
+- [ ] **Step 4: Commit** — `Sidebar: order sections for daily use`.
 
-Lister les destinations existantes (`Documents`, `Skills`, `Compare` aujourd'hui en feuilles modales) et vérifier qu'elles restent accessibles depuis un des quatre onglets.
+### Task 4: Navigation iPhone
 
-- [ ] **Step 2: Réduire la barre d'onglets à quatre entrées**
+**Files:**
+- Modify: `Local MLX/Platforms/iOS/IOSRootView.swift` (194 lignes)
 
-Déplacer Documents, Skills et Compare dans Modèles ou Réglages selon leur usage.
+**Interfaces:**
+- Consumes: aucune.
+- Produces: aucune.
 
-- [ ] **Step 3: Build iOS Simulator**
-
-Run: `xcodebuild build -project "Local MLX.xcodeproj" -scheme "Local MLX" -destination "generic/platform=iOS Simulator" CODE_SIGNING_ALLOWED=NO`
-Expected: BUILD SUCCEEDED.
-
-- [ ] **Step 4: Commit**
-
-```bash
-git add "Local MLX/IOSRootView.swift" "Local MLX/Views/AppSettingsView.swift"
-git commit -m "Shell: iPhone four-tab navigation"
-```
-
----
+- [ ] **Step 1: Relever les onglets actuels** et les feuilles modales (`Documents`, `Skills`, `Compare`).
+- [ ] **Step 2: Ramener à quatre onglets** (Chat, Modèles, Historique, Réglages) ; `Documents`, `Skills`, `Compare` accessibles depuis Modèles ou Réglages.
+- [ ] **Step 3: Build iOS Simulator**.
+- [ ] **Step 4: Commit** — `iPhone: four-tab navigation`.
 
 ## Phase 3 — Chat et logique
 
-### Task 5: Chat au centre, composeur flottant
+### Task 5: Composeur et colonne centrale
 
 **Files:**
-- Modify: `Local MLX/Views/ChatView.swift` (1 351 lignes : ne migrer que la mise en page, pas la logique)
-- Modify: `Local MLX/Views/ChatHeaderView.swift`
-- Modify: `Local MLX/Views/ChatComposerView.swift`
-- Modify: `Local MLX/Views/ChatTranscriptView.swift`
+- Modify: `Local MLX/Views/Chat/ChatComposerCard.swift` (600 lignes) — mise en page seulement
+- Modify: `Local MLX/Views/ChatView.swift` (895 lignes) — largeur de colonne seulement
+- Read: `Local MLX/Views/Chat/ChatTranscriptView.swift`
 
 **Interfaces:**
-- Consumes: `LocalMLXTheme.Radius.composer`, `ChatStyle.columnWidth`, `localMLXFloatingGlass` (existants).
-- Produces: aucune nouvelle API publique.
+- Consumes: `ChatStyle.columnWidth` (existant).
+- Produces: aucune.
 
-- [ ] **Step 1: Migrer la colonne de texte sur `ChatStyle.columnWidth`**
+- [ ] **Step 1: Vérifier** que transcription et composeur partagent `ChatStyle.columnWidth`.
+- [ ] **Step 2: Aligner** les largeurs et les marges manquantes.
+- [ ] **Step 3: Build macOS + iOS**.
+- [ ] **Step 4: Commit** — `Chat: aligned column and composer width`.
 
-Vérifier que la transcription et le composeur partagent la même largeur maximale.
-
-- [ ] **Step 2: Composeur flottant**
-
-Le composeur reste en `localMLXFloatingGlass` ; le contenu derrière reste lisible (contraste vérifié en mode sombre).
-
-- [ ] **Step 3: Build macOS, puis contrôle visuel**
-
-Run: `xcodebuild build -project "Local MLX.xcodeproj" -scheme "Local MLX" -destination "platform=macOS" CODE_SIGNING_ALLOWED=NO`
-Contrôle : conversation longue, bulles utilisateur et réponses, mode Réduire les animations.
-
-- [ ] **Step 4: Commit**
-
-```bash
-git add "Local MLX/Views/ChatView.swift" "Local MLX/Views/ChatHeaderView.swift" "Local MLX/Views/ChatComposerView.swift" "Local MLX/Views/ChatTranscriptView.swift"
-git commit -m "Chat: centred column and floating composer"
-```
-
-### Task 6: Logique — modèle persistant et palette de commandes
+### Task 6: Nouvelle conversation garde le dernier modèle
 
 **Files:**
-- Modify: `Local MLX/Views/ChatToolbarRules.swift` (ou fichier équivalent contenant `ChatToolbarRules`)
-- Modify: `Local MLX/Views/ChatView.swift` (appel de la règle à la création d'une conversation)
-- Create: `Local MLXTests/ChatModelPersistenceTests.swift`
+- Modify: `Local MLX/Views/ChatToolbarRules.swift` (ou l'emplacement réel de `ChatToolbarRules`, à relever avec `grep -rn "enum ChatToolbarRules"`)
+- Modify: `Local MLXTests/ChatToolbarRulesTests.swift`
 
 **Interfaces:**
-- Consumes: `LocalModelState` (Tâche 2).
-- Produces: `ChatToolbarRules.modelForNewConversation(lastUsed: LocalModelID?, installed: [LocalModelID]) -> LocalModelID?` : renvoie `lastUsed` s'il est installé, sinon `nil`.
+- Produces: `static func modelForNewConversation(lastUsed: ..., installed: ...)`.
 
-- [ ] **Step 1: Test**
+- [ ] **Step 1: Vérifier si le comportement existe déjà** (chercher la logique de sélection du modèle à la création). Si oui : ruling, rien à faire.
+- [ ] **Step 2: Sinon, test RED → implémentation → GREEN.**
+- [ ] **Step 3: Commit** — `Chat: new conversation keeps last model`.
 
-`ChatModelPersistenceTests` : `@Test` — si `lastUsed` est installé, il est renvoyé ; s'il ne l'est pas, `nil` ; si la liste est vide, `nil`.
+### Task 7: Palette ⌘K groupée
 
-- [ ] **Step 2: Lancer le test, vérifier qu'il échoue**
+**Files:**
+- Modify: `Local MLX/Views/CommandPaletteView.swift` (408 lignes)
 
-Run: `xcodebuild test -project "Local MLX.xcodeproj" -scheme "Local MLX" -destination "platform=macOS" CODE_SIGNING_ALLOWED=NO -only-testing:"Local MLXTests/ChatModelPersistenceTests"`
-Expected: FAIL.
+- [ ] **Step 1: Lire la structure actuelle** des commandes et des catégories.
+- [ ] **Step 2: Grouper** par catégorie (Conversation, Modèle, Génération, Avancé) sans retirer de commande.
+- [ ] **Step 3: Chaînes fr** pour les nouveaux en-têtes.
+- [ ] **Step 4: Commit** — `Command palette: grouped commands`.
 
-- [ ] **Step 3: Implémenter la règle**
+## Phase 4 — Écrans (un commit par écran)
 
-Ajouter la fonction statique dans `ChatToolbarRules`. Pas de nouvel état persistant : `lastUsed` vient du réglage existant.
+Chaque tâche : appliquer les composants existants, garder la logique, build macOS + iOS, commit.
 
-- [ ] **Step 4: Tests verts**
+### Task 8: Réglages — `Views/AppSettingsView.swift` (813 lignes)
+- [ ] Sections en `LocalMLXSectionHeader` et cartes `localMLXSurface` ; Développeur (API locale, MCP) et Performance (benchmarks) en dernier.
+- [ ] Commit — `Settings: consistent sections and developer group`.
 
-Même commande, Expected: PASS.
+### Task 9: Modèles et Découvrir — `Views/ModelLibraryView.swift` (590), `Views/ModelCenterView.swift` (746), `Views/Models/ModelCatalogRow.swift` (390)
+- [ ] Lignes unifiées avec `LocalMLXModelStateBadge` ; confirmations de téléchargement et de suppression inchangées ; Découvrir aligné sur les mêmes lignes.
+- [ ] Commit — `Models and Discover: unified rows and state badges`.
 
-- [ ] **Step 5: Palette ⌘K**
+### Task 10: Documents — `Views/DocumentWorkspaceView.swift` (795)
+- [ ] Cartes d'espace de travail et pièces jointes sur `localMLXSurface` ; extraction et cache vectoriel inchangés.
+- [ ] Commit — `Documents: restyle workspace and attachment cards`.
 
-Regrouper les 16 commandes slash dans la palette existante, par catégorie (Conversation, Modèle, Génération, Avancé). Aucune commande retirée ; les commandes slash restent fonctionnelles.
+### Task 11: Skills — `Views/SkillsCenterView.swift` (384) et ses extensions
+- [ ] Déjà découpé : pas de découpage. Restyler `+List` et `+Detail` seulement. Import (ZIP, GitHub Markdown) et activation inchangés.
+- [ ] Commit — `Skills: restyle list and detail`.
 
-- [ ] **Step 6: Traductions et commit**
+### Task 12: Comparer et Télémétrie — `Views/ModelComparisonView.swift` (369), `Views/TelemetryChartView.swift` (914), `Views/GenerationMetricsView.swift` (142)
+- [ ] Palette commune ; `AXChartDescriptor` pour chaque graphique (point ouvert de l'audit).
+- [ ] Commit — `Compare and telemetry: shared palette and chart accessibility`.
 
-Ajouter les nouvelles chaînes (`fr` `translated`).
+### Task 13: Historique et inspecteur — `Views/ConversationHistoryView.swift` (815), `Views/ChatInspectorView.swift` (810)
+- [ ] Lignes et en-têtes alignés sur les composants existants ; l'inspecteur garde son état replié par défaut.
+- [ ] Commit — `History and inspector: shared rows and headers`.
 
-```bash
-git add "Local MLX/Views/ChatToolbarRules.swift" "Local MLX/Views/ChatView.swift" "Local MLXTests/ChatModelPersistenceTests.swift" "Local MLX/Localizable.xcstrings"
-git commit -m "Chat: new conversation keeps last model; grouped command palette"
-```
+### Task 14: Barre de menus et feuilles secondaires — `Views/MenuBarPopoverView.swift` (230), `ContentView.swift` (feuilles renommer et assigner projet)
+- [ ] Une seule recherche de fenêtre partagée (aujourd'hui dupliquée entre `MyApp.swift` et `MenuBarPopoverView.swift`).
+- [ ] Commit — `Menu bar: shared window lookup`.
 
----
-
-## Phase 4 — Lots A à I (plan existant `docs/REDESIGN_PLAN.md`)
-
-Chaque lot : appliquer les composants et tokens des Tâches 1–2, garder la logique métier, build macOS et iOS, commit.
-
-### Task 7: Lot A — Réglages
-
-**Files:** Modify `Local MLX/Views/AppSettingsView.swift` (599 lignes).
-**Interfaces:** Consumes `LocalMLXSectionHeader`, `LocalMLXCard`. Produces: aucune.
-- [ ] Sections en cartes ; en-têtes via `Typography`.
-- [ ] Groupes Développeur (API locale, MCP) et Performance (benchmarks) placés en dernier.
-- [ ] Build macOS + iOS ; contrôle largeur minimale de la fenêtre de réglages.
-- [ ] Commit : `Settings: card sections and developer group`.
-
-### Task 8: Lot B — Modèles
-
-**Files:** Modify `Local MLX/Views/ModelLibraryView.swift`, `Local MLX/Views/ModelCenterView.swift` (744 lignes), `Local MLX/Models/ModelCatalogRow.swift`.
-**Interfaces:** Consumes `LocalMLXListRow`, `LocalMLXModelStateBadge`. Produces: aucune.
-- [ ] Lignes unifiées avec pastille d'état.
-- [ ] Confirmations de téléchargement et de suppression inchangées (vérifier le texte et le comportement).
-- [ ] Feuille de détail s'ouvre au clavier.
-- [ ] Build + commit : `Models: unified rows and state badges`.
-
-### Task 9: Lot C — Découvrir
-
-**Files:** Modify `Local MLX/Views/ModelCenterView.swift` (section Découvrir uniquement).
-**Interfaces:** Consumes `LocalMLXListRow`. Produces: aucune.
-- [ ] Présentation alignée sur le lot B ; aucune modification de la source ni du réseau.
-- [ ] Build + commit : `Discover: align catalog presentation with models`.
-
-### Task 10: Lot D — Documents
-
-**Files:** Modify `Local MLX/Views/DocumentWorkspaceView.swift` (596 lignes).
-**Interfaces:** Consumes `LocalMLXCard`. Produces: aucune.
-- [ ] Cartes d'espace de travail et de pièces jointes restylées.
-- [ ] Extraction et cache vectoriel inchangés.
-- [ ] Build + commit : `Documents: restyle workspace and attachment cards`.
-
-### Task 11: Lot E — Skills
-
-**Files:** Modify `Local MLX/Views/SkillsCenterView.swift` (941 lignes) ; créer les fichiers découpés dans `Local MLX/Views/Skills/`.
-**Interfaces:** Consumes `LocalMLXCard`, `LocalMLXListRow`. Produces: sous-vues `SkillsCategoryList`, `SkillRowView`, `SkillImportView` (chacune < 400 lignes).
-- [ ] Découper avant de restyler : une tâche de commit par sous-vue extraite, sans changement visuel.
-- [ ] Restyler les sous-vues.
-- [ ] Vérifier que l'import (ZIP, GitHub Markdown) et l'activation des skills fonctionnent comme avant.
-- [ ] Build + commit par étape.
-
-### Task 12: Lot F — Comparer et Télémétrie
-
-**Files:** Modify `Local MLX/Views/ModelComparisonView.swift`, `Local MLX/Views/TelemetryChartView.swift` (735 lignes), `Local MLX/Views/GenerationMetricsView.swift`.
-**Interfaces:** Consumes `LocalMLXCard`, `LocalMLXMetricBadge`. Produces: `AXChartDescriptor` pour chaque graphique.
-- [ ] Graphiques : même palette, `AXChartDescriptor` ajouté (point ouvert de l'audit).
-- [ ] Build + commit : `Compare and telemetry: shared cards and chart accessibility`.
-
-### Task 13: Lot G — Historique et inspecteur
-
-**Files:** Modify `Local MLX/Views/ConversationHistoryView.swift`, `Local MLX/Views/ChatInspectorView.swift` (671 lignes).
-**Interfaces:** Consumes `LocalMLXListRow`, `LocalMLXSectionHeader`. Produces: aucune.
-- [ ] Lignes et en-têtes alignés sur les tokens.
-- [ ] Build + commit : `History and inspector: shared rows and headers`.
-
-### Task 14: Lot H — Barre de menus et fenêtres secondaires
-
-**Files:** Modify `Local MLX/MenuBarPopoverView.swift`, `Local MLX/ContentView.swift` (feuilles renommer, assigner projet), `Local MLX/MyApp.swift`.
-**Interfaces:** Produces: `enum WindowLookup` (helper unique remplaçant la recherche de fenêtre dupliquée entre `MyApp.swift` et `MenuBarPopoverView.swift`).
-- [ ] Extraire le helper de fenêtre, l'utiliser aux deux endroits.
-- [ ] Restyler les feuilles renommer et assigner projet.
-- [ ] Build macOS + commit : `Menu bar: shared window lookup and restyled sheets`.
-
-### Task 15: Lot I — Accessibilité et localisation
-
-**Files:** Parcours sur tous les écrans ; `Local MLX/Localizable.xcstrings`.
-**Interfaces:** Aucune.
-- [ ] Dynamic Type sur chaque écran (taille maximale, français).
-- [ ] VoiceOver : libellés et indices sur les nouveaux éléments.
-- [ ] Toutes les chaînes ajoutées depuis le début ont `fr` `translated` (vérifier avec `LocalizationStatus` Xcode).
-- [ ] Commit : `Accessibility and localization pass`.
-
----
+### Task 15: Accessibilité et localisation
+- [ ] Dynamic Type sur chaque écran ; libellés VoiceOver sur les nouveaux éléments ; chaque chaîne ajoutée depuis le début a `fr` `translated`.
+- [ ] Commit — `Accessibility and localization pass`.
 
 ## Validation finale
 
 ### Task 16: Vérification globale
+- [ ] `xcodebuild build` macOS et iOS Simulator ; `xcodebuild test` complet macOS (142 tests existants + nouveaux).
+- [ ] Contrôles manuels sur le Mac (clair/sombre, français en grande taille, VoiceOver, raccourcis, 920 pt) : à noter comme non vérifiés si non faits.
+- [ ] Compteurs de tests dans `README.md` et `Agent.md` mis à jour si changés.
 
-**Files:** Modify `README.md`, `Agent.md` (compteurs de tests et de clés mis à jour s'ils changent).
+## Hors périmètre (à décider à part)
 
-- [ ] **Step 1: Build macOS**
-
-Run: `xcodebuild build -project "Local MLX.xcodeproj" -scheme "Local MLX" -destination "platform=macOS" CODE_SIGNING_ALLOWED=NO`
-Expected: BUILD SUCCEEDED.
-
-- [ ] **Step 2: Build iOS Simulator**
-
-Run: `xcodebuild build -project "Local MLX.xcodeproj" -scheme "Local MLX" -destination "generic/platform=iOS Simulator" CODE_SIGNING_ALLOWED=NO`
-Expected: BUILD SUCCEEDED.
-
-- [ ] **Step 3: Tests**
-
-Run: `xcodebuild test -project "Local MLX.xcodeproj" -scheme "Local MLX" -destination "platform=macOS" CODE_SIGNING_ALLOWED=NO`
-Expected: tous les tests passent (142 existants + les nouveaux).
-
-- [ ] **Step 4: Contrôles manuels (sur le Mac de travail)**
-
-Mode clair et sombre ; français à la plus grande taille de texte ; VoiceOver sur l'action principale ; raccourcis clavier ; fenêtre à 920 pt. Noter ce qui n'a pas été vérifié.
-
-- [ ] **Step 5: Commit des compteurs**
-
-```bash
-git add README.md Agent.md
-git commit -m "Docs: refresh test and key counts after redesign"
-```
-
----
-
-## Hors périmètre (à confirmer séparément)
-
-- Renommer `Agent.md` en `CLAUDE.md` et réorganiser les consignes (`AGENTS.md`, `stat.md`, `docs/`). Ce n'est pas dans le design validé : à décider à part.
-- Les écrans sans lot dans `REDESIGN_PLAN.md` (Chat inspector détaillé, menu bar popover) sont couverts par les Tâches 3, 4 et 14.
+- Renommer `Agent.md` en `CLAUDE.md` et réorganiser les consignes (`AGENTS.md`, `stat.md`, `docs/`).
