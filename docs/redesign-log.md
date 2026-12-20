@@ -202,3 +202,24 @@ Restant avant `STATUT: TERMINÉ` (inchangé) : passe visuelle avant/après de ch
 - Build iOS Simulator (`xcodebuild build`, generic iOS Simulator) après le correctif de filtre : vert.
 - `RunAllTests` (macOS) après le correctif de filtre : 153/153.
 - Non fait : revue finale `swift-reviewer` sur `main...redesign`, audit VoiceOver réel, tests MCP avec faux client, passe sombre. `STATUT: TERMINÉ` non écrit.
+
+## Passage du 20/12 (revue swift-reviewer, passe unique, `main...redesign`)
+
+Critique : aucun.
+
+Important :
+1. État vide de l'historique (`emptyState`, `ConversationHistoryView.swift`) : vérifié à l'écran, rendu correct. Non modifié.
+2. En-tête de l'historique dans la `List` : vérifié à l'écran, en-tête et liste corrects. Non modifié. Le `.buttonStyle(.borderless)` global reste à vérifier sur iOS.
+3. Actions de sauvegarde retirées de la bande iCloud : décision déjà prise (menu de la barre d'outils, commit `87d9025`). Non modifié. **À valider** : découvrabilité sur iOS où la barre d'outils peut se replier.
+
+Mineur, à traiter plus tard :
+- `Color.white` codé en dur dans `LocalMLXFilterChip` : passer par un jeton du thème, vérifier en mode sombre.
+- `filterLabelWidth` (`ModelCenterView.swift`) : libellés longs et fort Dynamic Type peuvent écraser les chips sur iPhone.
+- `filterRow` : `Text(title)` interne à masquer de VoiceOver (`accessibilityHidden`).
+- `.disabled` du téléchargement couvre tout le `VStack` des filtres : vérifier que c'est voulu.
+- Clés « Send Quick Prompt » et « Scroll to bottom » : vérifier leur présence dans `Localizable.xcstrings`.
+- Radius `inline`/`control` : écarts de 1 à 2 pt assumés.
+- `MLXDeviceGate` : chemin de repli sur simulateur à tester.
+
+Vérifié : aucun changement de logique détecté par la revue.
+Restant avant `STATUT: TERMINÉ` : audit VoiceOver réel, tests MCP avec faux client, passe sombre, constats mineurs ci-dessus.
