@@ -163,3 +163,14 @@ Restant avant `STATUT: TERMINÉ` (non fait, donc non écrit) :
 - Captures « avant » et après de chaque écran.
 - Lot G : largeur de l'inspecteur toujours non résolue (voir passage précédent).
 - Revue `swift-reviewer` finale sur `87d9025`, puis tests complets une dernière fois une fois les lots terminés.
+
+## Passage du 20/12 (lot G, mesure de l'inspecteur)
+
+- Build macOS (My Mac) : vert, un seul build pour ce passage. `RunProject` (MCP) échoue : « The run wasn't triggered or the build failed ». Lancement fait avec le `.app` Release de DerivedData.
+- Accès accordé à Local MLX (computer-use, plein contrôle). Inspecteur ouvert par `AXPress` sur le bouton « Inspector » de la barre d'outils.
+- Mesure : fenêtre de chat 1512 pt. Inspecteur ouvert à environ 290 pt, sur une nouvelle conversation comme sur une conversation existante avec métriques. Aucun débordement visible à droite.
+- Le symptôme noté plus haut (170 pt, contenu qui déborde) **n'est pas reproduit** dans ces deux états. Hypothèse non vérifiée : il apparaît à une largeur de fenêtre plus étroite, ou après un redimensionnement. Aucun changement de code.
+- Captures : `docs/redesign/before/macos-chat-inspector-closed.png` (inspecteur fermé, nouvelle conversation).
+- Lot G : **non reproduit, aucun correctif**. À reprendre si le défaut revient : tester une fenêtre plus étroite (720 pt minimum) avec l'inspecteur ouvert.
+
+Restant avant `STATUT: TERMINÉ` (inchangé) : passe visuelle avant/après de chaque écran, audit VoiceOver réel, tests MCP avec faux client, revue finale, suite de tests complète.
