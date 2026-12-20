@@ -415,11 +415,12 @@ struct AppSettingsView: View {
             }
 
             #if os(macOS)
-            Section("Menu Bar") {
+            Section {
                 Toggle("Show Local MLX in menu bar", isOn: $showMenuBarExtra)
+            } header: {
+                Text("Menu Bar")
+            } footer: {
                 Text("Displays GPU memory, decode speed, and quick prompt entry from the macOS menu bar.")
-                    .font(LocalMLXTheme.Typography.metadata)
-                    .foregroundStyle(.secondary)
             }
             #endif
 
@@ -478,7 +479,7 @@ struct AppSettingsView: View {
                 }
             }
 
-            Section("MLX Execution Policy") {
+            Section {
                 if let coordinator {
                     let profileBinding = Binding<MLXPerformanceProfile>(
                         get: { coordinator.generationSettings.settings.performanceProfile },
@@ -493,9 +494,6 @@ struct AppSettingsView: View {
                             Text(LocalizedStringKey(profile.displayTitle)).tag(profile)
                         }
                     }
-                    Text(coordinator.generationSettings.settings.performanceProfile.summaryDescription)
-                        .font(LocalMLXTheme.Typography.metadata)
-                        .foregroundStyle(.secondary)
                 }
 
                 Picker("Unload model after inactivity", selection: $autoUnloadIntervalSeconds) {
@@ -505,9 +503,11 @@ struct AppSettingsView: View {
                     Text("30 minutes").tag(1_800)
                     Text("60 minutes").tag(3_600)
                 }
+            } header: {
+                Text("MLX Execution Policy")
+            } footer: {
+                Text(coordinator?.generationSettings.settings.performanceProfile.summaryDescription ?? "")
                 Text("Releases GPU memory when idle without removing downloaded files. Browsing conversations never forces a model reload.")
-                    .font(LocalMLXTheme.Typography.metadata)
-                    .foregroundStyle(.secondary)
             }
 
             Section("Telemetry & Benchmarks") {
