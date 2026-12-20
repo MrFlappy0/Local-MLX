@@ -444,6 +444,7 @@ struct ConversationHistoryView: View {
     }
 
     private var emptyState: some View {
+        VStack(spacing: 12) {
         ContentUnavailableView {
             Label(
                 conversations.isEmpty
@@ -460,19 +461,23 @@ struct ConversationHistoryView: View {
                     : "Clear the active filter to view all saved conversations."
             )
         } actions: {
-            if selectedFilter != .all {
-                Button("Show All Conversations") {
-                    selectedFilter = .all
-                }
-                .buttonStyle(.bordered)
-            } else if conversations.isEmpty && searchText.isEmpty {
-                Button {
-                    isBackupImporterPresented = true
-                } label: {
-                    Label("Restore Backup", systemImage: "square.and.arrow.down")
-                }
-                .buttonStyle(.bordered)
+            EmptyView()
+        }
+        .padding(.bottom, 8)
+
+        if selectedFilter != .all {
+            Button("Show All Conversations") {
+                selectedFilter = .all
             }
+            .buttonStyle(.bordered)
+        } else if conversations.isEmpty && searchText.isEmpty {
+            Button {
+                isBackupImporterPresented = true
+            } label: {
+                Label("Restore Backup", systemImage: "square.and.arrow.down")
+            }
+            .buttonStyle(.bordered)
+        }
         }
     }
 
