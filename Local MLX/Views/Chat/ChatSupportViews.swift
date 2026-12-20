@@ -302,7 +302,7 @@ struct ChatReadyState: View {
                                     .font(.body.weight(.medium))
                                     .foregroundStyle(LocalMLXTheme.accent)
                                     .frame(width: 24, height: 24)
-                                    .background(LocalMLXTheme.subtleFill, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+                                    .background(LocalMLXTheme.subtleFill, in: RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.inline, style: .continuous))
 
                                 VStack(alignment: .leading, spacing: 3) {
                                     Text(template.title)

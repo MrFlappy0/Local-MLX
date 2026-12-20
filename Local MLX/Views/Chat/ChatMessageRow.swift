@@ -194,7 +194,7 @@ struct ChatMessageRow: View {
                                 .padding(.horizontal, 10)
                                 .padding(.vertical, 8)
                                 .frame(maxWidth: .infinity, alignment: .leading)
-                                .background(LocalMLXTheme.surface, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                                .background(LocalMLXTheme.surface, in: RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.control, style: .continuous))
                             }
                             .buttonStyle(.plain)
                             .help("Show source excerpt")

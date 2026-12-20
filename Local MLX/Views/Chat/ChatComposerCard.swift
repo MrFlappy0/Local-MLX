@@ -329,7 +329,7 @@ struct ChatComposerCard: View {
                                     .frame(width: suggestionIconSize, height: suggestionIconSize)
                                     .background(
                                         isSelected ? LocalMLXTheme.accentWash : LocalMLXTheme.subtleFill,
-                                        in: RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                        in: RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.inline, style: .continuous)
                                     )
 
                                 HStack(spacing: 6) {
@@ -556,7 +556,7 @@ private struct AttachmentThumbnailView: View {
                     .resizable()
                     .scaledToFill()
                     .frame(width: thumbnailSize, height: thumbnailSize)
-                    .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.inline, style: .continuous))
             } else {
                 Image(systemName: fallbackSymbol)
                     .frame(width: thumbnailSize, height: thumbnailSize)

@@ -18,6 +18,12 @@ enum LocalMLXTheme {
         static let large: CGFloat = 14
         static let bubble: CGFloat = 18
         static let composer: CGFloat = 22
+        /// Small inline surfaces (chips, composer controls).
+        static let inline: CGFloat = 6
+        /// Controls and compact cards between `small` and `medium`.
+        static let control: CGFloat = 10
+        /// Large panels (onboarding cards).
+        static let panel: CGFloat = 16
     }
 
     /// Semantic type roles, so screens name what text does instead of choosing a size.

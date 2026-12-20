@@ -44,7 +44,7 @@ struct MenuBarPopoverView: View {
                 .font(.system(size: iconSize, weight: .semibold))
                 .foregroundStyle(LocalMLXTheme.accent)
                 .frame(width: 34, height: 34)
-                .localMLXGlass(in: RoundedRectangle(cornerRadius: 10, style: .continuous), tint: LocalMLXTheme.accent)
+                .localMLXGlass(in: RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.control, style: .continuous), tint: LocalMLXTheme.accent)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text("Local MLX")

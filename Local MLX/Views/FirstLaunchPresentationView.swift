@@ -138,9 +138,9 @@ struct FirstLaunchPresentationView: View {
                         .font(.system(size: heroIconSize, weight: .medium))
                         .foregroundStyle(LocalMLXTheme.accent)
                         .frame(width: 60, height: 60)
-                        .background(LocalMLXTheme.accentWash, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .background(LocalMLXTheme.accentWash, in: RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.panel, style: .continuous))
                         .overlay {
-                            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.panel, style: .continuous)
                                 .strokeBorder(LocalMLXTheme.accentOutline, lineWidth: 1)
                         }
                         .accessibilityHidden(true)

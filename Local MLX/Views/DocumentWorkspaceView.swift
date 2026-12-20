@@ -481,7 +481,7 @@ struct DocumentWorkspaceView: View {
             Image(systemName: document.format.symbolName)
                 .foregroundStyle(LocalMLXTheme.accent)
                 .frame(width: 38, height: 38)
-                .background(LocalMLXTheme.accentWash, in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+                .background(LocalMLXTheme.accentWash, in: RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.control, style: .continuous))
             VStack(alignment: .leading, spacing: 4) {
                 Text(document.fileName)
                     .font(.subheadline.weight(.semibold))

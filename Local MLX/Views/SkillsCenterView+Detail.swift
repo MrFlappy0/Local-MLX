@@ -126,7 +126,7 @@ extension SkillsCenterView {
                 .font(.title2)
                 .foregroundStyle(LocalMLXTheme.accent)
                 .frame(width: 44, height: 44)
-                .background(LocalMLXTheme.accentWash, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .background(LocalMLXTheme.accentWash, in: RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.control, style: .continuous))
 
             VStack(alignment: .leading, spacing: 4) {
                 LocalMLXFlowLayout(spacing: 8, lineSpacing: 4) {

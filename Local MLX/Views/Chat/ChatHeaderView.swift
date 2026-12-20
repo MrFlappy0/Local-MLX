@@ -180,9 +180,9 @@ struct ChatHeaderView: View {
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 6)
-            .background(LocalMLXTheme.cardBackground, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+            .background(LocalMLXTheme.cardBackground, in: RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.control, style: .continuous))
             .overlay {
-                RoundedRectangle(cornerRadius: 9, style: .continuous)
+                RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.control, style: .continuous)
                     .strokeBorder(LocalMLXTheme.outline, lineWidth: 1)
             }
         }

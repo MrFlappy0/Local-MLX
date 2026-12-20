@@ -168,9 +168,9 @@ struct MarkdownMessageView: View {
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
-        .background(LocalMLXTheme.subtleFill, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .background(LocalMLXTheme.subtleFill, in: RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.control, style: .continuous))
         .overlay {
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
+            RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.control, style: .continuous)
                 .strokeBorder(LocalMLXTheme.outline, lineWidth: 1)
         }
     }
