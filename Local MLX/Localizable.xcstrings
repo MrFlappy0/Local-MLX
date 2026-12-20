@@ -15959,6 +15959,16 @@
         }
       }
     },
+    "Send Quick Prompt" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Envoyer le prompt rapide"
+          }
+        }
+      }
+    },
     "Sends the message to the selected local model." : {
       "extractionState" : "manual",
       "localizations" : {

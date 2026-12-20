@@ -150,6 +150,7 @@ struct MenuBarPopoverView: View {
                     || quickPrompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             )
             .help("Open Local MLX and send this prompt")
+            .accessibilityLabel("Send Quick Prompt")
             .accessibilityLabel("Send Message")
         }
     }

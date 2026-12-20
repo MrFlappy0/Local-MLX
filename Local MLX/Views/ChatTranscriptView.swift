@@ -139,6 +139,7 @@ struct ChatTranscriptView: View {
                     .padding(.bottom, 10)
                     .help("Scroll to bottom")
                     .accessibilityLabel("Scroll to bottom")
+                    .accessibilityLabel("Scroll to bottom")
                 }
             }
             .sheet(item: $previewArtifactRequest) { request in
