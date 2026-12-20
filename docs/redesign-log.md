@@ -132,3 +132,34 @@ Restant avant `STATUT: TERMINÉ` (non fait) :
 - Modèles, Documents (état vide) et Compétences : vérifiés à l'écran, fenêtre seule, aucun défaut de mise en page constaté.
 - Non capturés dans cette passe : barre de menus (popover), écrans iOS, et les « avant » de ces écrans (il faudrait construire `main`).
 - Toujours ouverts : tests MCP avec faux client, parcours VoiceOver réel, revue swift-reviewer des derniers commits de correction.
+
+## Passage du 20/12 (iOS, historique vide, bilan)
+
+Commit ajouté :
+- `87d9025` Historique : le bouton « Restore Backup » de l'état vide s'étirait sur toute la hauteur de sa rangée sur iPhone (528 pt). Il est sorti des `actions:` de `ContentUnavailableView` et placé sous la vue, dans une pile normale. Une première tentative (`fixedSize()`) ne corrigeait rien.
+
+Vérifié sur iPhone 17 (fenêtre du simulateur, aucune donnée) :
+- Chat : écran d'accueil, boutons et barre d'onglets corrects.
+- Modèles : état « No Models Installed », sans défaut.
+- Historique : état vide, bouton « Restore Backup » à taille normale. Corrigé.
+- Réglages : formulaire, barre de recherche et filtres, sans défaut visible.
+- Aucun crash au lancement après `87d9025`.
+
+Non vérifié :
+- Écrans iOS avec données réelles (conversation, téléchargement, inspecteur) : aucun modèle installé sur le simulateur.
+- Barre de menus (popover) : non capturée. La fenêtre du popover n'apparaît pas parmi les fenêtres de l'app, et aucune capture plein écran n'a été faite (une capture précédente a exposé une conversation sans rapport).
+
+Tests :
+- `RunAllTests` sur My Mac après `87d9025` : 153/153. Aucun code modifié depuis.
+
+Décisions ouvertes (demandées, sans réponse) :
+- Construire `main` dans un dossier temporaire pour produire les captures « avant ».
+- Bloquer ou non le chargement d'un modèle sur simulateur iOS (MLX ne peut pas s'exécuter sur simulateur).
+
+Restant avant `STATUT: TERMINÉ` (non fait, donc non écrit) :
+- Popover de la barre de menus : capture.
+- Parcours VoiceOver réel, écran par écran.
+- Tests MCP avec faux client : demande une abstraction autour de `LocalMCPClientService`.
+- Captures « avant » et après de chaque écran.
+- Lot G : largeur de l'inspecteur toujours non résolue (voir passage précédent).
+- Revue `swift-reviewer` finale sur `87d9025`, puis tests complets une dernière fois une fois les lots terminés.
