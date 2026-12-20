@@ -1,0 +1,13 @@
+DerivedData/
+.build/
+Pods/
+node_modules/
+.next/
+dist/
+coverage/
+build/
+*.min.js
+*.map
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
