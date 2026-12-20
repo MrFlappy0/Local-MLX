@@ -96,3 +96,16 @@ Vérifié : build macOS vert, build iOS Simulator vert, tests macOS 153/153 (ava
 - `dab5649` Discover : les trois groupes de puces (Collection, Quantification, Famille) ont une étiquette à gauche. Vérifié à l'écran.
 - Lot F : Compare propre et cohérent (vérifié). Les deux graphiques de `TelemetryChartView` ont déjà un `AXChartDescriptor`.
 - Lot G : **non résolu**. Dans le chat, l'inspecteur (ouvert à l'écran) est comprimé à environ 170 pt au lieu de 270 à 350 pt (`ChatView.swift:207-217`), et son contenu déborde du bord droit de la fenêtre. Cause non isolée : le contenu de l'inspecteur (`TelemetryChartView` dans `InspectorLiveTelemetrySection`, `ChatInspectorView.swift:796`) ou la zone centrale impose une largeur minimale trop grande. À trancher par une mesure, pas par lecture.
+
+## Passage du 20/12 (revue et tests finaux)
+
+- `0975556` Moteur : `MLXDeviceGate` regroupe tous les appels MLX `Memory`/`GPU` (cache, politique mémoire, pics). Sur simulateur, ils ne touchent plus à Metal. Revue : le garde initial ne couvrait que `memorySnapshot()`.
+- `1d3a3b3` Réglages et Discover : pied de section en un seul conteneur, étiquettes de filtres avec `@ScaledMetric`, alignement sur la première ligne, groupe VoiceOver.
+- Revue `swift-reviewer` sur les commits récents : aucun Critique. Les Importants (gardes simulateur incomplets, pied de section) sont corrigés.
+- Tests : 153/153 à la dernière exécution. Un échec isolé (`LocalAPIServerTests/handlesStreamFailuresAndInvalidJSONMode`, port/timing) est passé au relancement seul, puis la suite complète a été verte. À surveiller.
+- Builds : macOS et iOS Simulator (iPhone 17) verts. L'app iOS démarre, sans nouveau rapport de crash.
+
+Restant avant `STATUT: TERMINÉ` :
+- Lot I : audit VoiceOver et Dynamic Type sur chaque écran ; traduction de `Local MLX/Services/GenerationSettings.swift` (`summaryDescription`, non traduit) ; tests MCP avec faux client (nécessite un protocole autour de `LocalMCPClientService`).
+- Passe visuelle complète de chaque écran avec captures avant/après (non faite).
+- Constats de revue mineurs restants : aucun bloquant.
