@@ -470,6 +470,18 @@ actor LocalChatEngine {
 
     /// Returns a current snapshot of MLX GPU active, cache, peak, and model tensor memory.
     func memorySnapshot() -> MLXMemorySnapshot {
+        #if targetEnvironment(simulator)
+        // The iOS Simulator has no Metal compute device for MLX. Touching
+        // `Memory` or `GPU` there crashes in `mlx::core::metal::Device`, so
+        // report an empty snapshot instead of initializing the device.
+        return MLXMemorySnapshot(
+            activeBytes: 0,
+            cacheBytes: 0,
+            peakBytes: 0,
+            recommendedMaxBytes: 0,
+            modelBytes: loadedModelBytes
+        )
+        #else
         MLXMemorySnapshot(
             activeBytes: Memory.activeMemory,
             cacheBytes: Memory.cacheMemory,
@@ -477,6 +489,7 @@ actor LocalChatEngine {
             recommendedMaxBytes: GPU.maxRecommendedWorkingSetBytes(),
             modelBytes: loadedModelBytes
         )
+        #endif
     }
 
     /// Releases the active session only when the engine is idle. No model files
