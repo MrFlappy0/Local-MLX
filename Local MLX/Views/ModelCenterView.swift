@@ -385,38 +385,46 @@ struct ModelCenterView: View {
                 }
             }
 
-            LocalMLXFlowLayout(spacing: 8, lineSpacing: 6) {
-                ForEach(ModelCuratedSection.allCases) { section in
-                    LocalMLXFilterChip(
-                        title: section.title,
-                        isSelected: selectedCuratedSection == section
-                    ) {
-                        selectedCuratedSection = section
-                    }
-                }
-            }
-
-            LocalMLXFlowLayout(spacing: 8, lineSpacing: 6) {
-                ForEach(ModelCenterCatalogPolicy.ModelQuantizationCategory.allCases) { category in
-                    LocalMLXFilterChip(
-                        verbatim: category.title,
-                        isSelected: quantizationFilter == category
-                    ) {
-                        quantizationFilter = category
-                    }
-                }
-            }
-
-            LocalMLXFlowLayout(spacing: 8, lineSpacing: 6) {
-                ForEach(familyChips, id: \.label) { chip in
-                    let isSelected = viewModel.searchText.localizedCaseInsensitiveCompare(chip.query) == .orderedSame
-                    if chip.query.isEmpty {
-                        LocalMLXFilterChip(title: "All", isSelected: isSelected) {
-                            viewModel.searchText = chip.query
+            VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.sm) {
+                filterRow("Collection") {
+                    LocalMLXFlowLayout(spacing: 8, lineSpacing: 6) {
+                        ForEach(ModelCuratedSection.allCases) { section in
+                            LocalMLXFilterChip(
+                                title: section.title,
+                                isSelected: selectedCuratedSection == section
+                            ) {
+                                selectedCuratedSection = section
+                            }
                         }
-                    } else {
-                        LocalMLXFilterChip(verbatim: chip.label, isSelected: isSelected) {
-                            viewModel.searchText = chip.query
+                    }
+                }
+
+                filterRow("Quantization") {
+                    LocalMLXFlowLayout(spacing: 8, lineSpacing: 6) {
+                        ForEach(ModelCenterCatalogPolicy.ModelQuantizationCategory.allCases) { category in
+                            LocalMLXFilterChip(
+                                verbatim: category.title,
+                                isSelected: quantizationFilter == category
+                            ) {
+                                quantizationFilter = category
+                            }
+                        }
+                    }
+                }
+
+                filterRow("Family") {
+                    LocalMLXFlowLayout(spacing: 8, lineSpacing: 6) {
+                        ForEach(familyChips, id: \.label) { chip in
+                            let isSelected = viewModel.searchText.localizedCaseInsensitiveCompare(chip.query) == .orderedSame
+                            if chip.query.isEmpty {
+                                LocalMLXFilterChip(title: "All", isSelected: isSelected) {
+                                    viewModel.searchText = chip.query
+                                }
+                            } else {
+                                LocalMLXFilterChip(verbatim: chip.label, isSelected: isSelected) {
+                                    viewModel.searchText = chip.query
+                                }
+                            }
                         }
                     }
                 }
@@ -463,6 +471,22 @@ struct ModelCenterView: View {
         .padding(.horizontal, 24)
         .padding(.top, 16)
         .padding(.bottom, 12)
+    }
+
+    /// A labelled row of filter chips; the label keeps the three chip groups
+    /// readable as separate categories instead of one undifferentiated block.
+    private func filterRow<Content: View>(
+        _ title: LocalizedStringKey,
+        @ViewBuilder content: () -> Content
+    ) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: LocalMLXTheme.Spacing.md) {
+            Text(title)
+                .font(LocalMLXTheme.Typography.metadata)
+                .foregroundStyle(.secondary)
+                .frame(width: 92, alignment: .leading)
+            content()
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
     }
 
     private func organizationPicker(viewModel: ModelCenterViewModel) -> some View {

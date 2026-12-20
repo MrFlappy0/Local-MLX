@@ -3939,6 +3939,16 @@
         }
       }
     },
+    "Collection" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Collection"
+          }
+        }
+      }
+    },
     "Comfortable model weight size" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -6814,6 +6824,7 @@
       }
     },
     "Export Backup" : {
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -6982,6 +6993,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Modéré"
+          }
+        }
+      }
+    },
+    "Family" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Famille"
           }
         }
       }
@@ -14806,6 +14827,7 @@
       }
     },
     "Restore…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -20970,5 +20992,5 @@
       }
     }
   },
-  "version" : "1.0"
+  "version" : "1.3"
 }
