@@ -12,3 +12,6 @@ xcuserdata/
 *.mobileprovision
 *.provisionprofile
 website/assets/
+website/
+.agents/
+.claude/

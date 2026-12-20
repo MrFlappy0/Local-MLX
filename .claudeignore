@@ -11,3 +11,9 @@ build/
 package-lock.json
 pnpm-lock.yaml
 yarn.lock
+xcuserdata/
+*.xcuserstate
+*.xcresult
+graphify-out/
+.serena/cache/
+website/assets/

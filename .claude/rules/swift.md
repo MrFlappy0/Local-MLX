@@ -1,14 +1,12 @@
 ---
 paths:
   - "**/*.swift"
-  - "**/Package.swift"
 ---
-# Swift / Apple
-- Swift 6 strict concurrency ; `@MainActor` pour l'UI ; `Sendable` explicite.
-- Tests : Swift Testing (`@Test`, `#expect`) ; XCTest seulement si imposé.
-- SwiftUI : API natives récentes, `@Observable`, pas de wrappers inutiles.
-- Skills : swift-concurrency, swiftui-expert-skill, swift-testing-expert, xcode-compilation-analyzer, apple-hig-ui.
-- Build et tests : MCP `xcode` (`BuildProject`, `RunSomeTests`, `GetBuildLog`), charge-le avec ToolSearch d'abord. `xcodebuild` en CLI seulement si le MCP échoue.
-- Erreurs de compilation : `XcodeRefreshCodeIssuesInFile` sur le fichier modifié avant de conclure.
-- Navigation : outil `LSP` (swift-lsp) plutôt que de relire les fichiers.
-- Doute sur une API : `DocumentationSearch` (doc Apple) ou Context7, jamais la mémoire seule.
+# Swift — Local MLX
+- Swift 6, `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor` : le code est isolé au MainActor par défaut. Ajouter `nonisolated` ou une `Task` seulement si nécessaire. `Sendable` explicite.
+- Cibles : macOS 27 et iOS/iPadOS 27. Pas de visionOS.
+- Logique MLX, persistance, imports, extraction de documents : skill `local-mlx-swift-engineering`.
+- Interface : skill `local-mlx-interface-design` ; SwiftUI général : `swiftui-expert-skill`.
+- Tests : Swift Testing (`@Test`, `#expect`). XCTest seulement si imposé.
+- Après une modification : `XcodeRefreshCodeIssuesInFile` sur le fichier, puis `BuildProject`.
+- Interface en anglais, textes existants en français conservés (`Localizable.xcstrings`).
