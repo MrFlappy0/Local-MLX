@@ -126,3 +126,9 @@ Restant avant `STATUT: TERMINÉ` (non fait) :
 - Tests MCP avec faux client (nécessite une abstraction autour de `LocalMCPClientService`).
 - Revue `swift-reviewer` finale sur les deux derniers commits.
 - Constat mineur ouvert : `.padding(.top, 6)` dans `filterRow` (Discover) n'est pas lié à la taille de police.
+
+## Passage du 20/12 (captures de fenêtre, macOS)
+
+- Modèles, Documents (état vide) et Compétences : vérifiés à l'écran, fenêtre seule, aucun défaut de mise en page constaté.
+- Non capturés dans cette passe : barre de menus (popover), écrans iOS, et les « avant » de ces écrans (il faudrait construire `main`).
+- Toujours ouverts : tests MCP avec faux client, parcours VoiceOver réel, revue swift-reviewer des derniers commits de correction.
