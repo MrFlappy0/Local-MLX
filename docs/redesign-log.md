@@ -223,3 +223,9 @@ Mineur, à traiter plus tard :
 
 Vérifié : aucun changement de logique détecté par la revue.
 Restant avant `STATUT: TERMINÉ` : audit VoiceOver réel, tests MCP avec faux client, passe sombre, constats mineurs ci-dessus.
+
+## Passage du 20/12 (lot I : audit statique VoiceOver, tests MCP sautés)
+
+- Tests MCP avec faux client : **sautés**, selon la règle « Aucune modification de logique ». Ils demandent une abstraction autour de `LocalMCPClientService`. À reprendre dans un passage dédié, avec accord explicite sur la modification.
+- Audit VoiceOver statique (lecture du code, pas de parcours réel) : sur les contrôles icône seule vérifiés (composeur : ajouter, dicter, arrêter, envoyer ; en-tête : charger, décharger ; versions de réponse ; copier LaTeX ; fermer ; effacer les champs), chacun a un `accessibilityLabel`. Non vérifié : contrôles des sous-écrans, menus contextuels, popover de la barre de menus, parcours réel avec VoiceOver activé.
+- Lot I reste **partiel**. `STATUT: TERMINÉ` non écrit.
