@@ -188,3 +188,11 @@ Restant avant `STATUT: TERMINÉ` (inchangé) : passe visuelle avant/après de ch
 - Vérification : `XcodeRefreshCodeIssuesInFile` sans problème (les diagnostics SourceKit « Cannot find LocalMLXTheme » sont de l'indexation : le build passe). `BuildProject` vert, une fois pour ce lot.
 - Captures : avant `docs/redesign/before/macos-models-filter.png` (prise avant le correctif, « All » illisible) ; après `docs/redesign/after/macos-models-filter.png` (libellé lisible).
 - Écrans recapturés : Modèles uniquement (écran modifié). Pas de tests relancés dans ce lot.
+
+## Passage du 20/12 (passe visuelle macOS, écrans regardés)
+
+- Regardés à l'écran après le correctif de filtre : Discover, Documents (état vide), Skills (liste et détail), Compare (état vide), Réglages (général). Aucun défaut visible, rien modifié.
+- Modèles : correctif du filtre sélectionné, capture avant/après dans `docs/redesign/`.
+- Chat avec inspecteur : déjà regardé (voir passage précédent).
+- Non fait : passe visuelle en mode sombre, sous-écrans de Réglages, popover de la barre de menus, écrans iOS avec données.
+- Restant avant `STATUT: TERMINÉ` : audit VoiceOver réel, tests MCP avec faux client, revue finale, build iOS Simulator, suite de tests après ces changements.
