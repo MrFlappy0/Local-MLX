@@ -151,7 +151,6 @@ struct MenuBarPopoverView: View {
             )
             .help("Open Local MLX and send this prompt")
             .accessibilityLabel("Send Quick Prompt")
-            .accessibilityLabel("Send Message")
         }
     }
 
