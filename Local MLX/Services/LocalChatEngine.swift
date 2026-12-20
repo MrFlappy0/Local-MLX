@@ -7,6 +7,37 @@ import MLXLMCommon
 import MLXVLM
 import Tokenizers
 
+/// Gate for direct MLX `Memory` and `GPU` calls. The iOS Simulator has no Metal
+/// compute device, and touching one there crashes in `mlx::core::metal::Device`,
+/// so those calls return neutral values on the Simulator and run unchanged on devices.
+nonisolated enum MLXDeviceGate {
+    static var hasMetalDevice: Bool {
+        #if targetEnvironment(simulator)
+        false
+        #else
+        true
+        #endif
+    }
+
+    static var activeMemory: Int { hasMetalDevice ? Memory.activeMemory : 0 }
+    static var cacheMemory: Int { hasMetalDevice ? Memory.cacheMemory : 0 }
+    static var peakMemory: Int { hasMetalDevice ? Memory.peakMemory : 0 }
+
+    static func maxRecommendedWorkingSetBytes() -> Int? {
+        hasMetalDevice ? GPU.maxRecommendedWorkingSetBytes() : nil
+    }
+
+    static func clearCache() {
+        guard hasMetalDevice else { return }
+        Memory.clearCache()
+    }
+
+    static func resetPeakMemory() {
+        guard hasMetalDevice else { return }
+        Memory.peakMemory = 0
+    }
+}
+
 nonisolated struct MLXMemorySnapshot: Equatable, Sendable {
     let activeBytes: Int
     let cacheBytes: Int
@@ -273,7 +304,7 @@ actor LocalChatEngine {
     /// Computes a safe, model-aware Metal wired-memory budget for the active Apple Silicon / iPhone hardware and profile.
     nonisolated static func wiredLimitBytes(
         for profile: MLXPerformanceProfile,
-        recommendedMaxBytes: Int? = GPU.maxRecommendedWorkingSetBytes(),
+        recommendedMaxBytes: Int? = MLXDeviceGate.maxRecommendedWorkingSetBytes(),
         hardwareProfile: AppleSiliconHardwareProfile = .current,
         loadedModelBytes: Int? = nil
     ) -> Int {
@@ -345,7 +376,7 @@ actor LocalChatEngine {
     /// Applies an MLX GPU cache limit aligned with the selected performance profile and device RAM.
     func applyMemoryPolicy(for profile: MLXPerformanceProfile) {
         let resolvedProfile = profile.resolved()
-        if let maxRecommended = GPU.maxRecommendedWorkingSetBytes(), maxRecommended > 0 {
+        if let maxRecommended = MLXDeviceGate.maxRecommendedWorkingSetBytes(), maxRecommended > 0 {
             let target = Int(Double(maxRecommended) * resolvedProfile.cacheLimitFraction)
             let floor = AppleSiliconHardwareProfile.current.isMobileDevice ? 128 * 1_024 * 1_024 : 256 * 1_024 * 1_024
             let bounded = min(max(target, min(floor, maxRecommended)), maxRecommended)
@@ -380,7 +411,7 @@ actor LocalChatEngine {
         loadedModelBytes = nil
         lastModelLoadDuration = nil
         isSessionCacheDirty = false
-        Memory.clearCache()
+        MLXDeviceGate.clearCache()
         applyMemoryPolicy(for: performanceProfile)
 
         let clock = ContinuousClock()
@@ -483,10 +514,10 @@ actor LocalChatEngine {
         )
         #else
         MLXMemorySnapshot(
-            activeBytes: Memory.activeMemory,
-            cacheBytes: Memory.cacheMemory,
-            peakBytes: Memory.peakMemory,
-            recommendedMaxBytes: GPU.maxRecommendedWorkingSetBytes(),
+            activeBytes: MLXDeviceGate.activeMemory,
+            cacheBytes: MLXDeviceGate.cacheMemory,
+            peakBytes: MLXDeviceGate.peakMemory,
+            recommendedMaxBytes: MLXDeviceGate.maxRecommendedWorkingSetBytes(),
             modelBytes: loadedModelBytes
         )
         #endif
@@ -507,7 +538,7 @@ actor LocalChatEngine {
         loadedModelBytes = nil
         generationTask = nil
         isSessionCacheDirty = false
-        Memory.clearCache()
+        MLXDeviceGate.clearCache()
         return true
     }
 
@@ -515,14 +546,14 @@ actor LocalChatEngine {
     func trimCacheForBackground() {
         externalSessions.removeAll()
         if case .idle = operation {
-            Memory.clearCache()
+            MLXDeviceGate.clearCache()
         }
     }
 
     /// Responds to OS memory warnings by clearing Metal buffer caches and optionally unloading an idle model.
     func handleMemoryPressure(unloadIfIdle: Bool) -> Bool {
         externalSessions.removeAll()
-        Memory.clearCache()
+        MLXDeviceGate.clearCache()
         if unloadIfIdle, case .idle = operation {
             return unload()
         }
@@ -754,7 +785,7 @@ actor LocalChatEngine {
         benchParams.seed = 42
         benchParams.maxTokens = min(max(targetTokens, 32), 2_048)
 
-        Memory.peakMemory = 0
+        MLXDeviceGate.resetPeakMemory()
 
         let benchSession = ChatSession(
             modelContainer,
@@ -823,9 +854,9 @@ actor LocalChatEngine {
         let wallDecodeDuration: TimeInterval? = firstOutputInstant.map {
             Self.seconds(from: $0.duration(to: lastTokenInstant ?? finishedAt))
         }
-        let peakMemoryBytes = Memory.peakMemory
-        let activeMemoryBytes = Memory.activeMemory
-        let cacheMemoryBytes = Memory.cacheMemory
+        let peakMemoryBytes = MLXDeviceGate.peakMemory
+        let activeMemoryBytes = MLXDeviceGate.activeMemory
+        let cacheMemoryBytes = MLXDeviceGate.cacheMemory
         let prefillTPS = promptTokenCount > 0 && promptDuration > 0
             ? Double(promptTokenCount) / promptDuration
             : nil
@@ -963,7 +994,7 @@ actor LocalChatEngine {
 
         lastProcessedPromptTokenCount = nil
         operation = .generating
-        Memory.peakMemory = 0
+        MLXDeviceGate.resetPeakMemory()
         let clock = ContinuousClock()
         let generationStartedAt = clock.now
 
@@ -1316,7 +1347,7 @@ actor LocalChatEngine {
         generatedText.reserveCapacity(min(maxOutputTokens * 4, 16_384))
 
         func buildMetrics(endedAt: ContinuousClock.Instant) async -> GenerationMetrics? {
-            let peakMemoryBytes = Memory.peakMemory
+            let peakMemoryBytes = MLXDeviceGate.peakMemory
             if receivedModelMetrics {
                 return GenerationMetrics(
                     timeToFirstToken: firstOutputTime ?? modelPromptTime,
@@ -1348,7 +1379,7 @@ actor LocalChatEngine {
         var stopFilter = StopSequenceFilter(stopSequences: stopSequences)
         var didHitStop = false
 
-        Memory.peakMemory = 0
+        MLXDeviceGate.resetPeakMemory()
 
         do {
             try await withWiredBudget(for: performanceProfile) {
