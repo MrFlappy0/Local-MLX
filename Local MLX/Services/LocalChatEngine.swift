@@ -36,6 +36,11 @@ nonisolated enum MLXDeviceGate {
         guard hasMetalDevice else { return }
         Memory.peakMemory = 0
     }
+
+    static func setCacheLimit(_ bytes: Int) {
+        guard hasMetalDevice else { return }
+        Memory.cacheLimit = bytes
+    }
 }
 
 nonisolated struct MLXMemorySnapshot: Equatable, Sendable {
@@ -380,7 +385,7 @@ actor LocalChatEngine {
             let target = Int(Double(maxRecommended) * resolvedProfile.cacheLimitFraction)
             let floor = AppleSiliconHardwareProfile.current.isMobileDevice ? 128 * 1_024 * 1_024 : 256 * 1_024 * 1_024
             let bounded = min(max(target, min(floor, maxRecommended)), maxRecommended)
-            Memory.cacheLimit = bounded
+            MLXDeviceGate.setCacheLimit(bounded)
         }
     }
 
@@ -501,18 +506,8 @@ actor LocalChatEngine {
 
     /// Returns a current snapshot of MLX GPU active, cache, peak, and model tensor memory.
     func memorySnapshot() -> MLXMemorySnapshot {
-        #if targetEnvironment(simulator)
-        // The iOS Simulator has no Metal compute device for MLX. Touching
-        // `Memory` or `GPU` there crashes in `mlx::core::metal::Device`, so
-        // report an empty snapshot instead of initializing the device.
-        return MLXMemorySnapshot(
-            activeBytes: 0,
-            cacheBytes: 0,
-            peakBytes: 0,
-            recommendedMaxBytes: 0,
-            modelBytes: loadedModelBytes
-        )
-        #else
+        // MLXDeviceGate returns neutral values on the Simulator, which has no
+        // Metal compute device for MLX.
         MLXMemorySnapshot(
             activeBytes: MLXDeviceGate.activeMemory,
             cacheBytes: MLXDeviceGate.cacheMemory,
@@ -520,7 +515,6 @@ actor LocalChatEngine {
             recommendedMaxBytes: MLXDeviceGate.maxRecommendedWorkingSetBytes(),
             modelBytes: loadedModelBytes
         )
-        #endif
     }
 
     /// Releases the active session only when the engine is idle. No model files
