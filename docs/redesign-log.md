@@ -196,3 +196,9 @@ Restant avant `STATUT: TERMINÉ` (inchangé) : passe visuelle avant/après de ch
 - Chat avec inspecteur : déjà regardé (voir passage précédent).
 - Non fait : passe visuelle en mode sombre, sous-écrans de Réglages, popover de la barre de menus, écrans iOS avec données.
 - Restant avant `STATUT: TERMINÉ` : audit VoiceOver réel, tests MCP avec faux client, revue finale, build iOS Simulator, suite de tests après ces changements.
+
+## Passage du 20/12 (vérification finale partielle)
+
+- Build iOS Simulator (`xcodebuild build`, generic iOS Simulator) après le correctif de filtre : vert.
+- `RunAllTests` (macOS) après le correctif de filtre : 153/153.
+- Non fait : revue finale `swift-reviewer` sur `main...redesign`, audit VoiceOver réel, tests MCP avec faux client, passe sombre. `STATUT: TERMINÉ` non écrit.
