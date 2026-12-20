@@ -1380,6 +1380,17 @@
         }
       }
     },
+    "Adapts GPU memory, prefill batching, and cache limits to your Apple Silicon chip, thermal state, and power mode." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Adapte la mémoire GPU, le traitement par lots du préremplissage et les limites de cache à votre puce Apple Silicon, à l'état thermique et au mode énergie."
+          }
+        }
+      }
+    },
     "Add" : {
       "localizations" : {
         "fr" : {
@@ -4277,6 +4288,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Détails de connexion"
+          }
+        }
+      }
+    },
+    "Conservative GPU cache and context window limits for memory-constrained devices." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Limites conservatrices du cache GPU et de la fenêtre de contexte pour les appareils à mémoire limitée."
           }
         }
       }
@@ -10879,6 +10901,17 @@
         }
       }
     },
+    "Maximizes wired GPU memory and prefill throughput within safe Metal limits." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Maximise la mémoire GPU verrouillée et le débit de préremplissage dans les limites sûres de Metal."
+          }
+        }
+      }
+    },
     "Maximum KV window" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -11139,6 +11172,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Min-P"
+          }
+        }
+      }
+    },
+    "Minimizes power draw, heat, and GPU memory pressure for quiet sustained sessions." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Réduit au minimum la consommation, la chaleur et la pression sur la mémoire GPU pour des sessions prolongées et silencieuses."
           }
         }
       }
@@ -17313,6 +17357,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Arrête immédiatement la génération dès qu’une des séquences indiquées est produite."
+          }
+        }
+      }
+    },
+    "Strong throughput and responsive UI with safe unified memory headroom." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Débit élevé et interface réactive, avec une marge de mémoire unifiée sûre."
           }
         }
       }
