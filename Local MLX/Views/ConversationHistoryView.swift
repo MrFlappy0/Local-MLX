@@ -77,55 +77,54 @@ struct ConversationHistoryView: View {
 
     var body: some View {
         let visibleConversations = filteredConversations
-        VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.md) {
-            headerView
-                .padding(.horizontal, 24)
-                .padding(.top, 16)
+        List {
+            Section {
+                headerView
+                    .padding(.top, 16)
 
-            if iCloudSyncEnabled, let coordinator {
-                iCloudStatusStrip(coordinator: coordinator)
-                    .padding(.horizontal, 24)
-            }
+                if iCloudSyncEnabled, let coordinator {
+                    iCloudStatusStrip(coordinator: coordinator)
+                }
 
-            if let noticeMessage {
-                LocalMLXInlineNotice(
-                    tone: noticeTone,
-                    message: noticeMessage,
-                    onDismiss: { self.noticeMessage = nil }
-                )
-                .padding(.horizontal, 24)
-            }
-
-            if !conversations.isEmpty || selectedFilter != .all {
-                filterBar
-                    .padding(.horizontal, 24)
-            }
-
-            List {
-                ForEach(visibleConversations) { conversation in
-                    ConversationHistoryRow(
-                        conversation: conversation,
-                        onOpen: { onOpenConversation(conversation) },
-                        onRename: { conversationToRename = conversation },
-                        onDelete: { conversationToDelete = conversation },
-                        onExport: { Task { await prepareExport(for: conversation) } },
-                        onResolveConflictCopy: conversation.syncConflictOriginalID != nil
-                            ? { Task { await resolveConflictCopy(conversation) } }
-                            : nil
+                if let noticeMessage {
+                    LocalMLXInlineNotice(
+                        tone: noticeTone,
+                        message: noticeMessage,
+                        onDismiss: { self.noticeMessage = nil }
                     )
-                    .listRowSeparator(.hidden)
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets(top: 5, leading: 24, bottom: 5, trailing: 24))
+                }
+
+                if !conversations.isEmpty || selectedFilter != .all {
+                    filterBar
                 }
             }
-            .listStyle(.plain)
-            .scrollContentBackground(.hidden)
-            .overlay {
-                if isLoading && conversations.isEmpty {
-                    ProgressView("Loading History")
-                } else if visibleConversations.isEmpty {
-                    emptyState
-                }
+            .listRowSeparator(.hidden)
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets(top: 0, leading: 24, bottom: 8, trailing: 24))
+
+            ForEach(visibleConversations) { conversation in
+                ConversationHistoryRow(
+                    conversation: conversation,
+                    onOpen: { onOpenConversation(conversation) },
+                    onRename: { conversationToRename = conversation },
+                    onDelete: { conversationToDelete = conversation },
+                    onExport: { Task { await prepareExport(for: conversation) } },
+                    onResolveConflictCopy: conversation.syncConflictOriginalID != nil
+                        ? { Task { await resolveConflictCopy(conversation) } }
+                        : nil
+                )
+                .listRowSeparator(.hidden)
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets(top: 5, leading: 24, bottom: 5, trailing: 24))
+            }
+        }
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        .overlay {
+            if isLoading && conversations.isEmpty {
+                ProgressView("Loading History")
+            } else if visibleConversations.isEmpty {
+                emptyState
             }
         }
         .frame(maxWidth: LocalMLXTheme.wideContentWidth, maxHeight: .infinity, alignment: .topLeading)
@@ -251,25 +250,7 @@ struct ConversationHistoryView: View {
                 ? LocalizedStringKey("1 conversation")
                 : LocalizedStringKey("\(conversations.count) conversations"),
             statusSymbol: "clock.arrow.circlepath"
-        ) {
-            LocalMLXFlowLayout(spacing: 8, lineSpacing: 6) {
-                Button {
-                    Task { await prepareBackupExport() }
-                } label: {
-                    Label("Export Backup", systemImage: "archivebox")
-                }
-                .buttonStyle(.bordered)
-                .controlSize(.small)
-
-                Button {
-                    isBackupImporterPresented = true
-                } label: {
-                    Label("Restore…", systemImage: "square.and.arrow.down")
-                }
-                .buttonStyle(.bordered)
-                .controlSize(.small)
-            }
-        }
+        )
     }
 
     private var filterBar: some View {
