@@ -487,6 +487,7 @@ struct ModelCenterView: View {
                 .frame(minWidth: filterLabelWidth, alignment: .leading)
                 .fixedSize(horizontal: true, vertical: false)
                 .padding(.top, 6)
+                .accessibilityHidden(true)
             content()
                 .frame(maxWidth: .infinity, alignment: .leading)
         }

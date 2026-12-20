@@ -239,3 +239,8 @@ Restant avant `STATUT: TERMINÉ` : audit VoiceOver réel, tests MCP avec faux cl
 - Compare (vide) : lisible en sombre (bouton « Run Comparison » visible).
 - Non vérifié en sombre : Chat avec inspecteur, Réglages détaillés. Le verrouillage de l'écran a interrompu la passe.
 - Lot I toujours partiel (VoiceOver réel, tests MCP sautés, voir passage précédent). `STATUT: TERMINÉ` non écrit.
+
+## Passage du 20/12 (sans écran : constat mineur)
+
+- `filterRow` (`ModelCenterView.swift`) : `Text(title)` interne masqué de VoiceOver (`accessibilityHidden`), le libellé est porté par le conteneur. Build macOS vert (`BuildProject`). Non vérifié à l'écran ni avec VoiceOver.
+- Restent : passe sombre (chat avec inspecteur, Réglages détaillés), retour en « Clair », lot I (VoiceOver réel, tests MCP sautés), autres constats mineurs. `STATUT: TERMINÉ` non écrit.
