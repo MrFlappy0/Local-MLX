@@ -90,3 +90,9 @@ Lots, état réel :
 - I (VoiceOver, traductions, Dynamic Type) : partiel.
 
 Vérifié : build macOS vert, build iOS Simulator vert, tests macOS 153/153 (avant ces deux commits de Réglages et du moteur ; à relancer).
+
+## Passage du 20/12 (lots C, F, G)
+
+- `dab5649` Discover : les trois groupes de puces (Collection, Quantification, Famille) ont une étiquette à gauche. Vérifié à l'écran.
+- Lot F : Compare propre et cohérent (vérifié). Les deux graphiques de `TelemetryChartView` ont déjà un `AXChartDescriptor`.
+- Lot G : **non résolu**. Dans le chat, l'inspecteur (ouvert à l'écran) est comprimé à environ 170 pt au lieu de 270 à 350 pt (`ChatView.swift:207-217`), et son contenu déborde du bord droit de la fenêtre. Cause non isolée : le contenu de l'inspecteur (`TelemetryChartView` dans `InspectorLiveTelemetrySection`, `ChatInspectorView.swift:796`) ou la zone centrale impose une largeur minimale trop grande. À trancher par une mesure, pas par lecture.
