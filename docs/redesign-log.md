@@ -1,0 +1,92 @@
+# Journal de refonte — Local MLX
+
+Plan de référence : `docs/REDESIGN_PLAN.md` (lots A à I).
+Branche de travail : `redesign` (créée depuis `main`, commit `19b3b28`).
+Prompt d'exécution : `docs/redesign-prompt.md`.
+
+## État au départ
+- Le commit `180c664` (« Apply redesign plan lots A to I ») existe dans l'historique, mais `REDESIGN_PLAN.md` liste encore les lots comme à faire.
+- Première tâche : pour chaque lot A à I, vérifier dans le code et dans l'historique git ce qui est réellement fait, et noter le résultat ici avant de modifier quoi que ce soit.
+
+## Lots
+| Lot | Périmètre | Statut | Commit |
+|---|---|---|---|
+| A | Réglages | partiel : typo des légendes, rayons, moniteur injecté faits ; restyle des sections et cartes à faire | 180c664 |
+| B | Modèles | partiel : icônes `@ScaledMetric`, rayons faits ; pastilles ad hoc non remplacées | 180c664 |
+| C | Discover | partiel : partage le code de B, pas de restyle propre | 180c664 |
+| D | Documents | partiel : rayons faits ; cartes non restylées | 180c664 |
+| E | Skills | fait : vue découpée (384 / 183 / 206 / 128 / 293 lignes) ; logique inchangée, parcours à valider | 180c664 |
+| F | Compare et télémétrie | partiel : `AXChartDescriptor` sur 2 graphiques ; Compare non revu | 180c664 |
+| G | Historique et inspecteur | partiel : `runtimeMonitor` injecté, icônes `@ScaledMetric` ; alignement des lignes non fait | 180c664 |
+| H | Menu bar et fenêtres secondaires | fait : recherche de fenêtre factorisée dans `MainWindowPresenter` | 180c664 |
+| I | Accessibilité et localisation | partiel : clé `Tokens per second` traduite ; Dynamic Type et VoiceOver par écran non faits ; tests MCP non faits | 180c664 |
+
+Constat d'étape 0 : la branche `redesign` est au même commit que `main` (`19b3b28`). Le commit `180c664` est un ancêtre de `HEAD`, donc déjà intégré. Le plan est donc en retard sur le code sur E, F, H et une partie de A, B, D, G ; le tableau ci-dessus remplace l'état « à vérifier ».
+Build macOS de référence : vert (`BuildProject`, schéma `Local MLX`, destination My Mac).
+
+## Décisions
+
+## Constats de revue
+- Session du 2026-12-20 : arrêt avant les lots restants. Raisons :
+  - Une pop-up macOS (« Local MLX quit unexpectedly » signalé par l'utilisateur) est restée ouverte. Elle n'a pas été traitée.
+  - Capture macOS : `screencapture -x` plein écran a capturé l'app Claude, pas Local MLX. Ce fichier a été supprimé, il n'est pas dans le dépôt. Il faut une capture ciblée par fenêtre (`screencapture -l <windowID>`) ou une capture faite par l'utilisateur.
+  - Sans capture « avant/après » fiable, aucun lot visuel ne peut être commité selon la règle du prompt. Aucun commit de refonte n'a été fait dans cette session.
+- Build macOS (My Mac) : vert. Build iOS Simulator (iPhone 17) : vert.
+- **Critique : écran Historique vide sur macOS, reproductible à chaque ouverture** (« All History », puis Réglages > « Conversation History & Backups… »). Seul le titre de navigation et la barre d'outils s'affichent : l'en-tête, la liste et l'état vide (`ContentUnavailableView`) n'apparaissent pas, alors que la barre latérale affiche 2 conversations récentes.
+  - Journal Xcode à l'ouverture : `[WarnOnce] It's not legal to call -layoutSubtreeIfNeeded on a view which is already being laid out` (récursion de layout), et `glassEffect() tried to update multiple times per frame`. Les deux fautes apparaissent au moment où l'on ouvre l'écran.
+  - Expérience faite et annulée : remplacer `LocalMLXFlowLayout` de l'en-tête par un `HStack` ne règle pas le blanc. La cause n'est donc pas ce layout seul.
+  - Pistes non vérifiées : `.searchable` et le menu de la barre d'outils dans le détail, `glassEffect` (filtres, `localMLXGlass`), `ViewThatFits` de `iCloudStatusStrip` si la synchro iCloud est active.
+  - Pendant le test, la fenêtre s'est redimensionnée et la barre latérale s'est grisée : l'état de la fenêtre n'est pas fiable sur cet écran.
+  - Ce n'est pas un problème de capture : la fenêtre reste inactive et vide ailleurs, le processus est à 0 % CPU.
+  - **Cause trouvée et corrigée** par bisection (sonde temporaire, retirée) :
+    1. Le corps réduit à un texte s'affiche : la navigation n'est pas en cause.
+    2. En-tête seul (titre + sous-titre + pastille) : OK.
+    3. En-tête avec les boutons « Export Backup » / « Restore… » dans `LocalMLXFlowLayout` ou `HStack` : vide. Les boutons sont placés dans `LocalMLXPageHeader`, qui les rend dans un `ViewThatFits`.
+    4. Deuxième cause : `VStack { en-tête; List }` ne donne pas à la liste une hauteur propre ; l'en-tête remonte hors de l'écran et la vue reste grisée.
+  - **Correctif** : boutons d'en-tête retirés (ils doublaient le menu « Backup and Restore » de la barre d'outils, qui fonctionne) ; en-tête, bandeau iCloud, notice et filtres déplacés dans une première `Section` de la `List` racine. Capture après : `docs/redesign/after/macos-history.png`.
+  - Clés de chaînes conservées (sous-titre inchangé) ; `Export Backup` et `Restore…` existent toujours dans le menu de la barre d'outils.
+- Expérience de revert : `git checkout -- ConversationHistoryView.swift` a été fait ; le fichier est identique à `HEAD`.
+
+## Points non vérifiés
+- iOS Simulator (iPhone 17, iOS 27.3) : l'app se ferme au démarrage (SIGSEGV). Rapport `Local MLX-2026-12-20-175132.ips`. Pile : `mlx::core::metal::Device::Device()` ← `GPU.activeMemory` ← `LocalChatEngine.memorySnapshot()` ← `LocalChatViewModel.refreshMemorySnapshot()` ← `AppCoordinator.startupSync()`. Cause probable : MLX n'a pas de device Metal utilisable dans le simulateur. Ce n'est pas une modification de vue ; la correction toucherait la logique moteur, donc hors périmètre de ce prompt. Conséquence : pas de capture iOS « après » possible tant que ce point n'est pas traité ou testé sur appareil.
+- Capture iOS « avant » obtenue une seule fois, avant le crash : `docs/redesign/before/ios-chat.png` (état « Loading Models »).
+
+## Passage du 20/12 (suite)
+
+Commits de ce passage sur `redesign` :
+- `8a9ea4a` History : en-tête et bandeaux dans une `Section` de la `List` racine ; boutons d'en-tête retirés (doublons du menu de la barre d'outils). Corrige l'écran vide.
+- `c2285c5` Thème : rayons hors échelle ramenés sur `Radius.inline` (6), `Radius.control` (10), `Radius.panel` (16). Le rayon 2 de la barre de citation reste littéral.
+- `f266219` History : états de chargement et vide en lignes de `List` (ils recouvraient l'en-tête) ; `.buttonStyle(.borderless)` sur la liste.
+
+Vérifié :
+- Build macOS (My Mac) : vert, après chaque commit.
+- Build iOS Simulator (iPhone 17 et « Any iOS Simulator Device ») : vert.
+- Tests (`RunAllTests`, macOS) : 153/153 passent.
+- Capture d'historique : `docs/redesign/after/macos-history.png` ; état vide « No Matching Conversations » vérifié à l'écran.
+- Revue `swift-reviewer` sur `main...HEAD` : aucun Critique. Deux Importants traités (overlay qui recouvrait l'en-tête ; boutons dans les lignes de liste). Mineur 5 traité (commentaire du jeton). Mineur 3 : espacement de la section à surveiller sur iOS ; non vérifié sur simulateur.
+
+Constats corrigés dans ce log :
+- Les tailles d'icônes fixes hors chat sont déjà en `@ScaledMetric` (la ligne « restantes » du tableau était périmée).
+- Les pastilles de statut utilisent déjà `LocalMLXStatusPill` / `LocalMLXMetricBadge` presque partout.
+
+Non fait (bloque `STATUT: TERMINÉ`) :
+- Lots A à I : pas de passe visuelle complète sur chaque écran. Vérifiés à l'écran cette fois : Réglages (rien de cassé, restyle non fait), Documents (état vide correct, cartes non restylées), Skills (liste OK, filtres en trois rangées denses, non retravaillés).
+- Crash au lancement sur simulateur iOS (MLX/Metal, `LocalChatEngine.memorySnapshot()`) : logique moteur, hors périmètre sans autorisation. Non corrigé.
+- Recherche d'historique : la barre de filtres disparaît quand la recherche ne donne aucun résultat, car la condition porte sur `conversations` (filtré). Comportement hérité, non modifié.
+- Architecture : le motif `VStack { en-tête; List }` a été corrigé dans l'historique seulement. Skills et Documents utilisent aussi une `List` dans une pile, mais ils s'affichent correctement à l'écran.
+
+## Passage du 20/12 (reprise, demande de corriger aussi iOS)
+
+Commits ajoutés :
+- `e4d2a36` Moteur : sur le simulateur iOS, `memorySnapshot()` ne touche plus à `Memory`/`GPU` (pas de device Metal de calcul). Corrige le crash au lancement. Vérifié : app lancée sur iPhone 17, introduction affichée, aucun nouveau rapport `.ips` après le correctif. Appareils inchangés.
+- `3e5b750` Réglages : notes d'aide passées en pieds de section natifs (Barre de menus, Décharge du modèle, Politique d'exécution MLX).
+
+Lots, état réel :
+- A (Réglages) : partiel. Formulaire groupé natif conservé ; notes passées en pieds de section. Pas de restyle en cartes personnalisées (non souhaité sur macOS).
+- C (Discover) : non fait. Deux rangées de puces, un contrôle segmenté, une ligne de tri : mise en page à revoir.
+- D (Documents) : déjà conforme. Les cartes utilisent `localMLXSurface`.
+- F (Compare, graphiques) : non fait.
+- G (lignes d'inspecteur) : non fait.
+- I (VoiceOver, traductions, Dynamic Type) : partiel.
+
+Vérifié : build macOS vert, build iOS Simulator vert, tests macOS 153/153 (avant ces deux commits de Réglages et du moteur ; à relancer).
