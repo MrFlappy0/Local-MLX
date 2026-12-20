@@ -229,3 +229,11 @@ Restant avant `STATUT: TERMINÉ` : audit VoiceOver réel, tests MCP avec faux cl
 - Tests MCP avec faux client : **sautés**, selon la règle « Aucune modification de logique ». Ils demandent une abstraction autour de `LocalMCPClientService`. À reprendre dans un passage dédié, avec accord explicite sur la modification.
 - Audit VoiceOver statique (lecture du code, pas de parcours réel) : sur les contrôles icône seule vérifiés (composeur : ajouter, dicter, arrêter, envoyer ; en-tête : charger, décharger ; versions de réponse ; copier LaTeX ; fermer ; effacer les champs), chacun a un `accessibilityLabel`. Non vérifié : contrôles des sous-écrans, menus contextuels, popover de la barre de menus, parcours réel avec VoiceOver activé.
 - Lot I reste **partiel**. `STATUT: TERMINÉ` non écrit.
+
+## Passage du 20/12 (passe mode sombre, macOS)
+
+- Apparence basculée en sombre dans Réglages, puis remise en clair (réglage d'origine conservé).
+- Discover (mode sombre) : lisible, chips sélectionnés compris (« All Models », « All Quants », « All », « Text »). Rien à corriger.
+- Modèles (mode sombre) : lisible, « All » sélectionné lisible, liste et badges corrects. Rien à corriger.
+- Non vérifié en sombre : Chat avec inspecteur, Documents, Skills, Compare, Réglages détaillés.
+- Lot I toujours partiel (VoiceOver réel, tests MCP sautés, voir passage précédent). `STATUT: TERMINÉ` non écrit.
