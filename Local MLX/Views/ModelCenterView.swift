@@ -79,6 +79,7 @@ struct ModelCenterView: View {
     @State private var selectedCuratedSection: ModelCuratedSection = .all
     @State private var quantizationFilter: ModelCenterCatalogPolicy.ModelQuantizationCategory = .all
     @State private var sortOrder: ModelCatalogSortOrder = .downloads
+    @ScaledMetric(relativeTo: .caption) private var filterLabelWidth: CGFloat = 92
     @State private var onlyCompatibleRAM = false
     @State private var maxSizeGB: Double = 0
     @State private var selectedCatalogModel: ModelCatalogEntry?
@@ -479,14 +480,18 @@ struct ModelCenterView: View {
         _ title: LocalizedStringKey,
         @ViewBuilder content: () -> Content
     ) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: LocalMLXTheme.Spacing.md) {
+        HStack(alignment: .top, spacing: LocalMLXTheme.Spacing.md) {
             Text(title)
                 .font(LocalMLXTheme.Typography.metadata)
                 .foregroundStyle(.secondary)
-                .frame(width: 92, alignment: .leading)
+                .frame(minWidth: filterLabelWidth, alignment: .leading)
+                .fixedSize(horizontal: true, vertical: false)
+                .padding(.top, 6)
             content()
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(Text(title))
     }
 
     private func organizationPicker(viewModel: ModelCenterViewModel) -> some View {
