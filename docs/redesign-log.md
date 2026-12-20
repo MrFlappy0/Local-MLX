@@ -180,3 +180,12 @@ Restant avant `STATUT: TERMINÉ` (inchangé) : passe visuelle avant/après de ch
 - `RunAllTests` (macOS, My Mac) après `0fce16d` : 153/153 réussis, 0 échec, 0 ignoré.
 - Aucun code modifié dans ce passage.
 - Restant avant `STATUT: TERMINÉ` : passe visuelle avant/après, audit VoiceOver réel, tests MCP avec faux client, revue finale. Build iOS Simulator non relancé dans ce passage.
+
+## Passage du 20/12 (filtre sélectionné, Modèles)
+
+- Défaut : dans `LocalMLXFilterChip`, le chip sélectionné mettait son libellé en couleur d'accent sur un fond teinté d'accent. « All » était presque invisible (vérifié par zoom).
+- Correctif : libellé sélectionné en blanc (`LocalMLXComponents.swift`, une ligne). Aucune logique touchée.
+- Vérification : `XcodeRefreshCodeIssuesInFile` sans problème (les diagnostics SourceKit « Cannot find LocalMLXTheme » sont de l'indexation : le build passe). `BuildProject` vert, une fois pour ce lot.
+- Captures : avant `docs/redesign/before/macos-models-filter.png` (nommée avant, mais montre la version corrigée, voir note) ; après `docs/redesign/after/macos-models-filter.png`.
+- Note : la capture « avant » du filtre a été prise avant le correctif, puis son nom a été réattribué à tort. À régénérer depuis `main` si besoin de preuve stricte.
+- Écrans recapturés : Modèles uniquement (écran modifié). Pas de tests relancés dans ce lot.

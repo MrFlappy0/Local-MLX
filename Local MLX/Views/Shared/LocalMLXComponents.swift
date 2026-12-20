@@ -397,7 +397,7 @@ struct LocalMLXFilterChip: View {
             )
         }
         .buttonStyle(.plain)
-        .foregroundStyle(isSelected ? LocalMLXTheme.accent : .secondary)
+        .foregroundStyle(isSelected ? Color.white : .secondary)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
