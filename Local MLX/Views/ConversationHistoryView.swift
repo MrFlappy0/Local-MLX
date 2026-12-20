@@ -117,16 +117,22 @@ struct ConversationHistoryView: View {
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets(top: 5, leading: 24, bottom: 5, trailing: 24))
             }
+
+            if isLoading && conversations.isEmpty {
+                ProgressView("Loading History")
+                    .frame(maxWidth: .infinity, minHeight: 240)
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
+            } else if visibleConversations.isEmpty {
+                emptyState
+                    .frame(maxWidth: .infinity, minHeight: 240)
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
+            }
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
-        .overlay {
-            if isLoading && conversations.isEmpty {
-                ProgressView("Loading History")
-            } else if visibleConversations.isEmpty {
-                emptyState
-            }
-        }
+        .buttonStyle(.borderless)
         .frame(maxWidth: LocalMLXTheme.wideContentWidth, maxHeight: .infinity, alignment: .topLeading)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(LocalMLXTheme.canvasBackground)

@@ -18,7 +18,7 @@ enum LocalMLXTheme {
         static let large: CGFloat = 14
         static let bubble: CGFloat = 18
         static let composer: CGFloat = 22
-        /// Small inline surfaces (chips, composer controls).
+        /// Small surfaces: chips, attachment thumbnails and composer controls.
         static let inline: CGFloat = 6
         /// Controls and compact cards between `small` and `medium`.
         static let control: CGFloat = 10
