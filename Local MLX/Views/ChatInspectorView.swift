@@ -547,7 +547,7 @@ struct ChatInspectorView: View {
             }
             .font(.caption)
 
-            Text(LocalizedStringKey(generationSettings.settings.performanceProfile.summaryDescription))
+            Text(generationSettings.settings.performanceProfile.summaryDescription)
                 .font(.caption2)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

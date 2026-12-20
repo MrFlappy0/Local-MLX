@@ -41,7 +41,7 @@ nonisolated enum MLXPerformanceProfile: String, Codable, CaseIterable, Identifia
         }
     }
 
-    var summaryDescription: String {
+    var summaryDescription: LocalizedStringResource {
         switch self {
         case .automatic:
             "Adapts GPU memory, prefill batching, and cache limits to your Apple Silicon chip, thermal state, and power mode."

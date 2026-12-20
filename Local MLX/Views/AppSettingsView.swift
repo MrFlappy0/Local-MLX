@@ -508,7 +508,7 @@ struct AppSettingsView: View {
             } footer: {
                 VStack(alignment: .leading, spacing: 4) {
                     if let summary = coordinator?.generationSettings.settings.performanceProfile.summaryDescription {
-                        Text(LocalizedStringKey(summary))
+                        Text(summary)
                     }
                     Text("Releases GPU memory when idle without removing downloaded files. Browsing conversations never forces a model reload.")
                 }

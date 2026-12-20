@@ -144,7 +144,7 @@ struct GenerationSettingsView: View {
             }
             .labelsHidden()
             .pickerStyle(.menu)
-            Text(LocalizedStringKey(store.settings.performanceProfile.summaryDescription))
+            Text(store.settings.performanceProfile.summaryDescription)
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
