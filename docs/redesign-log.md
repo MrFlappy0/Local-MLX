@@ -109,3 +109,20 @@ Restant avant `STATUT: TERMINÉ` :
 - Lot I : audit VoiceOver et Dynamic Type sur chaque écran ; traduction de `Local MLX/Services/GenerationSettings.swift` (`summaryDescription`, non traduit) ; tests MCP avec faux client (nécessite un protocole autour de `LocalMCPClientService`).
 - Passe visuelle complète de chaque écran avec captures avant/après (non faite).
 - Constats de revue mineurs restants : aucun bloquant.
+
+## Passage du 20/12 (corrections de revue)
+
+- `7d63883` Traduction des cinq descriptions de profil de performance (catalogue, clés manuelles, FR).
+- `637cf60` Libellés VoiceOver : « Aller en bas » et « Envoyer le prompt rapide ».
+- `4c29c2d` Moteur : `Memory.cacheLimit` passe par `MLXDeviceGate.setCacheLimit`. Le garde simulateur de `memorySnapshot()` est retiré, la porte renvoie déjà des valeurs neutres.
+- `5043da5` Interface : descriptions de profil localisées dans l'inspecteur et les réglages de génération ; libellé en double retiré du bouton de la barre de menus.
+- Revue `swift-reviewer` (depuis `0975556`) : aucun Critique. Les Importants (libellé écrasé, `cacheLimit` non protégé) sont corrigés. Le point sur `peakMemory` (écriture globale MLX) est pré-existant et non traité.
+- Tests : 153/153 sur macOS après ces commits. Builds macOS et iOS Simulator verts.
+- Audit Dynamic Type : les huit tailles fixes sont des icônes `@ScaledMetric`.
+
+Restant avant `STATUT: TERMINÉ` (non fait) :
+- Passe visuelle de chaque écran avec captures avant/après. Les captures « avant » n'existent que pour l'historique et le chat.
+- Audit VoiceOver et Dynamic Type écran par écran (le statique est fait, pas le parcours réel).
+- Tests MCP avec faux client (nécessite une abstraction autour de `LocalMCPClientService`).
+- Revue `swift-reviewer` finale sur les deux derniers commits.
+- Constat mineur ouvert : `.padding(.top, 6)` dans `filterRow` (Discover) n'est pas lié à la taille de police.
