@@ -232,8 +232,10 @@ Restant avant `STATUT: TERMINÉ` : audit VoiceOver réel, tests MCP avec faux cl
 
 ## Passage du 20/12 (passe mode sombre, macOS)
 
-- Apparence basculée en sombre dans Réglages, puis remise en clair (réglage d'origine conservé).
+- Apparence basculée en sombre dans Réglages. **Remise en clair non faite** : l'écran s'est verrouillé avant le retour au mode clair. L'app reste en sombre ; à remettre en « Clair » (Réglages > Général) une fois l'écran déverrouillé.
 - Discover (mode sombre) : lisible, chips sélectionnés compris (« All Models », « All Quants », « All », « Text »). Rien à corriger.
 - Modèles (mode sombre) : lisible, « All » sélectionné lisible, liste et badges corrects. Rien à corriger.
-- Non vérifié en sombre : Chat avec inspecteur, Documents, Skills, Compare, Réglages détaillés.
+- Documents (vide) et Skills (liste et détail) : lisibles en sombre.
+- Compare (vide) : lisible en sombre (bouton « Run Comparison » visible).
+- Non vérifié en sombre : Chat avec inspecteur, Réglages détaillés. Le verrouillage de l'écran a interrompu la passe.
 - Lot I toujours partiel (VoiceOver réel, tests MCP sautés, voir passage précédent). `STATUT: TERMINÉ` non écrit.
