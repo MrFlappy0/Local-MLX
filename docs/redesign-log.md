@@ -174,3 +174,9 @@ Restant avant `STATUT: TERMINÉ` (non fait, donc non écrit) :
 - Lot G : **non reproduit, aucun correctif**. À reprendre si le défaut revient : tester une fenêtre plus étroite (720 pt minimum) avec l'inspecteur ouvert.
 
 Restant avant `STATUT: TERMINÉ` (inchangé) : passe visuelle avant/après de chaque écran, audit VoiceOver réel, tests MCP avec faux client, revue finale, suite de tests complète.
+
+## Passage du 20/12 (suite : tests)
+
+- `RunAllTests` (macOS, My Mac) après `0fce16d` : 153/153 réussis, 0 échec, 0 ignoré.
+- Aucun code modifié dans ce passage.
+- Restant avant `STATUT: TERMINÉ` : passe visuelle avant/après, audit VoiceOver réel, tests MCP avec faux client, revue finale. Build iOS Simulator non relancé dans ce passage.
