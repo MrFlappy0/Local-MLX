@@ -145,7 +145,7 @@ extension SkillsCenterView {
             } else {
                 Text("~\(skill.estimatedTokenCount) tok")
                     .font(.caption2.monospacedDigit())
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
             }
         }
         .opacity(skill.isEnabled ? 1 : 0.6)

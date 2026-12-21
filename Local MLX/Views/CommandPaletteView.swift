@@ -344,7 +344,7 @@ struct CommandPaletteView: View {
 
                                 Text(sectionTitle(for: item.section))
                                     .font(.caption2)
-                                    .foregroundStyle(.tertiary)
+                                    .foregroundStyle(.secondary)
                             }
                             .padding(.vertical, 4)
                             .contentShape(Rectangle())

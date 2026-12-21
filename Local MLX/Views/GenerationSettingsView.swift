@@ -555,7 +555,7 @@ struct GenerationSettingsView: View {
                 if let note {
                     Text(note)
                         .font(.caption2)
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.secondary)
                 }
             }
         }

@@ -29,13 +29,13 @@ struct GenerationMetricsView: View {
 
                     if let totalElapsedTime {
                         Text("·")
-                            .foregroundStyle(.tertiary)
+                            .foregroundStyle(.secondary)
                         Text(duration(totalElapsedTime))
                     }
 
                     if let tokensPerSecond = metrics.tokensPerSecond {
                         Text("·")
-                            .foregroundStyle(.tertiary)
+                            .foregroundStyle(.secondary)
                         Text("\(number(tokensPerSecond, fractionDigits: 1)) tok/s")
                             .foregroundStyle(.primary)
                     } else if let timeToFirstToken = metrics.timeToFirstToken, metrics.generatedTokenCount == nil {
@@ -44,7 +44,7 @@ struct GenerationMetricsView: View {
 
                     Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
                         .font(.caption2.weight(.semibold))
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.secondary)
                 }
                 .font(.caption)
                 .monospacedDigit()

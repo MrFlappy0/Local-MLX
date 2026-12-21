@@ -278,7 +278,7 @@ private struct MarkdownCodeBlockView: View {
                         Text((1...lines.count).map(String.init).joined(separator: "\n"))
                             .font(.system(.callout, design: .monospaced))
                             .lineSpacing(3)
-                            .foregroundStyle(.tertiary)
+                            .foregroundStyle(.secondary)
                             .multilineTextAlignment(.trailing)
                             .accessibilityHidden(true)
                     }

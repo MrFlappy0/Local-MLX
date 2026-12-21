@@ -339,7 +339,7 @@ struct ChatComposerCard: View {
                                     if let hint = suggestion.argumentHint {
                                         Text(hint)
                                             .font(.caption.monospaced())
-                                            .foregroundStyle(.tertiary)
+                                            .foregroundStyle(.secondary)
                                     }
                                 }
 

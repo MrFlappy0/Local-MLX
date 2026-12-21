@@ -204,7 +204,7 @@ struct ChatEmptyState: View {
 
             Label("Private on this device", systemImage: "lock.fill")
                 .font(.caption)
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
 
             Spacer(minLength: 0)
         }
@@ -305,7 +305,7 @@ struct ChatReadyState: View {
                 Button(action: onShowSlashHelp) {
                     Label("Type /skill, /offthink, /temp, or /help in the composer", systemImage: "apple.terminal")
                         .font(.caption.weight(.medium))
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.secondary)
                 }
                 .buttonStyle(.plain)
             }
@@ -323,7 +323,7 @@ struct ChatReadyState: View {
                 .foregroundStyle(isModelLoaded ? LocalMLXTheme.successTint : .secondary)
             Text(isModelLoaded ? "Ready on this device" : "Model will load when you send")
             Text("·")
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
             Text(modelName)
                 .lineLimit(1)
                 .truncationMode(.middle)

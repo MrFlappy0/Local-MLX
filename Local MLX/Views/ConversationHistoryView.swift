@@ -706,7 +706,7 @@ private struct ConversationHistoryRow: View {
                                 Text(conversation.updatedAt.formatted(date: .abbreviated, time: .shortened))
                             }
                             .font(.caption)
-                            .foregroundStyle(.tertiary)
+                            .foregroundStyle(.secondary)
                             .lineLimit(1)
                         }
 

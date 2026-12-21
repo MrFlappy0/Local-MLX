@@ -188,7 +188,7 @@ struct ChatMessageRow: View {
                                     Spacer(minLength: 4)
                                     Image(systemName: "arrow.up.right.square")
                                         .font(.caption2)
-                                        .foregroundStyle(.tertiary)
+                                        .foregroundStyle(.secondary)
                                 }
                                 .font(.caption)
                                 .padding(.horizontal, 10)
@@ -361,7 +361,7 @@ struct ChatMessageRow: View {
     private var messageHeader: some View {
         Text(displayModelName)
             .font(LocalMLXTheme.Typography.metadata.weight(.medium))
-            .foregroundStyle(.tertiary)
+            .foregroundStyle(.secondary)
             .lineLimit(1)
             .truncationMode(.middle)
             .accessibilityLabel(Text("Model: \(displayModelName)"))

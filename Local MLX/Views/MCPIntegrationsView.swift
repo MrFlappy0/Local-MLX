@@ -329,7 +329,7 @@ struct MCPIntegrationsView: View {
                                 if let schema = tool.inputSchemaSummary {
                                     Text(schema)
                                         .font(.caption2.monospaced())
-                                        .foregroundStyle(.tertiary)
+                                        .foregroundStyle(.secondary)
                                 }
                             }
                             .padding(.vertical, 2)
@@ -432,7 +432,7 @@ struct MCPIntegrationsView: View {
                             .foregroundStyle(.secondary)
                         Text("\(preset.requirementsSummary) · \(preset.permissionScope)")
                             .font(.caption2)
-                            .foregroundStyle(.tertiary)
+                            .foregroundStyle(.secondary)
                     }
 
                     Spacer()

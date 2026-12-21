@@ -302,7 +302,7 @@ struct ChatInspectorView: View {
                 VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.sm) {
                     Image(systemName: "cpu")
                         .font(.title3)
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.secondary)
                         .accessibilityHidden(true)
                     Text("No model selected")
                         .font(.subheadline.weight(.medium))
@@ -754,7 +754,7 @@ struct ChatInspectorView: View {
             HStack {
                 Text("\(draftInstructions.count)/8,000")
                     .font(.caption2.monospacedDigit())
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
                 Spacer()
                 Button("Save Prompt") {
                     newPromptTitle = ""

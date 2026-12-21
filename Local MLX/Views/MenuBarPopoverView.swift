@@ -106,7 +106,7 @@ struct MenuBarPopoverView: View {
                                 .monospacedDigit()
                         }
                         .font(.caption2)
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.secondary)
                     }
                 }
             }
