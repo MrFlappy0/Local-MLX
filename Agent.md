@@ -12,7 +12,7 @@
 - **Targets**:
   - `Local MLX` (`com.theonoel.LocalMLX`) — primary macOS & iOS/iPadOS SwiftUI app
   - `LocalMLXWidgets` (`com.theonoel.LocalMLX.Widgets`) — WidgetKit widgets + Live Activity (`LocalMLXShared`), App Group `group.com.theonoel.LocalMLX`
-  - `Local MLXTests` — **153** Swift Testing `@Test` cases across **21** `@Suite`s (152 deterministic unit/integration tests + 1 opt-in `TEST_RUNNER_LOCAL_MLX_RUN_BENCHMARKS=1` benchmark suite)
+  - `Local MLXTests` — **160** Swift Testing `@Test` cases across **24** `@Suite`s (159 deterministic unit/integration tests + 1 opt-in `TEST_RUNNER_LOCAL_MLX_RUN_BENCHMARKS=1` benchmark suite)
 
 ## Architecture & Screen Map
 

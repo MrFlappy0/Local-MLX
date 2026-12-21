@@ -13,6 +13,7 @@ struct ContentView: View {
     @State private var renameDraft = ""
     @State private var conversationForProject: LocalConversation?
     @State private var projectDraft = ""
+    @State private var projectInstructionDraft = ""
     @State private var conversationToDelete: LocalConversation?
 
     init(coordinator: AppCoordinator? = nil) {
@@ -172,9 +173,19 @@ struct ContentView: View {
                             ForEach(availableProjects, id: \.self) { project in
                                 Button(project) {
                                     projectDraft = project
+                                    projectInstructionDraft = ProjectInstructionStore().instruction(for: project) ?? ""
                                 }
                             }
                         }
+                    }
+                    Section {
+                        TextField("Project instruction", text: $projectInstructionDraft, axis: .vertical)
+                            .lineLimit(3...8)
+                            .accessibilityLabel("Project instruction")
+                    } header: {
+                        Text("Project Instruction")
+                    } footer: {
+                        Text("Applied to chats in this project that have no instruction of their own.")
                     }
                 }
                 .formStyle(.grouped)
@@ -187,8 +198,9 @@ struct ContentView: View {
                         Button("Save") {
                             let target = conversation
                             let nextProject = projectDraft
+                            let nextInstruction = projectInstructionDraft
                             conversationForProject = nil
-                            Task { await chatViewModel.setProjectName(nextProject, for: target) }
+                            Task { await chatViewModel.assignProject(nextProject, instruction: nextInstruction, for: target) }
                         }
                     }
                 }
@@ -496,6 +508,7 @@ struct ContentView: View {
             }
             Button("Assign Project", systemImage: "folder") {
                 projectDraft = conversation.normalizedProjectName ?? ""
+                projectInstructionDraft = conversation.normalizedProjectName.flatMap { ProjectInstructionStore().instruction(for: $0) } ?? ""
                 conversationForProject = conversation
             }
             if conversation.normalizedProjectName != nil {

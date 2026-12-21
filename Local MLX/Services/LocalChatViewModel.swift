@@ -1090,6 +1090,29 @@ final class LocalChatViewModel {
         }
     }
 
+    /// Assigns a project and, if the project has an instruction and the chat has none, applies it.
+    func assignProject(_ projectName: String?, instruction: String, for conversation: LocalConversation) async {
+        let name = projectName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        if !name.isEmpty {
+            ProjectInstructionStore().setInstruction(instruction, for: name)
+        }
+        await setProjectName(projectName, for: conversation)
+        guard !name.isEmpty, let projectInstruction = ProjectInstructionStore().instruction(for: name) else { return }
+        if conversation.id == activeConversationID {
+            if currentSystemInstruction.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                await updateSystemInstruction(projectInstruction)
+            }
+        } else {
+            do {
+                let updated = try await conversationStore.applyDefaultSystemInstruction(projectInstruction, id: conversation.id)
+                upsertRecentConversation(updated)
+                if let onConversationSaved { await onConversationSaved(updated) }
+            } catch {
+                errorMessage = error.localizedDescription
+            }
+        }
+    }
+
     func resolveConflictCopy(_ conversation: LocalConversation) async {
         do {
             let updated = try await conversationStore.clearSyncConflictMarker(id: conversation.id)

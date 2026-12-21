@@ -327,6 +327,18 @@ actor LocalConversationStore {
         return try save(conversation)
     }
 
+    /// Sets the instruction only when the conversation has none, so a project never overwrites a chat's own text.
+    @discardableResult
+    func applyDefaultSystemInstruction(_ instruction: String, id: UUID) throws -> LocalConversation {
+        guard var conversation = try readConversation(id: id) else {
+            throw StoreError.conversationNotFound
+        }
+        let existing = conversation.systemInstruction?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        guard existing.isEmpty, !instruction.isEmpty else { return conversation }
+        conversation.systemInstruction = instruction
+        return try save(conversation)
+    }
+
     @discardableResult
     func clearSyncConflictMarker(id: UUID) throws -> LocalConversation {
         guard var conversation = try readConversation(id: id) else {

@@ -23,7 +23,7 @@ Prompt d'exécution : `docs/redesign-prompt.md`.
 | J | Navigation 3 plateformes, structure Claude-like | partiel : sidebar groupée par date, accueil centré, en-têtes uniformes, bouton New Chat iPad (commits 4464a24 à de0a86a) ; composeur et inspecteur non retravaillés | voir passages |
 | K | Palette ⌘K et raccourcis | fait : palette existante (`CommandPaletteView`, ⌘K, actions/modèles/conversations/modèles de prompt/navigation) ; panneau d'aide des raccourcis ajouté (⌘/, menu Aide, palette) | ce passage |
 | L | Recherche dans les conversations | existant : `.searchable` + `store.search` dans `ConversationHistoryView` ; aucun changement | – |
-| M | Dossiers et projets | partiel : projets = libellé (`projectName`), affectation, filtre existants. Instruction système propre au projet : SAUTÉ, « à valider » (modifie la composition du prompt, donc la logique de génération) | – |
+| M | Dossiers et projets | fait (additif) : instruction système propre au projet via `ProjectInstructionStore` ; voir « Modèle de données » | ce passage |
 | N | Comparaison et banque de modèles | existant : `ModelComparisonView`, `ModelCatalogDetailSheet`. File de téléchargements : SAUTÉ, « à valider » (le service ne gère qu'un téléchargement à la fois, `downloadStage`) | – |
 | O | Finition, accessibilité, localisation, code mort | partiel : clés FR ajoutées pour l'aide des raccourcis ; VoiceOver réel et appareil réel « à valider par l'utilisateur » | – |
 
@@ -466,3 +466,19 @@ STATUT: BLOQUÉ pour le popover (permission d'assistance macOS), VoiceOver (rég
 À valider par l'utilisateur : VoiceOver réel, iPad physique, split view iPad, popover de la barre de menus, rendu du panneau de raccourcis sur iPhone.
 
 STATUT: BLOQUÉ (pas TERMINÉ) : lots J, M, N, O incomplets, revue finale de l'étape 5 non faite pour ce passage.
+
+## Passage du 21/12 (lot M : instruction par projet, autorisation du brief mis à jour)
+
+Modèle de données (additif, aucune migration de fichier) :
+- Schéma `LocalConversation` INCHANGÉ (`projectName` et `systemInstruction` existaient déjà, optionnels). Les anciennes conversations restent lisibles : test `readsLegacyConversation`.
+- Nouveau `ProjectInstructionStore` (UserDefaults, clé `projectInstructions.v1`, dictionnaire nom de projet → instruction, 8 000 caractères max). Absent = aucun effet. Pas de migration.
+- Nouveau `LocalConversationStore.applyDefaultSystemInstruction(_:id:)` : écrit l'instruction seulement si la conversation n'en a pas (test `appliesOnlyWhenEmpty`).
+- `LocalChatViewModel.assignProject(_:instruction:for:)` : enregistre l'instruction du projet, affecte le projet, applique l'instruction aux chats sans instruction (conversation ouverte : via `updateSystemInstruction` existant). Logique de génération, chargement des modèles, API, MCP, widgets : non touchés.
+- UI : feuille « Assign Project » avec champ « Project Instruction » (ContentView). Clés FR ajoutées.
+- Limite : l'instruction du projet est copiée dans la conversation à l'affectation ; modifier ensuite l'instruction du projet ne met pas à jour les chats déjà affectés. Choix le plus simple et réversible.
+- iCloud : l'instruction du projet ne se synchronise pas (la copie dans chaque conversation, si). À valider.
+
+Vérifié : diagnostics sans problème ; `RunAllTests` macOS 160/160 (157 + 3 nouveaux).
+Non vérifié : rendu de la feuille ; build iOS Simulator après ce lot (relancé au bilan).
+Lot L (recherche) : l'index existant `store.search` couvre titres, modèles et messages (test existant) ; aucun changement nécessaire.
+Lot N : comparaison existante (`ModelComparisonView`, deux modèles côte à côte) ; file de téléchargements toujours SAUTÉE : elle exige de modifier le service de téléchargement, interdit par le brief.

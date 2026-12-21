@@ -21168,6 +21168,54 @@
           }
         }
       }
+    },
+    "Project Instruction" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Project Instruction"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instruction du projet"
+          }
+        }
+      }
+    },
+    "Project instruction" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Project instruction"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instruction du projet"
+          }
+        }
+      }
+    },
+    "Applied to chats in this project that have no instruction of their own." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Applied to chats in this project that have no instruction of their own."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appliquée aux conversations de ce projet qui n’ont pas d’instruction propre."
+          }
+        }
+      }
     }
   },
   "version" : "1.3"
