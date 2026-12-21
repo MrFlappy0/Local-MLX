@@ -449,7 +449,7 @@ Le script du site vérifie les fichiers requis et les liens locaux sans servir n
 ### Points forts
 
 - `README.md` décrit clairement les fonctionnalités, benchmarks et plateformes.
-- `Agent.md` et `AGENTS.md` fournissent un contexte produit solide.
+- `Agent.md` et `CLAUDE.md` fournissent un contexte produit solide.
 - `SECURITY.md`, `CONTRIBUTING.md` et `CHANGELOG.md` sont présents.
 - Les conventions Benchmarks et Skills sont documentées.
 

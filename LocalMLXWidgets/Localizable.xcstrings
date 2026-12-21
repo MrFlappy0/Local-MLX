@@ -170,6 +170,12 @@
         }
       }
     },
+    "Stop Generation" : {
+
+    },
+    "Stop the active Local MLX response generation." : {
+
+    },
     "Swift Architecture Review" : {
       "localizations" : {
         "fr" : {
@@ -189,6 +195,9 @@
           }
         }
       }
+    },
+    "tok/s" : {
+
     }
   },
   "version" : "1.0"
