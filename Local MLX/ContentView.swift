@@ -163,48 +163,16 @@ struct ContentView: View {
             .presentationDetents([.height(220)])
         }
         .sheet(item: $conversationForProject) { conversation in
-            NavigationStack {
-                Form {
-                    TextField("Project name", text: $projectDraft)
-                        .textFieldStyle(.roundedBorder)
-                        .accessibilityLabel("Project name")
-                    if !availableProjects.isEmpty {
-                        Section("Existing Projects") {
-                            ForEach(availableProjects, id: \.self) { project in
-                                Button(project) {
-                                    projectDraft = project
-                                    projectInstructionDraft = ProjectInstructionStore().instruction(for: project) ?? ""
-                                }
-                            }
-                        }
-                    }
-                    Section {
-                        TextField("Project instruction", text: $projectInstructionDraft, axis: .vertical)
-                            .lineLimit(3...8)
-                            .accessibilityLabel("Project instruction")
-                    } header: {
-                        Text("Project Instruction")
-                    } footer: {
-                        Text("Applied to chats in this project that have no instruction of their own.")
-                    }
+            ProjectAssignmentSheet(
+                projects: availableProjects,
+                projectDraft: $projectDraft,
+                instructionDraft: $projectInstructionDraft,
+                onCancel: { conversationForProject = nil },
+                onSave: { nextProject, nextInstruction in
+                    conversationForProject = nil
+                    Task { await chatViewModel.assignProject(nextProject, instruction: nextInstruction, for: conversation) }
                 }
-                .formStyle(.grouped)
-                .navigationTitle("Assign Project")
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button("Cancel") { conversationForProject = nil }
-                    }
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button("Save") {
-                            let target = conversation
-                            let nextProject = projectDraft
-                            let nextInstruction = projectInstructionDraft
-                            conversationForProject = nil
-                            Task { await chatViewModel.assignProject(nextProject, instruction: nextInstruction, for: target) }
-                        }
-                    }
-                }
-            }
+            )
             #if os(macOS)
             .frame(minWidth: 340, minHeight: 200)
             #endif
