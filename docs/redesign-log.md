@@ -282,3 +282,22 @@ Revue : aucune nouvelle revue `swift-reviewer` dans ce passage. Le dernier passa
 STATUT: BLOQUÉ
 Raison : la fin de la tâche dépend de deux points qui ne peuvent pas être réglés sans l'utilisateur : (a) l'autorisation de modifier la logique pour les tests MCP, (b) un accès à l'écran pour le parcours VoiceOver réel et la passe sombre. Le reste est vérifié (153/153 sur macOS, build macOS vert).
 Commande pour reprendre la passe iOS : lancer `BuildProject` après avoir basculé la destination sur un iPhone simulator (ou `xcodebuild build -scheme "Local MLX" -destination "generic/platform=iOS Simulator"` si le MCP échoue).
+
+## Passage du 21/12 (suite : protocole MCP, iOS, tests)
+
+Autorisation utilisateur reçue (chat) : modifications de logique acceptées pour ce passage.
+
+Commits :
+- `b85c165` MCP : protocole `LocalMCPServing` (servers, saveServer, deleteServer, discoverTools, callTool). L'acteur `LocalMCPClientService` l'implémente. Consommateurs typés `any LocalMCPServing` : `LocalChatViewModel` (mcpClient) et `MCPIntegrationsView` (service). `servers()` devient `async` ; la lecture disque est isolée dans `loadServers()`. `callTool` prend `sending [String: Any]` (erreur de concurrence Swift 6 sinon).
+- Tests : `MCPServiceGuardTests` (4 tests) sur le vrai acteur, avec fichier temporaire, sans réseau ni processus : save/update/delete via le protocole, configuration invalide, serveur désactivé refusé, approbation exigée. Un faux client avait été écrit puis retiré : il ne testait que lui-même.
+
+Vérifié :
+- `BuildProject` macOS (My Mac) : vert.
+- `RunAllTests` macOS : 157/157 réussis, 0 échec (153 avant + 4 nouveaux).
+- `BuildProject` iOS Simulator (« Any iOS Simulator Device », MCP) : vert. Destination remise sur « My Mac » ensuite.
+
+Lot I, état : tests MCP faits. Restent : audit VoiceOver sur appareil ou simulateur (parcours réel), passe sombre du chat avec inspecteur et des sous-écrans de Réglages, capture du popover de la barre de menus. Ces trois points demandent un accès à l'écran (computer-use), non accordé dans ce passage.
+
+STATUT: BLOQUÉ
+Raison : il ne reste que des vérifications visuelles et VoiceOver qui demandent l'accès à l'écran (approbation de l'utilisateur pour computer-use, écran déverrouillé).
+Commande pour reprendre : ouvrir le scheme « Local MLX » sur My Mac, lancer l'app, puis accorder l'accès computer-use à Local MLX.
