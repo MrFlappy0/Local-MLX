@@ -546,3 +546,19 @@ Non vérifié :
 - VoiceOver réel, iPad physique, split view, popover de la barre de menus.
 
 STATUT: BLOQUÉ (feuille « Assign Project » non rendue : vue privée sans preview. Reprise : ajouter temporairement un `#Preview` qui affiche la feuille de `ContentView.swift`, schéma `Local MLX Preview`, `RenderPreview`, puis retirer le preview avant commit.)
+
+## Passage du 21/12 (fin de refonte : points 1 à 6)
+
+- Étape 1 (feuille « Assign Project ») : extraite dans `Local MLX/Views/ProjectAssignmentSheet.swift` (bindings et callbacks, comportement identique). `ContentView` n'appelle plus qu'elle. Rendu via `RenderPreview` (schéma Local MLX Preview, Debug) : clair et sombre, aucun défaut visible. Commit `372023e`.
+- Étape 2 (inspecteur) : rendu sombre `ChatInspectorView` sans modèle (aperçu temporaire, retiré, fichier revenu à l'état commité). Aucun défaut de mise en page. Le bandeau « Debug build active » n'apparaît qu'en Debug.
+- Étape 3 (lot N) : `ModelComparisonView` rendue en sombre avec deux modèles de démonstration (aperçu temporaire, retiré) : mise en page correcte. Fiche modèle : NON rendue dans ce passage. File de téléchargements : non touchée (service de téléchargement exclu par consigne).
+- Étape 4 (revue) : diff limité à `ContentView` et la nouvelle vue. Pas de `@MainActor` nouveau, pas de tâche retenue au-delà de la sauvegarde existante. Pas de sous-agent : revue faite à la main, aucun constat Critique ou Important.
+- Étape 5 : `BuildProject` macOS (schéma Local MLX, Release) vert ; `BuildProject` iOS Simulator (Any iOS Simulator Device) vert ; `RunAllTests` une fois : 160/160. Destination remise sur My Mac.
+- Étape 6 : code commité dans `372023e` (2 fichiers). `xcuserdata/` non commité.
+
+Non vérifié :
+- Fiche modèle (lot N) : rendu non fait.
+- Téléchargements (lot N) : sautés, service exclu.
+- VoiceOver réel, iPad physique, split view, popover de la barre de menus : à valider sur appareil.
+
+STATUT: TERMINÉ (points 1, 2, 4, 5 faits ; point 3 partiel : comparaison vérifiée, fiche modèle non rendue, listée ci-dessus).
