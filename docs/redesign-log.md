@@ -515,3 +515,18 @@ Commande pour reprendre : `git -C "Local MLX" status` puis relancer le lot J dep
 - Historique : le libellé FR des 11 clés est un commit à part (`bac8d47`), non fusionné dans le lot K. Pas de réécriture d'historique.
 
 STATUT: BLOQUÉ (lot J partiel : inspecteur non revu, refonte du composeur non faite ; lot N : file de téléchargements sautée ; à valider sur appareil).
+
+## Passage du 21/12 (lot J : inspecteur)
+
+- `3307128` Inspecteur (`ChatInspectorView`) : jetons d'espacement et séparateurs (`Spacing.lg`, `Surface.hairline`) au lieu de valeurs fixes ; bandeau de température en `warningTint` (plus de `Color.orange` littéral), rayon `Radius.control` ; éditeur du prompt système sur `Surface.subtle` ; état « No model selected » en carte compacte avec icône décorative masquée pour VoiceOver. Aucun texte nouveau, `Localizable.xcstrings` non modifié.
+- Comportement inchangé : génération, chargement/déchargement, serveur API, MCP et widgets non touchés.
+
+Vérifié :
+- Build macOS (`BuildProject`, schéma `Local MLX`, Release) : vert.
+- Diagnostics du fichier (`XcodeRefreshCodeIssuesInFile`) : aucun problème.
+
+Non vérifié (bloque `STATUT: TERMINÉ`) :
+- Rendu clair et sombre de l'inspecteur : `RenderPreview` refuse le build (« Not built with -Onone », configuration `-O`). Le schéma partagé a `LaunchAction` en `Release`. Un essai avec `LaunchAction` en `Debug` a échoué aussi : Xcode n'a pas pris le changement de schéma (2 essais, arrêt).
+- Commande pour reprendre : passer `buildConfiguration` de `LaunchAction` à `"Debug"` dans `Local MLX.xcodeproj/xcshareddata/xcschemes/Local MLX.xcscheme`, rouvrir le workspace (`XcodeOpenWorkspace`) puis `RenderPreview` sur `Local MLX/Views/ChatInspectorView.swift` ; ajouter un `#Preview` temporaire (modèle chargé et sans modèle) et le retirer avant commit ; remettre `Release` et vérifier `git diff` sur le schéma.
+
+STATUT: BLOQUÉ (lot J inspecteur : code commité en `3307128`, build macOS vert, rendu clair/sombre non fait ; reprise : commande ci-dessus).
