@@ -58,7 +58,15 @@ Nouvelles fonctions, à construire après les écrans existants :
 - Panneau d'aide des raccourcis clavier.
 - Banque de modèles : fiche détaillée (taille, quantification, mémoire requise, capacités), file de téléchargements.
 
-Règle pour les nouvelles fonctions : elles s'ajoutent. Elles utilisent les services existants (génération, persistance, catalogue, skills). Elles ne modifient pas le comportement des fonctions existantes. Si une nouvelle fonction exige de changer la logique existante, saute-la et note-la « à valider ».
+Règle pour les nouvelles fonctions : elles s'ajoutent. Elles utilisent les services existants (génération, persistance, catalogue, skills). Elles ne modifient pas le comportement des fonctions existantes.
+
+Autorisation explicite de l'utilisateur, pour les lots M et N uniquement :
+- Tu peux modifier le modèle de données et la persistance des conversations pour ajouter dossiers et projets (lot M), et l'index de recherche (lot L).
+- Ces changements doivent être additifs : champs optionnels, migration sans perte, anciennes conversations lisibles. Teste la lecture d'une base existante avant de committer.
+- Tu peux ajouter le mode comparaison (lot N) qui lance deux générations sur la même question. Tu ne modifies pas la logique de génération elle-même, ni le chargement et le déchargement des modèles. Tu appelles les services existants en parallèle.
+- Ce qui reste interdit : la logique de génération, le chargement et le déchargement des modèles, le serveur API local, MCP, les widgets et la Live Activity.
+- Tout changement de modèle de données est noté dans `docs/redesign-log.md`, avec la migration décrite.
+- Si une migration n'est pas sûre, saute le lot et note-le « à valider ».
 
 ## 5. Étape 3 : lots
 
