@@ -427,3 +427,9 @@ Toujours en attente d'une action de l'utilisateur : VoiceOver réel (Réglages >
 NON VÉRIFIÉ : split view iPad à deux fenêtres (Stage Manager, multitâche). Seule la vue plein écran a été contrôlée.
 
 STATUT: BLOQUÉ pour VoiceOver réel (action de l'utilisateur) et pour la capture du popover de la barre de menus (accord requis).
+
+## Passage du 21/12 (split view iPad : BLOQUÉ)
+
+- L'app ne désactive pas le multitâche (ni `UIRequiresFullScreen` ni `UISupportsMultitasking`) : la vue partagée est donc possible.
+- Essai 1 : Safari ouvert sur l'iPad Pro 13 (M5) par `simctl openurl`. Essai 2 : glissement depuis le bas de l'écran pour ouvrir le dock. Le dock n'apparaît pas, Safari reste seul à l'écran.
+- STATUT: BLOQUÉ pour la vue partagée à deux fenêtres. Commande pour reprendre : `xcrun simctl openurl 03263773-5598-4766-A331-BC5C204E21F5 "https://example.com"`, puis ouvrir le dock et glisser Local MLX sur le côté (à faire sur simulateur avec un geste d'appareil, ou sur un iPad réel).
