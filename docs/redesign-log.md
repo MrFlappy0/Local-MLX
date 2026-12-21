@@ -504,3 +504,14 @@ Lot N : comparaison existante (`ModelComparisonView`) conservée. File de télé
 
 STATUT: BLOQUÉ (lot J non fait, lot N partiel, revue Important corrigée, builds et tests verts).
 Commande pour reprendre : `git -C "Local MLX" status` puis relancer le lot J depuis `Local MLX/Views/ChatView.swift`.
+
+## Passage du 21/12 (lot J : composeur, suite)
+
+- Rendu `ChatComposerCard` (Preview « Composer » ajouté, schéma Debug le temps du rendu puis restauré en Release) : clair et sombre, aucun défaut de mise en page.
+- Retouche : l'indication « Return to send · / for commands » passait en `.tertiary`, peu lisible en sombre ; passée en `.secondary` (contraste AA).
+- Inspecteur (`ChatInspectorView`, 810 lignes) : NON revu dans ce passage.
+- Composeur : la refonte complète n'est pas faite. L'existant (pièces jointes, commandes /, édition, dictée, Entrée) est conservé.
+- Builds : macOS vert, iOS Simulator (Any iOS Simulator Device) vert. Tests : RunAllTests macOS 160/160.
+- Historique : le libellé FR des 11 clés est un commit à part (`bac8d47`), non fusionné dans le lot K. Pas de réécriture d'historique.
+
+STATUT: BLOQUÉ (lot J partiel : inspecteur non revu, refonte du composeur non faite ; lot N : file de téléchargements sautée ; à valider sur appareil).
