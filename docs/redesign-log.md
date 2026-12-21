@@ -320,3 +320,22 @@ Build et tests : aucun code modifié dans ce passage (`fdc250c` reste la référ
 
 STATUT: BLOQUÉ
 Raison : deux points demandent une décision de l'utilisateur : (a) activer VoiceOver au niveau du système pour le parcours réel, (b) autoriser une capture plein écran pour le popover de la barre de menus.
+
+## Passage du 21/12 (rendu « premium » : accueil du chat)
+
+Retour utilisateur : l'UI ne fait pas encore premium et ne se rapproche pas des apps du marché.
+
+Changement (vue seulement, aucune logique) : `ChatSupportViews.swift`, accueil du chat.
+- Colonne centrée au lieu d'un bloc aligné à gauche en haut.
+- Pastille d'état (« Ready on this device » / « Model will load… » + nom du modèle) en capsule, à la place de la ligne de texte.
+- Titre en `largeTitle` semibold, texte d'accroche centré.
+- Cartes de départ : pastille d'accent (`accentWash`), titre en semibold, rayon `panel` (16).
+- Ligne d'aide `/skill…` centrée, en tertiaire.
+
+Vérifié : `XcodeRefreshCodeIssuesInFile` sans problème ; `BuildProject` macOS vert ; app relancée et capturée (accueil centré, pastille, cartes).
+
+Limites, à dire clairement : c'est une amélioration de l'accueil seulement. Ne sont pas encore retravaillés : barre latérale (historique plat avec noms de modèle en sous-titre, pas de groupes par date), barre d'outils (pastilles « Thinking On » et « Model Unloaded »), inspecteur, bulles de messages, typographie globale. L'écart avec Claude ou ChatGPT tient surtout à ces zones.
+
+Pas de capture « avant » de cette vue : l'ancienne version n'a pas été conservée avant le build.
+
+Tests : non relancés dans ce passage (changement de vue seul ; dernière suite complète 157/157 à `b85c165`).
