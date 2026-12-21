@@ -83,6 +83,7 @@ Pour chaque lot :
 - Inspecte la vue et ses voisines. Garde le même comportement et les mêmes actions.
 - `XcodeRefreshCodeIssuesInFile` sur chaque fichier touché.
 - Capture « après » dans `docs/redesign/after/`, puis note dans le log.
+- Pas de build complet ni de tests à chaque lot. Pas de `xcodebuild` en CLI pendant les lots, et jamais de build dans la même commande qu'un commit.
 - Pas de build complet ni de tests à chaque lot. Le build macOS et iOS Simulator et la suite complète se lancent aux étapes 5 et 6.
 
 ## 6. Étape 4 : accessibilité et localisation
