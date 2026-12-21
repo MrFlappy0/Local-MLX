@@ -354,7 +354,7 @@ struct ContentView: View {
             #endif
         }
         .listStyle(.sidebar)
-        .listItemTint(.fixed(LocalMLXTheme.accent))
+        .listItemTint(.monochrome)
         #if os(macOS)
         .searchable(text: $sidebarSearch, placement: .sidebar, prompt: "Search")
         #else

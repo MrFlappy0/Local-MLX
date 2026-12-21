@@ -441,3 +441,9 @@ STATUT: BLOQUÉ pour VoiceOver réel (action de l'utilisateur) et pour la captur
 - Split view iPad : BLOQUÉ (voir entrée précédente).
 
 STATUT: BLOQUÉ pour le popover (permission d'assistance macOS), VoiceOver (réglage utilisateur), split view iPad (deux essais).
+
+## Passage du 21/12 (barre latérale : icônes neutres)
+
+- Choix : barre latérale neutre inspirée de Claude et ChatGPT. Les icônes de Workspace passent en `listItemTint(.monochrome)` ; le terracotta reste réservé au bouton « New Chat » et aux états actifs.
+- Build macOS vert. Capture de la fenêtre : icônes uniformes (fenêtre inactive au moment de la capture, donc « New Chat » apparaît gris).
+- NON FAIT : refonte complète de la disposition du workspace ; doublon du composeur et de « Skills » visible sur la capture avec « Loading Model », non reproduit (le modèle était déchargé, un seul composeur affiché).
