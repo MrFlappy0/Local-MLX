@@ -244,3 +244,41 @@ Restant avant `STATUT: TERMINÉ` : audit VoiceOver réel, tests MCP avec faux cl
 
 - `filterRow` (`ModelCenterView.swift`) : `Text(title)` interne masqué de VoiceOver (`accessibilityHidden`), le libellé est porté par le conteneur. Build macOS vert (`BuildProject`). Non vérifié à l'écran ni avec VoiceOver.
 - Restent : passe sombre (chat avec inspecteur, Réglages détaillés), retour en « Clair », lot I (VoiceOver réel, tests MCP sautés), autres constats mineurs. `STATUT: TERMINÉ` non écrit.
+
+## Passage du 21/12 (reprise du goal, vérification et bilan)
+
+Commits au départ de ce passage : `905eb6c` (dernier commit de code, libellé du filtre masqué à VoiceOver).
+
+Vérifié :
+- `BuildProject` (MCP, My Mac, schéma `Local MLX`) : vert.
+- `RunAllTests` (MCP, macOS) : 153/153 réussis, 0 échec, 0 ignoré. Première suite complète depuis `f7d4fb9` et `905eb6c`.
+- Build iOS Simulator non relancé dans ce passage : le dernier build iOS vert date de `b96d0e0`, avant `905eb6c`. Le changement (`accessibilityHidden` sur un `Text`) ne touche pas la logique, mais ce n'est pas un build vérifié. À relancer.
+- Apparence système : `AppleInterfaceStyle` absente de `defaults read -g`, donc macOS est en mode clair. Aucun réglage d'apparence n'existe dans les sources Swift. Le point « remise en clair » du passage précédent est donc résolu côté système.
+- Constats mineurs du passage 20/12 : `Color.white` codé en dur dans `LocalMLXFilterChip` déjà corrigé (`f7d4fb9`) ; les clés « Send Quick Prompt » et « Scroll to bottom » sont présentes dans `Local MLX/Localizable.xcstrings` ; `accessibilityHidden` sur le `Text` de `filterRow` fait (`905eb6c`).
+
+Lots, état à la fin de ce passage :
+- A (Réglages) : partiel. Formulaire natif conservé, pieds de section faits. Passe mode sombre des sous-écrans non faite.
+- B (Modèles) : partiel. Filtres et icônes faits. Pas de revue de mode sombre sur les fiches détaillées.
+- C (Discover) : fait pour les trois groupes de puces (`dab5649`, `1d3a3b3`). Passe sombre faite.
+- D (Documents) : fait (cartes en `localMLXSurface`, état vide vérifié).
+- E (Skills) : fait (vue découpée, parcours vérifiés à l'écran en clair et en sombre).
+- F (Compare, graphiques) : fait (`AXChartDescriptor` sur les deux graphiques, Compare vérifié).
+- G (Historique et inspecteur) : historique fait (`8a9ea4a`, `f266219`). Inspecteur : **non reproduit**, aucun correctif ; passe sombre du chat avec inspecteur non faite.
+- H (Menu bar et fenêtres secondaires) : fait (`MainWindowPresenter`). Popover de la barre de menus non capturé.
+- I (Accessibilité et localisation) : **partiel**. Audit statique VoiceOver fait ; parcours réel avec VoiceOver non fait ; tests MCP avec faux client sautés (voir ci-dessous).
+
+Sautés avec raison :
+- Tests MCP avec faux client : demandent une abstraction autour de `LocalMCPClientService`, donc une modification de logique. Saut confirmé selon `docs/redesign-prompt.md`. À reprendre seulement avec accord explicite.
+
+Restant avant `STATUT: TERMINÉ` :
+1. Décision utilisateur : accepter ou non l'abstraction de `LocalMCPClientService` pour les tests MCP (changement de logique).
+2. Parcours VoiceOver réel sur macOS et iOS, et passe sombre du chat avec inspecteur et des sous-écrans de Réglages. Demande un accès à l'écran (computer-use) et un écran déverrouillé.
+3. Popover de la barre de menus : capture.
+4. Build iOS Simulator à relancer (voir ci-dessus).
+5. À valider sur appareil réel par l'utilisateur : rendu Dynamic Type, iPad en split view, comportement iOS avec modèles installés (aucun modèle sur le simulateur).
+
+Revue : aucune nouvelle revue `swift-reviewer` dans ce passage. Le dernier passage de revue (20/12) n'a laissé aucun Critique ; l'Important 3 (découvrabilité des actions de sauvegarde sur iOS) reste « à valider ».
+
+STATUT: BLOQUÉ
+Raison : la fin de la tâche dépend de deux points qui ne peuvent pas être réglés sans l'utilisateur : (a) l'autorisation de modifier la logique pour les tests MCP, (b) un accès à l'écran pour le parcours VoiceOver réel et la passe sombre. Le reste est vérifié (153/153 sur macOS, build macOS vert).
+Commande pour reprendre la passe iOS : lancer `BuildProject` après avoir basculé la destination sur un iPhone simulator (ou `xcodebuild build -scheme "Local MLX" -destination "generic/platform=iOS Simulator"` si le MCP échoue).
