@@ -8,6 +8,7 @@ Tu es autonome. Ne pose aucune question. Pour chaque choix non tranché, prends 
 
 ## 0. Modèles et sous-agents (obligatoire)
 
+- Ne délègue pas une tâche faisable en 1 à 3 appels : lis, édite, compile et committe toi-même. Pas de sous-agent pour une écriture, un build, un commit ou une vérification courte. Un sous-agent sert seulement à lire beaucoup de fichiers en parallèle, et son rapport doit tenir en 300 mots.
 - Tu tournes sur Sonnet 5.5. Tu restes le seul à décider du design, à écrire les vues, à arbitrer les conflits et à committer.
 - Au plus 3 sous-agents en parallèle, en Haiku 5.5, pour les tâches lourdes en lecture : inventaire, audit de chaînes, recherche de tokens codés en dur, vérification de listes, renommages, résumés de logs.
 - Revue et diagnostic : `swift-reviewer` et `build-fixer` en Sonnet, seulement aux étapes de revue et de build.
