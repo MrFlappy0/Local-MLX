@@ -377,3 +377,13 @@ STATUT: BLOQUÉ pour les points suivants (nécessitent une action humaine, hors 
 - Capture du popover de la barre de menus : n'est pas une fenêtre de l'app. Une capture plein écran risque d'exposer du contenu hors app. Attend l'accord de l'utilisateur.
 
 Non fait (sans blocage, reporté) : passage sombre sur Performance et Skills ; inspecteur fermé par défaut (déjà `false` dans `AppCoordinator`, l'état ouvert observé tient à une préférence restaurée, non vérifiée) ; « à valider » iOS (sauvegarde, Dynamic Type sur iPhone, split view iPad, appareil réel).
+
+## Passage du 21/12 (fin de /goal : captures et points restants)
+
+Capture « après » : `docs/redesign/after/accueil-barre-laterale.png` (zone de la fenêtre Local MLX, après `activate`). Une première tentative a capturé la fenêtre de l'app Claude : fichier supprimé. Le fichier n'est pas commité : il montre des titres de conversations et des noms de modèles de l'utilisateur.
+
+Restant :
+- Passage sombre sur Performance et Skills : non fait. Il faut passer Réglages > Apparence sur « Sombre », capturer les deux écrans, puis remettre le réglage d'origine (Clair). Le réglage est celui de l'utilisateur, donc non modifié sans accord.
+- Points iOS « à valider » : non vérifiés sur appareil ni en simulateur. Commandes pour les lancer : `xcodebuild build -scheme "Local MLX" -destination "generic/platform=iOS Simulator"` (build seul). Dynamic Type, split view iPad et appareil réel demandent une session manuelle.
+
+STATUT: BLOQUÉ pour VoiceOver réel (action de l'utilisateur dans Réglages Accessibilité), popover de la barre de menus (accord requis), passage sombre (réglage utilisateur), points iOS « à valider » (sur appareil).
