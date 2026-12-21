@@ -416,3 +416,14 @@ iOS « à valider » : Dynamic Type NON VÉRIFIÉ, iPad split view NON VÉRIFIÉ
 STATUT: BLOQUÉ pour Dynamic Type et iPad split view en simulateur (crash MLX au lancement). Commande pour reproduire : `xcrun simctl launch 72CAA50F-F298-4213-8E95-9D946F1DBF0D com.theonoel.LocalMLX`. À vérifier sur appareil réel iPhone et iPad.
 
 Toujours en attente d'une action de l'utilisateur : VoiceOver réel (Réglages > Accessibilité) et accord pour la capture du popover de la barre de menus.
+
+## Passage du 21/12 (iOS débloqué : crash simulateur, Dynamic Type, iPad)
+
+- Crash au lancement sur simulateur : l'ancien build appelait `Memory.activeMemory` (MLX) avant les gardes `MLXDeviceGate` (commits `e4d2a36`, `0975556`, `4c29c2d`). Le build courant ne plante plus : lancement vérifié sur iPhone 17 (iOS 27.3).
+- Dynamic Type extra-extra-large sur iPhone 17 : titre, sous-titre et boutons restent lisibles, sans rognage. Taille remise sur « large ».
+- iPad Pro 13 (M5) : app lancée, barre latérale et contenu affichés. Correction : le bouton « New Chat » passait sur deux lignes puis était tronqué ; `ContentView.swift` le garde sur une ligne (`lineLimit(1)`, `minimumScaleFactor(0.7)`, `layoutPriority(1)`).
+- Build macOS vert, `RunAllTests` : 157/157 passés.
+
+NON VÉRIFIÉ : split view iPad à deux fenêtres (Stage Manager, multitâche). Seule la vue plein écran a été contrôlée.
+
+STATUT: BLOQUÉ pour VoiceOver réel (action de l'utilisateur) et pour la capture du popover de la barre de menus (accord requis).

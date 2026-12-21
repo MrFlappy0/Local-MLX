@@ -280,9 +280,11 @@ struct ContentView: View {
                     } label: {
                         Label("New Chat", systemImage: "square.and.pencil")
                             .font(.subheadline.weight(.medium))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.horizontal, 4)
                     }
+                    .layoutPriority(1)
                     .buttonStyle(.glassProminent)
                     .buttonBorderShape(.capsule)
                     .controlSize(.large)
