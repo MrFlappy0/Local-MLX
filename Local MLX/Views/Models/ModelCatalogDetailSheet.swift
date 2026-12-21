@@ -373,3 +373,72 @@ struct ModelCatalogDetailSheet: View {
             .textSelection(.enabled)
     }
 }
+
+#Preview("Model Details") {
+    ModelCatalogDetailSheet(
+        model: ModelCatalogEntry(
+            id: "mlx-community/Qwen3-4B-4bit",
+            kind: .text,
+            author: "mlx-community",
+            revision: "main",
+            downloadFiles: ["config.json", "model.safetensors", "tokenizer.json"],
+            selectedFileSizes: ["model.safetensors": 2_300_000_000],
+            estimatedSizeBytes: 2_350_000_000,
+            estimatedWeightBytes: 2_300_000_000,
+            parameterCount: 4_000_000_000,
+            license: "apache-2.0",
+            maximumContextTokens: 32_768,
+            estimatedKVCacheBytesPerToken: nil,
+            downloads: 42_500,
+            likes: 180,
+            architecture: "qwen3",
+            languages: ["en", "fr"],
+            tags: ["mlx", "text-generation", "4-bit"]
+        ),
+        installedModel: nil,
+        isDownloading: false,
+        isAnyDownloadInProgress: false,
+        isFinalizingDownload: false,
+        progress: nil,
+        onDownload: {},
+        onCancel: {},
+        onUseInstalled: { _ in }
+    )
+}
+
+#Preview("Model Details, downloading") {
+    ModelCatalogDetailSheet(
+        model: ModelCatalogEntry(
+            id: "mlx-community/Qwen3-8B-4bit",
+            kind: .text,
+            author: "mlx-community",
+            revision: "main",
+            downloadFiles: ["config.json", "model-00001-of-00002.safetensors", "model-00002-of-00002.safetensors", "tokenizer.json"],
+            estimatedSizeBytes: 4_623_782_544,
+            estimatedWeightBytes: 4_550_000_000,
+            parameterCount: 8_200_000_000,
+            license: "apache-2.0",
+            cachedPartialBytes: 15_947_370,
+            maximumContextTokens: 32_768,
+            estimatedKVCacheBytesPerToken: nil,
+            downloads: 94_000,
+            likes: 410
+        ),
+        installedModel: nil,
+        isDownloading: true,
+        isAnyDownloadInProgress: true,
+        isFinalizingDownload: false,
+        progress: ModelCenterDownloadProgress(
+            completedBytes: 1_520_000_000,
+            totalBytes: 4_623_782_544,
+            transferRateBytesPerSecond: 48_000_000,
+            secondsSinceLastByteUpdate: 0.2,
+            secondsSinceTransferStarted: 31,
+            stage: .downloading,
+            currentFileName: "model-00001-of-00002.safetensors"
+        ),
+        onDownload: {},
+        onCancel: {},
+        onUseInstalled: { _ in }
+    )
+}

@@ -561,4 +561,22 @@ Non vérifié :
 - Téléchargements (lot N) : sautés, service exclu.
 - VoiceOver réel, iPad physique, split view, popover de la barre de menus : à valider sur appareil.
 
-STATUT: TERMINÉ (points 1, 2, 4, 5 faits ; point 3 partiel : comparaison vérifiée, fiche modèle non rendue, listée ci-dessus).
+STATUT: partiel (fiche modèle non rendue à ce passage ; reprise et résultat dans le passage suivant).
+
+## Passage du 21/12 (fiche modèle, lot N : rendu et reprise du statut)
+
+- Fiche modèle (`ModelCatalogDetailSheet`) : n'avait pas de `#Preview`. Ajout de deux aperçus de démonstration dans le même fichier : « Model Details » (modèle non installé) et « Model Details, downloading » (téléchargement en cours).
+- Rendus via `RenderPreview` (schéma `Local MLX Preview`, Debug) : clair et sombre. Aucun défaut de mise en page visible : titres, chips, boutons, notice, lignes d'estimation et progression lisibles.
+- Libellé « Downloading model weights… » : examiné, rien de tronqué (la chaîne source se termine par « … »). Aucune modification de `ModelCatalogRow.swift`.
+- Génération, chargement/déchargement, serveur API, MCP, widgets et Live Activity : non touchés.
+- Statut du passage précédent corrigé : « TERMINÉ » devient « partiel » tant que la fiche n'était pas rendue ; le point est maintenant vérifié.
+
+Vérifié :
+- Build macOS (`BuildProject`, schéma `Local MLX`, Release) : vert.
+- Build iOS Simulator (`Any iOS Simulator Device`, schéma `Local MLX`) : vert.
+- `RunAllTests` macOS : 160/160.
+
+Non vérifié :
+- VoiceOver réel, iPad physique, split view, téléchargement réel sur appareil.
+
+STATUT: TERMINÉ (fiche modèle rendue clair et sombre, builds et tests verts ; non vérifié : VoiceOver, iPad, téléchargements sur appareil).
