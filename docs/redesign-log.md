@@ -339,3 +339,17 @@ Limites, à dire clairement : c'est une amélioration de l'accueil seulement. Ne
 Pas de capture « avant » de cette vue : l'ancienne version n'a pas été conservée avant le build.
 
 Tests : non relancés dans ce passage (changement de vue seul ; dernière suite complète 157/157 à `b85c165`).
+
+## Passage du 21/12 (suite : barre latérale, direction « mélange Claude / ChatGPT »)
+
+Direction retenue par l'utilisateur : mélange de Claude (ton chaleureux, typographie calme) et ChatGPT (historique groupé par date, barre d'outils sobre).
+
+Changement (vue seulement, aucune logique) :
+- `ContentView.swift` : « Recent Chats » est groupé par date de mise à jour : Today, Yesterday, Previous 7 Days, Older. Groupes vides masqués. Ordre décroissant. Les épinglées restent en tête, inchangées.
+- `Localizable.xcstrings` : quatre clés ajoutées (Today, Yesterday, Previous 7 Days, Older), avec traduction française (Aujourd’hui, Hier, 7 derniers jours, Plus ancien). Ajout seul, +64 lignes.
+
+Vérifié : `XcodeRefreshCodeIssuesInFile` sans problème sur `ContentView.swift` ; `BuildProject` macOS vert ; app relancée, groupes « Yesterday » et « Previous 7 Days » visibles dans la barre latérale.
+
+Non fait dans ce passage : barre d'outils (« Thinking On », « Model Unloaded ») inchangée ; inspecteur non modifié ; bulles et typographie globale non revues. Les tests n'ont pas été relancés.
+
+Prochaine étape : alléger la barre d'outils, puis refaire la capture de l'accueil et de la barre latérale.

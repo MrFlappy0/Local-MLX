@@ -52,6 +52,51 @@ struct ContentView: View {
         filteredRecentConversations.filter { !$0.pinned }
     }
 
+    /// Sidebar buckets for recent chats, newest first, in the order ChatGPT and Claude use.
+    private enum RecentDateGroup: Int, CaseIterable, Identifiable {
+        case today, yesterday, previousWeek, older
+
+        var id: Int { rawValue }
+
+        var title: LocalizedStringKey {
+            switch self {
+            case .today: "Today"
+            case .yesterday: "Yesterday"
+            case .previousWeek: "Previous 7 Days"
+            case .older: "Older"
+            }
+        }
+    }
+
+    private struct RecentConversationGroup: Identifiable {
+        let group: RecentDateGroup
+        let conversations: [LocalConversation]
+        var id: RecentDateGroup { group }
+    }
+
+    private var recentConversationGroups: [RecentConversationGroup] {
+        let calendar = Calendar.current
+        let weekAgo = calendar.date(byAdding: .day, value: -7, to: .now) ?? .distantPast
+        var buckets: [RecentDateGroup: [LocalConversation]] = [:]
+        for conversation in unpinnedConversations.sorted(by: { $0.updatedAt > $1.updatedAt }) {
+            let group: RecentDateGroup
+            if calendar.isDateInToday(conversation.updatedAt) {
+                group = .today
+            } else if calendar.isDateInYesterday(conversation.updatedAt) {
+                group = .yesterday
+            } else if conversation.updatedAt >= weekAgo {
+                group = .previousWeek
+            } else {
+                group = .older
+            }
+            buckets[group, default: []].append(conversation)
+        }
+        return RecentDateGroup.allCases.compactMap { group in
+            guard let items = buckets[group], !items.isEmpty else { return nil }
+            return RecentConversationGroup(group: group, conversations: items)
+        }
+    }
+
     var body: some View {
         Group {
             #if os(iOS)
@@ -283,8 +328,15 @@ struct ContentView: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 } else {
-                    ForEach(unpinnedConversations) { conversation in
-                        sidebarConversationRow(conversation)
+                    ForEach(recentConversationGroups) { section in
+                        Text(section.group.title)
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.tertiary)
+                            .padding(.top, 8)
+                            .listRowSeparator(.hidden)
+                        ForEach(section.conversations) { conversation in
+                            sidebarConversationRow(conversation)
+                        }
                     }
                 }
 
