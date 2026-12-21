@@ -387,3 +387,15 @@ Restant :
 - Points iOS « à valider » : non vérifiés sur appareil ni en simulateur. Commandes pour les lancer : `xcodebuild build -scheme "Local MLX" -destination "generic/platform=iOS Simulator"` (build seul). Dynamic Type, split view iPad et appareil réel demandent une session manuelle.
 
 STATUT: BLOQUÉ pour VoiceOver réel (action de l'utilisateur dans Réglages Accessibilité), popover de la barre de menus (accord requis), passage sombre (réglage utilisateur), points iOS « à valider » (sur appareil).
+
+## Passage du 21/12 (tentative de passage sombre, réglages restaurés)
+
+Passage sombre (Performance et Skills) : NON RÉALISÉ.
+- Réglage utilisateur passé sur « Sombre » pour le test, puis remis sur « Clair » (valeur d'origine).
+- Une capture a été prise sans que Local MLX soit au premier plan : elle montrait Safari. Fichier supprimé, rien de cette capture n'est gardé.
+- Un clic a basculé par erreur « Show Local MLX in menu bar » : remis sur activé (vérifié au zoom).
+- Reste à faire : mettre Local MLX au premier plan (`osascript -e 'tell application id "com.theonoel.LocalMLX" to activate'`), puis Réglages > Apparence > Sombre, capturer Performance et Skills, puis remettre Clair.
+
+Points iOS « à valider » : NON RÉALISÉS (Dynamic Type, split view iPad, appareil réel). Commande de build iOS déjà verte dans ce passage.
+
+STATUT: BLOQUÉ pour le passage sombre (capture non fiable sans premier plan, deux tentatives faites) et pour les points iOS (sur appareil réel). VoiceOver réel et popover de la barre de menus restent en attente d'action de l'utilisateur.
