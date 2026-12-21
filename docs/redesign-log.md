@@ -301,3 +301,22 @@ Lot I, état : tests MCP faits. Restent : audit VoiceOver sur appareil ou simula
 STATUT: BLOQUÉ
 Raison : il ne reste que des vérifications visuelles et VoiceOver qui demandent l'accès à l'écran (approbation de l'utilisateur pour computer-use, écran déverrouillé).
 Commande pour reprendre : ouvrir le scheme « Local MLX » sur My Mac, lancer l'app, puis accorder l'accès computer-use à Local MLX.
+
+## Passage du 21/12 (accès computer-use accordé, passe écran)
+
+Accès : Local MLX accordé (contrôle complet, demande de l'utilisateur). L'app était fermée, ouverte pour la passe.
+
+Vérifié à l'écran :
+- Chat en sombre, inspecteur ouvert (pleine résolution) : contenu complet, environ 290 pt, aucun texte coupé. **Lot G : le défaut ne se reproduit pas**, comme au passage du 20/12.
+- Réglages en sombre : Général, Chat et génération, MCP et intégrations, Modèles et stockage. Lisibles, aucun défaut visible.
+- Apparence : le réglage in-app Thème (Système / Clair / Sombre) était sur « Sombre », valeur du test. **Remis sur « Clair »** (le journal précédent parlait à tort de Réglages > Général). Le mode système macOS reste clair.
+
+Non fait dans ce passage :
+- Popover de la barre de menus : l'élément de barre de menus n'est pas exposé comme fenêtre de l'app (`app_list_windows` ne renvoie que la fenêtre principale). La capturer demande une capture plein écran, qui peut montrer des contenus sans rapport : non faite sans accord.
+- Parcours VoiceOver réel : demande d'activer VoiceOver au niveau du système, réglage que je ne change pas sans accord. Vérification faite par l'arbre d'accessibilité : les contrôles de la barre d'outils et du composeur (Inspector, Hide Sidebar, New Conversation, Document Workspaces, Send Message, Load Model) ont un libellé. Les cartes et lignes de conversation ont un titre masqué dans l'arbre : non vérifiables à cette étape.
+- Passe sombre de Performance et Compétences : non faite.
+
+Build et tests : aucun code modifié dans ce passage (`fdc250c` reste la référence : build macOS vert, 157/157 ; build iOS Simulator vert).
+
+STATUT: BLOQUÉ
+Raison : deux points demandent une décision de l'utilisateur : (a) activer VoiceOver au niveau du système pour le parcours réel, (b) autoriser une capture plein écran pour le popover de la barre de menus.
