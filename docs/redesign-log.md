@@ -433,3 +433,11 @@ STATUT: BLOQUÉ pour VoiceOver réel (action de l'utilisateur) et pour la captur
 - L'app ne désactive pas le multitâche (ni `UIRequiresFullScreen` ni `UISupportsMultitasking`) : la vue partagée est donc possible.
 - Essai 1 : Safari ouvert sur l'iPad Pro 13 (M5) par `simctl openurl`. Essai 2 : glissement depuis le bas de l'écran pour ouvrir le dock. Le dock n'apparaît pas, Safari reste seul à l'écran.
 - STATUT: BLOQUÉ pour la vue partagée à deux fenêtres. Commande pour reprendre : `xcrun simctl openurl 03263773-5598-4766-A331-BC5C204E21F5 "https://example.com"`, puis ouvrir le dock et glisser Local MLX sur le côté (à faire sur simulateur avec un geste d'appareil, ou sur un iPad réel).
+
+## Passage du 21/12 (tentative autonome sur le popover et VoiceOver)
+
+- Popover de la barre de menus : BLOQUÉ. `osascript` refuse l'accès d'assistance (erreur -1719, « not allowed assistive access ») : ouvrir l'icône de la barre de menus passe par System Events. L'icône n'apparaît pas dans l'arbre d'accessibilité de la fenêtre de l'app, donc l'outil de contrôle d'app ne peut pas la cliquer. Résoudre demande d'accorder l'accès d'assistance au terminal ou à l'outil : c'est une permission de sécurité, réservée à l'utilisateur. Commande pour l'utilisateur : `open "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"`.
+- VoiceOver réel : BLOQUÉ. L'activation dépend de Réglages > Accessibilité, réglage système réservé à l'utilisateur.
+- Split view iPad : BLOQUÉ (voir entrée précédente).
+
+STATUT: BLOQUÉ pour le popover (permission d'assistance macOS), VoiceOver (réglage utilisateur), split view iPad (deux essais).
