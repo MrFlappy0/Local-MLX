@@ -98,7 +98,7 @@ struct ChatInspectorView: View {
                 if runtimeMonitor.isThermallyConstrained {
                     HStack(alignment: .top, spacing: 8) {
                         Image(systemName: "thermometer.high")
-                            .foregroundStyle(.orange)
+                            .foregroundStyle(LocalMLXTheme.warningTint)
                             .font(.caption)
                             .padding(.top, 2)
                         VStack(alignment: .leading, spacing: 2) {
@@ -112,10 +112,10 @@ struct ChatInspectorView: View {
                     }
                     .padding(10)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Color.orange.opacity(0.10), in: RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.medium, style: .continuous))
+                    .background(LocalMLXTheme.warningTint.opacity(0.10), in: RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.control, style: .continuous))
                     .overlay {
-                        RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.medium, style: .continuous)
-                            .strokeBorder(Color.orange.opacity(0.28), lineWidth: 1)
+                        RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.control, style: .continuous)
+                            .strokeBorder(LocalMLXTheme.warningTint.opacity(0.28), lineWidth: 1)
                     }
                 }
                 modelSection
@@ -299,18 +299,27 @@ struct ChatInspectorView: View {
                     }
                 }
             } else {
-                Text("No model selected")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                Button("Choose a Model", action: onOpenModels)
-                    .buttonStyle(.borderedProminent)
-                    .tint(LocalMLXTheme.accent)
-                    .controlSize(.small)
+                VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.sm) {
+                    Image(systemName: "cpu")
+                        .font(.title3)
+                        .foregroundStyle(.tertiary)
+                        .accessibilityHidden(true)
+                    Text("No model selected")
+                        .font(.subheadline.weight(.medium))
+                    Button("Choose a Model", action: onOpenModels)
+                        .buttonStyle(.borderedProminent)
+                        .tint(LocalMLXTheme.accent)
+                        .controlSize(.small)
+                        .padding(.top, LocalMLXTheme.Spacing.xs)
+                }
+                .padding(LocalMLXTheme.Spacing.md)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(LocalMLXTheme.Surface.subtle, in: RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.control, style: .continuous))
             }
         }
-        .padding(.vertical, 14)
+        .padding(.vertical, LocalMLXTheme.Spacing.lg)
         .overlay(alignment: .bottom) {
-            LocalMLXTheme.outline.frame(height: 1)
+            LocalMLXTheme.Surface.hairline.frame(height: 1)
         }
     }
 
@@ -521,9 +530,9 @@ struct ChatInspectorView: View {
             }
             .font(.caption.weight(.semibold))
         }
-        .padding(.vertical, 14)
+        .padding(.vertical, LocalMLXTheme.Spacing.lg)
         .overlay(alignment: .bottom) {
-            LocalMLXTheme.outline.frame(height: 1)
+            LocalMLXTheme.Surface.hairline.frame(height: 1)
         }
     }
 
@@ -623,9 +632,9 @@ struct ChatInspectorView: View {
             }
             .font(.caption)
         }
-        .padding(.vertical, 14)
+        .padding(.vertical, LocalMLXTheme.Spacing.lg)
         .overlay(alignment: .bottom) {
-            LocalMLXTheme.outline.frame(height: 1)
+            LocalMLXTheme.Surface.hairline.frame(height: 1)
         }
     }
 
@@ -684,9 +693,9 @@ struct ChatInspectorView: View {
             }
             .disabled(isModelBusy)
         }
-        .padding(.vertical, 14)
+        .padding(.vertical, LocalMLXTheme.Spacing.lg)
         .overlay(alignment: .bottom) {
-            LocalMLXTheme.outline.frame(height: 1)
+            LocalMLXTheme.Surface.hairline.frame(height: 1)
         }
     }
 
@@ -735,9 +744,9 @@ struct ChatInspectorView: View {
                 .font(.caption)
                 .frame(minHeight: 88, maxHeight: 160)
                 .padding(6)
-                .background(Color.primary.opacity(0.03), in: RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.small, style: .continuous))
+                .background(LocalMLXTheme.Surface.subtle, in: RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.control, style: .continuous))
                 .overlay {
-                    RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.small, style: .continuous)
+                    RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.control, style: .continuous)
                         .strokeBorder(LocalMLXTheme.outline, lineWidth: 1)
                 }
                 .accessibilityLabel("System Prompt")
@@ -768,9 +777,9 @@ struct ChatInspectorView: View {
                 )
             }
         }
-        .padding(.vertical, 14)
+        .padding(.vertical, LocalMLXTheme.Spacing.lg)
         .overlay(alignment: .bottom) {
-            LocalMLXTheme.outline.frame(height: 1)
+            LocalMLXTheme.Surface.hairline.frame(height: 1)
         }
     }
 
