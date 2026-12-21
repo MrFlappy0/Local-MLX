@@ -240,6 +240,21 @@ struct CommandPaletteView: View {
                 isDisabled: false,
                 perform: { coordinator.selectedSection = .settings }
             ),
+            PaletteItem(
+                id: "nav.shortcuts",
+                section: .navigation,
+                title: localizedString("Keyboard Shortcuts", locale: locale),
+                subtitle: localizedString("Reference of all shortcuts", locale: locale),
+                symbol: "keyboard",
+                isDisabled: false,
+                perform: {
+                    // Wait for the palette sheet to finish dismissing before presenting the next one.
+                    Task {
+                        try? await Task.sleep(for: .milliseconds(350))
+                        coordinator.isShortcutsHelpPresented = true
+                    }
+                }
+            ),
         ])
 
         return items

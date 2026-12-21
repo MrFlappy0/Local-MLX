@@ -120,6 +120,13 @@ private struct LocalMLXCommands: Commands {
             .keyboardShortcut("k", modifiers: .command)
         }
 
+        CommandGroup(replacing: .help) {
+            Button("Keyboard Shortcuts") {
+                coordinator.isShortcutsHelpPresented = true
+            }
+            .keyboardShortcut("/", modifiers: .command)
+        }
+
         CommandGroup(after: .sidebar) {
             Button("Chat") {
                 coordinator.selectedSection = .chat

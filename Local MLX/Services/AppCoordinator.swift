@@ -41,6 +41,7 @@ final class AppCoordinator {
     var documentHandoff: ChatWorkspaceHandoff?
     var pendingPromptDraft: String?
     var isCommandPalettePresented = false
+    var isShortcutsHelpPresented = false
     var isInspectorPresented = false
     var isFirstLaunchPresentationPresented = false
     var composerFocusRequestCount = 0

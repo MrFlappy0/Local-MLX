@@ -235,6 +235,9 @@ struct ContentView: View {
             CommandPaletteView(coordinator: coordinator)
                 .onAppear { isCompactDrawerPresented = false }
         }
+        .sheet(isPresented: $coordinator.isShortcutsHelpPresented) {
+            KeyboardShortcutsView()
+        }
         .userActivity(LocalMLXHandoff.conversationActivityType, element: activeHandoffConversation) { payload, activity in
             activity.title = payload.title
             activity.isEligibleForHandoff = true

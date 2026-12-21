@@ -20,6 +20,12 @@ Prompt d'exécution : `docs/redesign-prompt.md`.
 | G | Historique et inspecteur | partiel : `runtimeMonitor` injecté, icônes `@ScaledMetric` ; alignement des lignes non fait | 180c664 |
 | H | Menu bar et fenêtres secondaires | fait : recherche de fenêtre factorisée dans `MainWindowPresenter` | 180c664 |
 | I | Accessibilité et localisation | partiel : clé `Tokens per second` traduite ; Dynamic Type et VoiceOver par écran non faits ; tests MCP non faits | 180c664 |
+| J | Navigation 3 plateformes, structure Claude-like | partiel : sidebar groupée par date, accueil centré, en-têtes uniformes, bouton New Chat iPad (commits 4464a24 à de0a86a) ; composeur et inspecteur non retravaillés | voir passages |
+| K | Palette ⌘K et raccourcis | fait : palette existante (`CommandPaletteView`, ⌘K, actions/modèles/conversations/modèles de prompt/navigation) ; panneau d'aide des raccourcis ajouté (⌘/, menu Aide, palette) | ce passage |
+| L | Recherche dans les conversations | existant : `.searchable` + `store.search` dans `ConversationHistoryView` ; aucun changement | – |
+| M | Dossiers et projets | partiel : projets = libellé (`projectName`), affectation, filtre existants. Instruction système propre au projet : SAUTÉ, « à valider » (modifie la composition du prompt, donc la logique de génération) | – |
+| N | Comparaison et banque de modèles | existant : `ModelComparisonView`, `ModelCatalogDetailSheet`. File de téléchargements : SAUTÉ, « à valider » (le service ne gère qu'un téléchargement à la fois, `downloadStage`) | – |
+| O | Finition, accessibilité, localisation, code mort | partiel : clés FR ajoutées pour l'aide des raccourcis ; VoiceOver réel et appareil réel « à valider par l'utilisateur » | – |
 
 Constat d'étape 0 : la branche `redesign` est au même commit que `main` (`19b3b28`). Le commit `180c664` est un ancêtre de `HEAD`, donc déjà intégré. Le plan est donc en retard sur le code sur E, F, H et une partie de A, B, D, G ; le tableau ci-dessus remplace l'état « à vérifier ».
 Build macOS de référence : vert (`BuildProject`, schéma `Local MLX`, destination My Mac).
@@ -447,3 +453,16 @@ STATUT: BLOQUÉ pour le popover (permission d'assistance macOS), VoiceOver (rég
 - Choix : barre latérale neutre inspirée de Claude et ChatGPT. Les icônes de Workspace passent en `listItemTint(.monochrome)` ; le terracotta reste réservé au bouton « New Chat » et aux états actifs.
 - Build macOS vert. Capture de la fenêtre : icônes uniformes (fenêtre inactive au moment de la capture, donc « New Chat » apparaît gris).
 - NON FAIT : refonte complète de la disposition du workspace ; doublon du composeur et de « Skills » visible sur la capture avec « Loading Model », non reproduit (le modèle était déchargé, un seul composeur affiché).
+
+## Passage du 21/12 (brief étendu, lots J à O)
+
+- Reprise : branche `redesign`, statut des lots mis à jour (tableau, lots J à O).
+- Lot K : `Views/KeyboardShortcutsView.swift` (liste groupée Général / Navigation / Chat / Modèles), `AppCoordinator.isShortcutsHelpPresented`, commande de menu Aide ⌘/ (`MyApp.swift`), action « Keyboard Shortcuts » dans la palette (présentation différée de 350 ms pour laisser la feuille de la palette se fermer), feuille dans `ContentView.swift`. Trois clés FR ajoutées (`Navigation`, `Show keyboard shortcuts`, `Reference of all shortcuts`). Aucune logique existante modifiée.
+- Vérifié : `XcodeRefreshCodeIssuesInFile` sans problème sur les 3 fichiers Swift touchés ; `BuildProject` macOS vert.
+- Non vérifié : rendu visuel. `RenderPreview` BLOQUÉ : « Not built with -Onone » (configuration Release active). Commande : basculer le schéma sur Debug, puis `RenderPreview` sur `Local MLX/Views/KeyboardShortcutsView.swift`.
+- SAUTÉ « à valider » : instruction système par projet (Lot M), file de téléchargements (Lot N). Raison : elles exigent de changer la logique existante (prompt, service de téléchargement), interdit par la règle des nouvelles fonctions.
+- Pas relancé : build iOS Simulator et suite de tests (étape 6, une seule fois en fin de lot).
+
+À valider par l'utilisateur : VoiceOver réel, iPad physique, split view iPad, popover de la barre de menus, rendu du panneau de raccourcis sur iPhone.
+
+STATUT: BLOQUÉ (pas TERMINÉ) : lots J, M, N, O incomplets, revue finale de l'étape 5 non faite pour ce passage.
