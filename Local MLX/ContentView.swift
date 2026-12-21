@@ -409,6 +409,7 @@ struct ContentView: View {
             .font(.caption.weight(.semibold))
             .foregroundStyle(.tertiary)
             .textCase(nil)
+            .accessibilityAddTraits(.isHeader)
     }
 
     @ViewBuilder

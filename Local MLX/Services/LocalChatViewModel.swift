@@ -1093,11 +1093,13 @@ final class LocalChatViewModel {
     /// Assigns a project and, if the project has an instruction and the chat has none, applies it.
     func assignProject(_ projectName: String?, instruction: String, for conversation: LocalConversation) async {
         let name = projectName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        if !name.isEmpty {
-            ProjectInstructionStore().setInstruction(instruction, for: name)
-        }
+        let errorBeforeAssign = errorMessage
         await setProjectName(projectName, for: conversation)
-        guard !name.isEmpty, let projectInstruction = ProjectInstructionStore().instruction(for: name) else { return }
+        // Store the project instruction only once the chat is saved under that project.
+        guard errorMessage == errorBeforeAssign, !name.isEmpty else { return }
+        let store = ProjectInstructionStore()
+        store.setInstruction(instruction, for: name)
+        guard let projectInstruction = store.instruction(for: name) else { return }
         if conversation.id == activeConversationID {
             if currentSystemInstruction.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 await updateSystemInstruction(projectInstruction)

@@ -120,7 +120,7 @@ private struct LocalMLXCommands: Commands {
             .keyboardShortcut("k", modifiers: .command)
         }
 
-        CommandGroup(replacing: .help) {
+        CommandGroup(after: .help) {
             Button("Keyboard Shortcuts") {
                 coordinator.isShortcutsHelpPresented = true
             }
