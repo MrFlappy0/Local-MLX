@@ -248,7 +248,7 @@ struct ChatComposerCard: View {
                     #if os(macOS)
                     Text("Return to send · / for commands")
                         .font(.caption2)
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.secondary)
                         .lineLimit(1)
                         .padding(.leading, 4)
                     #endif
@@ -597,4 +597,11 @@ private extension Array {
     subscript(safe index: Int) -> Element? {
         indices.contains(index) ? self[index] : nil
     }
+}
+
+#Preview("Composer") {
+    @Previewable @State var text = "Summarize this document"
+    ChatComposerCard(text: $text, isEnabled: true, onSend: {})
+        .padding()
+        .frame(width: 720)
 }
