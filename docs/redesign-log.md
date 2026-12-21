@@ -353,3 +353,27 @@ Vérifié : `XcodeRefreshCodeIssuesInFile` sans problème sur `ContentView.swift
 Non fait dans ce passage : barre d'outils (« Thinking On », « Model Unloaded ») inchangée ; inspecteur non modifié ; bulles et typographie globale non revues. Les tests n'ont pas été relancés.
 
 Prochaine étape : alléger la barre d'outils, puis refaire la capture de l'accueil et de la barre latérale.
+
+## Passage du 21/12 (clôture de /goal « Fait tout ce qui n'a pas été fait »)
+
+Retour utilisateur pendant le passage : la section « Workspace » casse l'affichage. Traité : `ContentView.swift` a un en-tête de groupe unique (`sidebarGroupHeader`) pour « Recent Chats », « Today / Yesterday / Previous 7 Days / Older » et « Workspace ». Même style (caption semibold, tertiaire), sans majuscules imposées. Les liens et leurs actions ne changent pas.
+
+Vérifié :
+- `XcodeRefreshCodeIssuesInFile` sans problème sur `ContentView.swift`.
+- `BuildProject` macOS vert.
+- `RunAllTests` macOS : 157/157 passés, 0 échec, 0 ignoré.
+- `BuildProject` iOS Simulator (« Any iOS Simulator Device ») vert. Destination remise sur « My Mac ».
+- App relancée : les quatre en-têtes ont le même style à l'écran.
+
+Commits du passage : `8d10811`, `beb5533`, `4464a24`, `7c64e0d`.
+
+Barre d'outils : évaluée, non modifiée. Les pastilles de statut sont déjà neutres (teinte secondaire, fond 11 %). L'accent de « Thinking On » sert à signaler l'état, donc il reste.
+
+Non fait, et pourquoi :
+- Captures « après » enregistrées dans `docs/redesign/after/` : non faites. Les captures ont été vues à l'écran mais pas écrites sur disque. Commande pour le faire, une fenêtre à la fois : `screencapture -l <CGWindowID> docs/redesign/after/accueil.png` (l'identifiant CGWindowID se lit avec `GetWindowID` ou par `screencapture -W`).
+
+STATUT: BLOQUÉ pour les points suivants (nécessitent une action humaine, hors de la portée de l'agent) :
+- VoiceOver réel : exige d'activer VoiceOver dans Réglages Accessibilité, puis de parcourir l'app. Commande : `open "x-apple.systempreferences:com.apple.preference.universalaccess?Vision"` (puis activer VoiceOver à la main).
+- Capture du popover de la barre de menus : n'est pas une fenêtre de l'app. Une capture plein écran risque d'exposer du contenu hors app. Attend l'accord de l'utilisateur.
+
+Non fait (sans blocage, reporté) : passage sombre sur Performance et Skills ; inspecteur fermé par défaut (déjà `false` dans `AppCoordinator`, l'état ouvert observé tient à une préférence restaurée, non vérifiée) ; « à valider » iOS (sauvegarde, Dynamic Type sur iPhone, split view iPad, appareil réel).
