@@ -2357,7 +2357,14 @@
       }
     },
     "Attach Markdown skills or approve local MCP tools per call." : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Joignez des compétences Markdown ou approuvez les outils MCP locaux appel par appel."
+          }
+        }
+      }
     },
     "Attach reusable skills to this conversation without loading a model." : {
       "localizations" : {
@@ -2906,7 +2913,14 @@
       }
     },
     "Cached partial download" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Téléchargement partiel en cache"
+          }
+        }
+      }
     },
     "Calculating download size…" : {
       "localizations" : {
@@ -3857,7 +3871,14 @@
       }
     },
     "Clear the active filter to view all saved conversations." : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirez le filtre actif pour afficher toutes les conversations enregistrées."
+          }
+        }
+      }
     },
     "Clear the current thread and start fresh." : {
       "localizations" : {
@@ -4665,7 +4686,14 @@
       }
     },
     "Copy Response" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copier la réponse"
+          }
+        }
+      }
     },
     "Copy Snippet" : {
       "localizations" : {
@@ -5305,7 +5333,14 @@
       }
     },
     "Delete this skill?" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer cette compétence ?"
+          }
+        }
+      }
     },
     "Design tests" : {
       "localizations" : {
@@ -5739,7 +5774,14 @@
       }
     },
     "Download Cancelled" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Téléchargement annulé"
+          }
+        }
+      }
     },
     "Download cancelled. Completed files remain in the Hugging Face cache and can be reused on retry." : {
       "extractionState" : "manual",
@@ -5759,7 +5801,14 @@
       }
     },
     "Download Complete" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Téléchargement terminé"
+          }
+        }
+      }
     },
     "Download failed" : {
       "localizations" : {
@@ -12023,7 +12072,14 @@
       }
     },
     "No Conversations in This Filter" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune conversation dans ce filtre"
+          }
+        }
+      }
     },
     "No Conversations Yet" : {
       "extractionState" : "manual",
@@ -13371,7 +13427,14 @@
       }
     },
     "Port" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Port"
+          }
+        }
+      }
     },
     "Pre-Check Estimates Only" : {
       "localizations" : {
@@ -15726,7 +15789,14 @@
       }
     },
     "Searching passages…" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recherche dans les passages…"
+          }
+        }
+      }
     },
     "Searching Vision Models" : {
       "localizations" : {
@@ -16619,7 +16689,14 @@
       }
     },
     "Skills & Integrations" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compétences et intégrations"
+          }
+        }
+      }
     },
     "Skills inject Markdown instructions into prompts within your context budget. They cannot run scripts, touch files, or access the network. Any executable script detected in an imported folder or ZIP archive is skipped and never executed." : {
       "localizations" : {
