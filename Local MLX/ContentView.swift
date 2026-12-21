@@ -329,9 +329,7 @@ struct ContentView: View {
                         .foregroundStyle(.secondary)
                 } else {
                     ForEach(recentConversationGroups) { section in
-                        Text(section.group.title)
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(.tertiary)
+                        sidebarGroupHeader(section.group.title)
                             .padding(.top, 8)
                             .listRowSeparator(.hidden)
                         ForEach(section.conversations) { conversation in
@@ -342,7 +340,7 @@ struct ContentView: View {
 
                 sidebarLink("All History", symbol: "clock.arrow.circlepath", section: .history)
             } header: {
-                Text("Recent Chats")
+                sidebarGroupHeader("Recent Chats")
             }
 
             #if os(macOS)
@@ -374,7 +372,7 @@ struct ContentView: View {
 
     @ViewBuilder
     private var workspaceSidebarSection: some View {
-        Section("Workspace") {
+        Section {
             sidebarLink("Chat", symbol: "bubble.left.and.bubble.right", section: .chat)
             sidebarLink("Models", symbol: "square.stack.3d.up", section: .models)
             sidebarLink("Discover", symbol: "globe", section: .discover)
@@ -382,7 +380,17 @@ struct ContentView: View {
             sidebarLink("Skills", symbol: "sparkles.rectangle.stack", section: .skills)
             sidebarLink("Compare", symbol: "rectangle.split.2x1", section: .compare)
             sidebarLink("Settings", symbol: "gearshape", section: .settings)
+        } header: {
+            sidebarGroupHeader("Workspace")
         }
+    }
+
+    /// One header style for every sidebar group, so "Recent Chats", the date buckets and "Workspace" read as one system.
+    private func sidebarGroupHeader(_ title: LocalizedStringKey) -> some View {
+        Text(title)
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(.tertiary)
+            .textCase(nil)
     }
 
     @ViewBuilder
