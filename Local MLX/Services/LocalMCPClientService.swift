@@ -430,7 +430,23 @@ private final class LoopbackNoRedirectDelegate: NSObject, URLSessionTaskDelegate
     }
 }
 
-actor LocalMCPClientService {
+/// Surface utilisée par l'interface et le chat. Permet de remplacer le client réel par un faux dans les tests.
+nonisolated protocol LocalMCPServing: Sendable {
+    func servers() async throws -> [LocalMCPServerConfiguration]
+    @discardableResult
+    func saveServer(_ config: LocalMCPServerConfiguration) async throws -> [LocalMCPServerConfiguration]
+    @discardableResult
+    func deleteServer(id: UUID) async throws -> [LocalMCPServerConfiguration]
+    func discoverTools(for server: LocalMCPServerConfiguration) async throws -> [LocalMCPToolDescriptor]
+    func callTool(
+        name: String,
+        arguments: sending [String: Any],
+        on server: LocalMCPServerConfiguration,
+        userApproved: Bool
+    ) async throws -> String
+}
+
+actor LocalMCPClientService: LocalMCPServing {
     static let shared = LocalMCPClientService()
 
     private nonisolated struct StorageDocument: Codable, Sendable {
@@ -461,7 +477,11 @@ actor LocalMCPClientService {
         self.httpSession = URLSession(configuration: configuration, delegate: noRedirectDelegate, delegateQueue: nil)
     }
 
-    func servers() throws -> [LocalMCPServerConfiguration] {
+    func servers() async throws -> [LocalMCPServerConfiguration] {
+        try loadServers()
+    }
+
+    private func loadServers() throws -> [LocalMCPServerConfiguration] {
         let url = try resolveFileURL()
         guard fileManager.fileExists(atPath: url.path) else { return [] }
         let data = try Data(contentsOf: url)
@@ -588,7 +608,7 @@ actor LocalMCPClientService {
         }
         let current: [LocalMCPServerConfiguration]
         do {
-            current = try servers()
+            current = try loadServers()
         } catch {
             quarantineCorruptConfigIfPresent()
             current = []
@@ -612,7 +632,7 @@ actor LocalMCPClientService {
 
     @discardableResult
     func deleteServer(id: UUID) async throws -> [LocalMCPServerConfiguration] {
-        var current = (try? servers()) ?? []
+        var current = (try? loadServers()) ?? []
         current.removeAll { $0.id == id }
         try persist(current)
         httpSessionIDs.removeValue(forKey: id)
@@ -643,7 +663,7 @@ actor LocalMCPClientService {
 
     func callTool(
         name: String,
-        arguments: [String: Any],
+        arguments: sending [String: Any],
         on server: LocalMCPServerConfiguration,
         userApproved: Bool
     ) async throws -> String {

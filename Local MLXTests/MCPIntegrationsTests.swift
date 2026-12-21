@@ -144,3 +144,77 @@ struct MCPIntegrationsTests {
         }
     }
 }
+
+@Suite("MCP service guards on the real client (no network, no process)")
+struct MCPServiceGuardTests {
+    private func withTemporaryClient(
+        _ body: (LocalMCPClientService) async throws -> Void
+    ) async throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("LocalMLX-MCP-Guards-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        try await body(LocalMCPClientService(fileURL: directory.appendingPathComponent("servers.json")))
+    }
+
+    private func makeServer(name: String, enabled: Bool = true) -> LocalMCPServerConfiguration {
+        LocalMCPServerConfiguration(
+            name: name,
+            transport: .httpLocalhost,
+            commandOrURL: "http://127.0.0.1:3001/mcp",
+            arguments: [],
+            isEnabled: enabled
+        )
+    }
+
+    @Test("saves, updates and deletes servers through the protocol")
+    func saveUpdateDelete() async throws {
+        try await withTemporaryClient { client in
+            let service: any LocalMCPServing = client
+            var server = makeServer(name: "First")
+            _ = try await service.saveServer(server)
+            server.name = "Renamed"
+            let updated = try await service.saveServer(server)
+            #expect(updated.map(\.name) == ["Renamed"])
+
+            let afterDelete = try await service.deleteServer(id: server.id)
+            #expect(afterDelete.isEmpty)
+            #expect(try await service.servers().isEmpty)
+        }
+    }
+
+    @Test("rejects invalid configurations without touching the saved list")
+    func rejectsInvalidConfiguration() async throws {
+        try await withTemporaryClient { client in
+            _ = try await client.saveServer(makeServer(name: "Kept"))
+            let invalid = LocalMCPServerConfiguration(
+                name: "", transport: .httpLocalhost, commandOrURL: "http://127.0.0.1:3001/mcp",
+                arguments: [], isEnabled: true
+            )
+            await #expect(throws: LocalMCPError.invalidConfiguration) {
+                try await client.saveServer(invalid)
+            }
+            #expect(try await client.servers().map(\.name) == ["Kept"])
+        }
+    }
+
+    @Test("a disabled server is never called, even with approval")
+    func disabledServerRejected() async throws {
+        try await withTemporaryClient { client in
+            let disabled = makeServer(name: "Off", enabled: false)
+            await #expect(throws: LocalMCPError.serverDisabled) {
+                try await client.callTool(name: "lookup", arguments: [:], on: disabled, userApproved: true)
+            }
+        }
+    }
+
+    @Test("an enabled server is never called without explicit user approval")
+    func approvalRequired() async throws {
+        try await withTemporaryClient { client in
+            let enabled = makeServer(name: "On")
+            await #expect(throws: LocalMCPError.confirmationRequired) {
+                try await client.callTool(name: "lookup", arguments: [:], on: enabled, userApproved: false)
+            }
+        }
+    }
+}

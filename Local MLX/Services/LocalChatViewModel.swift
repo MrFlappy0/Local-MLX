@@ -188,7 +188,7 @@ final class LocalChatViewModel {
     private let skillStore: LocalSkillStore
     private let documentStore: LocalDocumentWorkspaceStore
     private let benchmarkHistoryStore: BenchmarkHistoryStore
-    private let mcpClient: LocalMCPClientService
+    private let mcpClient: any LocalMCPServing
     @ObservationIgnored
     private var pendingModelLoad: ModelLoadRequest?
     @ObservationIgnored
@@ -240,7 +240,7 @@ final class LocalChatViewModel {
         skillStore: LocalSkillStore = .shared,
         documentStore: LocalDocumentWorkspaceStore = .shared,
         benchmarkHistoryStore: BenchmarkHistoryStore = .shared,
-        mcpClient: LocalMCPClientService = .shared
+        mcpClient: any LocalMCPServing = LocalMCPClientService.shared
     ) {
         let initialID = UUID()
         self.engine = engine

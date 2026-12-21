@@ -12,7 +12,7 @@ struct MCPIntegrationsView: View {
     let selectedModelName: String?
     let isEmbeddedInSettings: Bool
     let onRefreshChatTools: (() async -> Void)?
-    let service: LocalMCPClientService
+    let service: any LocalMCPServing
 
     @State private var servers: [LocalMCPServerConfiguration] = []
     @State private var discoveredTools: [UUID: [LocalMCPToolDescriptor]] = [:]
@@ -35,7 +35,7 @@ struct MCPIntegrationsView: View {
         selectedModelName: String? = nil,
         isEmbeddedInSettings: Bool = false,
         onRefreshChatTools: (() async -> Void)? = nil,
-        service: LocalMCPClientService = .shared,
+        service: any LocalMCPServing = LocalMCPClientService.shared,
         previewServers: [LocalMCPServerConfiguration]? = nil
     ) {
         self.selectedModelName = selectedModelName
