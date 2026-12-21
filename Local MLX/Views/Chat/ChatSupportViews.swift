@@ -254,59 +254,36 @@ struct ChatReadyState: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                VStack(alignment: .leading, spacing: 6) {
-                    ViewThatFits(in: .horizontal) {
-                        HStack(spacing: 8) {
-                            readyStatusLabel
-                            Text("·")
-                                .foregroundStyle(.tertiary)
-                            Text(modelName)
-                                .font(.caption.weight(.medium))
-                                .foregroundStyle(.secondary)
-                                .lineLimit(1)
-                                .truncationMode(.middle)
-                        }
-
-                        VStack(alignment: .leading, spacing: 2) {
-                            readyStatusLabel
-                            Text(modelName)
-                                .font(.caption.weight(.medium))
-                                .foregroundStyle(.secondary)
-                                .lineLimit(1)
-                                .truncationMode(.middle)
-                        }
-                    }
+            VStack(alignment: .center, spacing: 32) {
+                VStack(spacing: 14) {
+                    readyBadge
 
                     Text("What would you like to work on?")
-                        .font(.title.weight(.semibold))
+                        .font(.largeTitle.weight(.semibold))
+                        .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
 
                     Text("Start with a shortcut or write your own request.")
-                        .font(.subheadline)
+                        .font(.body)
                         .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
+                        .multilineTextAlignment(.center)
                 }
 
-                LazyVGrid(
-                    columns: gridColumns,
-                    alignment: .leading,
-                    spacing: 10
-                ) {
+                LazyVGrid(columns: gridColumns, alignment: .center, spacing: 12) {
                     ForEach(starterTemplates) { template in
                         Button {
                             onChoosePrompt(template.prompt)
                         } label: {
-                            HStack(alignment: .top, spacing: 12) {
+                            HStack(alignment: .center, spacing: 14) {
                                 Image(systemName: template.symbol)
-                                    .font(.body.weight(.medium))
+                                    .font(.body.weight(.semibold))
                                     .foregroundStyle(LocalMLXTheme.accent)
-                                    .frame(width: 24, height: 24)
-                                    .background(LocalMLXTheme.subtleFill, in: RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.inline, style: .continuous))
+                                    .frame(width: 34, height: 34)
+                                    .background(LocalMLXTheme.accentWash, in: Circle())
 
                                 VStack(alignment: .leading, spacing: 3) {
                                     Text(template.title)
-                                        .font(.subheadline.weight(.medium))
+                                        .font(.subheadline.weight(.semibold))
                                         .foregroundStyle(.primary)
                                     Text(template.subtitle)
                                         .font(.caption)
@@ -315,40 +292,50 @@ struct ChatReadyState: View {
                                 }
                                 Spacer(minLength: 0)
                             }
-                            .padding(.horizontal, 14)
-                            .padding(.vertical, 12)
-                            .frame(maxWidth: .infinity, minHeight: 62, alignment: .leading)
-                            .localMLXSurface(cornerRadius: LocalMLXTheme.mediumCornerRadius)
-                            .contentShape(RoundedRectangle(cornerRadius: LocalMLXTheme.mediumCornerRadius, style: .continuous))
+                            .padding(16)
+                            .frame(maxWidth: .infinity, minHeight: 76, alignment: .leading)
+                            .localMLXSurface(cornerRadius: LocalMLXTheme.Radius.panel)
+                            .contentShape(RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.panel, style: .continuous))
                         }
                         .buttonStyle(.plain)
                         .help("Insert this prompt in the message field")
                     }
                 }
 
-                HStack(spacing: 12) {
-                    Button(action: onShowSlashHelp) {
-                        Label("Type /skill, /offthink, /temp, or /help in the composer", systemImage: "apple.terminal")
-                            .font(.caption.weight(.medium))
-                            .foregroundStyle(.secondary)
-                    }
-                    .buttonStyle(.plain)
+                Button(action: onShowSlashHelp) {
+                    Label("Type /skill, /offthink, /temp, or /help in the composer", systemImage: "apple.terminal")
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(.tertiary)
                 }
+                .buttonStyle(.plain)
             }
             .padding(.horizontal, 28)
-            .padding(.vertical, 24)
-            .frame(maxWidth: 740, alignment: .leading)
+            .padding(.vertical, 32)
+            .frame(maxWidth: 740)
             .frame(maxWidth: .infinity, minHeight: 420, alignment: .center)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    private var readyStatusLabel: some View {
-        Label(
-            isModelLoaded ? "Ready on this device" : "Model will load when you send",
-            systemImage: isModelLoaded ? "checkmark.circle.fill" : "memorychip"
-        )
+    private var readyBadge: some View {
+        HStack(spacing: 6) {
+            Image(systemName: isModelLoaded ? "checkmark.circle.fill" : "memorychip")
+                .foregroundStyle(isModelLoaded ? LocalMLXTheme.successTint : .secondary)
+            Text(isModelLoaded ? "Ready on this device" : "Model will load when you send")
+            Text("·")
+                .foregroundStyle(.tertiary)
+            Text(modelName)
+                .lineLimit(1)
+                .truncationMode(.middle)
+        }
         .font(.caption.weight(.medium))
         .foregroundStyle(.secondary)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 6)
+        .background(LocalMLXTheme.subtleFill, in: Capsule())
+        .overlay {
+            Capsule().strokeBorder(LocalMLXTheme.outline, lineWidth: 1)
+        }
+        .frame(maxWidth: 480)
     }
 }
