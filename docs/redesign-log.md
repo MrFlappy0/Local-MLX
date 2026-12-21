@@ -530,3 +530,19 @@ Non vérifié (bloque `STATUT: TERMINÉ`) :
 - Commande pour reprendre : passer `buildConfiguration` de `LaunchAction` à `"Debug"` dans `Local MLX.xcodeproj/xcshareddata/xcschemes/Local MLX.xcscheme`, rouvrir le workspace (`XcodeOpenWorkspace`) puis `RenderPreview` sur `Local MLX/Views/ChatInspectorView.swift` ; ajouter un `#Preview` temporaire (modèle chargé et sans modèle) et le retirer avant commit ; remettre `Release` et vérifier `git diff` sur le schéma.
 
 STATUT: BLOQUÉ (lot J inspecteur : code commité en `3307128`, build macOS vert, rendu clair/sombre non fait ; reprise : commande ci-dessus).
+
+## Passage du 21/12 (checklist 1 à 6)
+
+- Étape 1 : schéma partagé `Local MLX Preview` (Run = Debug), commit `a46dc5a`. Le schéma `Local MLX` reste Release. `RenderPreview` réussi sur `ChatInspectorView` (chargé et sans modèle, clair et sombre) et `KeyboardShortcutsView` (sombre ; clair au 2ᵉ essai, en mode interactif). Aucun défaut visible retenu. Previews temporaires retirés avant commit.
+- Étape 2 (lot J) : rendu de l'inspecteur validé. Aucune refonte supplémentaire.
+- Étape 3 (lot O) : `foregroundStyle(.tertiary)` remplacé par `.secondary` dans 12 fichiers de `Views/` (commit `b2d5431`), pour le contraste AA. Aucune clé manquante en FR (`Localizable.xcstrings`, 0 entrée sans traduction). Polices fixes restantes : uniquement des icônes décoratives. VoiceOver : libellés présents sur les boutons de la barre du composeur ; pas d'audit complet.
+- Étape 4 (lot N) : `ModelComparisonView` et la fiche modèle existent. Aucun changement. File de téléchargements non touchée. Rendu non fait.
+- Étape 5 : `BuildProject` macOS vert. `BuildProject` iOS Simulator (Any iOS Simulator Device) vert. `RunAllTests` 160/160. Schéma actif remis sur `Local MLX`, destination `My Mac`.
+
+Non vérifié :
+- Feuille « Assign Project » (`ContentView.swift`, vue privée sans `#Preview`) : pas rendue.
+- Inspecteur chargé en sombre : non rendu (clair chargé et sombre vide validés).
+- Lot N : rendu comparaison et fiche non fait.
+- VoiceOver réel, iPad physique, split view, popover de la barre de menus.
+
+STATUT: BLOQUÉ (feuille « Assign Project » non rendue : vue privée sans preview. Reprise : ajouter temporairement un `#Preview` qui affiche la feuille de `ContentView.swift`, schéma `Local MLX Preview`, `RenderPreview`, puis retirer le preview avant commit.)
