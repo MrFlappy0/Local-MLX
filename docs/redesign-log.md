@@ -482,3 +482,25 @@ Vérifié : diagnostics sans problème ; `RunAllTests` macOS 160/160 (157 + 3 no
 Non vérifié : rendu de la feuille ; build iOS Simulator après ce lot (relancé au bilan).
 Lot L (recherche) : l'index existant `store.search` couvre titres, modèles et messages (test existant) ; aucun changement nécessaire.
 Lot N : comparaison existante (`ModelComparisonView`, deux modèles côte à côte) ; file de téléchargements toujours SAUTÉE : elle exige de modifier le service de téléchargement, interdit par le brief.
+
+## Passage du 21/12 (reprise : rendu, diagnostic, lot O partiel, revue)
+
+- Schéma : Run passé en Debug le temps du rendu (`RenderPreview`), puis restauré (fichier partagé non modifié dans le commit).
+- Rendu `KeyboardShortcutsView` : clair et sombre, aucun défaut visible.
+- Feuille « Assign Project » : NON rendue. `ContentView` n'a pas de `#Preview` et la feuille est imbriquée. À valider à l'écran.
+- « 3 failures » du build iOS précédent : NON reproduit. `GetBuildLog` (dernier build) : succès, 0 entrée. `RunAllTests` macOS : 160/160, 0 échec, avant et après corrections. Cause non trouvée.
+- Lot O : 11 clés FR manquantes ajoutées dans `Localizable.xcstrings` (LocalizationStatus : 11 `new` → 0).
+- Revue `swift-reviewer` (diff `main...redesign`, Swift seul ; ChatView, ChatInspectorView, ModelComparisonView non revus) : 0 Critique.
+  - Corrigé (Important) : `assignProject` enregistre désormais l'instruction projet seulement après `setProjectName` sans erreur.
+  - Corrigé (Mineur, régression lot K) : menu Aide `CommandGroup(after: .help)` au lieu de `replacing`, pour garder l'aide système.
+  - Corrigé (lot O) : en-têtes de groupes de la barre latérale marqués `.isHeader`.
+  - Non retenu : écrasement du brouillon quand on choisit un projet existant (comportement voulu : il charge l'instruction du projet). Non trouvé dans le code : libellés `⌘N` en `verbatim` (`KeyboardShortcutsView` n'a pas ce code). Non corrigé : `recentConversationGroups` recalculé à chaque body (perf à mesurer, pas de constat prouvé). Non corrigé : `ProjectInstructionStore` appelé depuis MainActor, sans atomicité (acceptable en l'état, à surveiller).
+- Builds : macOS vert, iOS Simulator (Any iOS Simulator Device) vert, après corrections.
+- Tests : RunAllTests macOS 160/160.
+
+Lot J (composeur et inspecteur) : NON FAIT dans ce passage (ChatView 895 lignes, ChatInspectorView 810 lignes ; refonte non lancée).
+Lot N : comparaison existante (`ModelComparisonView`) conservée. File de téléchargements SAUTÉE, « à valider » (demande de modifier le service de téléchargement).
+À valider par l'utilisateur : feuille « Assign Project » (clair et sombre), VoiceOver réel, iPad physique, split view iPad, popover de la barre de menus.
+
+STATUT: BLOQUÉ (lot J non fait, lot N partiel, revue Important corrigée, builds et tests verts).
+Commande pour reprendre : `git -C "Local MLX" status` puis relancer le lot J depuis `Local MLX/Views/ChatView.swift`.
