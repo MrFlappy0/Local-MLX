@@ -399,3 +399,20 @@ Passage sombre (Performance et Skills) : NON RÉALISÉ.
 Points iOS « à valider » : NON RÉALISÉS (Dynamic Type, split view iPad, appareil réel). Commande de build iOS déjà verte dans ce passage.
 
 STATUT: BLOQUÉ pour le passage sombre (capture non fiable sans premier plan, deux tentatives faites) et pour les points iOS (sur appareil réel). VoiceOver réel et popover de la barre de menus restent en attente d'action de l'utilisateur.
+
+## Passage du 21/12 (passage sombre terminé, iOS bloqué)
+
+Passage sombre : FAIT.
+- Réglages > Général > Apparence passé sur « Sombre » pour le test, puis remis sur « Clair » (valeur d'origine, vérifiée à l'écran).
+- Captures prises fenêtre par fenêtre (`screencapture -l <CGWindowID>`), donc sans recouvrement : `docs/redesign/after/dark-performance.png` et `docs/redesign/after/dark-skills.png`. Non commitées : la barre latérale y montre des titres de conversations.
+- « Show Local MLX in menu bar » : vérifié sur ON au zoom, aucun changement.
+
+iOS « à valider » : Dynamic Type NON VÉRIFIÉ, iPad split view NON VÉRIFIÉ.
+- Simulateur iPhone 17 (iOS 27.3), Dynamic Type réglé sur extra-extra-large puis remis sur large.
+- Au lancement, l'app s'arrête avec SIGABRT : l'initialisation Metal de MLX (`mlx::core::metal::Device`, appelée par `get_active_memory`) abort dans le simulateur. Rapport : `~/Library/Logs/DiagnosticReports/Local MLX-2026-12-21-163337.ips`.
+- Deux tentatives de lancement (simctl puis appui sur l'icône) : même résultat. Pas de troisième essai sans changement de code.
+- Conséquence : aucune vue de l'app n'a pu être contrôlée en Dynamic Type sur iPhone, ni en split view iPad.
+
+STATUT: BLOQUÉ pour Dynamic Type et iPad split view en simulateur (crash MLX au lancement). Commande pour reproduire : `xcrun simctl launch 72CAA50F-F298-4213-8E95-9D946F1DBF0D com.theonoel.LocalMLX`. À vérifier sur appareil réel iPhone et iPad.
+
+Toujours en attente d'une action de l'utilisateur : VoiceOver réel (Réglages > Accessibilité) et accord pour la capture du popover de la barre de menus.
