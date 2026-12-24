@@ -607,3 +607,64 @@ struct iCloudConversationSyncTests {
         #expect(reloaded?.syncConflictOriginalID == nil)
     }
 }
+
+@Suite("iCloud skill sync")
+struct ICloudSkillSyncTests {
+    @Test("a custom skill reaches the other device and its deletion follows")
+    func skillsTravelAndStayDeleted() async throws {
+        let base = FileManager.default.temporaryDirectory
+            .appendingPathComponent("SkillSync-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: base) }
+        let service = iCloudConversationSyncService(remoteDirectory: base.appendingPathComponent("remote"))
+        let first = LocalSkillStore(rootURL: base.appendingPathComponent("a"))
+        let second = LocalSkillStore(rootURL: base.appendingPathComponent("b"))
+        let skill = LocalSkill(name: "Mine", summary: "Own rules", instructions: "Answer briefly.")
+
+        _ = try await first.saveSkill(skill)
+        _ = try await service.syncCustomSkills(with: first)
+        #expect(try await service.syncCustomSkills(with: second))
+        #expect(try await second.load().contains { $0.id == skill.id })
+        // Nothing new: the second pass leaves the device alone.
+        #expect(try await service.syncCustomSkills(with: second) == false)
+
+        _ = try await first.deleteSkill(id: skill.id)
+        _ = try await service.syncCustomSkills(with: first)
+        #expect(try await service.syncCustomSkills(with: second))
+        #expect(try await second.load().contains { $0.id == skill.id } == false)
+        _ = try await service.syncCustomSkills(with: first)
+        #expect(try await first.load().contains { $0.id == skill.id } == false)
+    }
+
+    @Test("built-in skills are never uploaded")
+    func builtInsStayLocal() async throws {
+        let base = FileManager.default.temporaryDirectory
+            .appendingPathComponent("SkillSyncBuiltIn-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: base) }
+        let store = LocalSkillStore(rootURL: base)
+
+        let merge = try await store.mergeRemoteSkills(LocalSkillBuiltIns.all, remoteDeleted: [:])
+
+        #expect(merge.skills.isEmpty)
+        #expect(merge.needsUpload == false)
+    }
+
+    @Test("a device that never synced preferences does not overwrite those in iCloud")
+    func firstPreferenceSyncAdoptsRemote() async throws {
+        let base = FileManager.default.temporaryDirectory
+            .appendingPathComponent("PreferenceAdopt-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: base) }
+        let service = iCloudConversationSyncService(remoteDirectory: base)
+        let never = Date(timeIntervalSince1970: 0)
+        let first = iCloudSyncedPreferences(
+            updatedAt: never, appearance: "dark", interfaceLanguage: "fr",
+            enableThinking: true, autoUnloadIntervalSeconds: 600
+        )
+        var second = first
+        second.appearance = "light"
+
+        _ = try await service.syncPreferences(local: first)
+        let resolved = try await service.syncPreferences(local: second)
+
+        #expect(resolved.appearance == "dark")
+    }
+}

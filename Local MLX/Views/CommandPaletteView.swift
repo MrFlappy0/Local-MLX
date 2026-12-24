@@ -92,9 +92,9 @@ struct CommandPaletteView: View {
                 title: localizedString("Sync Now", locale: locale),
                 subtitle: localizedString("iCloud Conversation Sync", locale: locale),
                 symbol: "icloud.and.arrow.up",
-                isDisabled: coordinator.isSyncingICloud,
+                isDisabled: coordinator.sync.isSyncing,
                 perform: {
-                    Task { await coordinator.syncICloudNow() }
+                    Task { await coordinator.sync.syncNow() }
                 }
             ))
         }

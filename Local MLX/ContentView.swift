@@ -152,7 +152,7 @@ struct ContentView: View {
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
-                Task { await coordinator.syncIfEnabled() }
+                Task { await coordinator.sync.syncIfEnabled() }
             }
         }
         .onChange(of: coordinator.selectedSection) { _, section in

@@ -19,7 +19,7 @@ struct ConversationHistorySyncStatus: View {
                 }
             }
 
-            if let syncError = coordinator.iCloudSyncError {
+            if let syncError = coordinator.sync.error {
                 LocalMLXInlineNotice(
                     tone: .error,
                     title: "iCloud Sync Issue",
@@ -36,7 +36,7 @@ struct ConversationHistorySyncStatus: View {
     private var statusInfo: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 8) {
-                switch coordinator.iCloudAvailability {
+                switch coordinator.sync.availability {
                 case .available:
                     LocalMLXStatusPill(title: "iCloud Connected", symbol: "icloud.and.arrow.up", tint: LocalMLXTheme.successTint)
                 case .signedOut:
@@ -45,20 +45,16 @@ struct ConversationHistorySyncStatus: View {
                     LocalMLXStatusPill(title: "iCloud Unavailable", symbol: "icloud.slash", tint: LocalMLXTheme.warningTint)
                 }
 
-                if let syncedAt = coordinator.lastICloudSyncDate {
+                if let syncedAt = coordinator.sync.lastSyncDate {
                     Text(syncedAt, format: .dateTime.hour().minute())
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
             }
 
-            if let syncMessage = coordinator.lastICloudSyncMessage {
+            if let syncMessage = coordinator.sync.lastMessage {
                 Text(syncMessage)
                     .font(.caption)
-                    .foregroundStyle(.secondary)
-            } else {
-                Text("iCloud Drive container: \(iCloudConversationSyncService.containerIdentifier)")
-                    .font(.caption2.monospaced())
                     .foregroundStyle(.secondary)
             }
         }
@@ -68,7 +64,7 @@ struct ConversationHistorySyncStatus: View {
         Button {
             Task { await sync() }
         } label: {
-            if coordinator.isSyncingICloud {
+            if coordinator.sync.isSyncing {
                 HStack(spacing: 6) {
                     ProgressView()
                         .controlSize(.small)
@@ -80,11 +76,11 @@ struct ConversationHistorySyncStatus: View {
         }
         .buttonStyle(.bordered)
         .controlSize(.small)
-        .disabled(coordinator.isSyncingICloud)
+        .disabled(coordinator.sync.isSyncing)
     }
 
     private func sync() async {
-        await coordinator.syncICloudNow()
+        await coordinator.sync.syncNow()
         await onSynced()
     }
 }

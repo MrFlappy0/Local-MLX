@@ -153,13 +153,15 @@ actor iCloudConversationSyncService {
             try await writeTombstones(compactedTombstones, into: remoteDir)
         }
 
-        return iCloudSyncSummary(
+        var summary = iCloudSyncSummary(
             importedCount: mergeResult.updatedFromRemote.count,
             uploadedCount: uploadedCount,
             deletedCount: deletedCount,
             conflictCopyCount: conflictCopyCount,
             syncedAt: .now
         )
+        summary.conversationCount = mergeResult.merged.count
+        return summary
     }
 
     func syncCustomPrompts(with promptStore: CustomPromptLibraryStore = .shared) async throws -> Int {
@@ -196,6 +198,34 @@ actor iCloudConversationSyncService {
         return merge.merged.count
     }
 
+    /// Skills live in a subfolder, which older builds skip instead of reading as conversations.
+    /// Returns true when this device's skills changed.
+    func syncCustomSkills(with store: LocalSkillStore = .shared) async throws -> Bool {
+        let libraryDir = try requireRemoteDirectory().appendingPathComponent("Library", isDirectory: true)
+        try fileManager.createDirectory(at: libraryDir, withIntermediateDirectories: true)
+        let url = libraryDir.appendingPathComponent("custom-skills.json")
+
+        var remote = iCloudSkillSyncDocument(schemaVersion: iCloudSkillSyncDocument.currentSchemaVersion, skills: [])
+        if let data = try coordinatedReadData(at: url) {
+            guard let document = try? Self.makeDecoder().decode(iCloudSkillSyncDocument.self, from: data),
+                  document.schemaVersion == iCloudSkillSyncDocument.currentSchemaVersion else {
+                throw iCloudSyncError.remoteMetadataUnreadable
+            }
+            remote = document
+        }
+
+        let merge = try await store.mergeRemoteSkills(remote.skills, remoteDeleted: remote.deleted ?? [:])
+        if merge.needsUpload {
+            let payload = iCloudSkillSyncDocument(
+                schemaVersion: iCloudSkillSyncDocument.currentSchemaVersion,
+                skills: merge.skills,
+                deleted: merge.deleted
+            )
+            try await coordinatedWriteWithRetry(try Self.makeEncoder().encode(payload), to: url)
+        }
+        return merge.localChanged
+    }
+
     func syncPreferences(local: iCloudSyncedPreferences) async throws -> iCloudSyncedPreferences {
         let remoteDir = try requireRemoteDirectory()
         try fileManager.createDirectory(at: remoteDir, withIntermediateDirectories: true)
@@ -214,7 +244,8 @@ actor iCloudConversationSyncService {
 
         let resolved: iCloudSyncedPreferences
         let shouldUpload: Bool
-        if let remote, remote.updatedAt > local.updatedAt {
+        // A device that never synced preferences (epoch date) adopts what iCloud already holds.
+        if let remote, remote.updatedAt > local.updatedAt || local.updatedAt == Date(timeIntervalSince1970: 0) {
             resolved = remote
             shouldUpload = false
         } else if let remote, remote.updatedAt == local.updatedAt, remote == local {

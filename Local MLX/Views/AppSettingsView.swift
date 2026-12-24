@@ -85,7 +85,7 @@ struct AppSettingsView: View {
         .task {
             await refreshHuggingFaceCacheInfo()
             benchmarkHistory = await benchmarkHistoryStore.load()
-            await coordinator?.refreshICloudAvailability()
+            await coordinator?.sync.refreshAvailability()
         }
         .sheet(isPresented: $isPerformanceDashboardPresented) {
             SettingsPerformanceDashboard(

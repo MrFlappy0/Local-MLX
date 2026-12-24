@@ -143,7 +143,7 @@ struct ConversationHistoryView: View {
             await reloadHistory()
         }
         .task {
-            await coordinator?.refreshICloudAvailability()
+            await coordinator?.sync.refreshAvailability()
         }
         .sheet(item: $conversationToRename) { conversation in
             RenameConversationSheet(title: conversation.title) { newTitle in

@@ -3,6 +3,8 @@ import Foundation
 private nonisolated struct PersistedSkillsSnapshot: Codable, Sendable {
     let schemaVersion: Int
     let skills: [LocalSkill]
+    /// Deletion dates by skill ID, so a deleted skill does not come back from iCloud.
+    var deleted: [String: Date]?
 }
 
 actor LocalSkillStore {
@@ -65,7 +67,9 @@ actor LocalSkillStore {
             throw LocalSkillError.duplicateBuiltInDeletion
         }
         skills.removeAll { $0.id == id }
-        try persist(skills)
+        var deleted = deletions()
+        deleted[id.uuidString] = .now
+        try persist(skills, deleted: deleted)
         return skills
     }
 
@@ -186,14 +190,69 @@ actor LocalSkillStore {
         return result
     }
 
-    private func persist(_ skills: [LocalSkill]) throws {
+    /// Merges the user's own skills with those from iCloud; built-in skills never travel.
+    /// The most recently edited copy wins, and a deletion wins over older edits.
+    func mergeRemoteSkills(
+        _ remote: [LocalSkill],
+        remoteDeleted: [String: Date]
+    ) throws -> (skills: [LocalSkill], deleted: [String: Date], localChanged: Bool, needsUpload: Bool) {
+        let all = try load()
+        let localDeleted = deletions()
+        let deleted = localDeleted.merging(remoteDeleted) { max($0, $1) }
+        let builtInIDs = Set(LocalSkillBuiltIns.all.map(\.id))
+        let local = all.filter { !$0.isBuiltIn }
+        var byID = Dictionary(local.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        var localChanged = false
+        var needsUpload = Set(deleted.keys) != Set(remoteDeleted.keys)
+
+        for var skill in remote where !builtInIDs.contains(skill.id) {
+            skill.isBuiltIn = false
+            guard let existing = byID[skill.id] else {
+                byID[skill.id] = skill
+                localChanged = true
+                continue
+            }
+            // The local file keeps whole seconds only.
+            let difference = skill.updatedAt.timeIntervalSince(existing.updatedAt)
+            if difference > 1 {
+                byID[skill.id] = skill
+                localChanged = true
+            } else if difference < -1 {
+                needsUpload = true
+            }
+        }
+        let remoteIDs = Set(remote.map(\.id))
+        if byID.keys.contains(where: { !remoteIDs.contains($0) }) { needsUpload = true }
+
+        for (id, skill) in byID where deleted[id.uuidString].map({ $0 >= skill.updatedAt }) == true {
+            byID[id] = nil
+            if local.contains(where: { $0.id == id }) { localChanged = true }
+            if remoteIDs.contains(id) { needsUpload = true }
+        }
+
+        let merged = byID.values.sorted { ($0.createdAt, $0.name) < ($1.createdAt, $1.name) }
+        if localChanged || deleted != localDeleted {
+            try persist(all.filter(\.isBuiltIn) + merged, deleted: deleted)
+        }
+        return (merged, deleted, localChanged, needsUpload)
+    }
+
+    private func deletions() -> [String: Date] {
+        guard let url = try? skillsFileURL(), let data = try? Data(contentsOf: url) else { return [:] }
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        return (try? decoder.decode(PersistedSkillsSnapshot.self, from: data))?.deleted ?? [:]
+    }
+
+    private func persist(_ skills: [LocalSkill], deleted: [String: Date]? = nil) throws {
+        let deleted = deleted ?? deletions()
         let fileURL = try skillsFileURL()
         try fileManager.createDirectory(at: fileURL.deletingLastPathComponent(), withIntermediateDirectories: true)
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         encoder.dateEncodingStrategy = .iso8601
         let data = try encoder.encode(
-            PersistedSkillsSnapshot(schemaVersion: Self.currentSchemaVersion, skills: skills)
+            PersistedSkillsSnapshot(schemaVersion: Self.currentSchemaVersion, skills: skills, deleted: deleted)
         )
         try data.write(to: fileURL, options: [.atomic])
     }

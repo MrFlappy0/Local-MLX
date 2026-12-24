@@ -54,7 +54,7 @@ struct IOSRootView<DetailContent: View, SidebarContent: View>: View {
             case .active:
                 Task {
                     await chatViewModel.refreshMemorySnapshot()
-                    await coordinator.refreshICloudAvailability()
+                    await coordinator.sync.refreshAvailability()
                 }
             default:
                 break

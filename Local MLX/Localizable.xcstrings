@@ -491,6 +491,16 @@
         }
       }
     },
+    "%lld conflict copies" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld copie(s) de conflit"
+          }
+        }
+      }
+    },
     "%lld conflicting conversation ID(s) were assigned new IDs and titles." : {
       "localizations" : {
         "en" : {
@@ -543,6 +553,16 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "%lld conversations on this device" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld conversations sur cet appareil"
           }
         }
       }
@@ -692,6 +712,26 @@
         }
       }
     },
+    "%lld received" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld reçu(s)"
+          }
+        }
+      }
+    },
+    "%lld removed" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld supprimé(s)"
+          }
+        }
+      }
+    },
     "%lld repo files" : {
       "localizations" : {
         "fr" : {
@@ -708,6 +748,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld sections"
+          }
+        }
+      }
+    },
+    "%lld sent" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld envoyé(s)"
           }
         }
       }
@@ -2239,6 +2289,16 @@
         }
       }
     },
+    "Appearance, language and chat preferences" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apparence, langue et préférences de discussion"
+          }
+        }
+      }
+    },
     "Apple Silicon Hardware" : {
       "localizations" : {
         "fr" : {
@@ -3300,6 +3360,16 @@
         }
       }
     },
+    "Changes are sent and received automatically." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les changements sont envoyés et reçus automatiquement."
+          }
+        }
+      }
+    },
     "Chat" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3383,6 +3453,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Discussions"
+          }
+        }
+      }
+    },
+    "Check that iCloud Drive is turned on for this Apple Account." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérifiez qu’iCloud Drive est activé pour ce compte Apple."
           }
         }
       }
@@ -4635,6 +4715,7 @@
       }
     },
     "Connected" : {
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -4683,6 +4764,7 @@
       }
     },
     "Container %@ is unavailable on this build or Apple Account. Verify your Apple Account iCloud Drive settings and Xcode signing capability." : {
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -4703,6 +4785,7 @@
       }
     },
     "Container Status" : {
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -4760,6 +4843,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Continuer"
+          }
+        }
+      }
+    },
+    "Continue exactly where you stopped." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue exactly where you stopped."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue exactement là où tu t'es arrêté."
+          }
+        }
+      }
+    },
+    "Continue Reply" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue Reply"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poursuivre la réponse"
           }
         }
       }
@@ -4934,6 +5049,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les conversations, documents et réponses du modèle sont traités sur cet appareil. Le catalogue et le téléchargement des modèles nécessitent une connexion Internet."
+          }
+        }
+      }
+    },
+    "Conversations, projects, pins and custom prompts are always included. Model weights, API keys, MCP servers and document workspaces never leave this device." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les conversations, projets, épingles et prompts personnalisés sont toujours inclus. Les poids des modèles, clés d’API, serveurs MCP et espaces de documents ne quittent jamais cet appareil."
           }
         }
       }
@@ -5763,6 +5888,16 @@
         }
       }
     },
+    "Diagnostics" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diagnostic"
+          }
+        }
+      }
+    },
     "Dictate a message" : {
       "localizations" : {
         "en" : {
@@ -6319,6 +6454,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Téléchargement"
+          }
+        }
+      }
+    },
+    "Downloading from iCloud…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Téléchargement depuis iCloud…"
           }
         }
       }
@@ -7110,6 +7255,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Réglages essentiels de créativité, focalisation, longueur et visibilité du raisonnement."
+          }
+        }
+      }
+    },
+    "Everything is up to date" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout est à jour"
           }
         }
       }
@@ -8866,6 +9021,7 @@
       }
     },
     "iCloud Drive container: %@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -9211,6 +9367,7 @@
       }
     },
     "Imported %lld, uploaded %lld, conflict copies %lld" : {
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -9221,6 +9378,7 @@
       }
     },
     "Imported %lld, uploaded %lld, deleted %lld" : {
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -9231,6 +9389,7 @@
       }
     },
     "Imported %lld, uploaded %lld, deleted %lld, conflict copies %lld" : {
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -10023,6 +10182,7 @@
       }
     },
     "Last Summary" : {
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -10033,11 +10193,22 @@
       }
     },
     "Last Sync" : {
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dernière synchro"
+          }
+        }
+      }
+    },
+    "Last sync %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dernière synchronisation %@"
           }
         }
       }
@@ -12613,6 +12784,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plusieurs modèles correspondent à « %@ » ; précisez le nom ou utilisez /model."
+          }
+        }
+      }
+    },
+    "My skills" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mes compétences"
           }
         }
       }
@@ -15209,6 +15390,16 @@
         }
       }
     },
+    "Ready to sync" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prêt à synchroniser"
+          }
+        }
+      }
+    },
     "Reasoning" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -15239,6 +15430,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jetons de réflexion"
+          }
+        }
+      }
+    },
+    "Recent activity" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activité récente"
           }
         }
       }
@@ -17364,6 +17565,22 @@
         }
       }
     },
+    "Share Response" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share Response"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partager la réponse"
+          }
+        }
+      }
+    },
     "Short Burst" : {
       "localizations" : {
         "en" : {
@@ -17599,6 +17816,7 @@
       }
     },
     "Signed Out" : {
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -18922,6 +19140,26 @@
         }
       }
     },
+    "Sync is off" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchronisation désactivée"
+          }
+        }
+      }
+    },
+    "Sync needs attention" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La synchronisation demande votre attention"
+          }
+        }
+      }
+    },
     "Sync Now" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -18945,6 +19183,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Synchroniser avec iCloud"
+          }
+        }
+      }
+    },
+    "Sync with iCloud Drive" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchroniser avec iCloud Drive"
           }
         }
       }
@@ -18998,6 +19246,7 @@
       }
     },
     "Syncs conversations, deletion tombstones, titles, pinned flags, project labels, and custom prompts across your private iCloud Drive. Model weights, GPU caches, API keys, MCP secrets, and document workspaces stay strictly on this device." : {
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -20435,6 +20684,22 @@
         }
       }
     },
+    "This reply reached the maximum output length." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This reply reached the maximum output length."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette réponse a atteint la longueur maximale."
+          }
+        }
+      }
+    },
     "This rough context estimate uses the model configuration, weight files, and device memory. The actual usable context may differ." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -21641,6 +21906,16 @@
         }
       }
     },
+    "Up to date" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À jour"
+          }
+        }
+      }
+    },
     "Updated" : {
       "localizations" : {
         "fr" : {
@@ -22143,11 +22418,22 @@
       }
     },
     "What Syncs vs. What Stays Local" : {
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ce qui est synchronisé vs ce qui reste local"
+          }
+        }
+      }
+    },
+    "What to sync" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À synchroniser"
           }
         }
       }
@@ -22443,6 +22729,16 @@
         }
       }
     },
+    "Your conversations stay on this device only." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos conversations restent uniquement sur cet appareil."
+          }
+        }
+      }
+    },
     "Your conversations stay on your device" : {
       "localizations" : {
         "en" : {
@@ -22567,70 +22863,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vos conversations locales enregistrées apparaîtront ici."
-          }
-        }
-      }
-    },
-    "Share Response" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Share Response"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Partager la réponse"
-          }
-        }
-      }
-    },
-    "Continue Reply" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Continue Reply"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Poursuivre la réponse"
-          }
-        }
-      }
-    },
-    "This reply reached the maximum output length." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This reply reached the maximum output length."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cette réponse a atteint la longueur maximale."
-          }
-        }
-      }
-    },
-    "Continue exactly where you stopped." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Continue exactly where you stopped."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Continue exactement là où tu t'es arrêté."
           }
         }
       }

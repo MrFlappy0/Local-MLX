@@ -12,6 +12,8 @@ nonisolated struct iCloudSyncSummary: Equatable, Sendable {
     let deletedCount: Int
     let conflictCopyCount: Int
     let syncedAt: Date
+    /// Conversations present on this device after the merge.
+    var conversationCount = 0
 
     init(
         importedCount: Int,
@@ -93,4 +95,12 @@ nonisolated struct iCloudSyncedPreferences: Codable, Equatable, Sendable {
         self.enableThinking = enableThinking
         self.autoUnloadIntervalSeconds = autoUnloadIntervalSeconds
     }
+}
+
+nonisolated struct iCloudSkillSyncDocument: Codable, Sendable {
+    let schemaVersion: Int
+    let skills: [LocalSkill]
+    var deleted: [String: Date]?
+
+    static let currentSchemaVersion = 1
 }
