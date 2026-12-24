@@ -105,6 +105,41 @@ struct DocumentPromptBuilderTests {
         #expect(citation.text == "The report states a measurable result.")
     }
 
+    @Test("fills the budget exactly when many short segments are attached")
+    func boundsManyShortSegments() {
+        let segments = (1...200).map { (line: Int) in
+            DocumentTextSegment(
+                text: "Recognized line \(line)",
+                source: DocumentSourceReference(
+                    fileName: "scan.txt",
+                    pageNumber: nil,
+                    lineStart: line,
+                    lineEnd: line,
+                    imageRegion: nil
+                )
+            )
+        }
+        let attachment = DocumentAttachment(
+            id: UUID(),
+            fileName: "scan.txt",
+            format: .plainText,
+            segments: segments,
+            isTruncated: false
+        )
+
+        let result = DocumentPromptBuilder.buildResult(
+            prompt: "Summarize the scan.",
+            attachments: [attachment],
+            maximumCharacters: 3_000
+        )
+
+        // At most one excerpt wrapper's worth of budget can stay unused.
+        #expect(result.prompt.count <= 3_000)
+        #expect(result.prompt.count > 2_900)
+        #expect(result.sourceSegments.count > 1)
+        #expect(result.sourceSegments.count < segments.count)
+    }
+
     @Test("preserves a question that already exceeds the available prompt budget")
     func doesNotTruncateLongQuestion() {
         let question = String(repeating: "question ", count: 500)

@@ -81,12 +81,19 @@ nonisolated enum DocumentPromptBuilder {
 
         var selected = [Excerpt]()
         var selectedSegments = [DocumentTextSegment]()
+        // Size of `selected` as JSON, without the closing bracket: "[" or "[a,b".
+        // Measuring each excerpt once avoids re-encoding the whole array for every candidate.
+        var selectedSize = 1
+        func sizeAppending(_ excerpt: Excerpt) -> Int {
+            // A one-element array is "[x]"; later elements also need a comma.
+            selectedSize + encodedJSON([excerpt], using: encoder).count - 2 + (selected.isEmpty ? 0 : 1)
+        }
         for candidate in ranked {
-            var fullCandidate = selected
-            fullCandidate.append(candidate.excerpt)
-            guard encodedJSON(fullCandidate, using: encoder).count > excerptBudget else {
-                selected = fullCandidate
+            let fullSize = sizeAppending(candidate.excerpt)
+            guard fullSize + 1 > excerptBudget else {
+                selected.append(candidate.excerpt)
                 selectedSegments.append(candidate.segment)
+                selectedSize = fullSize
                 continue
             }
 
@@ -95,14 +102,11 @@ nonisolated enum DocumentPromptBuilder {
             var upperBound = characters.count
             while lowerBound < upperBound {
                 let midpoint = lowerBound + (upperBound - lowerBound + 1) / 2
-                var partialCandidate = selected
-                partialCandidate.append(
-                    Excerpt(
-                        source: candidate.excerpt.source,
-                        text: String(characters.prefix(midpoint))
-                    )
+                let partial = Excerpt(
+                    source: candidate.excerpt.source,
+                    text: String(characters.prefix(midpoint))
                 )
-                if encodedJSON(partialCandidate, using: encoder).count <= excerptBudget {
+                if sizeAppending(partial) + 1 <= excerptBudget {
                     lowerBound = midpoint
                 } else {
                     upperBound = midpoint - 1

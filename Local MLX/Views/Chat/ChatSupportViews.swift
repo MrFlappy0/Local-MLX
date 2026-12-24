@@ -26,6 +26,9 @@ struct ChatFeedbackBannerView: View {
                 Image(systemName: "xmark")
                     .font(.caption2.weight(.semibold))
                     .foregroundStyle(.secondary)
+                    .padding(14)
+                    .contentShape(Rectangle())
+                    .padding(-14)
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Dismiss")

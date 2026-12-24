@@ -35,7 +35,16 @@ struct MarkdownMessageView: View {
         let trailing = trailingUnparsedText
         VStack(alignment: .leading, spacing: 10) {
             if blocks.isEmpty && !text.isEmpty {
-                inlineMarkdownText(text)
+                // Long text is still being parsed off the main actor: show it as is,
+                // rather than parsing all of it here only to discard the result.
+                if text.count > 1_200 {
+                    Text(text)
+                        .font(.body)
+                        .lineSpacing(4.5)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                } else {
+                    inlineMarkdownText(text)
+                }
             } else {
                 ForEach(Array(blocks.enumerated()), id: \.element.id) { index, block in
                     let isTailStreaming = isStreaming && index == blocks.count - 1
@@ -100,7 +109,7 @@ struct MarkdownMessageView: View {
         case 3: .headline
         default: .subheadline.weight(.semibold)
         }
-        inlineAttributedText(content)
+        InlineMarkdownText(source: content)
             .font(font)
             .padding(.top, level <= 2 ? 6 : 2)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -111,7 +120,7 @@ struct MarkdownMessageView: View {
             RoundedRectangle(cornerRadius: 2, style: .continuous)
                 .fill(LocalMLXTheme.accent.opacity(0.65))
                 .frame(width: 3)
-            inlineAttributedText(content)
+            InlineMarkdownText(source: content)
                 .font(.body)
                 .foregroundStyle(.secondary)
                 .lineSpacing(4)
@@ -130,7 +139,7 @@ struct MarkdownMessageView: View {
                         .font(.body.monospacedDigit())
                         .foregroundStyle(.secondary)
                         .frame(minWidth: ordered ? 20 : 12, alignment: .trailing)
-                    inlineAttributedText(item)
+                    InlineMarkdownText(source: item)
                         .font(.body)
                         .lineSpacing(4)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -176,25 +185,31 @@ struct MarkdownMessageView: View {
         }
     }
 
-    @ViewBuilder
     private func inlineMarkdownText(_ source: String) -> some View {
-        inlineAttributedText(source)
+        InlineMarkdownText(source: source)
             .font(.body)
             .lineSpacing(4.5)
             .textSelection(.enabled)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
+}
 
-    private func inlineAttributedText(_ source: String) -> Text {
+/// Inline Markdown as a view of its own, so SwiftUI only parses a block again when its text changes.
+/// While a reply streams, this leaves the finished blocks alone.
+private struct InlineMarkdownText: View {
+    let source: String
+
+    var body: some View {
         if let attributed = try? AttributedString(
             markdown: source,
             options: AttributedString.MarkdownParsingOptions(
                 interpretedSyntax: .inlineOnlyPreservingWhitespace
             )
         ) {
-            return Text(attributed)
+            Text(attributed)
+        } else {
+            Text(source)
         }
-        return Text(source)
     }
 }
 
@@ -352,21 +367,8 @@ private struct MarkdownTableView: View {
         }
     }
 
-    @ViewBuilder
     private func cellText(_ raw: String, isHeader: Bool, alignment: Alignment) -> some View {
-        let content: Text = {
-            if let attributed = try? AttributedString(
-                markdown: raw,
-                options: AttributedString.MarkdownParsingOptions(
-                    interpretedSyntax: .inlineOnlyPreservingWhitespace
-                )
-            ) {
-                return Text(attributed)
-            }
-            return Text(raw)
-        }()
-
-        content
+        InlineMarkdownText(source: raw)
             .font(isHeader ? .callout.weight(.semibold) : .callout)
             .textSelection(.enabled)
             .padding(.horizontal, 12)

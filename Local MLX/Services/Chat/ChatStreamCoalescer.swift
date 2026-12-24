@@ -24,6 +24,8 @@ nonisolated struct ChatStreamBatch: Sendable {
 /// Consumes `LocalChatEngineUpdate` off `@MainActor`, coalescing token chunks into ~33 ms batches
 /// so SwiftUI / `@MainActor` only wakes at display cadence instead of once per token.
 nonisolated enum ChatStreamCoalescer {
+    /// `@concurrent` is required: a plain nonisolated async function runs on the caller's actor in this project.
+    @concurrent
     nonisolated static func consume(
         stream: AsyncThrowingStream<LocalChatEngineUpdate, Error>,
         flushInterval: Duration = .milliseconds(33),

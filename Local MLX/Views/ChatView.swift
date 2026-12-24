@@ -74,6 +74,8 @@ struct ChatView: View {
     @State var isSlashHelpPresented = false
     @State var draftSystemInstruction = ""
     @State var editingMessageID: UUID?
+    /// What was in the composer before editing started.
+    @State var draftBeforeEditing: (text: String, attachments: [DocumentAttachment])?
     @State var isStoppingGeneration = false
     @State var composerFocusTrigger = 0
     @State var feedbackBanner: ChatFeedbackBannerState?
@@ -185,6 +187,7 @@ struct ChatView: View {
         }
         .onChange(of: viewModel.activeConversationID) { _, _ in
             editingMessageID = nil
+            draftBeforeEditing = nil
             cancelImageImport()
         }
         .onChange(of: viewModel.isGenerating) { _, isGenerating in

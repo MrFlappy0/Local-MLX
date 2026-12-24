@@ -385,6 +385,7 @@ extension ChatView {
                 return
             }
             if let targetEditID {
+                if draftMessage.isEmpty, selectedAttachments.isEmpty { restoreDraftBeforeEditing() }
                 await viewModel.editPrompt(
                     messageID: targetEditID,
                     newContent: prompt,

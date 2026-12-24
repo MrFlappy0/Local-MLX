@@ -85,7 +85,7 @@ struct ChatMessageRow: View, Equatable {
             #endif
         }()
 
-        return VStack(alignment: .leading, spacing: 10) {
+        let bubble = VStack(alignment: .leading, spacing: 10) {
             if message.role == .assistant {
                 messageHeader
             }
@@ -224,8 +224,10 @@ struct ChatMessageRow: View, Equatable {
                 }
             }
 
-            if shouldShowActionBar {
-                actionBar
+            if message.role == .user {
+                EmptyView()
+            } else if shouldShowActionBar {
+                actionBar(editOnly: false)
             } else if canEdit || canRegenerate || (message.role == .assistant && !message.content.isEmpty && !isGenerating) {
                 Color.clear.frame(height: 22)
             }
@@ -252,11 +254,32 @@ struct ChatMessageRow: View, Equatable {
         .sheet(item: $selectedCitation) { citation in
             DocumentCitationDetailSheet(segment: citation)
         }
+
+        return VStack(alignment: message.role == .user ? .trailing : .leading, spacing: 2) {
+            bubble
+            if message.role == .user, canEdit {
+                actionBar(editOnly: true)
+                    .opacity(shouldShowActionBar ? 1 : 0)
+            }
+        }
     }
 
     @ViewBuilder
-    private var actionBar: some View {
-        if canEdit || canRegenerate || (message.role == .assistant && !message.content.isEmpty && !isGenerating) {
+    private func actionBar(editOnly: Bool) -> some View {
+        if editOnly {
+            Button(action: onEdit) {
+                Label("Edit Prompt", systemImage: "pencil")
+                    .labelStyle(.iconOnly)
+                    #if os(iOS)
+                    .frame(minWidth: 44, minHeight: 32)
+                    #endif
+            }
+            .buttonStyle(.borderless)
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .help("Edit this question and branch the conversation from here.")
+            .accessibilityHint("Edit this question and branch the conversation from here.")
+        } else if canEdit || canRegenerate || (message.role == .assistant && !message.content.isEmpty && !isGenerating) {
             LocalMLXFlowLayout(spacing: 12, lineSpacing: 6) {
                 if message.role == .assistant, message.versionCount > 1, canSwitchVersion {
                     HStack(spacing: 4) {

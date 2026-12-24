@@ -172,6 +172,9 @@ extension ChatView {
     }
 
     func beginEditing(_ message: ChatMessage) {
+        if editingMessageID == nil {
+            draftBeforeEditing = (draftMessage, selectedAttachments)
+        }
         draftMessage = message.content
         selectedAttachments = message.attachments ?? []
         editingMessageID = message.id
@@ -179,9 +182,14 @@ extension ChatView {
     }
 
     func cancelEditing() {
-        draftMessage = ""
-        selectedAttachments = []
         editingMessageID = nil
+        restoreDraftBeforeEditing()
+    }
+
+    func restoreDraftBeforeEditing() {
+        draftMessage = draftBeforeEditing?.text ?? ""
+        selectedAttachments = draftBeforeEditing?.attachments ?? []
+        draftBeforeEditing = nil
     }
 
     func loadModel(_ model: LocalModel) async {

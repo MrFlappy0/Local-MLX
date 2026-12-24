@@ -1,4 +1,3 @@
-import ImageIO
 import PhotosUI
 import SwiftUI
 import UniformTypeIdentifiers
@@ -32,7 +31,7 @@ struct ChatComposerCard<Leading: View, Trailing: View>: View {
     private let leadingAccessory: Leading
     private let trailingAccessory: Trailing
 
-    @Environment(\.locale) private var locale
+    @Environment(\.locale) var locale
     @FocusState private var isMessageFieldFocused: Bool
     @State private var isAttachmentImporterPresented = false
     @State private var selectedSuggestionIndex = 0
@@ -121,12 +120,15 @@ struct ChatComposerCard<Leading: View, Trailing: View>: View {
         #endif
     }
 
-    private var suggestionIconSize: CGFloat { 22 * typeScale }
-
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             if isCommandPopupVisible {
-                slashSuggestionsCard
+                SlashSuggestionsList(
+                    suggestions: slashSuggestions,
+                    activeIndex: activeSuggestionIndex
+                ) { suggestion in
+                    completeSuggestion(suggestion, forceInsertOnly: false)
+                }
                     .transition(.opacity.combined(with: .move(edge: .bottom)))
             }
 
@@ -394,73 +396,6 @@ struct ChatComposerCard<Leading: View, Trailing: View>: View {
         }
     }
 
-    private var slashSuggestionsCard: some View {
-        ScrollViewReader { proxy in
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: 2) {
-                    ForEach(Array(slashSuggestions.enumerated()), id: \.element.id) { index, suggestion in
-                        let isSelected = index == activeSuggestionIndex
-                        Button {
-                            completeSuggestion(suggestion, forceInsertOnly: false)
-                        } label: {
-                            HStack(spacing: 10) {
-                                Image(systemName: suggestion.iconName)
-                                    .font(.caption.weight(.semibold))
-                                    .foregroundStyle(isSelected ? LocalMLXTheme.accent : .secondary)
-                                    .frame(width: suggestionIconSize, height: suggestionIconSize)
-                                    .background(
-                                        isSelected ? LocalMLXTheme.accentWash : LocalMLXTheme.subtleFill,
-                                        in: RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.inline, style: .continuous)
-                                    )
-
-                                HStack(spacing: 6) {
-                                    Text(suggestion.displayTitle)
-                                        .font(.subheadline.weight(.semibold).monospaced())
-                                        .foregroundStyle(.primary)
-                                    if let hint = suggestion.argumentHint {
-                                        Text(hint)
-                                            .font(.caption.monospaced())
-                                            .foregroundStyle(.secondary)
-                                    }
-                                }
-
-                                Spacer(minLength: 8)
-
-                                if let subtitleKey = suggestion.subtitleKey {
-                                    Text(localizedString(String.LocalizationValue(subtitleKey), locale: locale))
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                        .lineLimit(1)
-                                } else if let subtitleLiteral = suggestion.subtitleLiteral {
-                                    Text(subtitleLiteral)
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                        .lineLimit(1)
-                                }
-                            }
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 7)
-                            .background(
-                                isSelected ? LocalMLXTheme.accentWash : .clear,
-                                in: RoundedRectangle(cornerRadius: LocalMLXTheme.compactCornerRadius, style: .continuous)
-                            )
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .id(suggestion.id)
-                    }
-                }
-                .padding(6)
-            }
-            .frame(maxHeight: 220)
-            .localMLXFloatingGlass()
-            .onChange(of: activeSuggestionIndex) { _, newIndex in
-                guard slashSuggestions.indices.contains(newIndex) else { return }
-                proxy.scrollTo(slashSuggestions[newIndex].id, anchor: .center)
-            }
-        }
-    }
-
     private func handleSubmit() {
         guard canSend else { return }
 
@@ -506,6 +441,9 @@ struct ChatComposerCard<Leading: View, Trailing: View>: View {
             } label: {
                 Image(systemName: "xmark.circle.fill")
                     .foregroundStyle(.secondary)
+                    .padding(12)
+                    .contentShape(Rectangle())
+                    .padding(-12)
             }
             .buttonStyle(.plain)
             .disabled(!isEnabled)
@@ -542,148 +480,6 @@ struct ChatComposerCard<Leading: View, Trailing: View>: View {
         }
     }
     #endif
-
-    private func pasteImageFromClipboard() {
-        #if os(macOS)
-        let imageData: Data? = {
-            if let tiff = NSPasteboard.general.data(forType: .tiff),
-               let rep = NSBitmapImageRep(data: tiff),
-               let png = rep.representation(using: .png, properties: [:]) {
-                return png
-            }
-            if let png = NSPasteboard.general.data(forType: .png) {
-                return png
-            }
-            return nil
-        }()
-        #else
-        let imageData = UIPasteboard.general.image?.pngData()
-        #endif
-
-        guard let imageData, !imageData.isEmpty else {
-            onImportFailure(localizedString("No image found in the clipboard.", locale: locale))
-            return
-        }
-        Task.detached(priority: .userInitiated) {
-            let tempURL = FileManager.default.temporaryDirectory
-                .appendingPathComponent("pasted-\(UUID().uuidString).png")
-            do {
-                try imageData.write(to: tempURL)
-                await MainActor.run {
-                    onPickDocuments([tempURL])
-                }
-            } catch {
-                let message = error.localizedDescription
-                await MainActor.run {
-                    onImportFailure(message)
-                }
-            }
-        }
-    }
-
-    private func handleDrop(_ providers: [NSItemProvider]) -> Bool {
-        guard isEnabled, !providers.isEmpty else { return false }
-        var handledAny = false
-        for provider in providers {
-            if provider.hasItemConformingToTypeIdentifier(UTType.fileURL.identifier) {
-                handledAny = true
-                provider.loadDataRepresentation(forTypeIdentifier: UTType.fileURL.identifier) { data, error in
-                    if let error {
-                        Task { @MainActor in onImportFailure(error.localizedDescription) }
-                        return
-                    }
-                    guard let resolvedURL = data.flatMap({ URL(dataRepresentation: $0, relativeTo: nil) }) else {
-                        Task { @MainActor in
-                            onImportFailure(localizedString("The dropped item could not be read.", locale: locale))
-                        }
-                        return
-                    }
-                    Task { @MainActor in
-                        onPickDocuments([resolvedURL])
-                    }
-                }
-            } else if provider.hasItemConformingToTypeIdentifier(UTType.image.identifier) {
-                handledAny = true
-                provider.loadDataRepresentation(forTypeIdentifier: UTType.image.identifier) { data, error in
-                    if let error {
-                        Task { @MainActor in onImportFailure(error.localizedDescription) }
-                        return
-                    }
-                    guard let data, !data.isEmpty else {
-                        Task { @MainActor in
-                            onImportFailure(localizedString("The dropped item could not be read.", locale: locale))
-                        }
-                        return
-                    }
-                    let destination = FileManager.default.temporaryDirectory
-                        .appendingPathComponent("dropped-\(UUID().uuidString).png")
-                    do {
-                        try data.write(to: destination)
-                    } catch {
-                        Task { @MainActor in onImportFailure(error.localizedDescription) }
-                        return
-                    }
-                    Task { @MainActor in
-                        onPickDocuments([destination])
-                    }
-                }
-            }
-        }
-        return handledAny
-    }
-}
-
-private struct AttachmentThumbnailView: View {
-    @ScaledMetric(relativeTo: .body) private var thumbnailSize: CGFloat = 22
-
-    let attachmentID: UUID
-    let imageData: Data
-    let fallbackSymbol: String
-
-    @State private var thumbnailImage: Image?
-
-    var body: some View {
-        Group {
-            if let thumbnailImage {
-                thumbnailImage
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: thumbnailSize, height: thumbnailSize)
-                    .clipShape(RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.inline, style: .continuous))
-            } else {
-                Image(systemName: fallbackSymbol)
-                    .frame(width: thumbnailSize, height: thumbnailSize)
-            }
-        }
-        .accessibilityHidden(true)
-        .task(id: attachmentID) {
-            let data = imageData
-            let cgImage = await Task.detached(priority: .userInitiated) {
-                Self.makeThumbnailCGImage(from: data)
-            }.value
-            guard !Task.isCancelled, let cgImage else { return }
-            #if os(macOS)
-            thumbnailImage = Image(
-                nsImage: NSImage(
-                    cgImage: cgImage,
-                    size: NSSize(width: cgImage.width, height: cgImage.height)
-                )
-            )
-            #else
-            thumbnailImage = Image(uiImage: UIImage(cgImage: cgImage))
-            #endif
-        }
-    }
-
-    nonisolated private static func makeThumbnailCGImage(from data: Data) -> CGImage? {
-        guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
-        let options: [CFString: Any] = [
-            kCGImageSourceCreateThumbnailFromImageAlways: true,
-            kCGImageSourceCreateThumbnailWithTransform: true,
-            kCGImageSourceThumbnailMaxPixelSize: 88
-        ]
-        return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
-    }
 }
 
 private extension Array {
