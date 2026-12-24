@@ -101,6 +101,7 @@ struct LocalMLXPageHeader<Actions: View>: View {
     var statusSymbol: String? = nil
     var statusTint: Color = LocalMLXTheme.accent
     @ViewBuilder let actions: () -> Actions
+    private var isTitleInNavigationBar = false
 
     init(
         _ title: LocalizedStringKey,
@@ -134,6 +135,15 @@ struct LocalMLXPageHeader<Actions: View>: View {
         self.actions = actions
     }
 
+    /// For screens where iPad already shows the title large in the navigation bar.
+    func titleInNavigationBar() -> Self {
+        var header = self
+        #if os(iOS)
+        header.isTitleInNavigationBar = true
+        #endif
+        return header
+    }
+
     var body: some View {
         ViewThatFits(in: .horizontal) {
             HStack(alignment: .top, spacing: LocalMLXTheme.Spacing.md) {
@@ -154,7 +164,7 @@ struct LocalMLXPageHeader<Actions: View>: View {
         VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.xs) {
             HStack(spacing: LocalMLXTheme.Spacing.sm) {
                 // The navigation bar already shows the title on iPhone and in Settings.
-                if horizontalSizeClass != .compact && !isInSettings {
+                if horizontalSizeClass != .compact && !isInSettings && !isTitleInNavigationBar {
                     titleText
                         .font(.title2.weight(.semibold))
                 }

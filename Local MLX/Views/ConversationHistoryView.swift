@@ -282,6 +282,7 @@ struct ConversationHistoryView: View {
                 : LocalizedStringKey("\(conversations.count) conversations"),
             statusSymbol: "clock.arrow.circlepath"
         )
+        .titleInNavigationBar()
     }
 
     private var backupAndStorageMenu: some View {
