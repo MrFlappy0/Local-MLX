@@ -6,7 +6,9 @@ import Testing
 struct AppLanguageTests {
     @Test("displayed strings follow the chosen language, not the system one", arguments: [
         ("en", "Likely fits"),
-        ("fr", "Devrait tenir en mémoire")
+        ("fr", "Devrait tenir en mémoire"),
+        ("es", "Probablemente cabe"),
+        ("zh-Hans", "可能适用")
     ])
     func lookupFollowsChosenLanguage(code: String, expected: String) {
         #expect(localizedString("Likely fits", locale: AppLanguage.locale(for: code)) == expected)

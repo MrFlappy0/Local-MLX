@@ -13,20 +13,30 @@ nonisolated enum MemoryExtractor {
     }
 
     static func explicitFact(in message: String) -> String? {
-        let pattern = #"(?i)^\s*(?:please\s+|s'il te pla[iî]t,?\s+)?(?:remember|keep in mind|souviens[- ]toi|retiens|n'oublie pas|m[ée]morise)(?:\s+(?:that|que|qu'|:))?\s*[:,]?\s*(.+)"#
+        explicitFact(in: message, pattern: latinPattern)
+            ?? explicitFact(in: message, pattern: otherPattern)
+    }
+
+    /// The same request in the other interface languages; Chinese needs no space after the verb.
+    private static let otherPattern = #"(?i)^\s*(?:por favor,?\s+|请|пожалуйста,?\s+)?(?:recuerda que|lembre(?:-se)? (?:de )?que|запомни(?:те)?,? ?(?:что)?|记住|याद (?:रखें|रखो) कि|تذكر أن)\s*[:,，：]?\s*(.+)"#
+
+    private static let latinPattern = #"(?i)^\s*(?:please\s+|s'il te pla[iî]t,?\s+)?(?:remember|keep in mind|souviens[- ]toi|retiens|n'oublie pas|m[ée]morise)(?:\s+(?:that|que|qu'|:))?\s*[:,]?\s*(.+)"#
+
+    private static func explicitFact(in message: String, pattern: String) -> String? {
         guard let regex = try? NSRegularExpression(pattern: pattern),
               let match = regex.firstMatch(in: message, range: NSRange(message.startIndex..., in: message)),
               let range = Range(match.range(at: 1), in: message)
         else { return nil }
         let fact = message[range].trimmingCharacters(in: .whitespacesAndNewlines)
         // "Remember when…?" is a question, not something to store.
-        return fact.isEmpty || fact.hasSuffix("?") ? nil : fact
+        return fact.isEmpty || fact.hasSuffix("?") || fact.hasSuffix("？") || fact.hasSuffix("؟") ? nil : fact
     }
 
     /// Passwords, keys, card and account numbers never enter memory.
     static func looksSensitive(_ text: String) -> Bool {
         [
             #"(?i)\b(password|passwd|mot de passe|api[ _-]?key|cl[ée] api|secret|token|jeton|pin code|code pin|iban|cvv)\b"#,
+            #"(?i)(contraseña|senha|пароль|密码|口令|पासवर्ड|كلمة المرور|كلمة السر)"#,
             #"(?:\d[ -]?){12,}"#,
             #"\b(sk|ghp|gho|hf|xox[bap])[-_][A-Za-z0-9_-]{12,}"#,
             #"-----BEGIN [A-Z ]*PRIVATE KEY"#

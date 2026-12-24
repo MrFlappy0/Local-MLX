@@ -13,6 +13,8 @@ struct MemoryTests {
     @Test("an explicit request is remembered, a question is not", arguments: [
         ("Remember that I use Swift.", "I use Swift."),
         ("retiens que je travaille le matin", "je travaille le matin"),
+        ("Recuerda que uso Swift", "uso Swift"),
+        ("记住我用 Mac", "我用 Mac"),
         ("Remember when we talked about it?", nil),
         ("How do I remember things?", nil)
     ] as [(String, String?)])
@@ -23,7 +25,8 @@ struct MemoryTests {
     @Test("secrets are never stored", arguments: [
         "my password is hunter2",
         "card 4242 4242 4242 4242",
-        "mon mot de passe est soleil"
+        "mon mot de passe est soleil",
+        "我的密码是 abc"
     ])
     func refusesSecrets(text: String) async throws {
         let store = LocalMemoryStore(fileURL: temporaryFile())
