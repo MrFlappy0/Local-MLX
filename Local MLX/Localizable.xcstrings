@@ -113,6 +113,16 @@
         }
       }
     },
+    "%@ (branch)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (branche)"
+          }
+        }
+      }
+    },
     "%@ / %@" : {
       "localizations" : {
         "en" : {
@@ -487,6 +497,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld octets"
+          }
+        }
+      }
+    },
+    "%lld chats exported" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld discussions exportées"
           }
         }
       }
@@ -1695,6 +1715,16 @@
         }
       }
     },
+    "Add something to remember" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter une information à retenir"
+          }
+        }
+      }
+    },
     "Add supported files above to index their contents locally." : {
       "localizations" : {
         "en" : {
@@ -2115,6 +2145,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toutes les compétences"
+          }
+        }
+      }
+    },
+    "Allow Calendar and Reminders access for Local MLX in Settings." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autorisez Local MLX à accéder à Calendrier et Rappels dans Réglages."
           }
         }
       }
@@ -2974,6 +3014,16 @@
         }
       }
     },
+    "Branch in New Chat" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Créer une branche"
+          }
+        }
+      }
+    },
     "Browse" : {
       "localizations" : {
         "fr" : {
@@ -3254,6 +3304,16 @@
         }
       }
     },
+    "Calendar & Reminders" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calendrier et Rappels"
+          }
+        }
+      }
+    },
     "Camera Access Is Off" : {
       "localizations" : {
         "fr" : {
@@ -3463,6 +3523,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Discussions"
+          }
+        }
+      }
+    },
+    "Chats are written to a \"Local MLX\" subfolder, for example in an Obsidian vault. Exporting again replaces those files." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les discussions sont écrites dans un sous-dossier « Local MLX », par exemple dans un coffre Obsidian. Un nouvel export remplace ces fichiers."
           }
         }
       }
@@ -3968,6 +4038,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choisir des fichiers…"
+          }
+        }
+      }
+    },
+    "Choose Folder…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir un dossier…"
           }
         }
       }
@@ -4899,6 +4979,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Continue exactement là où tu t'es arrêté."
+          }
+        }
+      }
+    },
+    "Continue from here in a new chat. This one stays unchanged." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuer à partir d’ici dans une nouvelle discussion. Celle-ci reste inchangée."
           }
         }
       }
@@ -7527,6 +7617,16 @@
         }
       }
     },
+    "Export All Chats" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exporter toutes les discussions"
+          }
+        }
+      }
+    },
     "Export All Conversations" : {
       "localizations" : {
         "en" : {
@@ -7577,6 +7677,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Exporter en CSV…"
+          }
+        }
+      }
+    },
+    "Export each chat after a reply" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exporter chaque discussion après une réponse"
           }
         }
       }
@@ -8054,6 +8164,16 @@
         }
       }
     },
+    "Find chats in Spotlight" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trouver les discussions dans Spotlight"
+          }
+        }
+      }
+    },
     "Find Compatible Models" : {
       "localizations" : {
         "en" : {
@@ -8287,12 +8407,52 @@
         }
       }
     },
+    "Folder" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dossier"
+          }
+        }
+      }
+    },
     "For reasoning models, enables thinking tags so step-by-step reasoning appears in collapsible sections." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pour les modèles de raisonnement, active les balises de réflexion afin d’afficher les étapes dans des sections repliables."
+          }
+        }
+      }
+    },
+    "Forget" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oublier"
+          }
+        }
+      }
+    },
+    "Forget Everything" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout oublier"
+          }
+        }
+      }
+    },
+    "Forget everything?" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout oublier ?"
           }
         }
       }
@@ -8656,12 +8816,62 @@
         }
       }
     },
+    "Get Answer" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obtenir une réponse"
+          }
+        }
+      }
+    },
+    "Get Answer from Local MLX" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obtenir une réponse de Local MLX"
+          }
+        }
+      }
+    },
     "Gives the current time and converts between time zones." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Donne l’heure actuelle et convertit entre fuseaux horaires."
+          }
+        }
+      }
+    },
+    "Good afternoon" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bon après-midi"
+          }
+        }
+      }
+    },
+    "Good evening" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bonsoir"
+          }
+        }
+      }
+    },
+    "Good morning" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bonjour"
           }
         }
       }
@@ -8723,6 +8933,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mémoire GPU"
+          }
+        }
+      }
+    },
+    "GPU Memory %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mémoire GPU %@"
           }
         }
       }
@@ -9185,6 +9405,16 @@
         }
       }
     },
+    "iCloud sync is on" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La synchronisation iCloud est active"
+          }
+        }
+      }
+    },
     "iCloud Sync Issue" : {
       "localizations" : {
         "fr" : {
@@ -9201,6 +9431,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les métadonnées de synchronisation iCloud n’ont pas pu être lues. La synchronisation a été interrompue pour protéger vos suppressions et éléments partagés."
+          }
+        }
+      }
+    },
+    "iCloud synced %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud synchronisé %@"
           }
         }
       }
@@ -10298,6 +10538,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dernier prompt : %@ jetons"
+          }
+        }
+      }
+    },
+    "Last reply" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dernière réponse"
           }
         }
       }
@@ -11785,6 +12035,16 @@
         }
       }
     },
+    "Markdown Export" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export Markdown"
+          }
+        }
+      }
+    },
     "Markdown Instructions Only" : {
       "localizations" : {
         "fr" : {
@@ -12020,6 +12280,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mesuré"
+          }
+        }
+      }
+    },
+    "Memory" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mémoire"
           }
         }
       }
@@ -13633,6 +13903,26 @@
         }
       }
     },
+    "Nothing remembered yet." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien en mémoire pour l’instant."
+          }
+        }
+      }
+    },
+    "Notice important facts automatically" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repérer automatiquement les faits importants"
+          }
+        }
+      }
+    },
     "OCR region %lld" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -13812,6 +14102,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La reconnaissance vocale sur l’appareil n’est pas disponible pour %@. Aucune reconnaissance réseau n’a été lancée."
+          }
+        }
+      }
+    },
+    "Only chat titles are indexed, on this device. Messages are never indexed." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seuls les titres des discussions sont indexés, sur cet appareil. Les messages ne sont jamais indexés."
           }
         }
       }
@@ -15012,6 +15312,16 @@
         }
       }
     },
+    "Private and on your device." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privé, sur votre appareil."
+          }
+        }
+      }
+    },
     "Private documents" : {
       "localizations" : {
         "en" : {
@@ -15665,6 +15975,16 @@
         }
       }
     },
+    "Recent" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Récent"
+          }
+        }
+      }
+    },
     "Recent activity" : {
       "localizations" : {
         "fr" : {
@@ -15886,6 +16206,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Libère la mémoire GPU en cas d’inactivité sans supprimer les fichiers téléchargés. Consulter l’historique ne recharge jamais le modèle."
+          }
+        }
+      }
+    },
+    "Remembered" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En mémoire"
           }
         }
       }
@@ -16529,6 +16859,16 @@
         }
       }
     },
+    "Return an answer to your shortcut, using Apple's on-device model, without opening the app." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renvoie une réponse à votre raccourci avec le modèle Apple sur l’appareil, sans ouvrir l’app."
+          }
+        }
+      }
+    },
     "Return to send · / for commands" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -16893,7 +17233,16 @@
         }
       }
     },
-    "Safetensors" : {},
+    "Safetensors" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Safetensors"
+          }
+        }
+      }
+    },
     "Safety Check" : {
       "localizations" : {
         "fr" : {
@@ -16992,6 +17341,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "« %@ » enregistrée."
+          }
+        }
+      }
+    },
+    "Say \"remember that…\" to save a fact. Automatic capture uses Apple's on-device model. Passwords, keys and card numbers are never saved. Memory syncs with iCloud when iCloud sync is on." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dites « retiens que… » pour enregistrer un fait. La détection automatique utilise le modèle Apple sur l’appareil. Les mots de passe, clés et numéros de carte ne sont jamais enregistrés. La mémoire se synchronise avec iCloud quand la synchronisation iCloud est activée."
           }
         }
       }
@@ -20096,6 +20455,16 @@
         }
       }
     },
+    "The model can read your events and open reminders. Creating a reminder always asks you first." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le modèle peut lire vos événements et vos rappels en cours. La création d’un rappel demande toujours votre accord."
+          }
+        }
+      }
+    },
     "The model is loading, resetting, benchmarking, or generating. Try again when it finishes." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -20170,6 +20539,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La tentative précédente ne s’est pas terminée. Les fichiers déjà mis en cache peuvent être réutilisés lors de la reprise."
+          }
+        }
+      }
+    },
+    "The reminder has no title." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le rappel n’a pas de titre."
           }
         }
       }
@@ -21004,6 +21383,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cette estimation du contexte tient compte de la configuration du modèle, de ses fichiers de poids et de la mémoire de l’appareil. Le contexte réellement exploitable peut différer."
+          }
+        }
+      }
+    },
+    "This tool isn't available." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet outil n’est pas disponible."
           }
         }
       }
@@ -22351,6 +22740,16 @@
         }
       }
     },
+    "Use memory in chats" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utiliser la mémoire dans les discussions"
+          }
+        }
+      }
+    },
     "Use persistent static token" : {
       "localizations" : {
         "en" : {
@@ -22921,6 +23320,16 @@
         }
       }
     },
+    "Writing…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rédaction…"
+          }
+        }
+      }
+    },
     "Yesterday" : {
       "localizations" : {
         "en" : {
@@ -23164,116 +23573,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vos conversations locales enregistrées apparaîtront ici."
-          }
-        }
-      }
-    },
-    "Writing…" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rédaction…"
-          }
-        }
-      }
-    },
-    "Last reply" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dernière réponse"
-          }
-        }
-      }
-    },
-    "Recent" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Récent"
-          }
-        }
-      }
-    },
-    "GPU Memory %@" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mémoire GPU %@"
-          }
-        }
-      }
-    },
-    "iCloud synced %@" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iCloud synchronisé %@"
-          }
-        }
-      }
-    },
-    "iCloud sync is on" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La synchronisation iCloud est active"
-          }
-        }
-      }
-    },
-    "Branch in New Chat" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Créer une branche"
-          }
-        }
-      }
-    },
-    "Continue from here in a new chat. This one stays unchanged." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Continuer à partir d’ici dans une nouvelle discussion. Celle-ci reste inchangée."
-          }
-        }
-      }
-    },
-    "%@ (branch)" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ (branche)"
-          }
-        }
-      }
-    },
-    "Find chats in Spotlight" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trouver les discussions dans Spotlight"
-          }
-        }
-      }
-    },
-    "Only chat titles are indexed, on this device. Messages are never indexed." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seuls les titres des discussions sont indexés, sur cet appareil. Les messages ne sont jamais indexés."
           }
         }
       }

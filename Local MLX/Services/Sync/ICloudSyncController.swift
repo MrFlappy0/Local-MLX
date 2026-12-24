@@ -18,6 +18,8 @@ nonisolated enum ICloudSyncPreferenceKeys {
     /// Added data categories are opt-in: turning sync on never starts uploading them by itself.
     static let skills = "localMLX.iCloudSyncSkills"
     static let preferences = "localMLX.iCloudSyncPreferences"
+    /// On unless turned off: memory is meant to follow the user once sync is on.
+    static let memory = "localMLX.iCloudSyncMemory"
     static let preferencesSnapshot = "localMLX.iCloudPreferencesSnapshot"
     static let history = "localMLX.iCloudSyncHistory"
 }
@@ -101,6 +103,10 @@ final class ICloudSyncController {
                 if try await service.syncCustomSkills() {
                     await chatViewModel.refreshSkills()
                 }
+            }
+            if MemoryPreferenceKeys.isOn(ICloudSyncPreferenceKeys.memory, in: defaults) {
+                try await service.syncMemories()
+                await chatViewModel.refreshMemories()
             }
             if defaults.bool(forKey: ICloudSyncPreferenceKeys.preferences) {
                 try await syncPreferences()

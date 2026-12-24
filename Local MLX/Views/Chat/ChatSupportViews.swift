@@ -165,15 +165,38 @@ struct ConversationInstructionsSheet: View {
     }
 }
 
-/// Home of an empty conversation: the mascot sits just above the composer.
+/// Home of an empty conversation: the mascot and a greeting sit just above the composer.
 struct ChatHomeHero: View {
     var body: some View {
-        VStack {
+        VStack(spacing: LocalMLXTheme.Spacing.md) {
             Spacer(minLength: 0)
             LocalMLXAvatar(size: 104, isAnimated: true)
-                .padding(.bottom, LocalMLXTheme.Spacing.xl)
+                .background {
+                    Circle()
+                        .fill(LocalMLXTheme.accent.opacity(0.18))
+                        .blur(radius: 48)
+                        .scaleEffect(1.5)
+                        .accessibilityHidden(true)
+                }
+            VStack(spacing: LocalMLXTheme.Spacing.xs) {
+                greeting
+                    .font(.title.weight(.semibold))
+                Text("Private and on your device.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            }
+            .multilineTextAlignment(.center)
+            .padding(.bottom, LocalMLXTheme.Spacing.xl)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private var greeting: Text {
+        switch Calendar.current.component(.hour, from: .now) {
+        case 5..<12: Text("Good morning")
+        case 12..<18: Text("Good afternoon")
+        default: Text("Good evening")
+        }
     }
 }
 
@@ -203,11 +226,13 @@ struct ChatSuggestionChips: View {
 
     private func chip(_ title: Text, symbol: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Label { title } icon: { Image(systemName: symbol).foregroundStyle(.secondary) }
+            Label { title } icon: { Image(systemName: symbol).foregroundStyle(LocalMLXTheme.accent) }
                 .font(.subheadline.weight(.medium))
                 .padding(.horizontal, 14)
                 .padding(.vertical, 9)
+                .background(LocalMLXTheme.cardBackground, in: Capsule())
                 .overlay { Capsule().strokeBorder(LocalMLXTheme.outline) }
+                .shadow(color: LocalMLXTheme.cardShadow, radius: 6, y: 2)
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)

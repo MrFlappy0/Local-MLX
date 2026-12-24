@@ -183,7 +183,11 @@ extension ContentView {
                 coordinator.selectedSection = section
             }
         } label: {
-            Label(destination.title, systemImage: destination.symbol)
+            Label {
+                Text(destination.title)
+            } icon: {
+                SettingsIconTile(destination: destination)
+            }
                 .foregroundStyle(isSelected ? Color.white : Color.primary)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(Rectangle())

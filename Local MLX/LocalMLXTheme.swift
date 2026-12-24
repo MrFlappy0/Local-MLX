@@ -128,7 +128,7 @@ nonisolated enum AppLanguage {
 
     static func locale(for code: String) -> Locale {
         switch code {
-        case "en", "fr": Locale(identifier: code)
+        case "en", "fr", "zh-Hans", "es", "hi", "ar", "pt-BR", "ru": Locale(identifier: code)
         default: .current
         }
     }

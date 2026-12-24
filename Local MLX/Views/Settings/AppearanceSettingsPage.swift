@@ -20,6 +20,12 @@ struct AppearanceSettingsPage: View {
                 Picker(selection: $interfaceLanguage) {
                     Text("English").tag("en")
                     Text("Français").tag("fr")
+                    Text(verbatim: "中文（简体）").tag("zh-Hans")
+                    Text(verbatim: "Español").tag("es")
+                    Text(verbatim: "हिन्दी").tag("hi")
+                    Text(verbatim: "العربية").tag("ar")
+                    Text(verbatim: "Português (Brasil)").tag("pt-BR")
+                    Text(verbatim: "Русский").tag("ru")
                     Text("System language").tag("system")
                 } label: {
                     Label("Interface language", systemImage: "globe")

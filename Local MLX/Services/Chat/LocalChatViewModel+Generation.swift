@@ -263,6 +263,7 @@ extension LocalChatViewModel {
         publishWidgetSnapshot()
 
         do {
+            await refreshMemories()
             let effectiveInstruction = effectiveInstruction(for: settings)
             try await engine.setInstructions(effectiveInstruction.isEmpty ? nil : effectiveInstruction)
             let stream = try await engine.streamResponse(
@@ -318,11 +319,10 @@ extension LocalChatViewModel {
                     let toolStream = try await engine.streamResponse(to: followUpPrompt, settings: settings)
                     try await consumeEngineStream(toolStream, for: assistantMessageID, expectedConversationID: conversationID)
                     try Task.checkCancellation()
-                } else if isMCPToolsEnabled,
-                          !availableMCPTools.isEmpty,
-                          let mcpRequest = LocalToolCallParser.parseMCPCall(currentAssistant.content, availableTools: availableMCPTools),
-                          let descriptor = availableMCPTools.first(where: { $0.name == mcpRequest.toolName }),
-                          let server = availableMCPServers.first(where: { $0.id == descriptor.serverID }) {
+                } else if case let tools = callableTools,
+                          let mcpRequest = LocalToolCallParser.parseMCPCall(currentAssistant.content, availableTools: tools),
+                          let descriptor = tools.first(where: { $0.name == mcpRequest.toolName }),
+                          let server = toolServer(id: descriptor.serverID) {
                     let approval = PendingMCPToolApproval(
                         conversationID: activeConversationID,
                         assistantMessageID: assistantMessageID,
@@ -332,12 +332,7 @@ extension LocalChatViewModel {
                         descriptor: descriptor
                     )
                     if !descriptor.requiresExplicitConfirmation {
-                        let toolResultText = try await mcpClient.callTool(
-                            name: mcpRequest.toolName,
-                            arguments: mcpRequest.decodedArguments(),
-                            on: server,
-                            userApproved: true
-                        )
+                        let toolResultText = try await runTool(mcpRequest, on: server)
                         guard !stopRequested, activeConversationID == conversationID else { break }
                         if let idx = messages.firstIndex(where: { $0.id == assistantMessageID }) {
                             messages[idx].content = "<tool_result>\n\(toolResultText)\n</tool_result>\n\n"
@@ -419,6 +414,8 @@ extension LocalChatViewModel {
         if rollbackMessages == nil {
             Task { [weak self] in
                 await self?.applyAutomaticTitle(to: activeConversationID)
+                await self?.exportConversationIfRequested(id: activeConversationID)
+                await self?.captureMemory(from: userMessage.content)
             }
         }
         await refreshMemorySnapshot()
@@ -447,11 +444,13 @@ extension LocalChatViewModel {
     /// Conversation instructions followed by the addenda of the active skills and tools.
     private func effectiveInstruction(for settings: GenerationSettings) -> String {
         var sections = [currentSystemInstruction, skillContextBudget().addendumText]
+        sections.append(MemoryExtractor.addendum(for: memories))
         if let workspaceName = activeToolWorkspaceName, activeToolWorkspaceID != nil {
             sections.append(LocalToolCallParser.toolSystemPrompt(workspaceName: workspaceName))
         }
-        if isMCPToolsEnabled && !availableMCPTools.isEmpty {
-            sections.append(LocalToolCallParser.mcpToolSystemPrompt(tools: availableMCPTools))
+        let tools = callableTools
+        if !tools.isEmpty {
+            sections.append(LocalToolCallParser.mcpToolSystemPrompt(tools: tools))
         }
         if settings.jsonModeEnabled {
             if !settings.jsonSchema.isEmpty {

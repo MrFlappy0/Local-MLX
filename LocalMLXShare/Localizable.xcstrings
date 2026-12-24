@@ -1,0 +1,65 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Done" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminé"
+          }
+        }
+      }
+    },
+    "New Chat" : {
+
+    },
+    "Nothing to share" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien à partager"
+          }
+        }
+      }
+    },
+    "Open Local MLX to ask about it." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrez Local MLX pour poser votre question."
+          }
+        }
+      }
+    },
+    "Saved to Local MLX" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistré dans Local MLX"
+          }
+        }
+      }
+    },
+    "Share some text or a link." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partagez du texte ou un lien."
+          }
+        }
+      }
+    },
+    "Stop Generation" : {
+
+    },
+    "Stop the active Local MLX response generation." : {
+
+    }
+  },
+  "version" : "1.0"
+}

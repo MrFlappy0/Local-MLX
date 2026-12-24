@@ -9,6 +9,7 @@ enum SettingsCategory: String, CaseIterable, Hashable, Identifiable {
     case modelDefaults
     case iCloud
     case skills
+    case memory
     case mcp
     case localAPI
     case privacy
@@ -25,6 +26,7 @@ enum SettingsCategory: String, CaseIterable, Hashable, Identifiable {
         case .modelDefaults: "Model Defaults"
         case .iCloud: "iCloud Sync"
         case .skills: "Skills"
+        case .memory: "Memory"
         case .mcp: "MCP & Integrations"
         case .localAPI: "Local API"
         case .privacy: "Privacy & About"
@@ -41,6 +43,7 @@ enum SettingsCategory: String, CaseIterable, Hashable, Identifiable {
         case .modelDefaults: localizedString("Model Defaults", locale: locale)
         case .iCloud: localizedString("iCloud Sync", locale: locale)
         case .skills: localizedString("Skills", locale: locale)
+        case .memory: localizedString("Memory", locale: locale)
         case .mcp: localizedString("MCP & Integrations", locale: locale)
         case .localAPI: localizedString("Local API", locale: locale)
         case .privacy: localizedString("Privacy & About", locale: locale)
@@ -57,6 +60,7 @@ enum SettingsCategory: String, CaseIterable, Hashable, Identifiable {
         case .modelDefaults: "model defaults context length guardrails memory limit modèle défauts contexte garde-fous limite mémoire"
         case .iCloud: "icloud sync drive backup conversations container conflict tombstones synchronisation sauvegarde conteneur conflits"
         case .skills: "skills import markdown zip instructions safety permissions compétences importer sécurité autorisations"
+        case .memory: "memory remember facts export markdown obsidian mémoire souvenirs informations exporter"
         case .mcp: "mcp tools integrations filesystem git sqlite localhost stdio outils intégrations système fichiers local"
         case .localAPI: "local api server loopback token openai keychain serveur local jeton trousseau"
         case .privacy: "privacy security shortcuts about license github confidentialité sécurité raccourcis à propos licence"
@@ -73,6 +77,7 @@ enum SettingsCategory: String, CaseIterable, Hashable, Identifiable {
         case .modelDefaults: "cpu.fill"
         case .iCloud: "icloud"
         case .skills: "sparkles.rectangle.stack"
+        case .memory: "brain"
         case .mcp: "wrench.and.screwdriver"
         case .localAPI: "network"
         case .privacy: "lock.shield"

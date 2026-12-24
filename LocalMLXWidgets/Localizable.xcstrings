@@ -12,7 +12,16 @@
         }
       }
     },
-    "%@ t/s" : {},
+    "%@ t/s" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ t/s"
+          }
+        }
+      }
+    },
     "%@ tok/s" : {
       "localizations" : {
         "fr" : {
@@ -181,8 +190,26 @@
         }
       }
     },
-    "Stop Generation" : {},
-    "Stop the active Local MLX response generation." : {},
+    "Stop Generation" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrêter la génération"
+          }
+        }
+      }
+    },
+    "Stop the active Local MLX response generation." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrête la réponse en cours de Local MLX."
+          }
+        }
+      }
+    },
     "Swift Architecture Review" : {
       "localizations" : {
         "fr" : {
@@ -203,7 +230,16 @@
         }
       }
     },
-    "tok/s" : {},
+    "tok/s" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tok/s"
+          }
+        }
+      }
+    },
     "Start a private chat in Local MLX." : {
       "localizations" : {
         "fr" : {

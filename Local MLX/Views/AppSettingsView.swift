@@ -226,6 +226,8 @@ struct AppSettingsView: View {
             ICloudSettingsPage(coordinator: coordinator, onOpenHistory: onOpenHistory)
         case .skills:
             SkillsSettingsPage(coordinator: coordinator)
+        case .memory:
+            MemorySettingsPage(coordinator: coordinator)
         case .mcp:
             MCPSettingsPage(coordinator: coordinator)
         case .localAPI:

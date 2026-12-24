@@ -249,6 +249,20 @@ final class AppCoordinator {
         await chatViewModel.send(trimmed, settings: generationSettings.settings)
     }
 
+    /// Writes every chat to the chosen Markdown folder and returns how many were written.
+    func exportChatsAsMarkdown() async throws -> Int {
+        guard let folder = MarkdownFolderExport.folder() else { return 0 }
+        let conversations = try await conversationStore.load().conversations
+        return try MarkdownFolderExport.write(conversations, to: folder)
+    }
+
+    /// Puts text left by the share extension into the composer, without sending it.
+    func takeSharedText() {
+        guard let text = LocalMLXShareInbox.take() else { return }
+        pendingPromptDraft = text
+        selectedSection = .chat
+    }
+
     func handleDeepLink(_ url: URL) {
         guard url.scheme?.lowercased() == "localmlx" else { return }
         let host = url.host?.lowercased() ?? ""

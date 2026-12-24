@@ -368,6 +368,11 @@ struct ChatComposerCard<Leading: View, Trailing: View>: View {
             // Not interactive: the card is a container, and interactive glass tracks
             // touches across its whole area, under the menus opened from it.
             .localMLXFloatingGlass()
+            .shadow(
+                color: isMessageFieldFocused ? LocalMLXTheme.accent.opacity(0.16) : LocalMLXTheme.cardShadow,
+                radius: 18,
+                y: 6
+            )
             .overlay {
                 if isDropTargeted {
                     RoundedRectangle(cornerRadius: ChatStyle.composerCornerRadius, style: .continuous)

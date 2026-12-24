@@ -226,6 +226,30 @@ actor iCloudConversationSyncService {
         return merge.localChanged
     }
 
+    /// Memories share the skills' subfolder, so older builds skip them.
+    func syncMemories(with store: LocalMemoryStore = .shared) async throws {
+        let libraryDir = try requireRemoteDirectory().appendingPathComponent("Library", isDirectory: true)
+        try fileManager.createDirectory(at: libraryDir, withIntermediateDirectories: true)
+        let url = libraryDir.appendingPathComponent("memory.json")
+
+        var remote: MemoryDocument?
+        if let data = try coordinatedReadData(at: url) {
+            guard let document = try? Self.makeDecoder().decode(MemoryDocument.self, from: data),
+                  document.schemaVersion == MemoryDocument.currentSchemaVersion else {
+                throw iCloudSyncError.remoteMetadataUnreadable
+            }
+            remote = document
+        }
+
+        let merged = try await store.merge(remote ?? MemoryDocument())
+        // Compare what would be written: the file keeps less date precision than memory does.
+        let encoder = Self.makeEncoder()
+        let data = try encoder.encode(merged)
+        if try remote.map({ try encoder.encode($0) }) != data, remote != nil || merged != MemoryDocument() {
+            try await coordinatedWriteWithRetry(data, to: url)
+        }
+    }
+
     func syncPreferences(local: iCloudSyncedPreferences) async throws -> iCloudSyncedPreferences {
         let remoteDir = try requireRemoteDirectory()
         try fileManager.createDirectory(at: remoteDir, withIntermediateDirectories: true)

@@ -33,6 +33,7 @@ struct MyApp: App {
         WindowGroup("Local MLX", id: "main") {
             ContentView(coordinator: coordinator)
                 .environment(\.locale, selectedLocale)
+                .environment(\.layoutDirection, selectedLayoutDirection)
                 .preferredColorScheme(preferredColorScheme)
                 #if os(macOS)
                 .frame(minWidth: 920, minHeight: 620)
@@ -50,6 +51,7 @@ struct MyApp: App {
         MenuBarExtra(isInserted: menuBarInsertedBinding) {
             MenuBarPopoverView(coordinator: coordinator)
                 .environment(\.locale, selectedLocale)
+                .environment(\.layoutDirection, selectedLayoutDirection)
                 .preferredColorScheme(preferredColorScheme)
         } label: {
             MenuBarStatusIcon(chat: coordinator.chatViewModel)
@@ -65,6 +67,7 @@ struct MyApp: App {
                 onOpenLocalAPI: { openMainWindowSection(.settingsLocalAPI) }
             )
             .environment(\.locale, selectedLocale)
+            .environment(\.layoutDirection, selectedLayoutDirection)
             .preferredColorScheme(preferredColorScheme)
             .frame(minWidth: 740, idealWidth: 840, minHeight: 540, idealHeight: 640)
         }
@@ -90,6 +93,11 @@ struct MyApp: App {
         )
     }
     #endif
+
+    /// Arabic reads right to left even when the system language doesn't.
+    private var selectedLayoutDirection: LayoutDirection {
+        selectedLocale.language.characterDirection == .rightToLeft ? .rightToLeft : .leftToRight
+    }
 
     private var selectedLocale: Locale {
         AppLanguage.locale(for: interfaceLanguage)

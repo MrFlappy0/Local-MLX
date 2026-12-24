@@ -151,10 +151,12 @@ struct ContentView: View {
             coordinator.isFirstLaunchPresentationPresented = true
         }
         .task {
+            coordinator.takeSharedText()
             await coordinator.startupSync()
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
+                coordinator.takeSharedText()
                 Task { await coordinator.sync.syncIfEnabled() }
             }
         }

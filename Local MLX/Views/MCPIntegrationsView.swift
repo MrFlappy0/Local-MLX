@@ -95,6 +95,7 @@ struct MCPIntegrationsView: View {
 
             modelCompatibilitySection
             builtInCapabilitiesSection
+            AgendaToolsSection()
             installedIntegrationsSection
             MCPCatalogSection(
                 servers: servers,

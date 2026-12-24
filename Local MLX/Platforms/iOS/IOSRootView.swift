@@ -213,8 +213,7 @@ struct IOSRootView<DetailContent: View, SidebarContent: View>: View {
                                 Label {
                                     Text(destination.title)
                                 } icon: {
-                                    Image(systemName: destination.symbol)
-                                        .foregroundStyle(.primary)
+                                    SettingsIconTile(destination: destination)
                                 }
                             }
                         }

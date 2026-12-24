@@ -95,6 +95,8 @@ final class LocalChatViewModel {
     }
     var availableMCPServers: [LocalMCPServerConfiguration] = []
     var availableMCPTools: [LocalMCPToolDescriptor] = []
+    /// What is remembered about the user, loaded before each reply.
+    var memories: [MemoryEntry] = []
     var pendingMCPApproval: PendingMCPToolApproval?
     var installedSkills: [LocalSkill] = []
     var activeSkillIDs: [UUID] = []
@@ -123,6 +125,7 @@ final class LocalChatViewModel {
     let documentStore: LocalDocumentWorkspaceStore
     let benchmarkHistoryStore: BenchmarkHistoryStore
     let mcpClient: any LocalMCPServing
+    let memoryStore: LocalMemoryStore
     @ObservationIgnored
     var pendingModelLoad: ModelLoadRequest?
     @ObservationIgnored
@@ -174,7 +177,8 @@ final class LocalChatViewModel {
         skillStore: LocalSkillStore = .shared,
         documentStore: LocalDocumentWorkspaceStore = .shared,
         benchmarkHistoryStore: BenchmarkHistoryStore = .shared,
-        mcpClient: any LocalMCPServing = LocalMCPClientService.shared
+        mcpClient: any LocalMCPServing = LocalMCPClientService.shared,
+        memoryStore: LocalMemoryStore = .shared
     ) {
         let initialID = UUID()
         self.engine = engine
@@ -183,6 +187,7 @@ final class LocalChatViewModel {
         self.documentStore = documentStore
         self.benchmarkHistoryStore = benchmarkHistoryStore
         self.mcpClient = mcpClient
+        self.memoryStore = memoryStore
         self.conversationID = initialID
         self.activeConversationID = initialID
         PlatformRuntimeMonitor.shared.onMemoryWarning = { [weak self] in

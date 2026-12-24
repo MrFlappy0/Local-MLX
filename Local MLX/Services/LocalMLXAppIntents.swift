@@ -1,5 +1,6 @@
 import AppIntents
 import Foundation
+import FoundationModels
 
 struct AskLocalMLXIntent: AppIntent {
     static let title: LocalizedStringResource = "Ask Local MLX"
@@ -72,6 +73,41 @@ struct TransformTextWithLocalMLXIntent: AppIntent {
     }
 }
 
+/// Answers inside Shortcuts without opening the app. It uses Apple's on-device model, because
+/// iOS doesn't let a background app run a downloaded model on the GPU.
+struct AnswerWithLocalMLXIntent: AppIntent {
+    static let title: LocalizedStringResource = "Get Answer from Local MLX"
+    static let description = IntentDescription("Return an answer to your shortcut, using Apple's on-device model, without opening the app.")
+    static var supportedModes: IntentModes { .background }
+
+    @Parameter(title: "Prompt")
+    var prompt: String
+
+    @Parameter(title: "Text")
+    var text: String?
+
+    func perform() async throws -> some IntentResult & ReturnsValue<String> {
+        let request = [prompt, text ?? ""]
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+            .joined(separator: "\n\n")
+        guard !request.isEmpty else { return .result(value: "") }
+        let availability = AppleModelAvailability.current
+        guard availability == .available else { throw AppleModelError.unavailable(availability) }
+
+        var memory = ""
+        if MemoryPreferenceKeys.isOn(MemoryPreferenceKeys.enabled) {
+            memory = MemoryExtractor.addendum(for: (try? await LocalMemoryStore.shared.entries()) ?? [])
+        }
+        let session = LanguageModelSession(model: .default, instructions: memory)
+        do {
+            return .result(value: try await session.respond(to: request).content)
+        } catch {
+            throw AppleModelError.readable(error)
+        }
+    }
+}
+
 struct LocalMLXAppShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(
@@ -90,6 +126,14 @@ struct LocalMLXAppShortcuts: AppShortcutsProvider {
             ],
             shortTitle: "Ask Local MLX",
             systemImageName: "cpu.fill"
+        )
+        AppShortcut(
+            intent: AnswerWithLocalMLXIntent(),
+            phrases: [
+                "Get an answer from \(.applicationName)",
+            ],
+            shortTitle: "Get Answer",
+            systemImageName: "text.bubble"
         )
         AppShortcut(
             intent: OpenModelsIntent(),

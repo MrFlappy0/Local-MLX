@@ -8,6 +8,8 @@ struct ICloudSettingsPage: View {
     @AppStorage(ICloudSyncPreferenceKeys.skills) private var syncsSkills = false
     @AppStorage(ICloudSyncPreferenceKeys.preferences) private var syncsPreferences = false
 
+    @AppStorage(ICloudSyncPreferenceKeys.memory) private var syncsMemory = true
+
     private var sync: ICloudSyncController? { coordinator?.sync }
 
     var body: some View {
@@ -32,6 +34,13 @@ struct ICloudSettingsPage: View {
                 }
                 .disabled(!isEnabled)
                 .onChange(of: syncsSkills) { _, _ in syncNow() }
+
+                Toggle(isOn: $syncsMemory) {
+                    Label("Memory", systemImage: "brain")
+                        .labelStyle(.settingsRow)
+                }
+                .disabled(!isEnabled)
+                .onChange(of: syncsMemory) { _, _ in syncNow() }
 
                 Toggle(isOn: $syncsPreferences) {
                     Label("Appearance, language and chat preferences", systemImage: "slider.horizontal.3")

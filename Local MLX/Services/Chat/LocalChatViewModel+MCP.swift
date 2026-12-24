@@ -27,6 +27,31 @@ extension LocalChatViewModel {
         availableMCPTools = collected
     }
 
+    /// Tools the model may call now: the MCP ones when turned on, plus Calendar and Reminders.
+    var callableTools: [LocalMCPToolDescriptor] {
+        var tools = isMCPToolsEnabled ? availableMCPTools : []
+        if UserDefaults.standard.bool(forKey: AgendaTools.enabledKey) {
+            tools += AgendaTools.descriptors()
+        }
+        return tools
+    }
+
+    func toolServer(id: UUID) -> LocalMCPServerConfiguration? {
+        id == AgendaTools.serverID ? AgendaTools.server : availableMCPServers.first { $0.id == id }
+    }
+
+    func runTool(_ request: LocalMCPToolCallRequest, on server: LocalMCPServerConfiguration) async throws -> String {
+        if server.id == AgendaTools.serverID {
+            return try await AgendaTools.call(name: request.toolName, arguments: request.decodedArguments())
+        }
+        return try await mcpClient.callTool(
+            name: request.toolName,
+            arguments: request.decodedArguments(),
+            on: server,
+            userApproved: true
+        )
+    }
+
     func rejectPendingMCPToolCall() {
         if let approval = pendingMCPApproval,
            let idx = messages.firstIndex(where: { $0.id == approval.assistantMessageID }) {
@@ -59,12 +84,7 @@ extension LocalChatViewModel {
 
         let toolResultText: String
         do {
-            toolResultText = try await mcpClient.callTool(
-                name: approval.request.toolName,
-                arguments: approval.request.decodedArguments(),
-                on: approval.server,
-                userApproved: true
-            )
+            toolResultText = try await runTool(approval.request, on: approval.server)
         } catch {
             if approval.conversationID == conversationID {
                 errorMessage = error.localizedDescription

@@ -10,6 +10,12 @@
             "state" : "new",
             "value" : "Local MLX"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local MLX"
+          }
         }
       }
     },
@@ -21,6 +27,30 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Local MLX"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local MLX"
+          }
+        }
+      }
+    },
+    "NSCalendarsFullAccessUsageDescription" : {
+      "comment" : "Privacy - Calendars Full Access Usage Description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Local MLX reads your events so the model on your device can answer about your schedule."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local MLX lit vos événements pour que le modèle sur votre appareil réponde sur votre agenda."
           }
         }
       }
@@ -56,6 +86,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Local MLX utilise le microphone pendant la dictée d’un message."
+          }
+        }
+      }
+    },
+    "NSRemindersFullAccessUsageDescription" : {
+      "comment" : "Privacy - Reminders Full Access Usage Description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Local MLX reads your reminders and adds the ones you confirm. They stay on your device."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local MLX lit vos rappels et ajoute ceux que vous confirmez. Ils restent sur votre appareil."
           }
         }
       }
