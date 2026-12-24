@@ -12,6 +12,9 @@
         }
       }
     },
+    "%@ t/s" : {
+
+    },
     "%@ tok/s" : {
       "localizations" : {
         "fr" : {
@@ -55,6 +58,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terminé"
+          }
+        }
+      }
+    },
+    "Elapsed" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écoulé"
           }
         }
       }

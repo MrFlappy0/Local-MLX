@@ -7,7 +7,8 @@ enum AvatarMood: Equatable {
 
 /// Local MLX's avatar: a small on-device companion with a glass visor.
 ///
-/// The same drawing is the app icon (`tools/generate-app-icon.sh` renders this file),
+/// The same drawing is the app icon (`tools/generate-app-icon.sh` renders this file) and the
+/// Dynamic Island mascot,
 /// so it depends on SwiftUI only.
 struct LocalMLXAvatar: View {
     var size: CGFloat = 96
