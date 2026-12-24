@@ -35,7 +35,16 @@ final class LocalChatViewModel {
     var activeExternalRequestCount = 0
     var errorMessage: String?
     var modelLoadError: String?
-    var loadedModelID: UUID?
+    var loadedModelID: UUID? {
+        didSet {
+            guard isAppleModelLoaded else { return }
+            // The text tool protocol is only supported by downloaded models.
+            isMCPToolsEnabled = false
+            activeToolWorkspaceID = nil
+            activeToolWorkspaceName = nil
+        }
+    }
+    var isAppleModelLoaded: Bool { loadedModelID == LocalModel.appleIntelligenceID }
     var loadedModelName: String?
     var loadedModelKind: LocalModelKind = .text
     var conversationModelID: UUID?
@@ -57,9 +66,17 @@ final class LocalChatViewModel {
     var benchmarkProgressText: String?
     var recentConversations: [LocalConversation] = []
     var activeConversationID: UUID
-    var activeToolWorkspaceID: UUID?
+    var activeToolWorkspaceID: UUID? {
+        didSet {
+            if activeToolWorkspaceID != nil, isAppleModelLoaded { activeToolWorkspaceID = nil }
+        }
+    }
     var activeToolWorkspaceName: String?
-    var isMCPToolsEnabled = false
+    var isMCPToolsEnabled = false {
+        didSet {
+            if isMCPToolsEnabled, isAppleModelLoaded { isMCPToolsEnabled = false }
+        }
+    }
     var availableMCPServers: [LocalMCPServerConfiguration] = []
     var availableMCPTools: [LocalMCPToolDescriptor] = []
     var pendingMCPApproval: PendingMCPToolApproval?

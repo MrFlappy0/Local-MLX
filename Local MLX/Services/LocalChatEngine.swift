@@ -1,5 +1,6 @@
 import CoreImage
 import Foundation
+import FoundationModels
 import MLX
 import MLXHuggingFace
 import MLXLLM
@@ -296,6 +297,8 @@ actor LocalChatEngine {
     private var modelContainer: ModelContainer?
     private var modelKind: LocalModelKind = .text
     private var session: ChatSession?
+    /// Non-nil while the Apple on-device model is the loaded model; no MLX container exists then.
+    private var appleConversation: AppleModelConversation?
     private var currentSessionInstructions: String?
     private var speculativeConfig: SpeculativeDecodingConfig?
     private var externalSessions: [CachedExternalSession] = []
@@ -407,6 +410,7 @@ actor LocalChatEngine {
         defer { operation = .idle }
 
         // Release the previous session and clear MLX cache buffers before loading another large model.
+        appleConversation = nil
         session = nil
         currentSessionInstructions = nil
         externalSessions.removeAll()
@@ -470,6 +474,18 @@ actor LocalChatEngine {
         )
     }
 
+    /// Selects the built-in Apple model, releasing any MLX model. Nothing is downloaded.
+    func loadAppleModel() throws {
+        let availability = AppleModelAvailability.current
+        guard availability == .available else {
+            throw AppleModelError.unavailable(availability)
+        }
+        guard unload() else {
+            throw LocalChatEngineError.operationInProgress
+        }
+        appleConversation = AppleModelConversation()
+    }
+
     private nonisolated static func visionProcessing(for kind: LocalModelKind) -> UserInput.Processing {
         guard kind == .vision else { return .init() }
         let side: CGFloat = AppleSiliconHardwareProfile.current.isMobileDevice ? 512 : 768
@@ -480,6 +496,10 @@ actor LocalChatEngine {
     func setInstructions(_ instructions: String?) throws {
         guard case .idle = operation else {
             throw LocalChatEngineError.operationInProgress
+        }
+        if appleConversation != nil {
+            appleConversation?.instructions = AppleModelConversation.normalized(instructions)
+            return
         }
         guard let session else {
             throw LocalChatEngineError.modelNotLoaded
@@ -522,6 +542,7 @@ actor LocalChatEngine {
     /// another model operation still owns the container.
     func unload() -> Bool {
         guard case .idle = operation else { return false }
+        appleConversation = nil
         session = nil
         currentSessionInstructions = nil
         externalSessions.removeAll()
@@ -548,7 +569,8 @@ actor LocalChatEngine {
     func handleMemoryPressure(unloadIfIdle: Bool) -> Bool {
         externalSessions.removeAll()
         MLXDeviceGate.clearCache()
-        if unloadIfIdle, case .idle = operation {
+        // The Apple model holds no app memory, so there is nothing to release.
+        if unloadIfIdle, appleConversation == nil, case .idle = operation {
             return unload()
         }
         return false
@@ -585,6 +607,9 @@ actor LocalChatEngine {
         } else {
             session = nil
         }
+        if appleConversation != nil {
+            appleConversation = AppleModelConversation()
+        }
         currentSessionInstructions = nil
         lastProcessedPromptTokenCount = nil
         generationTask = nil
@@ -597,6 +622,11 @@ actor LocalChatEngine {
     func restore(history: [ChatMessage], instructions: String? = nil) async throws {
         guard case .idle = operation else {
             throw LocalChatEngineError.operationInProgress
+        }
+        if appleConversation != nil {
+            appleConversation = AppleModelConversation(history: history, instructions: instructions)
+            lastProcessedPromptTokenCount = nil
+            return
         }
         guard let modelContainer else {
             throw LocalChatEngineError.modelNotLoaded
@@ -694,6 +724,9 @@ actor LocalChatEngine {
         guard case .idle = operation else {
             throw LocalChatEngineError.operationInProgress
         }
+        guard appleConversation == nil else {
+            throw AppleModelError.unsupportedFeature
+        }
         guard let modelContainer else {
             throw LocalChatEngineError.modelNotLoaded
         }
@@ -728,6 +761,9 @@ actor LocalChatEngine {
     ) async throws -> BenchmarkSuiteSummary {
         guard case .idle = operation else {
             throw LocalChatEngineError.operationInProgress
+        }
+        guard appleConversation == nil else {
+            throw AppleModelError.unsupportedFeature
         }
         guard let modelContainer else {
             throw LocalChatEngineError.modelNotLoaded
@@ -958,6 +994,12 @@ actor LocalChatEngine {
         guard case .idle = operation else {
             throw LocalChatEngineError.operationInProgress
         }
+        if let appleConversation {
+            guard images.isEmpty else {
+                throw LocalChatEngineError.visionModelRequired
+            }
+            return streamAppleResponse(to: prompt, settings: settings.sanitized, conversation: appleConversation)
+        }
         guard let session, let modelContainer else {
             throw LocalChatEngineError.modelNotLoaded
         }
@@ -1015,6 +1057,129 @@ actor LocalChatEngine {
         return stream
     }
 
+    private func streamAppleResponse(
+        to prompt: String,
+        settings: GenerationSettings,
+        conversation: AppleModelConversation
+    ) -> AsyncThrowingStream<LocalChatEngineUpdate, Error> {
+        let (stream, continuation) = AsyncThrowingStream<LocalChatEngineUpdate, Error>.makeStream()
+        lastProcessedPromptTokenCount = nil
+        operation = .generating
+
+        let task = Task {
+            await generateAppleResponse(
+                to: prompt,
+                settings: settings,
+                conversation: conversation,
+                continuation: continuation
+            )
+        }
+        generationTask = task
+
+        continuation.onTermination = { @Sendable termination in
+            if case .cancelled = termination {
+                task.cancel()
+            }
+        }
+        return stream
+    }
+
+    private func generateAppleResponse(
+        to prompt: String,
+        settings: GenerationSettings,
+        conversation: AppleModelConversation,
+        continuation: AsyncThrowingStream<LocalChatEngineUpdate, Error>.Continuation
+    ) async {
+        defer {
+            if case .generating = operation {
+                operation = .idle
+            }
+            generationTask = nil
+        }
+
+        let clock = ContinuousClock()
+        let startedAt = clock.now
+        var firstOutputTime: TimeInterval?
+        var received = ""
+        var reply = ""
+        var inputTokens = 0
+        var outputTokens = 0
+        var stopFilter = StopSequenceFilter(stopSequences: settings.stopSequences)
+        var failure: (any Error)?
+
+        func emit(_ text: String) {
+            guard !text.isEmpty else { return }
+            reply.append(contentsOf: text)
+            continuation.yield(.text(text))
+        }
+
+        do {
+            let session = LanguageModelSession(
+                model: SystemLanguageModel.default,
+                transcript: conversation.transcript
+            )
+            let snapshots = session.streamResponse(
+                to: prompt,
+                options: AppleModelConversation.options(for: settings)
+            )
+            for try await snapshot in snapshots {
+                try Task.checkCancellation()
+                inputTokens = snapshot.usage.input.totalTokenCount
+                outputTokens = snapshot.usage.output.totalTokenCount
+                let delta = AppleModelConversation.delta(from: received, to: snapshot.content)
+                guard !delta.isEmpty else { continue }
+                received = snapshot.content
+                if firstOutputTime == nil {
+                    firstOutputTime = Self.seconds(from: startedAt.duration(to: clock.now))
+                }
+                let step = stopFilter.push(delta)
+                emit(step.emitted)
+                if step.didHitStop { break }
+            }
+            try Task.checkCancellation()
+            emit(stopFilter.flush())
+        } catch {
+            failure = Task.isCancelled ? CancellationError() : AppleModelError.readable(error)
+        }
+
+        // Keep the exchange, even partial, so the next turn has the same context as the transcript.
+        if !reply.isEmpty {
+            appleConversation?.turns += [
+                AppleModelTurn(role: .user, text: prompt),
+                AppleModelTurn(role: .assistant, text: reply)
+            ]
+        }
+
+        if !reply.isEmpty {
+            let totalDuration = Self.seconds(from: startedAt.duration(to: clock.now))
+            continuation.yield(.metrics(GenerationMetrics(
+                timeToFirstToken: firstOutputTime,
+                generatedTokenCount: outputTokens > 0 ? outputTokens : nil,
+                generationDuration: max(totalDuration - (firstOutputTime ?? 0), 0),
+                tokenCountSource: outputTokens > 0 ? .model : nil,
+                promptTokenCount: inputTokens > 0 ? inputTokens : nil
+            )))
+        }
+        if inputTokens > 0 {
+            lastProcessedPromptTokenCount = inputTokens
+            continuation.yield(.contextTokens(inputTokens))
+        }
+
+        if let failure {
+            continuation.finish(throwing: failure)
+            return
+        }
+        let reason: LocalGenerationFinishReason = if stopFilter.didHitStop {
+            .stopSequence
+        } else if outputTokens >= settings.maxOutputTokens {
+            .length
+        } else {
+            .stop
+        }
+        continuation.yield(.finished(reason))
+        continuation.finish()
+    }
+
     /// Generates a response for the localhost API, reusing the external session KV cache
     /// when the incoming transcript extends the previous turn by exact prefix.
     func streamExternalCompletion(
@@ -1050,6 +1215,9 @@ actor LocalChatEngine {
     ) async throws -> AsyncThrowingStream<LocalExternalCompletionEvent, Error> {
         guard case .idle = operation else {
             throw LocalChatEngineError.operationInProgress
+        }
+        guard appleConversation == nil else {
+            throw AppleModelError.unsupportedFeature
         }
         guard let modelContainer else {
             throw LocalChatEngineError.modelNotLoaded

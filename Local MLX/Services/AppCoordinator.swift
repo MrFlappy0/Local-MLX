@@ -40,6 +40,8 @@ final class AppCoordinator {
     var selectedSection: AppSection? = .chat
     var settingsCategory: SettingsCategory = .general
     let modelLibrary: LocalModelLibrary
+    /// App-lifetime, so a download keeps its progress and cancellation when its screen closes.
+    let modelCenter = ModelCenterViewModel()
     let conversationStore: LocalConversationStore
     let generationSettings: GenerationSettingsStore
     let chatViewModel: LocalChatViewModel
@@ -106,6 +108,7 @@ final class AppCoordinator {
         localAPIServer.configure(
             modelProvider: { [weak chatViewModel] in
                 guard let id = chatViewModel?.loadedModelID,
+                      id != LocalModel.appleIntelligenceID,
                       let name = chatViewModel?.loadedModelName
                 else {
                     return nil

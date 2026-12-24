@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct ChatMessageRow: View {
+struct ChatMessageRow: View, Equatable {
     let message: ChatMessage
     let displayModelName: String
     let isGenerating: Bool
@@ -23,6 +23,21 @@ struct ChatMessageRow: View {
     @State private var hasUserToggledReasoning = false
     @State private var isHovered = false
     @State private var copiedResponse = false
+
+    /// Compares what the row draws. Closures are left out: the transcript keeps them current.
+    nonisolated static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.message == rhs.message
+            && lhs.displayModelName == rhs.displayModelName
+            && lhs.isGenerating == rhs.isGenerating
+            && lhs.isThinking == rhs.isThinking
+            && lhs.isLatestAssistant == rhs.isLatestAssistant
+            && lhs.isBeingEdited == rhs.isBeingEdited
+            && lhs.canEdit == rhs.canEdit
+            && lhs.canRegenerate == rhs.canRegenerate
+            && lhs.canSwitchVersion == rhs.canSwitchVersion
+            && lhs.availableModels == rhs.availableModels
+            && lhs.citations == rhs.citations
+    }
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {

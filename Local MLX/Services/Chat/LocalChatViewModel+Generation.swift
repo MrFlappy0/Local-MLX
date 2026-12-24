@@ -413,6 +413,12 @@ extension LocalChatViewModel {
 
         _ = await saveCurrentConversationIfNeeded(isFinalSave: true)
         finishGeneration()
+        // Only a new prompt can name a chat. The task runs on its own so generation is never held back.
+        if rollbackMessages == nil {
+            Task { [weak self] in
+                await self?.applyAutomaticTitle(to: activeConversationID)
+            }
+        }
         await refreshMemorySnapshot()
 
         #if os(iOS) && canImport(ActivityKit)

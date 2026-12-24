@@ -16,6 +16,7 @@ struct ChatTranscriptView: View {
 
     @ScaledMetric(relativeTo: .body) private var typeScale: CGFloat = 1
     @State private var isNearBottom = true
+    @State private var rowActions = TranscriptRowActions()
 
     private var jumpButtonSize: CGFloat { 32 * typeScale }
     @State private var previewArtifactRequest: MarkdownArtifactPreviewRequest?
@@ -48,29 +49,34 @@ struct ChatTranscriptView: View {
         self.speechCoordinator = speechCoordinator
     }
 
+    /// One pass: replies that directly follow a prompt, and the sources of that prompt.
+    private static func promptReplies(
+        in messages: [ChatMessage]
+    ) -> (ids: Set<UUID>, citations: [UUID: [DocumentTextSegment]]) {
+        var ids: Set<UUID> = []
+        var citations: [UUID: [DocumentTextSegment]] = [:]
+        for (prompt, reply) in zip(messages, messages.dropFirst())
+        where prompt.role == .user && reply.role == .assistant {
+            ids.insert(reply.id)
+            citations[reply.id] = prompt.sourceSegments
+        }
+        return (ids, citations)
+    }
+
+    private func refreshedRowActions() -> TranscriptRowActions {
+        rowActions.edit = onEditMessage
+        rowActions.regenerate = onRegenerateMessage
+        rowActions.regenerateWithModel = onRegenerateWithModel
+        rowActions.selectVersion = onSelectMessageVersion
+        return rowActions
+    }
+
     var body: some View {
         let lastAssistantID = messages.last(where: { $0.role == .assistant })?.id
         let latestStreamingID = isGenerating ? lastAssistantID : nil
-        let citationPairs: [(UUID, [DocumentTextSegment])] = messages.enumerated().compactMap { index, message in
-            guard message.role == .assistant,
-                  index > 0,
-                  messages[index - 1].role == .user,
-                  let sourceSegments = messages[index - 1].sourceSegments
-            else { return nil }
-            return (message.id, sourceSegments)
-        }
-        let citationsByMessageID = Dictionary(uniqueKeysWithValues: citationPairs)
-        let regeneratableAssistantIDs: Set<UUID> = Set(
-            messages.enumerated().compactMap { index, message in
-                guard !isGenerating,
-                      !isBusy,
-                      message.role == .assistant,
-                      index > 0,
-                      messages[index - 1].role == .user
-                else { return nil }
-                return message.id
-            }
-        )
+        // Rows are compared without their closures, so those reach the latest callbacks through `actions`.
+        let actions = refreshedRowActions()
+        let (repliesToPrompt, citationsByMessageID) = Self.promptReplies(in: messages)
 
         ScrollViewReader { proxy in
             ScrollView {
@@ -84,16 +90,17 @@ struct ChatTranscriptView: View {
                             isLatestAssistant: message.id == lastAssistantID,
                             isBeingEdited: message.id == editingMessageID,
                             canEdit: !isGenerating && !isBusy && message.role == .user,
-                            canRegenerate: regeneratableAssistantIDs.contains(message.id),
+                            canRegenerate: !isGenerating && !isBusy && repliesToPrompt.contains(message.id),
                             canSwitchVersion: !isGenerating && !isBusy,
                             availableModels: availableModels,
                             citations: citationsByMessageID[message.id] ?? [],
-                            onEdit: { onEditMessage(message) },
-                            onRegenerate: { onRegenerateMessage(message) },
-                            onRegenerateWithModel: { target in onRegenerateWithModel(message, target) },
-                            onSelectVersion: { index in onSelectMessageVersion(message.id, index) },
+                            onEdit: { actions.edit(message) },
+                            onRegenerate: { actions.regenerate(message) },
+                            onRegenerateWithModel: { target in actions.regenerateWithModel(message, target) },
+                            onSelectVersion: { index in actions.selectVersion(message.id, index) },
                             onPreviewArtifact: { previewArtifactRequest = $0 }
                         )
+                        .equatable()
                         .id(message.id)
                     }
 
@@ -162,4 +169,12 @@ struct ChatTranscriptView: View {
             }
         }
     }
+}
+
+/// Holds the transcript's latest callbacks for rows that skip re-evaluation.
+private final class TranscriptRowActions {
+    var edit: (ChatMessage) -> Void = { _ in }
+    var regenerate: (ChatMessage) -> Void = { _ in }
+    var regenerateWithModel: (ChatMessage, LocalModel) -> Void = { _, _ in }
+    var selectVersion: (UUID, Int) -> Void = { _, _ in }
 }

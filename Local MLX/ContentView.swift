@@ -544,6 +544,7 @@ struct ContentView: View {
             ModelCenterView(
                 library: modelLibrary,
                 isPresentedAsSheet: false,
+                viewModel: coordinator.modelCenter,
                 onSelectInstalledModel: { _ in
                     coordinator.selectedSection = .chat
                 }
@@ -570,6 +571,7 @@ struct ContentView: View {
         case .models:
             ModelLibraryView(
                 library: modelLibrary,
+                modelCenter: coordinator.modelCenter,
                 loadedModelID: chatViewModel.loadedModelID,
                 isModelBusy: chatViewModel.isBusy,
                 onUnloadSelectedModel: { await chatViewModel.unloadModel() },

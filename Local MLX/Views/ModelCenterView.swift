@@ -9,6 +9,9 @@ struct ModelCenterView: View {
     let isPresentedAsSheet: Bool
     let onSelectInstalledModel: ((LocalModel) -> Void)?
 
+    private let initialSearchText: String
+    private let initialKind: LocalModelKind
+
     @Environment(\.dismiss) private var dismiss
     @State private var viewModel: ModelCenterViewModel
     @State private var filters = ModelCatalogFilters()
@@ -29,15 +32,17 @@ struct ModelCenterView: View {
         initialKind: LocalModelKind = .text,
         isPresentedAsSheet: Bool = true,
         previewModels: [ModelCatalogEntry]? = nil,
+        viewModel: ModelCenterViewModel? = nil,
         onSelectInstalledModel: ((LocalModel) -> Void)? = nil
     ) {
         self.library = library
         self.isPresentedAsSheet = isPresentedAsSheet
         self.onSelectInstalledModel = onSelectInstalledModel
-        let model = previewModels.map {
+        self.initialSearchText = initialSearchText
+        self.initialKind = initialKind
+        _viewModel = State(initialValue: viewModel ?? previewModels.map {
             ModelCenterViewModel(previewModels: $0, searchText: initialSearchText, kind: initialKind)
-        } ?? ModelCenterViewModel(searchText: initialSearchText, kind: initialKind)
-        _viewModel = State(initialValue: model)
+        } ?? ModelCenterViewModel(searchText: initialSearchText, kind: initialKind))
         _browseMode = State(initialValue: initialSearchText.isEmpty ? .families : .models)
     }
 
@@ -80,8 +85,17 @@ struct ModelCenterView: View {
         .environment(\.loadsPublisherAvatars, !viewModel.isPreview)
         .navigationTitle("Explore")
         .toolbar { toolbarContent }
+        .onAppear {
+            // A shared view model keeps its last query; a requested one replaces it.
+            if !initialSearchText.isEmpty, viewModel.downloadingModelID == nil {
+                viewModel.kind = initialKind
+                viewModel.searchText = initialSearchText
+            }
+            if !viewModel.searchText.isEmpty { browseMode = .models }
+        }
+        .onDisappear { viewModel.dismissDownloadMessage() }
         .task {
-            if viewModel.models.isEmpty { viewModel.search() }
+            if viewModel.models.isEmpty, !viewModel.isSearching { viewModel.search() }
         }
         .onChange(of: viewModel.searchText) {
             if !viewModel.searchText.isEmpty { browseMode = .models }

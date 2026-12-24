@@ -255,6 +255,16 @@
         }
       }
     },
+    "%@ is a text model and no text was found in the image. Choose a vision model to ask about the picture." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ est un modèle texte et aucun texte n’a été trouvé dans l’image. Choisissez un modèle de vision pour l’interroger sur cette image."
+          }
+        }
+      }
+    },
     "%@ is larger than the %@ attachment limit." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1468,6 +1478,7 @@
       }
     },
     "Add files, commands or prompt templates" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1479,6 +1490,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ajouter des fichiers, des commandes ou des modèles de prompt"
+          }
+        }
+      }
+    },
+    "Add files, photos, commands or prompt templates" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter des fichiers, photos, commandes ou modèles de requête"
           }
         }
       }
@@ -1973,6 +1994,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toutes les compétences"
+          }
+        }
+      }
+    },
+    "Allow camera access for Local MLX in Settings to take a photo." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autorisez l’accès à l’appareil photo pour Local MLX dans Réglages afin de prendre une photo."
           }
         }
       }
@@ -2928,6 +2959,16 @@
         }
       }
     },
+    "Built in, nothing to download" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intégré, rien à télécharger"
+          }
+        }
+      }
+    },
     "Built-In" : {
       "localizations" : {
         "en" : {
@@ -3083,6 +3124,16 @@
         }
       }
     },
+    "Camera Access Is Off" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accès à l’appareil photo désactivé"
+          }
+        }
+      }
+    },
     "Cancel" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3112,6 +3163,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Annuler la modification du prompt"
+          }
+        }
+      }
+    },
+    "Cancel Image Import" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuler l’importation des images"
           }
         }
       }
@@ -3539,6 +3600,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choisissez un modèle pour commencer. Tout fonctionne en local, et les modèles vision peuvent lire les images."
+          }
+        }
+      }
+    },
+    "Choose a Model…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir un modèle…"
           }
         }
       }
@@ -13364,6 +13435,16 @@
         }
       }
     },
+    "Open Settings" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir les réglages"
+          }
+        }
+      }
+    },
     "Open the Hugging Face model discovery hub." : {
       "localizations" : {
         "en" : {
@@ -13883,6 +13964,16 @@
         }
       }
     },
+    "Photo Library…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photothèque…"
+          }
+        }
+      }
+    },
     "Pick the work you do most. Local MLX will suggest a catalog search that fits your device's memory." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -14150,6 +14241,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Préparation du téléchargement…"
+          }
+        }
+      }
+    },
+    "Preparing Images…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Préparation des images…"
           }
         }
       }
@@ -14967,6 +15068,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Recommandé"
+          }
+        }
+      }
+    },
+    "Recommended for this iPad" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recommandés pour cet iPad"
+          }
+        }
+      }
+    },
+    "Recommended for this iPhone" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recommandés pour cet iPhone"
           }
         }
       }
@@ -16062,7 +16183,9 @@
         }
       }
     },
-    "Safetensors" : {},
+    "Safetensors" : {
+
+    },
     "Safety Check" : {
       "localizations" : {
         "fr" : {
@@ -18716,6 +18839,16 @@
         }
       }
     },
+    "Take Photo…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prendre une photo…"
+          }
+        }
+      }
+    },
     "Teach step by step using simple examples. Check understanding with short questions when useful, and adapt explanations to the learner's level." : {
       "localizations" : {
         "en" : {
@@ -18940,6 +19073,56 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La limite de contexte réelle dépend du modèle. Une estimation s’affiche seulement si sa configuration fournit assez d’informations."
+          }
+        }
+      }
+    },
+    "The Apple model declined this request for safety reasons." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le modèle Apple a refusé cette demande pour des raisons de sécurité."
+          }
+        }
+      }
+    },
+    "The Apple model doesn't support this language." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le modèle Apple ne prend pas en charge cette langue."
+          }
+        }
+      }
+    },
+    "The Apple model is busy. Try again in a moment." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le modèle Apple est occupé. Réessayez dans un instant."
+          }
+        }
+      }
+    },
+    "The Apple model is currently unavailable." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le modèle Apple est indisponible."
+          }
+        }
+      }
+    },
+    "The Apple model is still being prepared. Try again later." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le modèle Apple est en préparation. Réessayez plus tard."
           }
         }
       }
@@ -19602,6 +19785,16 @@
         }
       }
     },
+    "This conversation is too long for the Apple model. Start a new chat or choose another model." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette conversation est trop longue pour le modèle Apple. Démarrez une nouvelle discussion ou choisissez un autre modèle."
+          }
+        }
+      }
+    },
     "This Device" : {
       "localizations" : {
         "en" : {
@@ -19614,6 +19807,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cet appareil"
+          }
+        }
+      }
+    },
+    "This device doesn't support Apple Intelligence." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet appareil ne prend pas en charge Apple Intelligence."
           }
         }
       }
@@ -19701,6 +19904,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cet extrait est stocké localement. Le fichier d’origine n’est pas copié dans Local MLX."
+          }
+        }
+      }
+    },
+    "This feature isn't available with the Apple model. Load a downloaded model to use it." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette fonction n’est pas disponible avec le modèle Apple. Chargez un modèle téléchargé pour l’utiliser."
           }
         }
       }
@@ -19835,6 +20048,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ce modèle (%1$@) dépasse votre limite de chargement (%2$@). Choisissez un modèle plus petit ou modifiez le garde-fou dans les réglages."
+          }
+        }
+      }
+    },
+    "This Model Can't See Images" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce modèle ne voit pas les images"
           }
         }
       }
@@ -20689,6 +20912,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Transformer un objectif en étapes concrètes"
+          }
+        }
+      }
+    },
+    "Turn on Apple Intelligence in Settings." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activez Apple Intelligence dans Réglages."
           }
         }
       }
@@ -22039,26 +22272,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vos conversations locales enregistrées apparaîtront ici."
-          }
-        }
-      }
-    },
-    "Recommended for this iPad" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recommandés pour cet iPad"
-          }
-        }
-      }
-    },
-    "Recommended for this iPhone" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recommandés pour cet iPhone"
           }
         }
       }

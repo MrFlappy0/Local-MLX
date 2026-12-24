@@ -45,6 +45,7 @@ extension ChatView {
             .padding(.top, 8)
         } else if let originalName = viewModel.conversationModelName,
                   let originalID = viewModel.conversationModelID,
+                  originalID != LocalModel.appleIntelligenceID,
                   !library.models.contains(where: { $0.id == originalID }) {
             ChatMissingModelBanner(
                 originalName: originalName,

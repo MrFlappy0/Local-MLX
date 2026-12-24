@@ -211,7 +211,7 @@ struct ChatInspectorView: View {
                 lastMetrics: viewModel.messages.last(where: { $0.role == .assistant })?.generationMetrics,
                 loadDuration: viewModel.lastModelLoadDuration,
                 thermalState: runtimeMonitor.thermalState,
-                canRunBenchmark: viewModel.loadedModelID != nil && !isModelBusy,
+                canRunBenchmark: viewModel.loadedModelID != nil && !viewModel.isAppleModelLoaded && !isModelBusy,
                 isBenchmarking: viewModel.isBenchmarking,
                 benchmarkProgressText: viewModel.benchmarkProgressText,
                 onRunBenchmark: {

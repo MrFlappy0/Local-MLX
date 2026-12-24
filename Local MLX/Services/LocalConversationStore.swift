@@ -82,6 +82,8 @@ actor LocalConversationStore {
     private let fileManager = FileManager.default
     private var selectedStorageParentURL: URL?
     private var isAccessingSelectedStorage = false
+    /// Titles generated in this run, so a save prepared before the title arrived cannot restore the placeholder.
+    private var generatedTitles: [UUID: (placeholder: String, title: String)] = [:]
 
     init(rootURL: URL? = nil) {
         injectedRootURL = rootURL?.standardizedFileURL
@@ -282,6 +284,9 @@ actor LocalConversationStore {
         let trimmedTitle = conversation.title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedTitle.isEmpty else { throw StoreError.invalidTitle }
         savedConversation.title = trimmedTitle
+        if let generated = generatedTitles[conversation.id], generated.placeholder == trimmedTitle {
+            savedConversation.title = generated.title
+        }
         if !preserveTimestamp {
             savedConversation.updatedAt = .now
         }
@@ -305,7 +310,25 @@ actor LocalConversationStore {
             throw StoreError.conversationNotFound
         }
         conversation.title = trimmedTitle
+        // An explicit rename always wins over a generated title.
+        generatedTitles[id] = nil
         return try save(conversation)
+    }
+
+    /// Replaces the automatic title of a stored conversation. Returns nil, without writing, when the
+    /// conversation was deleted or renamed. The check and the write happen in one actor turn.
+    func applyGeneratedTitle(_ title: String, id: UUID) throws -> LocalConversation? {
+        let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedTitle.isEmpty,
+              var conversation = try readConversation(id: id),
+              conversation.hasPlaceholderTitle,
+              conversation.title != trimmedTitle
+        else { return nil }
+        let placeholder = conversation.title
+        conversation.title = trimmedTitle
+        let saved = try save(conversation)
+        generatedTitles[id] = (placeholder, saved.title)
+        return saved
     }
 
     @discardableResult
@@ -359,6 +382,7 @@ actor LocalConversationStore {
         if fileManager.fileExists(atPath: fileURL.path) {
             try fileManager.removeItem(at: fileURL)
         }
+        generatedTitles[id] = nil
 
         let remainingIDs = snapshot.conversations
             .filter { $0.id != id }

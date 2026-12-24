@@ -54,6 +54,11 @@ nonisolated struct LocalConversation: Codable, Equatable, Identifiable, Sendable
         self.messages = messages
     }
 
+    /// True while the title is still the automatic one, meaning the user has not renamed the chat.
+    var hasPlaceholderTitle: Bool {
+        title == Self.untitledTitle || title == Self.suggestedTitle(from: messages)
+    }
+
     var preview: String {
         messages.reversed().first(where: { !$0.content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty })?.content
             ?? String(localized: "No messages yet")

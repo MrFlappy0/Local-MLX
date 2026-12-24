@@ -1,4 +1,5 @@
 import ImageIO
+import PhotosUI
 import SwiftUI
 import UniformTypeIdentifiers
 #if os(macOS)
@@ -25,6 +26,9 @@ struct ChatComposerCard<Leading: View, Trailing: View>: View {
     let onVoiceInput: ((Binding<String>) -> Void)?
     let isVoiceInputActive: Bool
     let onActivity: () -> Void
+    let onPickImages: ([ChatImageSource]) -> Void
+    let isImportingImages: Bool
+    let onCancelImageImport: () -> Void
     private let leadingAccessory: Leading
     private let trailingAccessory: Trailing
 
@@ -34,6 +38,13 @@ struct ChatComposerCard<Leading: View, Trailing: View>: View {
     @State private var selectedSuggestionIndex = 0
     @State private var isCommandPopupDismissed = false
     @State private var isDropTargeted = false
+    @State private var isPhotosPickerPresented = false
+    @State private var photoSelection: [PhotosPickerItem] = []
+    #if os(iOS)
+    @State private var isCameraPresented = false
+    @State private var isCameraAccessAlertPresented = false
+    @Environment(\.openURL) private var openURL
+    #endif
 
     init(
         text: Binding<String>,
@@ -53,6 +64,9 @@ struct ChatComposerCard<Leading: View, Trailing: View>: View {
         onVoiceInput: ((Binding<String>) -> Void)? = nil,
         isVoiceInputActive: Bool = false,
         onActivity: @escaping () -> Void = {},
+        onPickImages: @escaping ([ChatImageSource]) -> Void = { _ in },
+        isImportingImages: Bool = false,
+        onCancelImageImport: @escaping () -> Void = {},
         @ViewBuilder leadingAccessory: () -> Leading = { EmptyView() },
         @ViewBuilder trailingAccessory: () -> Trailing = { EmptyView() }
     ) {
@@ -73,12 +87,19 @@ struct ChatComposerCard<Leading: View, Trailing: View>: View {
         self.onVoiceInput = onVoiceInput
         self.isVoiceInputActive = isVoiceInputActive
         self.onActivity = onActivity
+        self.onPickImages = onPickImages
+        self.isImportingImages = isImportingImages
+        self.onCancelImageImport = onCancelImageImport
         self.leadingAccessory = leadingAccessory()
         self.trailingAccessory = trailingAccessory()
     }
 
     private var canSend: Bool {
         isEnabled && !isGenerating && !isVoiceInputActive && !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    private var remainingAttachmentSlots: Int {
+        max(ChatImageSource.maximumAttachments - attachments.count, 0)
     }
 
     private var isCommandPopupVisible: Bool {
@@ -126,6 +147,22 @@ struct ChatComposerCard<Leading: View, Trailing: View>: View {
                         .accessibilityLabel("Cancel Editing Prompt")
                     }
                     .foregroundStyle(.secondary)
+                    .padding(.horizontal, 4)
+                }
+
+                if isImportingImages {
+                    HStack(spacing: 8) {
+                        ProgressView()
+                            .controlSize(.small)
+                        Text("Preparing Images…")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        Spacer()
+                        Button("Cancel", action: onCancelImageImport)
+                            .buttonStyle(.borderless)
+                            .controlSize(.small)
+                            .accessibilityLabel("Cancel Image Import")
+                    }
                     .padding(.horizontal, 4)
                 }
 
@@ -191,6 +228,18 @@ struct ChatComposerCard<Leading: View, Trailing: View>: View {
                         Button("Choose Files…", systemImage: "doc.badge.plus") {
                             isAttachmentImporterPresented = true
                         }
+                        Button("Photo Library…", systemImage: "photo") {
+                            isPhotosPickerPresented = true
+                        }
+                        .disabled(remainingAttachmentSlots == 0)
+                        #if os(iOS)
+                        if ChatCameraPicker.isCameraAvailable {
+                            Button("Take Photo…", systemImage: "camera") {
+                                presentCamera()
+                            }
+                            .disabled(remainingAttachmentSlots == 0)
+                        }
+                        #endif
                         Button("Paste Image", systemImage: "photo.on.rectangle") {
                             pasteImageFromClipboard()
                         }
@@ -225,11 +274,12 @@ struct ChatComposerCard<Leading: View, Trailing: View>: View {
                             .frame(width: iconButtonSize, height: iconButtonSize)
                             .background(LocalMLXTheme.subtleFill, in: Circle())
                     }
+                    .menuOrder(.fixed)
                     .menuStyle(.borderlessButton)
                     .menuIndicator(.hidden)
                     .contentShape(Circle())
                     .disabled(!isEnabled)
-                    .help("Add files, commands or prompt templates")
+                    .help("Add files, photos, commands or prompt templates")
                     .accessibilityLabel("Add to Message")
 
                     leadingAccessory
@@ -301,6 +351,35 @@ struct ChatComposerCard<Leading: View, Trailing: View>: View {
             }
         }
         .frame(maxWidth: .infinity)
+        .photosPicker(
+            isPresented: $isPhotosPickerPresented,
+            selection: $photoSelection,
+            maxSelectionCount: max(remainingAttachmentSlots, 1),
+            matching: .images
+        )
+        .onChange(of: photoSelection) { _, items in
+            guard !items.isEmpty else { return }
+            photoSelection = []
+            onPickImages(items.map(ChatImageSource.photo))
+        }
+        #if os(iOS)
+        .fullScreenCover(isPresented: $isCameraPresented) {
+            ChatCameraPicker { image in
+                onPickImages([.camera(image)])
+            }
+            .ignoresSafeArea()
+        }
+        .alert("Camera Access Is Off", isPresented: $isCameraAccessAlertPresented) {
+            Button("Open Settings") {
+                if let url = URL(string: UIApplication.openSettingsURLString) {
+                    openURL(url)
+                }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Allow camera access for Local MLX in Settings to take a photo.")
+        }
+        #endif
         .fileImporter(
             isPresented: $isAttachmentImporterPresented,
             allowedContentTypes: [.pdf, .image, .plainText, .markdown, .commaSeparatedText],
@@ -451,6 +530,18 @@ struct ChatComposerCard<Leading: View, Trailing: View>: View {
                 .accessibilityHidden(true)
         }
     }
+
+    #if os(iOS)
+    private func presentCamera() {
+        Task {
+            if await ChatCameraPicker.requestAccess() {
+                isCameraPresented = true
+            } else {
+                isCameraAccessAlertPresented = true
+            }
+        }
+    }
+    #endif
 
     private func pasteImageFromClipboard() {
         #if os(macOS)

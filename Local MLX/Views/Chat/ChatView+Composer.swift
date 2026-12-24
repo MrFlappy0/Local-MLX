@@ -45,7 +45,8 @@ extension ChatView {
                     viewModel: viewModel,
                     modelKind: model?.kind ?? .text,
                     selectedAttachments: selectedAttachments,
-                    isExtracting: isExtractingAttachments,
+                    // Image imports show their own progress and Cancel button in the composer.
+                    isExtracting: isExtractingAttachments && imageImportTask == nil,
                     onShowInstructions: {
                         draftSystemInstruction = viewModel.currentSystemInstruction
                         isInstructionsPresented = true
@@ -77,7 +78,10 @@ extension ChatView {
                     onImportFailure: viewModel.reportError,
                     onVoiceInput: onVoiceInput,
                     isVoiceInputActive: isVoiceInputActive,
-                    onActivity: viewModel.recordModelActivity
+                    onActivity: viewModel.recordModelActivity,
+                    onPickImages: importImages,
+                    isImportingImages: imageImportTask != nil,
+                    onCancelImageImport: cancelImageImport
                 ) {
                     ChatMCPToolsButton(viewModel: viewModel)
                 } trailingAccessory: {

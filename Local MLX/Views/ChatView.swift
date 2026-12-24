@@ -66,6 +66,9 @@ struct ChatView: View {
     @State var draftMessage = ""
     @State var selectedAttachments: [DocumentAttachment] = []
     @State var isExtractingAttachments = false
+    @State var imageImportTask: Task<Void, Never>?
+    @State var imageImportID: UUID?
+    @State var imageSupportNotice: String?
     @State var isInstructionsPresented = false
     @State private var isWorkspacePresented = false
     @State var isSlashHelpPresented = false
@@ -157,7 +160,10 @@ struct ChatView: View {
         }
         #endif
         .task(id: library.selectedModelID) {
-            guard autoLoadsSelectedModel, let model = library.selectedModel else { return }
+            // The built-in Apple model has no weights to load, so choosing it is enough.
+            guard let model = library.selectedModel,
+                  autoLoadsSelectedModel || (model.isAppleSystemModel && viewModel.loadedModelID != model.id)
+            else { return }
             await loadModel(model)
         }
         .task(id: workspaceHandoff?.id) {
@@ -179,6 +185,7 @@ struct ChatView: View {
         }
         .onChange(of: viewModel.activeConversationID) { _, _ in
             editingMessageID = nil
+            cancelImageImport()
         }
         .onChange(of: viewModel.isGenerating) { _, isGenerating in
             if !isGenerating { isStoppingGeneration = false }
@@ -188,6 +195,18 @@ struct ChatView: View {
         }
         .onChange(of: draftMessage) { _, _ in
             viewModel.recordModelActivity()
+        }
+        .alert(
+            "This Model Can't See Images",
+            isPresented: Binding(
+                get: { imageSupportNotice != nil },
+                set: { if !$0 { imageSupportNotice = nil } }
+            )
+        ) {
+            Button("Choose a Model…", action: onOpenModels)
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(imageSupportNotice ?? "")
         }
         .sheet(isPresented: $isInstructionsPresented) {
             NavigationStack {

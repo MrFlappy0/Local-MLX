@@ -71,7 +71,9 @@ extension LocalChatViewModel {
         }
         pendingModelLoad = nil
         guard loadedModelID != request.modelID else { return }
-        if let refusal = ModelLoadingGuardrail.refusal(forModelAt: request.directoryURL) {
+        let isAppleModel = request.modelID == LocalModel.appleIntelligenceID
+        // Weight guardrails only apply to downloaded models.
+        if !isAppleModel, let refusal = ModelLoadingGuardrail.refusal(forModelAt: request.directoryURL) {
             modelLoadError = refusal
             return
         }
@@ -114,18 +116,22 @@ extension LocalChatViewModel {
         #endif
 
         do {
-            try await engine.load(
-                from: request.directoryURL,
-                kind: request.kind,
-                performanceProfile: request.performanceProfile,
-                draftModelURL: request.draftModelURL,
-                draftModelEstimatedBytes: request.draftModelEstimatedBytes,
-                initialSettings: request.initialSettings
-            )
-            await engine.warmUpLoadedModel(
-                performanceProfile: request.performanceProfile,
-                settings: request.initialSettings
-            )
+            if isAppleModel {
+                try await engine.loadAppleModel()
+            } else {
+                try await engine.load(
+                    from: request.directoryURL,
+                    kind: request.kind,
+                    performanceProfile: request.performanceProfile,
+                    draftModelURL: request.draftModelURL,
+                    draftModelEstimatedBytes: request.draftModelEstimatedBytes,
+                    initialSettings: request.initialSettings
+                )
+                await engine.warmUpLoadedModel(
+                    performanceProfile: request.performanceProfile,
+                    settings: request.initialSettings
+                )
+            }
             if isRestoringUnloadedModel || !messages.isEmpty || !currentSystemInstruction.isEmpty {
                 try await engine.restore(
                     history: messages,
@@ -178,6 +184,7 @@ extension LocalChatViewModel {
         autoUnloadTask = nil
         guard autoUnloadIntervalSeconds > 0,
               loadedModelID != nil,
+              !isAppleModelLoaded,
               !isLoadingModel,
               !isGenerating,
               !isBenchmarking,

@@ -103,8 +103,72 @@ extension ChatView {
                     localizedString("Only four documents can be attached to a single message.", locale: locale)
                 )
             }
+            explainUnreadableImages(in: uniqueAttachments)
             viewModel.recordModelActivity()
         }
+    }
+
+    /// Photos and camera captures. Same extraction, limits and OCR as imported image files.
+    func importImages(_ sources: [ChatImageSource]) {
+        guard !isExtractingAttachments, !sources.isEmpty else { return }
+        viewModel.recordModelActivity()
+        isExtractingAttachments = true
+        let importID = UUID()
+        imageImportID = importID
+        let preferVision = library.selectedModel?.kind == .vision
+        imageImportTask = Task {
+            // A cancelled import must not reset the state of a newer one.
+            defer {
+                if imageImportID == importID { finishImageImport() }
+            }
+            let extractor = LocalDocumentExtractor()
+            var imported: [DocumentAttachment] = []
+            for source in sources {
+                do {
+                    let url = try await source.writeTemporaryFile(named: source.makeFileName())
+                    defer { try? FileManager.default.removeItem(at: url) }
+                    try Task.checkCancellation()
+                    imported.append(try await extractor.extract(from: url, preferVisionPixelsOnly: preferVision))
+                } catch {
+                    if Task.isCancelled { return }
+                    viewModel.reportError(error.localizedDescription)
+                }
+            }
+            guard !Task.isCancelled else { return }
+
+            let availableSlots = max(ChatImageSource.maximumAttachments - selectedAttachments.count, 0)
+            selectedAttachments.append(contentsOf: imported.prefix(availableSlots))
+            if imported.count > availableSlots {
+                viewModel.reportError(
+                    localizedString("Only four documents can be attached to a single message.", locale: locale)
+                )
+            }
+            explainUnreadableImages(in: imported)
+            viewModel.recordModelActivity()
+        }
+    }
+
+    func cancelImageImport() {
+        guard let imageImportTask else { return }
+        imageImportTask.cancel()
+        finishImageImport()
+    }
+
+    private func finishImageImport() {
+        imageImportTask = nil
+        imageImportID = nil
+        isExtractingAttachments = false
+    }
+
+    /// A text model only receives recognized text, so an image without any would be ignored.
+    private func explainUnreadableImages(in attachments: [DocumentAttachment]) {
+        guard let model = library.selectedModel, model.kind == .text,
+              attachments.contains(where: { $0.format == .image && $0.segments.isEmpty })
+        else { return }
+        imageSupportNotice = localizedString(
+            "\(model.name) is a text model and no text was found in the image. Choose a vision model to ask about the picture.",
+            locale: locale
+        )
     }
 
     func beginEditing(_ message: ChatMessage) {

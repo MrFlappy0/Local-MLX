@@ -230,6 +230,7 @@ final class ModelCenterViewModel {
             var stagingURL: URL?
 
             do {
+                try Task.checkCancellation()
                 self.downloadStage = .preparing
                 let snapshotURL = try await self.service.downloadSnapshot(for: model) { [weak self] progress in
                     self?.downloadStage = progress.stage
@@ -299,5 +300,11 @@ final class ModelCenterViewModel {
 
     func dismissDownloadError() {
         downloadError = nil
+    }
+
+    /// Clears the completed or cancelled notice once it has been seen.
+    func dismissDownloadMessage() {
+        downloadMessage = nil
+        wasLastDownloadCancelled = false
     }
 }

@@ -131,7 +131,7 @@ struct PerformanceSettingsPage: View {
                             benchmarkHistory = await benchmarkHistoryStore.load()
                         }
                     }
-                    .disabled(coordinator.chatViewModel.loadedModelID == nil || coordinator.chatViewModel.isBusy)
+                    .disabled(coordinator.chatViewModel.loadedModelID == nil || coordinator.chatViewModel.isAppleModelLoaded || coordinator.chatViewModel.isBusy)
 
                     if coordinator.chatViewModel.loadedModelID == nil {
                         Text("Load a model in Chat to run a deterministic benchmark.")
@@ -211,7 +211,7 @@ struct SettingsPerformanceDashboard: View {
                 lastMetrics: coordinator.chatViewModel.messages.last(where: { $0.role == .assistant })?.generationMetrics,
                 loadDuration: coordinator.chatViewModel.lastModelLoadDuration,
                 thermalState: runtimeMonitor.thermalState,
-                canRunBenchmark: coordinator.chatViewModel.loadedModelID != nil && !isBusy,
+                canRunBenchmark: coordinator.chatViewModel.loadedModelID != nil && !coordinator.chatViewModel.isAppleModelLoaded && !isBusy,
                 isBenchmarking: coordinator.chatViewModel.isBenchmarking,
                 benchmarkProgressText: coordinator.chatViewModel.benchmarkProgressText,
                 onRunBenchmark: {

@@ -16,8 +16,16 @@ final class LocalModelLibrary {
     private var repositoryOperation: Task<Void, Never>?
     private var pendingSelectionRequestID: UUID?
 
+    private static let appleSelectionKey = "localMLX.appleModelSelected"
+
+    private func applySelection(_ id: UUID?) {
+        let usesAppleModel = !isPreviewOnly && UserDefaults.standard.bool(forKey: Self.appleSelectionKey)
+        selectedModelID = usesAppleModel ? LocalModel.appleIntelligenceID : id
+    }
+
     var selectedModel: LocalModel? {
         guard let selectedModelID else { return nil }
+        if selectedModelID == LocalModel.appleIntelligenceID { return .appleIntelligence }
         return models.first { $0.id == selectedModelID }
     }
 
@@ -29,7 +37,7 @@ final class LocalModelLibrary {
                 let snapshot = try await self.repository.load()
                 self.models = snapshot.models
                 if self.pendingSelectionRequestID == nil {
-                    self.selectedModelID = snapshot.selectedModelID
+                    self.applySelection(snapshot.selectedModelID)
                 }
             } catch {
                 self.errorMessage = error.localizedDescription
@@ -60,7 +68,7 @@ final class LocalModelLibrary {
                 let snapshot = try await self.repository.load()
                 self.models = snapshot.models
                 if self.pendingSelectionRequestID == nil {
-                    self.selectedModelID = snapshot.selectedModelID
+                    self.applySelection(snapshot.selectedModelID)
                 }
             } catch {
                 self.errorMessage = error.localizedDescription
@@ -87,7 +95,7 @@ final class LocalModelLibrary {
                 let snapshot = try await self.repository.load()
                 self.models = snapshot.models
                 if self.pendingSelectionRequestID == nil {
-                    self.selectedModelID = snapshot.selectedModelID
+                    self.applySelection(snapshot.selectedModelID)
                 }
                 return .success(())
             } catch {
@@ -101,9 +109,19 @@ final class LocalModelLibrary {
     }
 
     func selectModel(_ model: LocalModel) {
+        // The built-in model is not part of the library, so its selection is kept separately.
+        if model.isAppleSystemModel {
+            guard !isUninstallingModel else { return }
+            pendingSelectionRequestID = nil
+            selectedModelID = model.id
+            errorMessage = nil
+            if !isPreviewOnly { UserDefaults.standard.set(true, forKey: Self.appleSelectionKey) }
+            return
+        }
         guard !isUninstallingModel,
               models.contains(where: { $0.id == model.id })
         else { return }
+        if !isPreviewOnly { UserDefaults.standard.set(false, forKey: Self.appleSelectionKey) }
 
         let requestID = UUID()
         let previousSelectionID = selectedModelID
@@ -133,7 +151,9 @@ final class LocalModelLibrary {
     }
 
     func directoryURL(for model: LocalModel) async throws -> URL {
-        try await repository.directoryURL(for: model)
+        // Nothing is read from disk for the built-in model.
+        if model.isAppleSystemModel { return URL.temporaryDirectory }
+        return try await repository.directoryURL(for: model)
     }
 
     func storageDetails(for model: LocalModel) async -> LocalModelStorageDetails? {
@@ -155,7 +175,7 @@ final class LocalModelLibrary {
         await repositoryOperation?.value
         let snapshot = try await repository.removeModel(withID: model.id)
         models = snapshot.models
-        selectedModelID = snapshot.selectedModelID
+        applySelection(snapshot.selectedModelID)
         pendingSelectionRequestID = nil
     }
 

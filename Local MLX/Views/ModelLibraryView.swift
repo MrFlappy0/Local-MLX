@@ -5,6 +5,8 @@ struct ModelLibraryView: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     let library: LocalModelLibrary
+    /// The app's catalog model; without it the sheet creates its own.
+    let modelCenter: ModelCenterViewModel?
     let loadedModelID: UUID?
     let isModelBusy: Bool
     let onUnloadSelectedModel: @MainActor @Sendable () async -> Bool
@@ -24,6 +26,7 @@ struct ModelLibraryView: View {
 
     init(
         library: LocalModelLibrary,
+        modelCenter: ModelCenterViewModel? = nil,
         loadedModelID: UUID? = nil,
         isModelBusy: Bool = false,
         onUnloadSelectedModel: @escaping @MainActor @Sendable () async -> Bool = { true },
@@ -31,6 +34,7 @@ struct ModelLibraryView: View {
         previewStorageDetails: [UUID: LocalModelStorageDetails]? = nil
     ) {
         self.library = library
+        self.modelCenter = modelCenter
         self.loadedModelID = loadedModelID
         self.isModelBusy = isModelBusy
         self.onUnloadSelectedModel = onUnloadSelectedModel
@@ -171,7 +175,8 @@ struct ModelLibraryView: View {
             ModelCenterView(
                 library: library,
                 initialSearchText: pendingSearchQuery ?? "",
-                initialKind: pendingModelKind
+                initialKind: pendingModelKind,
+                viewModel: modelCenter
             )
         }
         .sheet(isPresented: $isSetupGuidePresented, onDismiss: {

@@ -89,6 +89,7 @@ struct ChatMCPToolsButton: View {
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
+        .disabled(viewModel.isAppleModelLoaded)
         .help("Local MCP tools. Every call asks for your approval.")
         .accessibilityLabel("Enable Local MCP Tools")
         .accessibilityValue(viewModel.isMCPToolsEnabled ? "On" : "Off")

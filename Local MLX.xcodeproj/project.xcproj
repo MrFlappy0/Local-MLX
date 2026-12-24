@@ -110,6 +110,7 @@
         "INFOPLIST_FILE": "Local MLX-Info.plist",
         "INFOPLIST_KEY_CFBundleDisplayName": "Local MLX",
         "INFOPLIST_KEY_LSApplicationCategoryType": "public.app-category.productivity",
+        "INFOPLIST_KEY_NSCameraUsageDescription": "Local MLX uses the camera to take photos that you attach to a message. Photos stay on your device.",
         "INFOPLIST_KEY_NSMicrophoneUsageDescription": "Local MLX uses the microphone while you dictate a message.",
         "INFOPLIST_KEY_NSSpeechRecognitionUsageDescription": "Local MLX uses on-device speech recognition to transcribe your voice into the message draft. Audio isn't sent to a network service.",
         "INFOPLIST_KEY_NSSupportsLiveActivities[sdk=iphoneos*]": "YES",
