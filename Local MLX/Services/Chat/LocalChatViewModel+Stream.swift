@@ -59,14 +59,12 @@ extension LocalChatViewModel {
                 }
             }
 
-            #if os(iOS) && canImport(ActivityKit)
-            liveActivityManager.update(
-                phase: isThinking ? .thinking : .generating,
+            generationActivity.update(
+                isThinking: isThinking,
                 generatedCharacters: liveGeneratedCharacters,
                 tokensPerSecond: liveTokensPerSecond,
                 conversationTitle: currentConversationTitle
             )
-            #endif
 
             scheduleGenerationSave()
         } else if batch.tokenEventCount > 0 {

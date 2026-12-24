@@ -170,7 +170,7 @@ struct ConversationDecouplingTests {
         let conversation = makeSampleConversation()
         _ = try await store.save(conversation)
 
-        let viewModel = LocalChatViewModel(conversationStore: store)
+        let viewModel = LocalChatViewModel(conversationStore: store, dependencies: .scratch)
         await viewModel.openConversation(conversation)
 
         #expect(viewModel.loadedModelID == nil)
@@ -196,7 +196,7 @@ struct ConversationDecouplingTests {
 
         let conversation = makeSampleConversation()
         _ = try await store.save(conversation)
-        let viewModel = LocalChatViewModel(conversationStore: store)
+        let viewModel = LocalChatViewModel(conversationStore: store, dependencies: .scratch)
         await viewModel.openConversation(conversation)
 
         await viewModel.branchConversation(through: conversation.messages[1].id)
@@ -217,7 +217,7 @@ struct ConversationDecouplingTests {
         let conversation = makeSampleConversation()
         _ = try await store.save(conversation)
 
-        let viewModel = LocalChatViewModel(conversationStore: store)
+        let viewModel = LocalChatViewModel(conversationStore: store, dependencies: .scratch)
         let unloaded = await viewModel.unloadModel()
         #expect(unloaded)
 
@@ -247,11 +247,12 @@ struct ConversationDecouplingTests {
             kind: .text
         )
         let library = LocalModelLibrary(previewModels: [otherInstalledModel])
-        let viewModel = LocalChatViewModel(conversationStore: store)
+        let viewModel = LocalChatViewModel(conversationStore: store, dependencies: .scratch)
         let coordinator = AppCoordinator(
             modelLibrary: library,
             conversationStore: store,
-            chatViewModel: viewModel
+            chatViewModel: viewModel,
+            dependencies: .scratch
         )
 
         coordinator.openConversation(conversation)
@@ -280,11 +281,12 @@ struct ConversationDecouplingTests {
         _ = try await store.save(syncedConversation, preserveTimestamp: true)
 
         let emptyLibrary = LocalModelLibrary(previewModels: [])
-        let viewModel = LocalChatViewModel(conversationStore: store)
+        let viewModel = LocalChatViewModel(conversationStore: store, dependencies: .scratch)
         let coordinator = AppCoordinator(
             modelLibrary: emptyLibrary,
             conversationStore: store,
-            chatViewModel: viewModel
+            chatViewModel: viewModel,
+            dependencies: .scratch
         )
 
         coordinator.openConversation(syncedConversation)
@@ -322,11 +324,12 @@ struct ConversationDecouplingTests {
         _ = try await store.save(convB)
 
         let library = LocalModelLibrary(previewModels: [modelA, modelB], selectedModelID: modelA.id)
-        let viewModel = LocalChatViewModel(conversationStore: store)
+        let viewModel = LocalChatViewModel(conversationStore: store, dependencies: .scratch)
         let coordinator = AppCoordinator(
             modelLibrary: library,
             conversationStore: store,
-            chatViewModel: viewModel
+            chatViewModel: viewModel,
+            dependencies: .scratch
         )
 
         coordinator.openConversation(convA)
@@ -364,7 +367,7 @@ struct ConversationDecouplingTests {
         )
         _ = try await store.save(conversation)
 
-        let viewModel = LocalChatViewModel(conversationStore: store)
+        let viewModel = LocalChatViewModel(conversationStore: store, dependencies: .scratch)
         await viewModel.openConversation(conversation)
 
         let missingDirectory = root.appendingPathComponent("does-not-exist", isDirectory: true)
@@ -399,7 +402,7 @@ struct ConversationDecouplingTests {
         _ = try await store.save(conv2)
         _ = try await store.save(conv3)
 
-        let viewModel = LocalChatViewModel(conversationStore: store)
+        let viewModel = LocalChatViewModel(conversationStore: store, dependencies: .scratch)
         viewModel.queueRestore(conv1)
         viewModel.queueRestore(conv2)
         viewModel.queueRestore(conv3)
@@ -420,7 +423,7 @@ struct ConversationDecouplingTests {
         let conversation = makeSampleConversation()
         _ = try await store.save(conversation)
 
-        let viewModel = LocalChatViewModel(conversationStore: store)
+        let viewModel = LocalChatViewModel(conversationStore: store, dependencies: .scratch)
         await viewModel.openConversation(conversation)
 
         let assistantID = conversation.messages[1].id
@@ -465,7 +468,7 @@ struct ConversationDecouplingTests {
         _ = try await store.save(second)
 
         let recorder = RecordedSyncEvents()
-        let viewModel = LocalChatViewModel(conversationStore: store)
+        let viewModel = LocalChatViewModel(conversationStore: store, dependencies: .scratch)
         viewModel.onConversationSaved = { conversation in
             await recorder.recordSave(conversation)
         }
@@ -510,7 +513,8 @@ struct ConversationDecouplingTests {
         let viewModel = LocalChatViewModel(
             engine: LocalChatEngine(),
             conversationStore: LocalConversationStore(rootURL: FileManager.default.temporaryDirectory
-                .appendingPathComponent("RestoreFailure-\(UUID().uuidString)", isDirectory: true))
+                .appendingPathComponent("RestoreFailure-\(UUID().uuidString)", isDirectory: true)),
+            dependencies: .scratch
         )
         #expect(viewModel.errorMessage == nil)
 

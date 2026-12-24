@@ -21,8 +21,8 @@ struct ContentView: View {
     @State var projectInstructionDraft = ""
     @State var conversationToDelete: LocalConversation?
 
-    init(coordinator: AppCoordinator? = nil) {
-        self.coordinator = coordinator ?? AppCoordinator()
+    init(coordinator: AppCoordinator) {
+        self.coordinator = coordinator
     }
 
     private var modelLibrary: LocalModelLibrary { coordinator.modelLibrary }

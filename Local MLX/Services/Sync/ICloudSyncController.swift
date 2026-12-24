@@ -45,6 +45,7 @@ final class ICloudSyncController {
     @ObservationIgnored private let conversationStore: LocalConversationStore
     @ObservationIgnored private let generationSettings: GenerationSettingsStore
     @ObservationIgnored private let chatViewModel: LocalChatViewModel
+    @ObservationIgnored private let dependencies: AppDependencies
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private var needsAnotherSync = false
     @ObservationIgnored private var downloadRetries = 0
@@ -59,12 +60,14 @@ final class ICloudSyncController {
         conversationStore: LocalConversationStore,
         generationSettings: GenerationSettingsStore,
         chatViewModel: LocalChatViewModel,
+        dependencies: AppDependencies,
         defaults: UserDefaults = .standard
     ) {
         self.service = service
         self.conversationStore = conversationStore
         self.generationSettings = generationSettings
         self.chatViewModel = chatViewModel
+        self.dependencies = dependencies
         self.defaults = defaults
         if let data = defaults.data(forKey: ICloudSyncPreferenceKeys.history),
            let records = try? JSONDecoder().decode([ICloudSyncRecord].self, from: data) {
@@ -107,14 +110,14 @@ final class ICloudSyncController {
         do {
             try await sendPendingDeletions()
             let summary = try await service.sync(with: conversationStore)
-            _ = try await service.syncCustomPrompts()
+            _ = try await service.syncCustomPrompts(with: dependencies.promptStore)
             if defaults.bool(forKey: ICloudSyncPreferenceKeys.skills) {
-                if try await service.syncCustomSkills() {
+                if try await service.syncCustomSkills(with: dependencies.skillStore) {
                     await chatViewModel.refreshSkills()
                 }
             }
             if defaults.bool(forKey: ICloudSyncPreferenceKeys.memory) {
-                try await service.syncMemories()
+                try await service.syncMemories(with: dependencies.memoryStore)
                 await chatViewModel.refreshMemories()
             }
             if defaults.bool(forKey: ICloudSyncPreferenceKeys.preferences) {

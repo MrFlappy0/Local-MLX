@@ -128,13 +128,10 @@ extension LocalChatViewModel {
         await NeuralVoiceEngine.shared.unload()
 
 
-    #if os(iOS) && canImport(ActivityKit)
-        liveActivityManager.start(
+        generationActivity.startLoading(
             modelName: request.name,
-            conversationTitle: currentConversationTitle,
-            phase: .loading
+            conversationTitle: currentConversationTitle
         )
-        #endif
 
         // Cancellation is cooperative: the running engine step always completes, then the
         // model is released. The engine is never interrupted halfway through a step.
@@ -201,9 +198,7 @@ extension LocalChatViewModel {
         finishModelLoad()
         recordModelActivity()
 
-    #if os(iOS) && canImport(ActivityKit)
-        liveActivityManager.endImmediately()
-        #endif
+        generationActivity.end()
         publishWidgetSnapshot()
         await loadPendingModelIfPossible()
     }

@@ -144,11 +144,12 @@ struct ChatEngineTests {
         root: URL,
         tools: any LocalMCPServing = LocalMCPClientService.shared
     ) async -> LocalChatViewModel {
+        var dependencies = AppDependencies.isolated(in: root)
+        dependencies.mcpClient = tools
         let viewModel = LocalChatViewModel(
             engine: engine,
             conversationStore: LocalConversationStore(rootURL: root.appending(path: "chats")),
-            mcpClient: tools,
-            memoryStore: LocalMemoryStore(fileURL: root.appending(path: "memory.json"))
+            dependencies: dependencies
         )
         await viewModel.load(modelID: UUID(), name: "Scripted", directoryURL: root)
         return viewModel

@@ -300,8 +300,9 @@ struct LocalSkillStoreTests {
         defer { try? FileManager.default.removeItem(at: root) }
 
         let convStore = LocalConversationStore(rootURL: root.appendingPathComponent("convs", isDirectory: true))
-        let skillStore = LocalSkillStore(rootURL: root.appendingPathComponent("skills", isDirectory: true))
-        let viewModel = LocalChatViewModel(conversationStore: convStore, skillStore: skillStore)
+        let dependencies = AppDependencies.isolated(in: root)
+        let skillStore = dependencies.skillStore
+        let viewModel = LocalChatViewModel(conversationStore: convStore, dependencies: dependencies)
         await viewModel.refreshSkills()
 
         let firstSkill = try #require(viewModel.installedSkills.first)

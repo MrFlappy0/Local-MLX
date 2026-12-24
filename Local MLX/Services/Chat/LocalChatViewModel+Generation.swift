@@ -253,13 +253,10 @@ extension LocalChatViewModel {
         _ = await saveCurrentConversationIfNeeded()
 
 
-    #if os(iOS) && canImport(ActivityKit)
-        liveActivityManager.start(
+        generationActivity.startReply(
             modelName: loadedModelName ?? "Local MLX",
-            conversationTitle: currentConversationTitle,
-            phase: .generating
+            conversationTitle: currentConversationTitle
         )
-        #endif
         publishWidgetSnapshot()
 
         do {
@@ -368,13 +365,11 @@ extension LocalChatViewModel {
         }
         await refreshMemorySnapshot()
 
-        #if os(iOS) && canImport(ActivityKit)
-        liveActivityManager.finish(
+        generationActivity.finish(
             generatedCharacters: generatedCharacters,
             tokensPerSecond: tokensPerSecond,
             conversationTitle: currentConversationTitle
         )
-        #endif
         publishWidgetSnapshot()
 
         await loadPendingModelIfPossible()

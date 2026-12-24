@@ -164,7 +164,7 @@ actor iCloudConversationSyncService {
         return summary
     }
 
-    func syncCustomPrompts(with promptStore: CustomPromptLibraryStore = .shared) async throws -> Int {
+    func syncCustomPrompts(with promptStore: CustomPromptLibraryStore) async throws -> Int {
         let remoteDir = try requireRemoteDirectory()
         try fileManager.createDirectory(at: remoteDir, withIntermediateDirectories: true)
 
@@ -200,7 +200,7 @@ actor iCloudConversationSyncService {
 
     /// Skills live in a subfolder, which older builds skip instead of reading as conversations.
     /// Returns true when this device's skills changed.
-    func syncCustomSkills(with store: LocalSkillStore = .shared) async throws -> Bool {
+    func syncCustomSkills(with store: LocalSkillStore) async throws -> Bool {
         let libraryDir = try requireRemoteDirectory().appendingPathComponent("Library", isDirectory: true)
         try fileManager.createDirectory(at: libraryDir, withIntermediateDirectories: true)
         let url = libraryDir.appendingPathComponent("custom-skills.json")
@@ -227,7 +227,7 @@ actor iCloudConversationSyncService {
     }
 
     /// Memories share the skills' subfolder, so older builds skip them.
-    func syncMemories(with store: LocalMemoryStore = .shared) async throws {
+    func syncMemories(with store: LocalMemoryStore) async throws {
         let libraryDir = try requireRemoteDirectory().appendingPathComponent("Library", isDirectory: true)
         try fileManager.createDirectory(at: libraryDir, withIntermediateDirectories: true)
         let url = libraryDir.appendingPathComponent("memory.json")

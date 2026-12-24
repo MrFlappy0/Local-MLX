@@ -26,7 +26,7 @@ struct ModelDownloadLifetimeTests {
     @Test("the coordinator keeps one download, rejects a duplicate, and can still cancel it")
     func downloadOutlivesItsScreen() async throws {
         let library = LocalModelLibrary(previewModels: [])
-        let coordinator = AppCoordinator(modelLibrary: library)
+        let coordinator = AppCoordinator(modelLibrary: library, dependencies: .scratch)
         let first = makeEntry("first")
 
         coordinator.modelCenter.download(first, into: library)

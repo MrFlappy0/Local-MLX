@@ -40,7 +40,7 @@ struct ConversationTitleTests {
 
     @Test func titleIsSavedAndSynced() async throws {
         let conversation = try await savedConversation()
-        let viewModel = LocalChatViewModel(conversationStore: store)
+        let viewModel = LocalChatViewModel(conversationStore: store, dependencies: .scratch)
         let synced = SyncRecorder()
         viewModel.onConversationSaved = { await synced.record($0.title) }
 
@@ -52,7 +52,7 @@ struct ConversationTitleTests {
 
     @Test func renameDuringGenerationWins() async throws {
         let conversation = try await savedConversation()
-        let viewModel = LocalChatViewModel(conversationStore: store)
+        let viewModel = LocalChatViewModel(conversationStore: store, dependencies: .scratch)
 
         await viewModel.applyAutomaticTitle(to: conversation.id) { [store] _, _ in
             _ = try? await store.rename(id: conversation.id, to: "My bread")
@@ -64,7 +64,7 @@ struct ConversationTitleTests {
 
     @Test func deletedConversationStaysDeleted() async throws {
         let conversation = try await savedConversation()
-        let viewModel = LocalChatViewModel(conversationStore: store)
+        let viewModel = LocalChatViewModel(conversationStore: store, dependencies: .scratch)
         let synced = SyncRecorder()
         viewModel.onConversationSaved = { await synced.record($0.title) }
 

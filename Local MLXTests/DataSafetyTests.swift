@@ -50,7 +50,7 @@ struct DataSafetyTests {
         let second = chat("Second", updatedAt: Date(timeIntervalSince1970: 3_000))
         _ = try await store.save(first, preserveTimestamp: true)
         _ = try await store.save(second, preserveTimestamp: true)
-        let viewModel = LocalChatViewModel(conversationStore: store)
+        let viewModel = LocalChatViewModel(conversationStore: store, dependencies: .scratch)
 
         await viewModel.openConversation(first)
         await viewModel.openConversation(second)

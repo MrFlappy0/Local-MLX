@@ -88,9 +88,18 @@ final class AppCoordinator {
         chatViewModel: LocalChatViewModel? = nil,
         localAPIServer: LocalAPIServer = LocalAPIServer(),
         speechInput: OnDeviceSpeechInput = OnDeviceSpeechInput(),
-        iCloudSyncService: iCloudConversationSyncService = iCloudConversationSyncService()
+        iCloudSyncService: iCloudConversationSyncService = iCloudConversationSyncService(),
+        dependencies: AppDependencies = .live
     ) {
-        let chatViewModel = chatViewModel ?? LocalChatViewModel(conversationStore: conversationStore)
+        let chatViewModel = chatViewModel
+            ?? LocalChatViewModel(conversationStore: conversationStore, dependencies: dependencies)
+
+        // The app has one chat, so the coordinator is the one that answers a memory warning.
+        PlatformRuntimeMonitor.shared.onMemoryWarning = { [weak chatViewModel] in
+            Task { @MainActor [weak chatViewModel] in
+                await chatViewModel?.handleMemoryWarning()
+            }
+        }
 
         stopNotificationObserver = NotificationCenter.default.addObserver(
             forName: .localMLXStopGenerationRequested,
@@ -138,7 +147,8 @@ final class AppCoordinator {
             service: iCloudSyncService,
             conversationStore: conversationStore,
             generationSettings: generationSettings,
-            chatViewModel: chatViewModel
+            chatViewModel: chatViewModel,
+            dependencies: dependencies
         )
 
         chatViewModel.onConversationSaved = { [weak self] conversation in

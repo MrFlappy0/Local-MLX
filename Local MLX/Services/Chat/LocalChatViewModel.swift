@@ -181,10 +181,8 @@ final class LocalChatViewModel {
     @ObservationIgnored
     private let widgetPublisher = WidgetSnapshotPublisher()
 
-    #if os(iOS) && canImport(ActivityKit)
     @ObservationIgnored
-    let liveActivityManager = LocalMLXLiveActivityManager()
-    #endif
+    let generationActivity = GenerationActivity()
 
     var isServingExternalRequest: Bool {
         activeExternalRequestCount > 0
@@ -193,33 +191,27 @@ final class LocalChatViewModel {
     init(
         engine: any ChatEngine = LocalChatEngine(),
         conversationStore: LocalConversationStore = LocalConversationStore(),
-        skillStore: LocalSkillStore = .shared,
-        documentStore: LocalDocumentWorkspaceStore = .shared,
-        benchmarkHistoryStore: BenchmarkHistoryStore = .shared,
-        mcpClient: any LocalMCPServing = LocalMCPClientService.shared,
-        memoryStore: LocalMemoryStore = .shared
+        dependencies: AppDependencies = .live
     ) {
         let initialID = UUID()
         self.engine = engine
         self.conversationStore = conversationStore
-        self.skillStore = skillStore
-        self.documentStore = documentStore
-        self.benchmarkHistoryStore = benchmarkHistoryStore
-        self.mcpClient = mcpClient
-        self.memoryStore = memoryStore
+        self.skillStore = dependencies.skillStore
+        self.documentStore = dependencies.documentStore
+        self.benchmarkHistoryStore = dependencies.benchmarkHistoryStore
+        self.mcpClient = dependencies.mcpClient
+        self.memoryStore = dependencies.memoryStore
         self.conversationID = initialID
         self.activeConversationID = initialID
-        PlatformRuntimeMonitor.shared.onMemoryWarning = { [weak self] in
-            Task { @MainActor [weak self] in
-                await self?.handleMemoryWarning()
-            }
-        }
     }
 
     convenience init(previewModel: LocalModel, messages: [ChatMessage], tokensPerSecond: Double = 78.4) {
         let previewStoreURL = FileManager.default.temporaryDirectory
             .appendingPathComponent("LocalMLXPreview-\(UUID().uuidString)", isDirectory: true)
-        self.init(conversationStore: LocalConversationStore(rootURL: previewStoreURL))
+        self.init(
+            conversationStore: LocalConversationStore(rootURL: previewStoreURL),
+            dependencies: .isolated(in: previewStoreURL)
+        )
         self.loadedModelID = previewModel.id
         self.loadedModelName = previewModel.name
         self.loadedModelKind = previewModel.kind
@@ -234,7 +226,10 @@ final class LocalChatViewModel {
     convenience init(previewConversation: LocalConversation) {
         let previewStoreURL = FileManager.default.temporaryDirectory
             .appendingPathComponent("LocalMLXPreview-\(UUID().uuidString)", isDirectory: true)
-        self.init(conversationStore: LocalConversationStore(rootURL: previewStoreURL))
+        self.init(
+            conversationStore: LocalConversationStore(rootURL: previewStoreURL),
+            dependencies: .isolated(in: previewStoreURL)
+        )
         self.conversationID = previewConversation.id
         self.activeConversationID = previewConversation.id
         self.conversationCreatedAt = previewConversation.createdAt
