@@ -16893,9 +16893,7 @@
         }
       }
     },
-    "Safetensors" : {
-
-    },
+    "Safetensors" : {},
     "Safety Check" : {
       "localizations" : {
         "fr" : {
@@ -23166,6 +23164,66 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vos conversations locales enregistrées apparaîtront ici."
+          }
+        }
+      }
+    },
+    "Writing…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rédaction…"
+          }
+        }
+      }
+    },
+    "Last reply" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dernière réponse"
+          }
+        }
+      }
+    },
+    "Recent" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Récent"
+          }
+        }
+      }
+    },
+    "GPU Memory %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mémoire GPU %@"
+          }
+        }
+      }
+    },
+    "iCloud synced %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud synchronisé %@"
+          }
+        }
+      }
+    },
+    "iCloud sync is on" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La synchronisation iCloud est active"
           }
         }
       }

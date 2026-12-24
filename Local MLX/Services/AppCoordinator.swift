@@ -193,25 +193,40 @@ final class AppCoordinator {
         await chatViewModel.newConversation()
     }
 
+    /// Selects a model from the menu bar and loads it right away.
+    func useModel(_ model: LocalModel) async {
+        guard !chatViewModel.isGenerating, !chatViewModel.isLoadingModel else { return }
+        modelLibrary.selectModel(model)
+        if chatViewModel.loadedModelID != model.id {
+            await load(model)
+        }
+    }
+
+    @discardableResult
+    private func load(_ model: LocalModel) async -> Bool {
+        do {
+            let directoryURL = try await modelLibrary.directoryURL(for: model)
+            await chatViewModel.load(
+                modelID: model.id,
+                name: model.name,
+                directoryURL: directoryURL,
+                kind: model.kind,
+                performanceProfile: generationSettings.settings.performanceProfile
+            )
+            return chatViewModel.loadedModelID == model.id
+        } catch {
+            modelLibrary.report(error)
+            return false
+        }
+    }
+
     func sendQuickPromptFromMenuBar(_ prompt: String) async {
         let trimmed = prompt.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
         selectedSection = .chat
 
-        if chatViewModel.loadedModelID == nil, let model = modelLibrary.selectedModel {
-            do {
-                let directoryURL = try await modelLibrary.directoryURL(for: model)
-                await chatViewModel.load(
-                    modelID: model.id,
-                    name: model.name,
-                    directoryURL: directoryURL,
-                    kind: model.kind,
-                    performanceProfile: generationSettings.settings.performanceProfile
-                )
-            } catch {
-                modelLibrary.report(error)
-                return
-            }
+        if let model = modelLibrary.selectedModel, chatViewModel.loadedModelID != model.id {
+            guard await load(model) else { return }
         }
 
         await chatViewModel.send(trimmed, settings: generationSettings.settings)

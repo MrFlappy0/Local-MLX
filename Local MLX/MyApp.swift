@@ -42,10 +42,12 @@ struct MyApp: App {
         #endif
 
         #if os(macOS)
-        MenuBarExtra("Local MLX", systemImage: "cpu.fill", isInserted: menuBarInsertedBinding) {
+        MenuBarExtra(isInserted: menuBarInsertedBinding) {
             MenuBarPopoverView(coordinator: coordinator)
                 .environment(\.locale, selectedLocale)
                 .preferredColorScheme(preferredColorScheme)
+        } label: {
+            MenuBarStatusIcon(chat: coordinator.chatViewModel)
         }
         .menuBarExtraStyle(.window)
 
