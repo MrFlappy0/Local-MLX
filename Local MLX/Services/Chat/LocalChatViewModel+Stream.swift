@@ -80,6 +80,10 @@ extension LocalChatViewModel {
                 recordThroughputSample(tps)
             }
         }
+        // Arrives after the metrics, which carry it into saved history and reply versions.
+        if batch.hitOutputLimit, let index = messages.firstIndex(where: { $0.id == messageID }) {
+            messages[index].generationMetrics?.hitOutputLimit = true
+        }
         if let count = batch.contextTokenCount {
             contextTokenCount = count
         }

@@ -69,7 +69,7 @@ struct ComposerModelMenu: View {
                     ModelFamilyIcon(repositoryID: name, size: 18)
                 }
                 // On iPhone the family icon is enough; the name needs the room.
-                if !isLoadingModel, horizontalSizeClass != .compact, isModelLoaded || (selectedModel == nil && conversationModelName == nil) {
+                if !isLoadingModel, !isAppleModelSelected, horizontalSizeClass != .compact, isModelLoaded || (selectedModel == nil && conversationModelName == nil) {
                     Image(systemName: isModelLoaded ? "checkmark.circle.fill" : "cpu")
                         .foregroundStyle(isModelLoaded ? LocalMLXTheme.successTint : .secondary)
                 }

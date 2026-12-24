@@ -12,6 +12,7 @@ struct ChatTranscriptView: View {
     let onRegenerateMessage: (ChatMessage) -> Void
     let onRegenerateWithModel: (ChatMessage, LocalModel) -> Void
     let onSelectMessageVersion: (UUID, Int) -> Void
+    let onContinueReply: (() -> Void)?
     let speechCoordinator: ResponseSpeechCoordinator
 
     @ScaledMetric(relativeTo: .body) private var typeScale: CGFloat = 1
@@ -33,6 +34,7 @@ struct ChatTranscriptView: View {
         onRegenerateMessage: @escaping (ChatMessage) -> Void = { _ in },
         onRegenerateWithModel: @escaping (ChatMessage, LocalModel) -> Void = { _, _ in },
         onSelectMessageVersion: @escaping (UUID, Int) -> Void = { _, _ in },
+        onContinueReply: (() -> Void)? = nil,
         speechCoordinator: ResponseSpeechCoordinator = .shared
     ) {
         self.messages = messages
@@ -46,6 +48,7 @@ struct ChatTranscriptView: View {
         self.onRegenerateMessage = onRegenerateMessage
         self.onRegenerateWithModel = onRegenerateWithModel
         self.onSelectMessageVersion = onSelectMessageVersion
+        self.onContinueReply = onContinueReply
         self.speechCoordinator = speechCoordinator
     }
 
@@ -68,6 +71,7 @@ struct ChatTranscriptView: View {
         rowActions.regenerate = onRegenerateMessage
         rowActions.regenerateWithModel = onRegenerateWithModel
         rowActions.selectVersion = onSelectMessageVersion
+        rowActions.continueReply = onContinueReply ?? {}
         return rowActions
     }
 
@@ -92,12 +96,16 @@ struct ChatTranscriptView: View {
                             canEdit: !isGenerating && !isBusy && message.role == .user,
                             canRegenerate: !isGenerating && !isBusy && repliesToPrompt.contains(message.id),
                             canSwitchVersion: !isGenerating && !isBusy,
+                            canContinue: onContinueReply != nil && !isGenerating && !isBusy
+                                && message.id == messages.last?.id
+                                && message.generationMetrics?.hitOutputLimit == true,
                             availableModels: availableModels,
                             citations: citationsByMessageID[message.id] ?? [],
                             onEdit: { actions.edit(message) },
                             onRegenerate: { actions.regenerate(message) },
                             onRegenerateWithModel: { target in actions.regenerateWithModel(message, target) },
                             onSelectVersion: { index in actions.selectVersion(message.id, index) },
+                            onContinue: { actions.continueReply() },
                             onPreviewArtifact: { previewArtifactRequest = $0 }
                         )
                         .equatable()
@@ -177,4 +185,5 @@ private final class TranscriptRowActions {
     var regenerate: (ChatMessage) -> Void = { _ in }
     var regenerateWithModel: (ChatMessage, LocalModel) -> Void = { _, _ in }
     var selectVersion: (UUID, Int) -> Void = { _, _ in }
+    var continueReply: () -> Void = {}
 }

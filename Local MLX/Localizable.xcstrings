@@ -22570,6 +22570,70 @@
           }
         }
       }
+    },
+    "Share Response" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share Response"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partager la réponse"
+          }
+        }
+      }
+    },
+    "Continue Reply" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue Reply"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poursuivre la réponse"
+          }
+        }
+      }
+    },
+    "This reply reached the maximum output length." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This reply reached the maximum output length."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette réponse a atteint la longueur maximale."
+          }
+        }
+      }
+    },
+    "Continue exactly where you stopped." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue exactly where you stopped."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue exactement là où tu t'es arrêté."
+          }
+        }
+      }
     }
   },
   "version" : "1.3"

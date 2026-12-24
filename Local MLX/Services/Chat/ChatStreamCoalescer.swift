@@ -9,6 +9,7 @@ nonisolated struct ChatStreamBatch: Sendable {
     var clearPrefillProgress: Bool = false
     var metrics: GenerationMetrics?
     var contextTokenCount: Int?
+    var hitOutputLimit = false
 
     var isEmpty: Bool {
         textDelta.isEmpty
@@ -18,6 +19,7 @@ nonisolated struct ChatStreamBatch: Sendable {
             && !clearPrefillProgress
             && metrics == nil
             && contextTokenCount == nil
+            && !hitOutputLimit
     }
 }
 
@@ -68,7 +70,8 @@ nonisolated enum ChatStreamCoalescer {
             case .contextTokens(let count):
                 batch.contextTokenCount = count
                 shouldFlushNow = true
-            case .finished:
+            case .finished(let reason):
+                if case .length = reason { batch.hitOutputLimit = true }
                 shouldFlushNow = true
             }
 

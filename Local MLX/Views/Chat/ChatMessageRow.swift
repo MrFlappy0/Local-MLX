@@ -10,12 +10,14 @@ struct ChatMessageRow: View, Equatable {
     let canEdit: Bool
     let canRegenerate: Bool
     let canSwitchVersion: Bool
+    let canContinue: Bool
     let availableModels: [LocalModel]
     let citations: [DocumentTextSegment]
     let onEdit: () -> Void
     let onRegenerate: () -> Void
     let onRegenerateWithModel: (LocalModel) -> Void
     let onSelectVersion: (Int) -> Void
+    let onContinue: () -> Void
     let onPreviewArtifact: (MarkdownArtifactPreviewRequest) -> Void
 
     @State private var selectedCitation: DocumentTextSegment?
@@ -35,6 +37,7 @@ struct ChatMessageRow: View, Equatable {
             && lhs.canEdit == rhs.canEdit
             && lhs.canRegenerate == rhs.canRegenerate
             && lhs.canSwitchVersion == rhs.canSwitchVersion
+            && lhs.canContinue == rhs.canContinue
             && lhs.availableModels == rhs.availableModels
             && lhs.citations == rhs.citations
     }
@@ -336,6 +339,27 @@ struct ChatMessageRow: View, Equatable {
                     .help(copiedResponse ? "Copied" : "Copy Response")
                     .accessibilityLabel(copiedResponse ? "Copied" : "Copy Response")
                     .foregroundStyle(copiedResponse ? LocalMLXTheme.accent : .secondary)
+                }
+
+                if message.role == .assistant, !message.content.isEmpty, !isGenerating {
+                    ShareLink(item: message.content) {
+                        Label("Share Response", systemImage: "square.and.arrow.up")
+                            .labelStyle(.iconOnly)
+                            .localMLXTouchTarget()
+                    }
+                    .buttonStyle(.borderless)
+                    .help("Share Response")
+                }
+
+                if canContinue {
+                    Button(action: onContinue) {
+                        Label("Continue Reply", systemImage: "arrow.forward.to.line")
+                            .localMLXTouchTarget()
+                    }
+                    .buttonStyle(.borderless)
+                    .foregroundStyle(LocalMLXTheme.accent)
+                    .help("This reply reached the maximum output length.")
+                    .accessibilityHint("This reply reached the maximum output length.")
                 }
 
                 if canEdit {

@@ -20,6 +20,8 @@ nonisolated struct GenerationMetrics: Codable, Equatable, Sendable {
     let peakMemoryBytes: Int?
     let reasoningTokenCount: Int?
     let speculativeAcceptanceRate: Double?
+    /// The reply stopped because it reached the maximum output length.
+    var hitOutputLimit: Bool?
 
     var usesEstimatedTokenCount: Bool {
         tokenCountSource == .tokenizerEstimate
@@ -122,6 +124,7 @@ nonisolated struct GenerationMetrics: Codable, Equatable, Sendable {
         peakMemoryBytes = decodedPeakMemory.flatMap { $0 > 0 ? $0 : nil }
         reasoningTokenCount = decodedReasoningTokens.map { max(0, $0) }
         speculativeAcceptanceRate = Self.validRatio(decodedAcceptance)
+        hitOutputLimit = try container.decodeIfPresent(Bool.self, forKey: .hitOutputLimit)
     }
 
     private enum CodingKeys: String, CodingKey {
@@ -137,6 +140,7 @@ nonisolated struct GenerationMetrics: Codable, Equatable, Sendable {
         case peakMemoryBytes
         case reasoningTokenCount
         case speculativeAcceptanceRate
+        case hitOutputLimit
     }
 
     private static func validDuration(_ duration: TimeInterval?) -> TimeInterval? {

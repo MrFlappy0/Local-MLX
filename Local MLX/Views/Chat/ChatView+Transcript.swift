@@ -130,6 +130,20 @@ extension ChatView {
                         await viewModel.selectMessageVersion(messageID: messageID, index: versionIndex)
                     }
                 },
+                onContinueReply: {
+                    Task {
+                        guard let model = selectedModel ?? library.models.first else { return }
+                        if viewModel.loadedModelID != model.id {
+                            await loadModel(model)
+                        }
+                        guard viewModel.loadedModelID == model.id else { return }
+                        // Sent directly so the draft and pending attachments stay in the composer.
+                        await viewModel.send(
+                            localizedString("Continue exactly where you stopped.", locale: locale),
+                            settings: generationSettings.settings
+                        )
+                    }
+                },
                 speechCoordinator: .shared
             )
         }

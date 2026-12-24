@@ -83,6 +83,29 @@ struct GenerationSettingsTests {
         #expect(reloaded.settings.prefillStepSize == 1_024)
     }
 
+    @Test("a reply cut at the output limit stays marked after saving")
+    func outputLimitIsFlaggedAndPersisted() async throws {
+        let stream = AsyncThrowingStream<LocalChatEngineUpdate, Error> { continuation in
+            continuation.yield(.finished(.length))
+            continuation.finish()
+        }
+        var flagged = false
+        try await ChatStreamCoalescer.consume(stream: stream) { batch in
+            flagged = batch.hitOutputLimit
+        }
+        #expect(flagged)
+
+        var metrics = GenerationMetrics(
+            timeToFirstToken: nil,
+            generatedTokenCount: 8,
+            generationDuration: 1,
+            tokenCountSource: .model
+        )
+        metrics.hitOutputLimit = true
+        let restored = try JSONDecoder().decode(GenerationMetrics.self, from: JSONEncoder().encode(metrics))
+        #expect(restored.hitOutputLimit == true)
+    }
+
     @Test("uses exact model counts and rejects invalid performance values")
     func metricsKeepCountsAndSanitizeRates() {
         let exact = GenerationMetrics(
