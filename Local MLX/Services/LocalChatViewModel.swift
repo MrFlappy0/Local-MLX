@@ -1,3 +1,4 @@
+import OSLog
 import Foundation
 import Observation
 
@@ -104,6 +105,7 @@ enum ChatOperationState: Equatable, Sendable {
 @MainActor
 @Observable
 final class LocalChatViewModel {
+    private static let logger = Logger(subsystem: "com.theonoel.LocalMLX", category: "Chat")
     private struct ModelLoadRequest: Sendable {
         let modelID: UUID
         let name: String
@@ -139,7 +141,6 @@ final class LocalChatViewModel {
     private(set) var conversationModelID: UUID?
     private(set) var conversationModelName: String?
     var isResettingConversation: Bool { operationState.isResettingConversation }
-    private(set) var pendingConversationRestoreID: UUID?
     private(set) var currentConversationTitle = LocalConversation.untitledTitle
     private(set) var currentSystemInstruction = ""
     private(set) var contextTokenCount: Int?
@@ -582,24 +583,6 @@ final class LocalChatViewModel {
         }
     }
 
-    /// Replaces the most recent user turn and generates a new answer from that point.
-    func editLatestPrompt(
-        _ prompt: String,
-        attachments: [DocumentAttachment] = [],
-        settings: GenerationSettings = .default
-    ) async {
-        guard messages.count >= 2,
-              messages[messages.count - 1].role == .assistant,
-              messages[messages.count - 2].role == .user
-        else { return }
-        await editPrompt(
-            messageID: messages[messages.count - 2].id,
-            newContent: prompt,
-            attachments: attachments,
-            settings: settings
-        )
-    }
-
     /// Branches from any assistant turn, removing subsequent turns and regenerating that reply.
     func regenerateResponse(
         forAssistantMessageID messageID: UUID,
@@ -722,22 +705,33 @@ final class LocalChatViewModel {
     }
 
     func refreshMCPTools() async {
-        let servers = ((try? await mcpClient.servers()) ?? []).filter(\.isEnabled)
+        let servers: [LocalMCPServerConfiguration]
+        do {
+            servers = try await mcpClient.servers().filter(\.isEnabled)
+        } catch {
+            Self.logger.error("MCP server list unavailable: \(error.localizedDescription, privacy: .public)")
+            servers = []
+        }
         availableMCPServers = servers
         var collected: [LocalMCPToolDescriptor] = []
         for server in servers {
-            if let tools = try? await mcpClient.discoverTools(for: server) {
-                collected.append(contentsOf: tools)
+            do {
+                collected.append(contentsOf: try await mcpClient.discoverTools(for: server))
+            } catch {
+                Self.logger.error("MCP tool discovery failed: \(error.localizedDescription, privacy: .private)")
             }
         }
         availableMCPTools = collected
     }
 
     func refreshSkills() async {
-        if let loaded = try? await skillStore.load() {
+        do {
+            let loaded = try await skillStore.load()
             installedSkills = loaded
             let enabledIDs = Set(loaded.filter(\.isEnabled).map(\.id))
             activeSkillIDs = activeSkillIDs.filter { enabledIDs.contains($0) }
+        } catch {
+            Self.logger.error("Skills could not be loaded: \(error.localizedDescription, privacy: .private)")
         }
     }
 
@@ -1580,7 +1574,6 @@ final class LocalChatViewModel {
             operationState.finishReset()
             return
         }
-        pendingConversationRestoreID = nil
         errorMessage = nil
         modelLoadError = nil
 
@@ -1655,12 +1648,6 @@ final class LocalChatViewModel {
         }
     }
 
-    func restorePendingConversationIfPossible() async {
-        guard let requestedConversationID = pendingConversationRestoreID else { return }
-        pendingConversationRestoreID = nil
-        await openConversation(id: requestedConversationID)
-    }
-
     private func performOpenConversation(_ conversation: LocalConversation, switchToken: UInt64) async {
         guard conversationSwitchGeneration == switchToken else { return }
 
@@ -1698,7 +1685,6 @@ final class LocalChatViewModel {
         liveTokensPerSecond = resolvedConversation.messages.last(where: { $0.role == .assistant })?.generationMetrics?.tokensPerSecond
         liveGeneratedCharacters = 0
         prefillProgress = nil
-        pendingConversationRestoreID = nil
         errorMessage = nil
         modelLoadError = nil
         needsEngineHistorySync = true

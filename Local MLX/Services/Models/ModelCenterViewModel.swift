@@ -22,6 +22,8 @@ final class ModelCenterViewModel {
     var kind: LocalModelKind = .text
     var selectedOrganization = ""
 
+    /// Previews must not reach the network.
+    private(set) var isPreview = false
     private let service = ModelCenterService()
     private var currentLimit = ModelCenterCatalogPolicy.initialSearchLimit
     private var searchTask: Task<Void, Never>?
@@ -44,13 +46,14 @@ final class ModelCenterViewModel {
     }
 
     init(previewModels: [ModelCatalogEntry], searchText: String = "", kind: LocalModelKind = .text) {
+        self.isPreview = true
         self.models = previewModels
         self.searchText = searchText
         self.kind = kind
     }
 
     func search() {
-        guard downloadTask == nil else { return }
+        guard downloadTask == nil, !isPreview else { return }
         searchTask?.cancel()
         hydrationTask?.cancel()
         hydrationTask = nil

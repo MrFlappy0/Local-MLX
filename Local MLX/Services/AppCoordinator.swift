@@ -77,6 +77,11 @@ final class AppCoordinator {
         }
     }
 
+    @ObservationIgnored private var needsAnotherSync = false
+    @ObservationIgnored private lazy var remoteChangeMonitor = iCloudRemoteChangeMonitor { [weak self] in
+        await self?.syncIfEnabled()
+    }
+
     init(
         modelLibrary: LocalModelLibrary = LocalModelLibrary(),
         conversationStore: LocalConversationStore = LocalConversationStore(),
@@ -161,11 +166,25 @@ final class AppCoordinator {
         iCloudAvailability = await iCloudSyncService.availability()
     }
 
+    /// Automatic sync, used when the app becomes active or iCloud reports a change.
+    func syncIfEnabled() async {
+        guard UserDefaults.standard.bool(forKey: "localMLX.iCloudSyncEnabled") else { return }
+        guard !isSyncingICloud else {
+            needsAnotherSync = true
+            return
+        }
+        await syncICloudNow()
+    }
+
     func syncICloudNow() async {
         guard !isSyncingICloud else { return }
         isSyncingICloud = true
         iCloudSyncError = nil
         iCloudAvailability = await iCloudSyncService.availability()
+        if iCloudAvailability == .available,
+           UserDefaults.standard.bool(forKey: "localMLX.iCloudSyncEnabled") {
+            remoteChangeMonitor.start()
+        }
 
         do {
             let summary = try await iCloudSyncService.sync(with: conversationStore)
@@ -195,6 +214,10 @@ final class AppCoordinator {
             iCloudSyncError = error.localizedDescription
         }
         isSyncingICloud = false
+        if needsAnotherSync {
+            needsAnotherSync = false
+            await syncIfEnabled()
+        }
     }
 
     func syncMutationFromHistory(_ conversation: LocalConversation) async {

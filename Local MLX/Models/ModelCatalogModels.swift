@@ -21,6 +21,7 @@ nonisolated struct ModelCatalogEntry: Identifiable, Hashable, Sendable {
     let languages: [String]
     let baseModels: [String]
     let tags: [String]
+    let lastModified: Date?
 
     init(
         id: String,
@@ -42,7 +43,8 @@ nonisolated struct ModelCatalogEntry: Identifiable, Hashable, Sendable {
         architecture: String? = nil,
         languages: [String] = [],
         baseModels: [String] = [],
-        tags: [String] = []
+        tags: [String] = [],
+        lastModified: Date? = nil
     ) {
         self.id = id
         self.kind = kind
@@ -64,6 +66,7 @@ nonisolated struct ModelCatalogEntry: Identifiable, Hashable, Sendable {
         self.languages = languages
         self.baseModels = baseModels
         self.tags = tags
+        self.lastModified = lastModified
     }
 
     func withHydratedMetadata(
@@ -94,7 +97,8 @@ nonisolated struct ModelCatalogEntry: Identifiable, Hashable, Sendable {
             architecture: architecture,
             languages: languages,
             baseModels: baseModels,
-            tags: tags
+            tags: tags,
+            lastModified: lastModified
         )
     }
 

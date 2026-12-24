@@ -404,7 +404,8 @@ actor ModelCenterService {
             architecture: architecture,
             languages: ModelCenterCatalogPolicy.languages(fromCardData: model.cardData, tags: model.tags),
             baseModels: ModelCenterCatalogPolicy.baseModels(fromCardData: model.cardData, tags: model.tags),
-            tags: ModelCenterCatalogPolicy.catalogTags(from: model.tags)
+            tags: ModelCenterCatalogPolicy.catalogTags(from: model.tags),
+            lastModified: model.lastModified
         )
     }
 }

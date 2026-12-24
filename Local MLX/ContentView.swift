@@ -5,6 +5,8 @@ struct ContentView: View {
 
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @AppStorage("localMLX.hasCompletedFirstLaunchPresentation") private var hasCompletedFirstLaunchPresentation = false
+    @AppStorage("localMLX.iCloudSyncEnabled") private var isICloudSyncEnabled = false
+    @Environment(\.scenePhase) private var scenePhase
 
     @State private var sidebarSearch = ""
     @State private var selectedProjectFilter: String?
@@ -53,49 +55,8 @@ struct ContentView: View {
         filteredRecentConversations.filter { !$0.pinned }
     }
 
-    /// Sidebar buckets for recent chats, newest first, in the order ChatGPT and Claude use.
-    private enum RecentDateGroup: Int, CaseIterable, Identifiable {
-        case today, yesterday, previousWeek, older
-
-        var id: Int { rawValue }
-
-        var title: LocalizedStringKey {
-            switch self {
-            case .today: "Today"
-            case .yesterday: "Yesterday"
-            case .previousWeek: "Previous 7 Days"
-            case .older: "Older"
-            }
-        }
-    }
-
-    private struct RecentConversationGroup: Identifiable {
-        let group: RecentDateGroup
-        let conversations: [LocalConversation]
-        var id: RecentDateGroup { group }
-    }
-
-    private var recentConversationGroups: [RecentConversationGroup] {
-        let calendar = Calendar.current
-        let weekAgo = calendar.date(byAdding: .day, value: -7, to: .now) ?? .distantPast
-        var buckets: [RecentDateGroup: [LocalConversation]] = [:]
-        for conversation in unpinnedConversations.sorted(by: { $0.updatedAt > $1.updatedAt }) {
-            let group: RecentDateGroup
-            if calendar.isDateInToday(conversation.updatedAt) {
-                group = .today
-            } else if calendar.isDateInYesterday(conversation.updatedAt) {
-                group = .yesterday
-            } else if conversation.updatedAt >= weekAgo {
-                group = .previousWeek
-            } else {
-                group = .older
-            }
-            buckets[group, default: []].append(conversation)
-        }
-        return RecentDateGroup.allCases.compactMap { group in
-            guard let items = buckets[group], !items.isEmpty else { return nil }
-            return RecentConversationGroup(group: group, conversations: items)
-        }
+    private var recentConversationGroups: [ConversationDateGroup.Section] {
+        ConversationDateGroup.sections(for: unpinnedConversations)
     }
 
     var body: some View {
@@ -202,6 +163,11 @@ struct ContentView: View {
         }
         .task {
             await coordinator.startupSync()
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active {
+                Task { await coordinator.syncIfEnabled() }
+            }
         }
         .onChange(of: coordinator.selectedSection) { _, section in
             if section != .chat, speechInput.isListening {
@@ -375,17 +341,24 @@ struct ContentView: View {
     }
 
     private var sidebarFooter: some View {
-        Button {
-            coordinator.settingsCategory = .general
-            coordinator.selectedSection = .settings
-        } label: {
-            Label("Settings", systemImage: "gearshape")
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 18)
-                .padding(.vertical, 12)
-                .contentShape(Rectangle())
+        HStack(spacing: 0) {
+            Button {
+                coordinator.settingsCategory = .general
+                coordinator.selectedSection = .settings
+            } label: {
+                Label("Settings", systemImage: "gearshape")
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 18)
+                    .padding(.vertical, 12)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+
+            if isICloudSyncEnabled {
+                SyncStatusButton(coordinator: coordinator)
+                    .padding(.trailing, 14)
+            }
         }
-        .buttonStyle(.plain)
     }
 
     private func settingsRow(_ destination: SettingsDestination) -> some View {

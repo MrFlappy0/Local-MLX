@@ -167,7 +167,7 @@ struct ChatHomeHero: View {
     var body: some View {
         VStack {
             Spacer(minLength: 0)
-            LocalMLXMascot()
+            LocalMLXAvatar(size: 104, isAnimated: true)
                 .padding(.bottom, LocalMLXTheme.Spacing.xl)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
