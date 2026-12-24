@@ -114,15 +114,6 @@ final class AppCoordinator {
                 }
                 return LocalAPIModel(id: id.uuidString, name: name)
             },
-            completionProvider: { [weak chatViewModel] messages, settings in
-                guard let chatViewModel else {
-                    throw LocalAPIServerError.providerUnavailable
-                }
-                return try await chatViewModel.streamExternalCompletion(
-                    messages: messages,
-                    settings: settings
-                )
-            },
             eventCompletionProvider: { [weak chatViewModel] messages, settings in
                 guard let chatViewModel else {
                     throw LocalAPIServerError.providerUnavailable

@@ -92,12 +92,12 @@ struct PerformanceAndFeaturesTests {
         )
         #expect(wired == 12 * 1_024 * 1_024 * 1_024)
 
-        var buffer = ""
-        let firstStep = LocalChatEngine.applyStopSequences(chunk: "Hello </end", accumulated: &buffer, stopSequences: ["</end>"])
+        var filter = StopSequenceFilter(stopSequences: ["</end>"])
+        let firstStep = filter.push("Hello </end")
         #expect(!firstStep.didHitStop)
-        let secondStep = LocalChatEngine.applyStopSequences(chunk: "> ignored", accumulated: &buffer, stopSequences: ["</end>"])
+        let secondStep = filter.push("> ignored")
         #expect(secondStep.didHitStop)
-        #expect(buffer == "Hello ")
+        #expect(firstStep.emitted + secondStep.emitted == "Hello ")
 
         #expect(ModelCenterCatalogPolicy.kind(from: ["model_type": "gemma3_text", "architectures": ["Gemma3ForCausalLM"]]) == .text)
         #expect(ModelCenterCatalogPolicy.kind(from: ["model_type": "gemma4_text"]) == .text)

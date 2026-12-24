@@ -8,11 +8,6 @@ enum IOSHaptics {
         generator.impactOccurred()
     }
 
-    static func impactMedium() {
-        let generator = UIImpactFeedbackGenerator(style: .medium)
-        generator.impactOccurred()
-    }
-
     static func notifySuccess() {
         let generator = UINotificationFeedbackGenerator()
         generator.notificationOccurred(.success)

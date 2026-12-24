@@ -1,34 +1,6 @@
 import Foundation
 
 extension LocalChatViewModel {
-    /// Serves an external local API request without changing the visible conversation or its history.
-    func streamExternalCompletion(
-        messages: [LocalAPIMessage],
-        settings: GenerationSettings
-    ) async throws -> AsyncThrowingStream<String, Error> {
-        let eventStream = try await streamExternalCompletionEvents(messages: messages, settings: settings)
-        let (stream, continuation) = AsyncThrowingStream<String, Error>.makeStream()
-        let task = Task.detached(priority: .userInitiated) {
-            do {
-                for try await event in eventStream {
-                    try Task.checkCancellation()
-                    if case .text(let chunk) = event {
-                        continuation.yield(chunk)
-                    }
-                }
-                continuation.finish()
-            } catch {
-                continuation.finish(throwing: error)
-            }
-        }
-        continuation.onTermination = { @Sendable termination in
-            if case .cancelled = termination {
-                task.cancel()
-            }
-        }
-        return stream
-    }
-
     /// Serves an external local API request with finish reasons and token usage events.
     func streamExternalCompletionEvents(
         messages: [LocalAPIMessage],

@@ -54,10 +54,6 @@ nonisolated enum SlashCommandKind: String, CaseIterable, Identifiable, Sendable 
         }
     }
 
-    var supportsInlinePrompt: Bool {
-        self == .offthink || self == .onthink
-    }
-
     var acceptsArguments: Bool {
         switch self {
         case .offthink, .onthink, .model, .system, .skill, .temp, .profile, .keepalive: true

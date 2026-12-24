@@ -120,35 +120,6 @@ enum ChatStyle {
     static let composerCornerRadius: CGFloat = LocalMLXTheme.Radius.composer
 }
 
-/// The interface language picked in Settings, readable from views and services alike.
-nonisolated enum AppLanguage {
-    static let storageKey = LocalMLXPreferenceKeys.interfaceLanguage
-    static let defaultCode = "en"
-
-    static var locale: Locale {
-        locale(for: UserDefaults.standard.string(forKey: storageKey) ?? defaultCode)
-    }
-
-    static func locale(for code: String) -> Locale {
-        switch code {
-        case "en", "fr", "zh-Hans", "es", "hi", "ar", "pt-BR", "ru": Locale(identifier: code)
-        default: .current
-        }
-    }
-}
-
-/// Looks up a displayed string in the interface language. `String(localized:locale:)` only
-/// formats with its locale; `LocalizedStringResource` also uses it to pick the translation.
-/// Do not use it for model prompts or stored values.
-nonisolated func localizedString(_ key: String.LocalizationValue, locale: Locale = AppLanguage.locale) -> String {
-    String(localized: LocalizedStringResource(key, locale: locale))
-}
-
-/// Byte counts written in the interface language.
-nonisolated func formattedBytes(_ bytes: some BinaryInteger, style: ByteCountFormatStyle.Style = .file) -> String {
-    Int64(clamping: bytes).formatted(.byteCount(style: style).locale(AppLanguage.locale))
-}
-
 extension View {
     /// Grows the hit area to 44 pt on touch devices. Apply inside a button or menu label.
     @ViewBuilder
@@ -251,18 +222,6 @@ extension View {
     }
 }
 
-/// Groups floating Liquid Glass elements so they render in one pass and blend when they touch.
-struct LocalMLXGlassGroup<Content: View>: View {
-    var spacing: CGFloat = 12
-    @ViewBuilder var content: Content
-
-    var body: some View {
-        GlassEffectContainer(spacing: spacing) {
-            content
-        }
-    }
-}
-
 struct LocalMLXStatusPill: View {
     let title: LocalizedStringKey
     let symbol: String
@@ -294,74 +253,5 @@ struct LocalMLXMetricBadge: View {
             .padding(.vertical, 4)
             .background(LocalMLXTheme.subtleFill, in: Capsule())
             .accessibilityElement(children: .combine)
-    }
-}
-
-/// Shows the model state with a symbol, its title and, when there is one, the model name.
-struct LocalMLXModelStateBadge: View {
-    let state: LocalModelState
-
-    private var tint: Color {
-        switch state {
-        case .none: .secondary
-        case .loading: LocalMLXTheme.warningTint
-        case .ready: LocalMLXTheme.successTint
-        case .failed: LocalMLXTheme.dangerTint
-        }
-    }
-
-    private var symbol: String {
-        switch state {
-        case .none: "circle"
-        case .loading: "arrow.triangle.2.circlepath"
-        case .ready: "checkmark.circle.fill"
-        case .failed: "exclamationmark.triangle.fill"
-        }
-    }
-
-    var body: some View {
-        HStack(spacing: LocalMLXTheme.Spacing.xs) {
-            Image(systemName: symbol)
-            Text(state.title)
-            if let name = state.modelName, !name.isEmpty {
-                Text(name).foregroundStyle(.secondary)
-            }
-        }
-        .font(LocalMLXTheme.Typography.metadata.weight(.medium))
-        .foregroundStyle(tint)
-        .lineLimit(1)
-        .padding(.horizontal, LocalMLXTheme.Spacing.sm)
-        .padding(.vertical, LocalMLXTheme.Spacing.xs)
-        .background(tint.opacity(0.11), in: Capsule())
-        .accessibilityElement(children: .combine)
-    }
-}
-
-/// A grouped container on the shared surface, used for settings and detail cards.
-struct LocalMLXCard<Content: View>: View {
-    @ViewBuilder var content: Content
-
-    var body: some View {
-        content
-            .padding(LocalMLXTheme.Spacing.lg)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .localMLXSurface()
-    }
-}
-
-/// A list row with a leading block, a flexible gap and a trailing accessory.
-struct LocalMLXListRow<Leading: View, Trailing: View>: View {
-    @ViewBuilder var leading: Leading
-    @ViewBuilder var trailing: Trailing
-
-    var body: some View {
-        HStack(spacing: LocalMLXTheme.Spacing.md) {
-            leading
-            Spacer(minLength: LocalMLXTheme.Spacing.sm)
-            trailing
-        }
-        .padding(.vertical, LocalMLXTheme.Spacing.sm)
-        .padding(.horizontal, LocalMLXTheme.Spacing.md)
-        .contentShape(Rectangle())
     }
 }

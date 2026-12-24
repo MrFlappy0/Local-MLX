@@ -430,25 +430,6 @@ nonisolated enum ModelCenterCatalogPolicy {
         )
     }
 
-    static func isVisionOrAudioConfiguration(_ configuration: [String: Any]) -> Bool {
-        let unsupportedKeys = [
-            "vision_config",
-            "vision_tower",
-            "visual",
-            "mm_vision_tower",
-            "vision_token_index",
-            "image_token_index",
-            "image_token_id",
-            "video_token_index",
-            "video_token_id",
-            "cross_attention_layers",
-            "audio_config",
-            "audio_tower",
-            "speech_config",
-        ]
-        return unsupportedKeys.contains(where: { configuration[$0] != nil })
-    }
-
     static func license(fromCardData cardData: [String: Value]?, tags: [String]?) -> String? {
         if let rawLicense = cardData?["license"] {
             switch rawLicense {
