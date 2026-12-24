@@ -2,6 +2,7 @@ import Foundation
 @preconcurrency import AVFoundation
 @preconcurrency import Speech
 import Observation
+import Synchronization
 
 nonisolated enum LocalSpeechPermission: String, Equatable, Sendable {
     case notDetermined
@@ -63,6 +64,20 @@ private nonisolated final class SendableRecognitionRequestBox: @unchecked Sendab
     }
 }
 
+/// Keeps the recorded mono samples for an installed transcriber, which works on the whole recording.
+private nonisolated final class RecordedSamples: Sendable {
+    private let storage = Mutex<[Float]>([])
+
+    func append(_ buffer: AVAudioPCMBuffer) {
+        guard let channel = buffer.floatChannelData?[0] else { return }
+        let samples = UnsafeBufferPointer(start: channel, count: Int(buffer.frameLength))
+        // Five minutes at 48 kHz bounds the memory used by a forgotten recording.
+        storage.withLock { if $0.count < 14_400_000 { $0.append(contentsOf: samples) } }
+    }
+
+    var samples: [Float] { storage.withLock { $0 } }
+}
+
 /// Captures microphone audio and transcribes it only when Apple's recognizer explicitly supports on-device use.
 /// No request is made unless `requiresOnDeviceRecognition` can be honored.
 @MainActor
@@ -93,6 +108,8 @@ final class OnDeviceSpeechInput {
     private var existingDraft = ""
     private var activeSessionID: UUID?
     private var inputTapInstalled = false
+    private var recording: (model: VoiceModel, audio: RecordedSamples, sampleRate: Double, language: String?)?
+    private var transcription: Task<Void, Never>?
     @ObservationIgnored
     nonisolated(unsafe) private var configObserver: NSObjectProtocol?
 
@@ -166,6 +183,11 @@ final class OnDeviceSpeechInput {
     ) async throws {
         guard state == .idle else { return }
         if recognitionTask != nil { cancelListening() }
+
+        if let model = VoiceModelStore.shared.selectedModel(of: .dictation) {
+            try await startRecording(with: model, locale: locale, existingText: existingText, onTextChange: onTextChange)
+            return
+        }
 
         let activeRecognizer = SFSpeechRecognizer(locale: locale)
         guard let activeRecognizer, activeRecognizer.isAvailable else {
@@ -287,12 +309,114 @@ final class OnDeviceSpeechInput {
         }
     }
 
+    /// Records for an installed transcriber. Only the microphone permission is needed.
+    private func startRecording(
+        with model: VoiceModel,
+        locale: Locale,
+        existingText: String,
+        onTextChange: @escaping @MainActor @Sendable (String, Bool) -> Void
+    ) async throws {
+        lastError = nil
+        transcript = ""
+        existingDraft = existingText
+        state = .requestingAuthorization
+        let permission = await requestMicrophonePermission()
+        guard !Task.isCancelled, state == .requestingAuthorization else {
+            state = .idle
+            return
+        }
+        guard permission == .authorized else {
+            state = .idle
+            throw OnDeviceSpeechInputError.microphonePermissionDenied
+        }
+        do {
+            #if os(iOS)
+            let session = AVAudioSession.sharedInstance()
+            try session.setCategory(.record, mode: .measurement, options: [.duckOthers])
+            try session.setActive(true)
+            #endif
+            let inputNode = audioEngine.inputNode
+            let inputFormat = inputNode.outputFormat(forBus: 0)
+            guard inputFormat.sampleRate > 0, inputFormat.channelCount > 0 else {
+                throw OnDeviceSpeechInputError.noAudioInput
+            }
+            let audio = RecordedSamples()
+            inputNode.removeTap(onBus: 0)
+            try inputNode.installAudioTap(onBus: 0, bufferSize: 1_024, format: inputFormat) { buffer, _ in
+                if let pcmBuffer = Self.makePCMBuffer(from: buffer) {
+                    audio.append(pcmBuffer)
+                }
+            }
+            inputTapInstalled = true
+            audioEngine.prepare()
+            try audioEngine.start()
+            recording = (model, audio, inputFormat.sampleRate, locale.language.languageCode?.identifier)
+        } catch {
+            stopAudioCapture(endRequest: false)
+            deactivateAudioSession()
+            state = .idle
+            throw (error as? OnDeviceSpeechInputError) ?? .audioCaptureFailed(error.localizedDescription)
+        }
+        activeSessionID = UUID()
+        transcriptHandler = onTextChange
+        state = .listening
+    }
+
+    private func transcribeRecording() {
+        guard let recording else { return }
+        self.recording = nil
+        let sessionID = activeSessionID
+        let directory = VoiceModelStore.shared.directory(for: recording.model)
+        transcription = Task {
+            do {
+                let samples = try Self.resample(recording.audio.samples, from: recording.sampleRate, to: 16_000)
+                let text = samples.isEmpty ? "" : try await NeuralVoiceEngine.shared.transcribe(
+                    samples, with: recording.model, directory: directory, languageCode: recording.language
+                )
+                guard !Task.isCancelled, let sessionID else { return }
+                receiveRecognitionUpdate(text: text, isFinal: true, errorMessage: nil, sessionID: sessionID)
+            } catch {
+                guard !Task.isCancelled, let sessionID else { return }
+                receiveRecognitionUpdate(text: nil, isFinal: true, errorMessage: error.localizedDescription, sessionID: sessionID)
+            }
+        }
+    }
+
+    nonisolated static func resample(_ samples: [Float], from source: Double, to target: Double) throws -> [Float] {
+        guard !samples.isEmpty, source != target else { return samples }
+        guard let inputFormat = AVAudioFormat(standardFormatWithSampleRate: source, channels: 1),
+              let outputFormat = AVAudioFormat(standardFormatWithSampleRate: target, channels: 1),
+              let converter = AVAudioConverter(from: inputFormat, to: outputFormat),
+              let input = AVAudioPCMBuffer(pcmFormat: inputFormat, frameCapacity: AVAudioFrameCount(samples.count)),
+              let output = AVAudioPCMBuffer(
+                pcmFormat: outputFormat,
+                frameCapacity: AVAudioFrameCount(Double(samples.count) * target / source) + 1_024
+              ) else {
+            throw OnDeviceSpeechInputError.audioCaptureFailed("resampling")
+        }
+        input.frameLength = AVAudioFrameCount(samples.count)
+        samples.withUnsafeBufferPointer { input.floatChannelData![0].update(from: $0.baseAddress!, count: $0.count) }
+        nonisolated(unsafe) var pending: AVAudioPCMBuffer? = input
+        var conversionError: NSError?
+        converter.convert(to: output, error: &conversionError) { _, status in
+            defer { pending = nil }
+            status.pointee = pending == nil ? .endOfStream : .haveData
+            return pending
+        }
+        if let conversionError { throw conversionError }
+        return Array(UnsafeBufferPointer(start: output.floatChannelData![0], count: Int(output.frameLength)))
+    }
+
     /// Stops recording and lets Speech deliver its final on-device transcription (with a 2s safety timeout).
     func stopListening() {
         guard state == .listening else { return }
         state = .finishing
         stopAudioCapture(endRequest: true)
         deactivateAudioSession()
+        if recording != nil {
+            transcribeRecording()
+            return
+        }
         let sessionSnapshot = activeSessionID
         Task { @MainActor [weak self] in
             try? await Task.sleep(for: .seconds(2))
@@ -310,6 +434,9 @@ final class OnDeviceSpeechInput {
         stopAudioCapture(endRequest: true)
         recognitionTask?.cancel()
         recognitionTask = nil
+        transcription?.cancel()
+        transcription = nil
+        recording = nil
         recognitionRequest = nil
         recognizer = nil
         transcriptHandler = nil

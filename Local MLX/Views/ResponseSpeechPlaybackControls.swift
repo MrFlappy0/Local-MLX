@@ -1,4 +1,5 @@
 @preconcurrency import AVFoundation
+import NaturalLanguage
 import Observation
 import SwiftUI
 
@@ -11,6 +12,8 @@ final class ResponseSpeechCoordinator {
     private(set) var errorMessage: String?
     private let synthesizer = AVSpeechSynthesizer()
     private let delegate = ResponseSpeechPlaybackDelegate()
+
+    private let player = NeuralSpeechPlayer()
 
     private init() {
         delegate.onFinish = { [weak self] in
@@ -46,6 +49,27 @@ final class ResponseSpeechCoordinator {
         #endif
 
         synthesizer.stopSpeaking(at: .immediate)
+        player.stop()
+
+        // An installed voice reads the languages it knows; Apple's voices cover the rest.
+        let language = NLLanguageRecognizer.dominantLanguage(for: plainText)
+        let languageCode = language.map { String($0.rawValue.prefix(2)) } ?? locale.language.languageCode?.identifier ?? "en"
+        if let model = VoiceModelStore.shared.selectedModel(of: .voice), model.supports(languageCode: languageCode) {
+            activeMessageID = id
+            player.speak(
+                plainText,
+                with: model,
+                directory: VoiceModelStore.shared.directory(for: model),
+                language: Locale(identifier: "en").localizedString(forLanguageCode: languageCode)
+            ) { [weak self] failure in
+                if let failure {
+                    self?.errorMessage = localizedString("Speech playback could not be started: \(failure)", locale: locale)
+                }
+                if self?.activeMessageID == id { self?.activeMessageID = nil }
+            }
+            return
+        }
+
         let utterance = AVSpeechUtterance(string: plainText)
         utterance.voice = AVSpeechSynthesisVoice(language: locale.identifier)
         activeMessageID = id
@@ -55,6 +79,7 @@ final class ResponseSpeechCoordinator {
     func stop(id: String? = nil) {
         if let id, activeMessageID != id { return }
         synthesizer.stopSpeaking(at: .immediate)
+        player.stop()
         activeMessageID = nil
     }
 

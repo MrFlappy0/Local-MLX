@@ -27,6 +27,7 @@ extension SettingsDestination {
             case .storage: .brown
             case .iCloud: .cyan
             case .skills: .purple
+            case .voice: .orange
             case .memory: .indigo
             case .mcp: .teal
             case .localAPI: .green

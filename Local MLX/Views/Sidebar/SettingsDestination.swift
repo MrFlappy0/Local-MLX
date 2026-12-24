@@ -53,7 +53,7 @@ struct SettingsGroup: Identifiable {
             .category(.iCloud), .category(.privacy)
         ]),
         SettingsGroup(id: "assistant", title: "Assistant", destinations: [
-            .category(.chatAndGeneration), .category(.skills), .category(.memory), .section(.documents)
+            .category(.chatAndGeneration), .category(.skills), .category(.voice), .category(.memory), .section(.documents)
         ]),
         SettingsGroup(id: "integrations", title: "Integrations", destinations: [
             .category(.mcp), .category(.localAPI)

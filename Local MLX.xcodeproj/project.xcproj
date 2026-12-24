@@ -30,6 +30,18 @@
       "version": {
         "up-to-next-minor-version": "1.4.0",
       },
+    }, {
+      "kind": "remote",
+      "repository": "https://github.com/Blaizzy/mlx-audio-swift",
+      "version": {
+        "up-to-next-minor-version": "0.2.2",
+      },
+    }, {
+      "kind": "remote",
+      "repository": "https://github.com/huggingface/swift-huggingface",
+      "version": {
+        "up-to-next-minor-version": "1.0.2",
+      },
     },
   ],
   "files": [
@@ -77,6 +89,18 @@
       ],
       "package-product-members": [
         {
+          "package": "mlx-audio-swift",
+          "product-name": "MLXAudioCore",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "package": "mlx-audio-swift",
+          "product-name": "MLXAudioSTT",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "package": "mlx-audio-swift",
+          "product-name": "MLXAudioTTS",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
           "package": "mlx-swift-lm",
           "product-name": "MLXHuggingFace",
           "build-phase": { "build-phase": "frameworks" },
@@ -91,6 +115,10 @@
         }, {
           "package": "mlx-swift-lm",
           "product-name": "MLXVLM",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "package": "swift-huggingface",
+          "product-name": "HuggingFace",
           "build-phase": { "build-phase": "frameworks" },
         }, {
           "package": "swift-transformers",

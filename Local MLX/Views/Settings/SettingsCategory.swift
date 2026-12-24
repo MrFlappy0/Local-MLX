@@ -9,6 +9,7 @@ enum SettingsCategory: String, CaseIterable, Hashable, Identifiable {
     case modelDefaults
     case iCloud
     case skills
+    case voice
     case memory
     case mcp
     case localAPI
@@ -26,6 +27,7 @@ enum SettingsCategory: String, CaseIterable, Hashable, Identifiable {
         case .modelDefaults: "Model Defaults"
         case .iCloud: "iCloud Sync"
         case .skills: "Skills"
+        case .voice: "Voice"
         case .memory: "Memory"
         case .mcp: "MCP & Integrations"
         case .localAPI: "Local API"
@@ -43,6 +45,7 @@ enum SettingsCategory: String, CaseIterable, Hashable, Identifiable {
         case .modelDefaults: localizedString("Model Defaults", locale: locale)
         case .iCloud: localizedString("iCloud Sync", locale: locale)
         case .skills: localizedString("Skills", locale: locale)
+        case .voice: localizedString("Voice", locale: locale)
         case .memory: localizedString("Memory", locale: locale)
         case .mcp: localizedString("MCP & Integrations", locale: locale)
         case .localAPI: localizedString("Local API", locale: locale)
@@ -60,6 +63,7 @@ enum SettingsCategory: String, CaseIterable, Hashable, Identifiable {
         case .modelDefaults: "model defaults context length guardrails memory limit modèle défauts contexte garde-fous limite mémoire"
         case .iCloud: "icloud sync drive backup conversations container conflict tombstones synchronisation sauvegarde conteneur conflits"
         case .skills: "skills import markdown zip instructions safety permissions compétences importer sécurité autorisations"
+        case .voice: "voice speech dictation read aloud whisper tts voix dictée lecture audio"
         case .memory: "memory remember facts export markdown obsidian mémoire souvenirs informations exporter"
         case .mcp: "mcp tools integrations filesystem git sqlite localhost stdio outils intégrations système fichiers local"
         case .localAPI: "local api server loopback token openai keychain serveur local jeton trousseau"
@@ -77,6 +81,7 @@ enum SettingsCategory: String, CaseIterable, Hashable, Identifiable {
         case .modelDefaults: "cpu.fill"
         case .iCloud: "icloud"
         case .skills: "sparkles.rectangle.stack"
+        case .voice: "waveform"
         case .memory: "brain"
         case .mcp: "wrench.and.screwdriver"
         case .localAPI: "network"
