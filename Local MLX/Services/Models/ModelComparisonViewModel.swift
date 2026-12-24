@@ -106,6 +106,12 @@ final class ModelComparisonViewModel {
 
         do {
             let directoryURL = try await library.directoryURL(for: model)
+            if let refusal = ModelLoadingGuardrail.refusal(forModelAt: directoryURL) {
+                slot.isRunning = false
+                slot.errorMessage = refusal
+                update(slot)
+                return
+            }
             try await engine.load(
                 from: directoryURL,
                 kind: model.kind,

@@ -23,6 +23,25 @@ struct PerformanceSettingsPage: View {
                 }
             }
 
+            Section {
+                LabeledContent {
+                    Text(verbatim: "MLX Swift · Metal")
+                } label: {
+                    Label("Inference engine", systemImage: "bolt.horizontal")
+                        .labelStyle(.settingsRow)
+                }
+                LabeledContent {
+                    Text("Safetensors")
+                } label: {
+                    Label("Model format", systemImage: "shippingbox")
+                        .labelStyle(.settingsRow)
+                }
+            } header: {
+                Text("Engine")
+            } footer: {
+                Text("Every reply is computed on this device.")
+            }
+
             Section("Apple Silicon Hardware") {
                 LabeledContent {
                     Text(hardwareProfile.chipName)

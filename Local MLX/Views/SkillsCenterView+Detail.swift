@@ -121,11 +121,7 @@ extension SkillsCenterView {
 
     func skillIdentity(_ skill: LocalSkill) -> some View {
         HStack(alignment: .top, spacing: 12) {
-            Image(systemName: skill.category.symbolName)
-                .font(.title2)
-                .foregroundStyle(LocalMLXTheme.accent)
-                .frame(width: 44, height: 44)
-                .background(LocalMLXTheme.accentWash, in: RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.control, style: .continuous))
+            SkillIcon(category: skill.category, size: 44)
 
             VStack(alignment: .leading, spacing: 4) {
                 LocalMLXFlowLayout(spacing: 8, lineSpacing: 4) {

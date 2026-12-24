@@ -220,6 +220,8 @@ struct AppSettingsView: View {
                 onOpenModels: onOpenModels,
                 onOpenHistory: onOpenHistory
             )
+        case .modelDefaults:
+            ModelDefaultsSettingsPage(coordinator: coordinator)
         case .iCloud:
             ICloudSettingsPage(coordinator: coordinator, onOpenHistory: onOpenHistory)
         case .skills:

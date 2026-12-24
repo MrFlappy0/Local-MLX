@@ -234,8 +234,14 @@ struct ModelCenterView: View {
         .disabled(viewModel.downloadingModelID != nil)
     }
 
+    @ViewBuilder
     private var familyList: some View {
-        ForEach(ModelFamily.featured) { family in
+        DeviceRecommendationsSection(installedNames: Set(library.models.map(\.name))) { recommendation in
+            browseMode = .models
+            viewModel.kind = recommendation.useCase.modelKind
+            viewModel.searchText = recommendation.name
+        }
+        ForEach(ModelFamily.available()) { family in
             ModelFamilyRow(
                 family: family,
                 installedCount: library.models.count { ModelFamily.matching(repositoryID: $0.name) == family }

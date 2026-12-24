@@ -45,6 +45,9 @@ struct ModelSetupWizardView: View {
                     deviceSummary
                     useCasePicker
                     recommendationSummary
+                    DeviceRecommendationsSection(useCase: selectedUseCase) { recommendation in
+                        onFindModels(recommendation.useCase.modelKind, recommendation.name)
+                    }
                 }
                 .frame(maxWidth: LocalMLXTheme.contentWidth, alignment: .leading)
                 .padding(24)

@@ -51,6 +51,21 @@ struct ModelFamily: Identifiable, Hashable {
     static func == (lhs: Self, rhs: Self) -> Bool { lhs.query == rhs.query }
     func hash(into hasher: inout Hasher) { hasher.combine(query) }
 
+    /// Unified memory below which the family's usual builds do not run comfortably.
+    var minimumMemoryGigabytes: Int { query == "gpt-oss" ? 16 : 0 }
+
+    static func available(physicalMemoryBytes: UInt64 = ProcessInfo.processInfo.physicalMemory) -> [ModelFamily] {
+        let gigabytes = Int((Double(physicalMemoryBytes) / 1_073_741_824).rounded())
+        let fitting = featured.filter { gigabytes >= $0.minimumMemoryGigabytes }
+        #if os(iOS)
+        // Families with compact builds come first on iPhone and iPad.
+        return fitting.filter { $0.capabilities.contains(.compact) }
+            + fitting.filter { !$0.capabilities.contains(.compact) }
+        #else
+        return fitting
+        #endif
+    }
+
     static let featured: [ModelFamily] = [
         ModelFamily(name: "Qwen", query: "qwen", publisher: "Qwen", summary: "Versatile multilingual models in many sizes.",
                     tint: .indigo, capabilities: [.recommended, .reasoning, .tools]),

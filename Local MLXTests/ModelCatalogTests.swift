@@ -57,3 +57,28 @@ struct ModelCatalogTests {
         #expect(group(daysAgo: 30) == .older)
     }
 }
+
+struct DeviceModelRecommendationsTests {
+    @Test("suggests smaller builds on iPhone than on a large Mac")
+    func differsByPlatform() {
+        let phone = DeviceModelRecommendations.models(physicalMemoryBytes: 8 << 30, platform: .iOS)
+        let mac = DeviceModelRecommendations.models(physicalMemoryBytes: 64 << 30, platform: .macOS)
+        #expect(phone.map(\.approximateGigabytes).max()! < 3)
+        #expect(Set(phone.map(\.id)).isDisjoint(with: mac.map(\.id)))
+        #expect(Set(phone.map(\.useCase)) == Set(ModelSetupUseCase.allCases))
+    }
+}
+
+struct ModelLoadingGuardrailTests {
+    @Test("tightens the size limit from relaxed to strict and enforces nothing when off")
+    func limits() {
+        let memory: UInt64 = 16 << 30
+        let limit = { (guardrail: ModelLoadingGuardrail) in
+            guardrail.maximumWeightBytes(physicalMemoryBytes: memory, platform: .macOS, customGigabytes: 3)
+        }
+        #expect(limit(.off) == nil)
+        #expect(limit(.relaxed)! > limit(.balanced)!)
+        #expect(limit(.balanced)! > limit(.strict)!)
+        #expect(limit(.custom) == 3 << 30)
+    }
+}

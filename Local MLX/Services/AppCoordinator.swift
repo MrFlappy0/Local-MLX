@@ -210,6 +210,7 @@ final class AppCoordinator {
                 )
             }
             await chatViewModel.refreshRecentConversations()
+            await chatViewModel.reconcileOpenConversation(afterDeletions: summary.deletedCount > 0)
         } catch {
             iCloudSyncError = error.localizedDescription
         }
@@ -229,7 +230,7 @@ final class AppCoordinator {
     func syncDeletionFromHistory(id: UUID) async -> String? {
         await chatViewModel.refreshRecentConversations()
         if chatViewModel.activeConversationID == id {
-            await chatViewModel.newConversation()
+            await chatViewModel.newConversation(discardingCurrent: true)
         }
         guard UserDefaults.standard.bool(forKey: "localMLX.iCloudSyncEnabled") else { return nil }
         do {

@@ -59,7 +59,7 @@ struct SettingsGroup: Identifiable {
             .category(.mcp), .category(.localAPI)
         ]),
         SettingsGroup(id: "models", title: "Local Models", destinations: [
-            .section(.discover), .section(.models), .category(.storage)
+            .section(.discover), .section(.models), .category(.storage), .category(.modelDefaults)
         ])
     ]
 }

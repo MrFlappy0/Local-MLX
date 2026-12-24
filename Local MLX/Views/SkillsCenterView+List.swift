@@ -87,7 +87,17 @@ extension SkillsCenterView {
     }
 
     var skillsFilterBar: some View {
-        LocalMLXFlowLayout(spacing: 6, lineSpacing: 6) {
+        ScrollView(.horizontal) {
+            HStack(spacing: 6) {
+                filterChips
+            }
+            .padding(.vertical, 2)
+        }
+        .scrollIndicators(.hidden)
+    }
+
+    @ViewBuilder
+    private var filterChips: some View {
             LocalMLXFilterChip(title: "All", isSelected: selectedFilter == .all) {
                 selectedFilter = .all
             }
@@ -105,7 +115,6 @@ extension SkillsCenterView {
                     selectedFilter = .category(category)
                 }
             }
-        }
     }
 
     func selectableSkillRow(_ skill: LocalSkill) -> some View {
@@ -132,10 +141,9 @@ extension SkillsCenterView {
 
     func skillListRow(_ skill: LocalSkill) -> some View {
         let isAttached = chatViewModel?.activeSkillIDs.contains(skill.id) == true
-        return HStack(spacing: 10) {
-            Image(systemName: skill.category.symbolName)
-                .foregroundStyle(skill.isEnabled ? LocalMLXTheme.accent : .secondary)
-                .frame(width: 22)
+        return HStack(spacing: 12) {
+            SkillIcon(category: skill.category)
+                .saturation(skill.isEnabled ? 1 : 0)
 
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 4) {
@@ -162,7 +170,8 @@ extension SkillsCenterView {
                 Text(skill.summary)
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                    .lineLimit(1)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.leading)
             }
 
             Spacer(minLength: 4)
@@ -214,4 +223,31 @@ extension SkillsCenterView {
         }
     }
 
+}
+
+/// A tinted tile that makes skill categories recognizable at a glance.
+struct SkillIcon: View {
+    let category: LocalSkillCategory
+    var size: CGFloat = 34
+
+    private var tint: Color {
+        switch category {
+        case .development: .indigo
+        case .writing: .orange
+        case .research: .teal
+        case .analysis: .blue
+        case .planning: .pink
+        case .productivity: .purple
+        case .custom: .gray
+        }
+    }
+
+    var body: some View {
+        Image(systemName: category.symbolName)
+            .font(.system(size: size * 0.46, weight: .semibold))
+            .foregroundStyle(.white)
+            .frame(width: size, height: size)
+            .background(tint.gradient, in: RoundedRectangle(cornerRadius: size * 0.26, style: .continuous))
+            .accessibilityHidden(true)
+    }
 }

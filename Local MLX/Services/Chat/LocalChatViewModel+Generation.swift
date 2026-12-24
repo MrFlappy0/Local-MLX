@@ -19,6 +19,10 @@ extension LocalChatViewModel {
         recordModelActivity()
 
         if needsEngineHistorySync {
+            // Reserve the engine so the chat cannot change while its history is restored.
+            guard operationState.beginReset(stoppingGeneration: false) else { return }
+            defer { operationState.finishReset() }
+            let restoringID = conversationID
             do {
                 try await engine.restore(
                     history: messages,
@@ -27,6 +31,10 @@ extension LocalChatViewModel {
                 needsEngineHistorySync = false
             } catch {
                 errorMessage = error.localizedDescription
+                return
+            }
+            guard restoringID == conversationID else {
+                needsEngineHistorySync = true
                 return
             }
         }
@@ -90,7 +98,7 @@ extension LocalChatViewModel {
             try await engine.restore(history: historyBeforeUser, instructions: currentSystemInstruction)
             needsEngineHistorySync = false
             operationState.finishReset()
-            await generateResponse(for: editedUserMessage, settings: settings)
+            await generateResponse(for: editedUserMessage, settings: settings, rollbackMessages: previousMessages)
         } catch {
             messages = previousMessages
             errorMessage = error.localizedDescription
@@ -286,6 +294,7 @@ extension LocalChatViewModel {
                         query: toolRequest.query,
                         maximumResults: 4
                     )) ?? []
+                    guard !stopRequested, activeConversationID == conversationID else { break }
                     if !retrieved.isEmpty {
                         let built = DocumentPromptBuilder.buildResult(prompt: userMessage.content, attachments: retrieved)
                         if let userIdx = messages.firstIndex(where: { $0.id == userMessage.id }) {

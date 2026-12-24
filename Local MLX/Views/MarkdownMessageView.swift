@@ -85,7 +85,8 @@ struct MarkdownMessageView: View {
             let parsed = await Task.detached(priority: .userInitiated) {
                 MarkdownBlockParser.parse(snapshot)
             }.value
-            guard !Task.isCancelled else { return }
+            // A newer chunk cancels this task; still publish the progress so long replies keep rendering.
+            guard !Task.isCancelled || (isStreaming && snapshot.count > asyncParsedText.count) else { return }
             asyncBlocks = parsed
             asyncParsedText = snapshot
         }

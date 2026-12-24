@@ -347,65 +347,67 @@ struct SkillsCenterView: View {
     }
 
     var embeddedListLayout: some View {
-        VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.md) {
-            permissionsSafetyNotice
-
-            // Narrow screens put the search field above the actions instead of truncating both.
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 10) {
-                    skillSearchField
-                        .frame(minWidth: 260)
-                    skillActionButtons
+        Form {
+            Section {
+                // Narrow screens put the search field above the actions instead of truncating both.
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 10) {
+                        skillSearchField
+                            .frame(minWidth: 260)
+                        skillActionButtons
+                    }
+                    VStack(alignment: .leading, spacing: 10) {
+                        skillSearchField
+                        HStack(spacing: 10) { skillActionButtons }
+                    }
                 }
-                VStack(alignment: .leading, spacing: 10) {
-                    skillSearchField
-                    HStack(spacing: 10) { skillActionButtons }
-                }
+                skillsFilterBar
             }
-
-            skillsFilterBar
 
             if let errorMessage {
-                LocalMLXInlineNotice(
-                    tone: .warning,
-                    message: errorMessage,
-                    onDismiss: { self.errorMessage = nil }
-                )
+                Section {
+                    LocalMLXInlineNotice(
+                        tone: .warning,
+                        message: errorMessage,
+                        onDismiss: { self.errorMessage = nil }
+                    )
+                }
             }
             if let statusBanner {
-                LocalMLXInlineNotice(
-                    tone: .success,
-                    message: statusBanner,
-                    onDismiss: { self.statusBanner = nil }
-                )
+                Section {
+                    LocalMLXInlineNotice(
+                        tone: .success,
+                        message: statusBanner,
+                        onDismiss: { self.statusBanner = nil }
+                    )
+                }
             }
 
-            List {
-                if !customSkills.isEmpty {
-                    Section("Installed & Custom Skills") {
-                        ForEach(customSkills) { skill in
-                            skillListRow(skill)
-                        }
-                    }
-                }
-                if !builtInSkills.isEmpty {
-                    Section("Built-In Skills") {
-                        ForEach(builtInSkills) { skill in
-                            skillListRow(skill)
-                        }
+            if !customSkills.isEmpty {
+                Section("Installed & Custom Skills") {
+                    ForEach(customSkills) { skill in
+                        skillListRow(skill)
                     }
                 }
             }
-            #if os(macOS)
-            .listStyle(.inset)
-            #endif
-            .overlay {
-                if !isLoading && filteredSkills.isEmpty {
+            if !builtInSkills.isEmpty {
+                Section("Built-In Skills") {
+                    ForEach(builtInSkills) { skill in
+                        skillListRow(skill)
+                    }
+                }
+            }
+            if !isLoading && filteredSkills.isEmpty {
+                Section {
                     emptySkillsState
                 }
             }
+
+            Section {
+                permissionsSafetyText
+            }
         }
-        .padding(20)
+        .formStyle(.grouped)
     }
 
 }

@@ -58,6 +58,10 @@ extension LocalChatViewModel {
     /// Deletes a conversation from local history and resets the active chat if it was open.
     func deleteConversation(_ conversation: LocalConversation) async {
         do {
+            // Drop the open transcript first: saving it later would bring the deleted chat back.
+            if conversation.id == conversationID {
+                await newConversation(discardingCurrent: true)
+            }
             let updatedSnapshot = try await conversationStore.delete(id: conversation.id)
             recentConversations = updatedSnapshot.conversations
             var syncError: String?
@@ -70,11 +74,7 @@ extension LocalChatViewModel {
                     )
                 }
             }
-            if conversation.id == conversationID {
-                await newConversation()
-            } else {
-                publishWidgetSnapshot()
-            }
+            publishWidgetSnapshot()
             if let syncError {
                 errorMessage = syncError
             }
@@ -152,7 +152,12 @@ extension LocalChatViewModel {
     }
 
     /// Starts a fresh MLX chat session and clears the previous conversation.
-    func newConversation() async {
+    func newConversation(discardingCurrent: Bool = false) async {
+        if discardingCurrent {
+            messages = []
+            resetConversationIdentity()
+            needsEngineHistorySync = true
+        }
         guard !isLoadingModel, !isBenchmarking, !isServingExternalRequest, !isUnloadingModel, !isResettingConversation else { return }
 
         _ = beginConversationSwitch()
@@ -274,6 +279,25 @@ extension LocalChatViewModel {
         modelLoadError = nil
         needsEngineHistorySync = true
         publishWidgetSnapshot()
+    }
+
+    /// Brings the open chat up to date after a sync changed the store underneath it.
+    func reconcileOpenConversation(afterDeletions hasDeletions: Bool) async {
+        guard !isBusy, messages.contains(where: { $0.role == .user }) else { return }
+        let openID = conversationID
+        guard let result = try? await conversationStore.readConversation(id: openID),
+              !isBusy, conversationID == openID
+        else {
+            let isMissing = (try? await conversationStore.readConversation(id: openID)) == nil
+            if hasDeletions, isMissing, !isBusy, conversationID == openID {
+                await newConversation(discardingCurrent: true)
+            }
+            return
+        }
+        if result.messages.map(\.id) != messages.map(\.id)
+            || result.messages.map(\.content) != messages.map(\.content) {
+            await openConversation(id: openID)
+        }
     }
 
     /// Gives the chat a fresh identity, without touching the transcript or active skills.

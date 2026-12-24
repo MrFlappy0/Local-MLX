@@ -71,6 +71,10 @@ extension LocalChatViewModel {
         }
         pendingModelLoad = nil
         guard loadedModelID != request.modelID else { return }
+        if let refusal = ModelLoadingGuardrail.refusal(forModelAt: request.directoryURL) {
+            modelLoadError = refusal
+            return
+        }
 
         guard operationState.begin(.modelLoad) else {
             pendingModelLoad = request

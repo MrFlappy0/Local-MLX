@@ -81,6 +81,22 @@
         }
       }
     },
+    "%@ · about %@ GB" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · about %2$@ GB"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · environ %2$@ Go"
+          }
+        }
+      }
+    },
     "%@ (%lld chars)" : {
       "localizations" : {
         "en" : {
@@ -1128,6 +1144,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Une conversation iCloud est illisible. La synchronisation a été arrêtée pour protéger vos données."
+          }
+        }
+      }
+    },
+    "A longer context remembers more of the conversation and uses more memory. Applies to the next reply." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un contexte plus long retient davantage la conversation et utilise plus de mémoire. S’applique à la prochaine réponse."
           }
         }
       }
@@ -4529,6 +4555,16 @@
         }
       }
     },
+    "Context window limit" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limite de la fenêtre de contexte"
+          }
+        }
+      }
+    },
     "Continue" : {
       "localizations" : {
         "en" : {
@@ -6386,6 +6422,16 @@
         }
       }
     },
+    "Engine" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moteur"
+          }
+        }
+      }
+    },
     "English" : {
       "localizations" : {
         "en" : {
@@ -6815,6 +6861,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Contexte utilisable estimé"
+          }
+        }
+      }
+    },
+    "Every reply is computed on this device." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque réponse est calculée sur cet appareil."
           }
         }
       }
@@ -9093,6 +9149,16 @@
         }
       }
     },
+    "Inference engine" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moteur d’inférence"
+          }
+        }
+      }
+    },
     "Inference, document extraction, OCR, and BM25 retrieval run locally on Apple Silicon. Hugging Face is contacted only when browsing or downloading models. The optional Local API binds strictly to 127.0.0.1 with an ephemeral bearer token." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -9714,6 +9780,16 @@
         }
       }
     },
+    "Largest model allowed on this device: %@." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus grand modèle autorisé sur cet appareil : %@."
+          }
+        }
+      }
+    },
     "Last prompt: %@ tokens" : {
       "localizations" : {
         "en" : {
@@ -10276,6 +10352,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chargement des modèles"
+          }
+        }
+      }
+    },
+    "Loading models beyond your memory may freeze the system or close the app." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charger un modèle plus grand que la mémoire peut figer le système ou fermer l’app."
           }
         }
       }
@@ -11246,6 +11332,16 @@
         }
       }
     },
+    "Maximum model size: %lld GB" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taille maximale d’un modèle : %lld Go"
+          }
+        }
+      }
+    },
     "Maximum output" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -11497,6 +11593,16 @@
         }
       }
     },
+    "Mild precautions against system overload" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Précautions légères contre la surcharge du système"
+          }
+        }
+      }
+    },
     "Min-P" : {
       "localizations" : {
         "en" : {
@@ -11697,6 +11803,26 @@
         }
       }
     },
+    "Model defaults" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valeurs par défaut des modèles"
+          }
+        }
+      }
+    },
+    "Model Defaults" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modèles par défaut"
+          }
+        }
+      }
+    },
     "Model Details" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -11791,6 +11917,16 @@
         }
       }
     },
+    "Model format" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Format des modèles"
+          }
+        }
+      }
+    },
     "MODEL LIBRARY" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -11854,6 +11990,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Modèle chargé sur cet appareil"
+          }
+        }
+      }
+    },
+    "Model loading guardrails" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garde-fous de chargement"
           }
         }
       }
@@ -12116,6 +12262,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les modèles s’exécutent séquentiellement sur la mémoire unifiée afin de préserver une utilisation GPU sûre."
+          }
+        }
+      }
+    },
+    "Moderate precautions against system overload" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Précautions modérées contre la surcharge du système"
           }
         }
       }
@@ -12611,6 +12767,16 @@
         }
       }
     },
+    "No Matching Skills" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune compétence correspondante"
+          }
+        }
+      }
+    },
     "No messages yet" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -12706,6 +12872,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucune nouvelle donnée reçue depuis plus d’une minute."
+          }
+        }
+      }
+    },
+    "No precautions against system overload" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune précaution contre la surcharge du système"
           }
         }
       }
@@ -12877,6 +13053,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Désactivé"
+          }
+        }
+      }
+    },
+    "Off (not recommended)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désactivé (déconseillé)"
           }
         }
       }
@@ -13600,6 +13786,7 @@
       }
     },
     "Performance" : {
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -14784,6 +14971,16 @@
         }
       }
     },
+    "Recommended for this Mac" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recommandés pour ce Mac"
+          }
+        }
+      }
+    },
     "Recommended limit" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -14878,6 +15075,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Régénérer cette réponse."
+          }
+        }
+      }
+    },
+    "Relaxed" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Souple"
           }
         }
       }
@@ -15845,6 +16052,17 @@
         }
       }
     },
+    "Runtime" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Runtime"
+          }
+        }
+      }
+    },
+    "Safetensors" : {},
     "Safety Check" : {
       "localizations" : {
         "fr" : {
@@ -16745,6 +16963,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Définir ou consulter la durée de conservation du modèle en mémoire."
+          }
+        }
+      }
+    },
+    "Set your own maximum model size" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Définissez vous-même la taille maximale d’un modèle"
           }
         }
       }
@@ -17967,6 +18195,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Arrête immédiatement la génération dès qu’une des séquences indiquées est produite."
+          }
+        }
+      }
+    },
+    "Strict" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strict"
+          }
+        }
+      }
+    },
+    "Strong precautions against system overload" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Précautions fortes contre la surcharge du système"
           }
         }
       }
@@ -19575,6 +19823,22 @@
         }
       }
     },
+    "This model (%@) is above your loading limit (%@). Choose a smaller model or change the guardrail in Settings." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "This model (%1$@) is above your loading limit (%2$@). Choose a smaller model or change the guardrail in Settings."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce modèle (%1$@) dépasse votre limite de chargement (%2$@). Choisissez un modèle plus petit ou modifiez le garde-fou dans les réglages."
+          }
+        }
+      }
+    },
     "This model folder contains symbolic links. Export or copy the Hugging Face snapshot to a standalone folder without symbolic links, then import that folder." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -20203,6 +20467,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Essayez d’ajuster vos filtres ou votre recherche pour les dépôts MLX vision."
+          }
+        }
+      }
+    },
+    "Try another search or filter." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essayez une autre recherche ou un autre filtre."
           }
         }
       }
@@ -21769,22 +22043,22 @@
         }
       }
     },
-    "No Matching Skills" : {
+    "Recommended for this iPad" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucune compétence correspondante"
+            "value" : "Recommandés pour cet iPad"
           }
         }
       }
     },
-    "Try another search or filter." : {
+    "Recommended for this iPhone" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Essayez une autre recherche ou un autre filtre."
+            "value" : "Recommandés pour cet iPhone"
           }
         }
       }
