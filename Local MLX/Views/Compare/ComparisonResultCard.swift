@@ -27,7 +27,7 @@ struct ComparisonResultCard: View {
             response
         }
         .padding(16)
-        .frame(maxWidth: .infinity, minHeight: 220, alignment: .topLeading)
+        .frame(maxWidth: .infinity, minHeight: 120, alignment: .topLeading)
         .localMLXSurface(cornerRadius: LocalMLXTheme.cardCornerRadius)
     }
 
@@ -72,7 +72,7 @@ struct ComparisonResultCard: View {
             Text(result.isRunning ? "Generating…" : "Run a prompt above to compare output and speed.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
-                .frame(maxWidth: .infinity, minHeight: 120, alignment: .topLeading)
+                .frame(maxWidth: .infinity, minHeight: 48, alignment: .topLeading)
         } else {
             VStack(alignment: .leading, spacing: 10) {
                 if !result.reasoning.isEmpty {
@@ -116,7 +116,7 @@ struct ComparisonResultCard: View {
                     Text("\(count) tok")
                 }
                 if let peak = metrics.peakMemoryBytes ?? result.peakMemoryBytes {
-                    Text(ByteCountFormatter.string(fromByteCount: Int64(peak), countStyle: .memory))
+                    Text(formattedBytes(Int64(peak), style: .memory))
                 }
             }
             .font(.caption.monospacedDigit())

@@ -11,10 +11,7 @@ struct ModelSetupWizardView: View {
     private let physicalMemoryBytes = ModelSetupAdvisor.physicalMemoryBytes
 
     private var memoryLabel: String {
-        ByteCountFormatter.string(
-            fromByteCount: Int64(clamping: physicalMemoryBytes),
-            countStyle: .memory
-        )
+        formattedBytes(Int64(clamping: physicalMemoryBytes), style: .memory)
     }
 
     private var weightLimitLabel: String {
@@ -23,7 +20,7 @@ struct ModelSetupWizardView: View {
         ) else {
             return localizedString("Unavailable", locale: locale)
         }
-        return ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)
+        return formattedBytes(bytes, style: .file)
     }
 
     private var recommendedSearchQuery: String {

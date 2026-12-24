@@ -117,7 +117,7 @@ struct ModelCatalogDetailView: View {
                     Text(verbatim: quantization)
                 }
                 if let size = model.estimatedSizeBytes, size > 0 {
-                    Text(verbatim: size.formatted(.byteCount(style: .file)))
+                    Text(verbatim: formattedBytes(size, style: .file))
                 }
                 ModelMemoryFitLabel(weightBytes: model.estimatedWeightBytes)
             }
@@ -179,7 +179,7 @@ struct ModelCatalogDetailView: View {
             Button(action: onDownload) {
                 Label(
                     model.cachedPartialBytes > 0
-                        ? "Resume (\(model.cachedPartialBytes.formatted(.byteCount(style: .file))))"
+                        ? "Resume (\(formattedBytes(model.cachedPartialBytes, style: .file)))"
                         : "Download",
                     systemImage: model.cachedPartialBytes > 0 ? "arrow.clockwise.circle" : "arrow.down.circle"
                 )
@@ -215,7 +215,7 @@ struct ModelCatalogDetailView: View {
                 }
                 detailRow("Formats", ModelCenterCatalogPolicy.fileFormatSummary(for: model.downloadFiles))
                 if let requiredRAM = ModelCenterCatalogPolicy.estimatedRequiredRAMBytes(weightBytes: model.estimatedWeightBytes) {
-                    detailRow("Estimated RAM", "~\(requiredRAM.formatted(.byteCount(style: .memory)))")
+                    detailRow("Estimated RAM", "~\(formattedBytes(requiredRAM, style: .memory))")
                 }
                 if let tokensPerSecond = AppleSiliconHardwareProfile.estimatedDecodeTokensPerSecond(weightBytes: model.estimatedWeightBytes) {
                     let formatted = tokensPerSecond.formatted(.number.precision(.fractionLength(0)).locale(locale))
@@ -279,7 +279,7 @@ struct ModelCatalogDetailView: View {
                             .textSelection(.enabled)
                         Spacer(minLength: 8)
                         if let size = model.selectedFileSizes[file] {
-                            Text(size.formatted(.byteCount(style: .file)))
+                            Text(formattedBytes(size, style: .file))
                                 .font(.caption.monospacedDigit())
                                 .foregroundStyle(.secondary)
                         } else {

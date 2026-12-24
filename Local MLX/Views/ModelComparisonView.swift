@@ -155,7 +155,7 @@ struct ModelComparisonView: View {
             .textFieldStyle(.plain)
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
-            .localMLXGlass(in: RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.composer, style: .continuous), interactive: true)
+            .background(LocalMLXTheme.subtleFill, in: RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.large, style: .continuous))
             .disabled(isRunningComparison)
             .onSubmit {
                 if canRun { startComparison() }
@@ -176,6 +176,8 @@ struct ModelComparisonView: View {
                 Label("Run Comparison", systemImage: "play.fill")
             }
             .buttonStyle(.borderedProminent)
+            .buttonBorderShape(.capsule)
+            .controlSize(.large)
             .tint(LocalMLXTheme.accent)
             .disabled(!canRun)
         }
@@ -185,7 +187,8 @@ struct ModelComparisonView: View {
         LabeledContent(title) {
             Picker(title, selection: selection) {
                 ForEach(library.models) { model in
-                    Text(model.name).tag(Optional(model.id))
+                    // The publisher prefix only wraps the row.
+                    Text(model.name.split(separator: "/").last.map(String.init) ?? model.name).tag(Optional(model.id))
                 }
             }
             .labelsHidden()

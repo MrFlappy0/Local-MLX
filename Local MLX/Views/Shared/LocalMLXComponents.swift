@@ -94,6 +94,7 @@ nonisolated struct LocalMLXFlowLayout: Layout {
 
 struct LocalMLXPageHeader<Actions: View>: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.isSettingsAreaPresented) private var isInSettings
     private let titleText: Text
     var subtitle: LocalizedStringKey? = nil
     var statusTitle: LocalizedStringKey? = nil
@@ -152,8 +153,8 @@ struct LocalMLXPageHeader<Actions: View>: View {
     private var titleBlock: some View {
         VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.xs) {
             HStack(spacing: LocalMLXTheme.Spacing.sm) {
-                // On iPhone the navigation bar already shows the title.
-                if horizontalSizeClass != .compact {
+                // The navigation bar already shows the title on iPhone and in Settings.
+                if horizontalSizeClass != .compact && !isInSettings {
                     titleText
                         .font(.title2.weight(.semibold))
                 }

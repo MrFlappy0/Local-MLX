@@ -227,7 +227,7 @@ struct TelemetryChartView: View {
                             .foregroundStyle(.secondary)
                         Spacer()
                         Text(
-                            "\(ByteCountFormatter.string(fromByteCount: Int64(snapshot.totalResidentBytes), countStyle: .memory)) / \(ByteCountFormatter.string(fromByteCount: Int64(totalBudget), countStyle: .memory))"
+                            "\(formattedBytes(Int64(snapshot.totalResidentBytes), style: .memory)) / \(formattedBytes(Int64(totalBudget), style: .memory))"
                         )
                         .font(.caption2.monospacedDigit())
                         .foregroundStyle(.secondary)
@@ -254,7 +254,7 @@ struct TelemetryChartView: View {
                         legendDot(color: Color.primary.opacity(0.18), label: "Free")
                         Spacer()
                         if snapshot.peakBytes > 0 {
-                            Text("Peak \(ByteCountFormatter.string(fromByteCount: Int64(snapshot.peakBytes), countStyle: .memory))")
+                            Text("Peak \(formattedBytes(Int64(snapshot.peakBytes), style: .memory))")
                                 .monospacedDigit()
                         }
                     }

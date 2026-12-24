@@ -61,7 +61,10 @@ struct ComposerModelMenu: View {
                     ProgressView()
                         .controlSize(.mini)
                 } else if isAppleModelSelected {
-                    Image(systemName: "apple.logo")
+                    // The name already says Apple; iPhone keeps the room for it.
+                    if horizontalSizeClass != .compact {
+                        Image(systemName: "apple.logo")
+                    }
                 } else if let name = selectedModel?.name ?? conversationModelName {
                     ModelFamilyIcon(repositoryID: name, size: 18)
                 }
@@ -72,6 +75,7 @@ struct ComposerModelMenu: View {
                 }
                 title
                     .lineLimit(1)
+                    .minimumScaleFactor(0.8)
                     .truncationMode(.middle)
                 // No room on iPhone; the speed is already shown under each reply.
                 if horizontalSizeClass != .compact, let liveTokensPerSecond, liveTokensPerSecond > 0 {

@@ -21,17 +21,20 @@ struct ModelCatalogRow: View {
                         Spacer(minLength: 4)
                         status
                     }
-                    Text(verbatim: facts)
-                        .font(.caption)
-                        .foregroundStyle(isSelected ? AnyShapeStyle(.white.opacity(0.85)) : AnyShapeStyle(.secondary))
-                        .monospacedDigit()
-                        .lineLimit(1)
-                    if !model.capabilities.isEmpty {
-                        HStack(spacing: 4) {
-                            ForEach(model.capabilities) { ModelCapabilityBadge(capability: $0, showsTitle: false) }
+                    HStack(spacing: 6) {
+                        Text(verbatim: facts)
+                            .font(.caption)
+                            .foregroundStyle(isSelected ? AnyShapeStyle(.white.opacity(0.85)) : AnyShapeStyle(.secondary))
+                            .monospacedDigit()
+                            .lineLimit(1)
+                        Spacer(minLength: 4)
+                        if !model.capabilities.isEmpty {
+                            HStack(spacing: 4) {
+                                ForEach(model.capabilities) { ModelCapabilityBadge(capability: $0, showsTitle: false) }
+                            }
+                            .padding(2)
+                            .background(isSelected ? AnyShapeStyle(.white) : AnyShapeStyle(.clear), in: Capsule())
                         }
-                        .padding(2)
-                        .background(isSelected ? AnyShapeStyle(.white) : AnyShapeStyle(.clear), in: Capsule())
                     }
                 }
             }
@@ -69,7 +72,7 @@ struct ModelCatalogRow: View {
             parts.append(quantization)
         }
         if let size = model.estimatedSizeBytes, size > 0 {
-            parts.append(size.formatted(.byteCount(style: .file)))
+            parts.append(formattedBytes(size, style: .file))
         }
         return parts.filter { !$0.isEmpty }.joined(separator: " · ")
     }

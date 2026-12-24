@@ -50,7 +50,7 @@ struct PerformanceSettingsPage: View {
                         .labelStyle(.settingsRow)
                 }
                 LabeledContent {
-                    Text(ByteCountFormatter.string(fromByteCount: Int64(hardwareProfile.physicalMemoryBytes), countStyle: .memory))
+                    Text(formattedBytes(Int64(hardwareProfile.physicalMemoryBytes), style: .memory))
                 } label: {
                     Label("Unified Memory", systemImage: "memorychip")
                         .labelStyle(.settingsRow)
@@ -63,7 +63,7 @@ struct PerformanceSettingsPage: View {
                 }
                 if let workingSet = hardwareProfile.recommendedMaxWorkingSetBytes {
                     LabeledContent {
-                        Text(ByteCountFormatter.string(fromByteCount: Int64(workingSet), countStyle: .memory))
+                        Text(formattedBytes(Int64(workingSet), style: .memory))
                     } label: {
                         Label("Metal Working Set", systemImage: "square.stack.3d.down.right")
                             .labelStyle(.settingsRow)

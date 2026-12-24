@@ -246,7 +246,7 @@ struct PerformanceDashboardSheet: View {
                 hardwareItem(title: "Chip", value: hardwareProfile.chipName)
                 hardwareItem(
                     title: "Unified Memory",
-                    value: ByteCountFormatter.string(fromByteCount: Int64(hardwareProfile.physicalMemoryBytes), countStyle: .memory)
+                    value: formattedBytes(Int64(hardwareProfile.physicalMemoryBytes), style: .memory)
                 )
                 hardwareItem(
                     title: "Est. Bandwidth",
@@ -255,7 +255,7 @@ struct PerformanceDashboardSheet: View {
                 if let workingSet = hardwareProfile.recommendedMaxWorkingSetBytes {
                     hardwareItem(
                         title: "Metal Working Set",
-                        value: ByteCountFormatter.string(fromByteCount: Int64(workingSet), countStyle: .memory)
+                        value: formattedBytes(Int64(workingSet), style: .memory)
                     )
                 }
                 if let cores = hardwareProfile.performanceCoreCount {
@@ -383,7 +383,7 @@ struct PerformanceDashboardSheet: View {
                                     .foregroundStyle(.secondary)
                             }
                             if let peak = entry.peakMemoryBytes {
-                                Text(ByteCountFormatter.string(fromByteCount: Int64(peak), countStyle: .memory))
+                                Text(formattedBytes(Int64(peak), style: .memory))
                                     .foregroundStyle(.secondary)
                             }
                         }

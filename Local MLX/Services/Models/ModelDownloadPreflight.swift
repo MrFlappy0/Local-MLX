@@ -9,8 +9,8 @@ nonisolated enum ModelDownloadWarning: Hashable, Sendable {
     var message: String {
         switch self {
         case .insufficientSpace(let requiredBytes, let availableBytes):
-            let required = requiredBytes.formatted(.byteCount(style: .file))
-            let available = availableBytes.formatted(.byteCount(style: .file))
+            let required = formattedBytes(requiredBytes, style: .file)
+            let available = formattedBytes(availableBytes, style: .file)
             return localizedString("This download needs about \(required), but only \(available) is free.")
         case .expensiveNetwork:
             return localizedString("You're on a cellular or other metered network. This download may use your data plan.")

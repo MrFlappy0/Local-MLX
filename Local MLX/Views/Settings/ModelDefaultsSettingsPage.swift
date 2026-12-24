@@ -55,7 +55,7 @@ struct ModelDefaultsSettingsPage: View {
                 Text("Model loading guardrails")
             } footer: {
                 if let limit = guardrail.maximumWeightBytes(customGigabytes: customGigabytes) {
-                    Text("Largest model allowed on this device: \(ByteCountFormatter.string(fromByteCount: limit, countStyle: .memory)).")
+                    Text("Largest model allowed on this device: \(formattedBytes(limit, style: .memory)).")
                 } else {
                     Text("Loading models beyond your memory may freeze the system or close the app.")
                 }

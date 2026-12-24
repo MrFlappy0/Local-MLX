@@ -120,7 +120,7 @@ struct GenerationSettingsView: View {
         LocalMLXFlowLayout(spacing: 8, lineSpacing: 6) {
             LocalMLXMetricBadge(text: hardwareProfile.chipName, symbol: "cpu")
             LocalMLXMetricBadge(
-                text: ByteCountFormatter.string(fromByteCount: Int64(hardwareProfile.physicalMemoryBytes), countStyle: .memory),
+                text: formattedBytes(Int64(hardwareProfile.physicalMemoryBytes), style: .memory),
                 symbol: "memorychip"
             )
             LocalMLXMetricBadge(
@@ -548,16 +548,19 @@ struct GenerationSettingsView: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(title)
                     .font(.headline)
+                    .foregroundStyle(Color.primary)
                 Text(subtitle)
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 if let note {
                     Text(note)
                         .font(.caption2)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.secondary)
                 }
             }
+            .multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(16)
         .localMLXSurface(cornerRadius: LocalMLXTheme.cardCornerRadius)

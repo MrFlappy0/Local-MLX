@@ -252,13 +252,13 @@ struct ChatInspectorView: View {
                     if let memoryBytes = viewModel.loadedModelMemoryBytes, memoryBytes > 0 {
                         metricRow(
                             "Tensor memory",
-                            value: ByteCountFormatter.string(fromByteCount: Int64(memoryBytes), countStyle: .memory)
+                            value: formattedBytes(Int64(memoryBytes), style: .memory)
                         )
                     }
                     if let snapshot = viewModel.gpuMemorySnapshot {
                         metricRow(
                             "GPU active",
-                            value: ByteCountFormatter.string(fromByteCount: Int64(snapshot.activeBytes), countStyle: .memory)
+                            value: formattedBytes(Int64(snapshot.activeBytes), style: .memory)
                         )
                     }
                     if let loadDuration = viewModel.lastModelLoadDuration {

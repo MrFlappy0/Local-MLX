@@ -20,7 +20,7 @@ struct StorageSettingsPage: View {
             Section("Hugging Face Download Cache") {
                 LabeledContent {
                     if let bytes = huggingFaceCacheBytes {
-                        Text(ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file))
+                        Text(formattedBytes(bytes, style: .file))
                             .monospacedDigit()
                     } else {
                         Text("Calculating…")

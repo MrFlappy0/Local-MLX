@@ -86,7 +86,7 @@ struct GenerationMetricsView: View {
                     if let peakMemory = metrics.peakMemoryBytes, peakMemory > 0 {
                         detailRow(
                             label: "Peak GPU memory",
-                            value: ByteCountFormatter.string(fromByteCount: Int64(peakMemory), countStyle: .memory)
+                            value: formattedBytes(Int64(peakMemory), style: .memory)
                         )
                     }
                     if let acceptance = metrics.speculativeAcceptanceRate {

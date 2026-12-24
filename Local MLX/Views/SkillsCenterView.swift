@@ -351,6 +351,12 @@ struct SkillsCenterView: View {
         Form {
             Section {
                 // Narrow screens put the search field above the actions instead of truncating both.
+                #if os(iOS)
+                VStack(alignment: .leading, spacing: 10) {
+                    skillSearchField
+                    HStack(spacing: 10) { skillActionButtons }
+                }
+                #else
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 10) {
                         skillSearchField
@@ -362,6 +368,7 @@ struct SkillsCenterView: View {
                         HStack(spacing: 10) { skillActionButtons }
                     }
                 }
+                #endif
                 skillsFilterBar
             }
 

@@ -141,6 +141,11 @@ nonisolated func localizedString(_ key: String.LocalizationValue, locale: Locale
     String(localized: LocalizedStringResource(key, locale: locale))
 }
 
+/// Byte counts written in the interface language.
+nonisolated func formattedBytes(_ bytes: some BinaryInteger, style: ByteCountFormatStyle.Style = .file) -> String {
+    Int64(clamping: bytes).formatted(.byteCount(style: style).locale(AppLanguage.locale))
+}
+
 extension View {
     /// Grows the hit area to 44 pt on touch devices. Apply inside a button or menu label.
     @ViewBuilder

@@ -437,10 +437,7 @@ struct ModelCenterView: View {
     // MARK: - Actions
 
     private var physicalMemoryLabel: String {
-        ByteCountFormatter.string(
-            fromByteCount: Int64(clamping: ProcessInfo.processInfo.physicalMemory),
-            countStyle: .memory
-        )
+        formattedBytes(Int64(clamping: ProcessInfo.processInfo.physicalMemory), style: .memory)
     }
 
     private func useCompletedDownload() {

@@ -72,7 +72,7 @@ struct ModelLibraryRow: View {
                 }
                 if let byteCount = storageDetails?.byteCount, byteCount > 0 {
                     Text("·").accessibilityHidden(true)
-                    Text(byteCount.formatted(.byteCount(style: .file)))
+                    Text(formattedBytes(byteCount, style: .file))
                 }
                 Text("·").accessibilityHidden(true)
                 Text("Imported \(model.importedAt, format: .dateTime.month(.abbreviated).day().year())")

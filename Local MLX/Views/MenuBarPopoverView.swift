@@ -90,7 +90,7 @@ struct MenuBarPopoverView: View {
                             .font(.caption.weight(.medium))
                             .foregroundStyle(.secondary)
                         Spacer()
-                        Text(ByteCountFormatter.string(fromByteCount: Int64(snapshot.activeBytes), countStyle: .memory))
+                        Text(formattedBytes(Int64(snapshot.activeBytes), style: .memory))
                             .font(.caption.monospacedDigit())
                             .foregroundStyle(.primary)
                     }
@@ -102,7 +102,7 @@ struct MenuBarPopoverView: View {
                         HStack {
                             Text("Recommended limit")
                             Spacer()
-                            Text(ByteCountFormatter.string(fromByteCount: Int64(maxBytes), countStyle: .memory))
+                            Text(formattedBytes(Int64(maxBytes), style: .memory))
                                 .monospacedDigit()
                         }
                         .font(.caption2)
