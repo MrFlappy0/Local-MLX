@@ -144,6 +144,9 @@ extension ChatView {
                         )
                     }
                 },
+                onBranch: { message in
+                    Task { await viewModel.branchConversation(through: message.id) }
+                },
                 speechCoordinator: .shared
             )
         }

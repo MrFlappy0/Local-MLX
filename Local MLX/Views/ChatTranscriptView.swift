@@ -13,6 +13,7 @@ struct ChatTranscriptView: View {
     let onRegenerateWithModel: (ChatMessage, LocalModel) -> Void
     let onSelectMessageVersion: (UUID, Int) -> Void
     let onContinueReply: (() -> Void)?
+    let onBranch: ((ChatMessage) -> Void)?
     let speechCoordinator: ResponseSpeechCoordinator
 
     @ScaledMetric(relativeTo: .body) private var typeScale: CGFloat = 1
@@ -35,6 +36,7 @@ struct ChatTranscriptView: View {
         onRegenerateWithModel: @escaping (ChatMessage, LocalModel) -> Void = { _, _ in },
         onSelectMessageVersion: @escaping (UUID, Int) -> Void = { _, _ in },
         onContinueReply: (() -> Void)? = nil,
+        onBranch: ((ChatMessage) -> Void)? = nil,
         speechCoordinator: ResponseSpeechCoordinator = .shared
     ) {
         self.messages = messages
@@ -49,6 +51,7 @@ struct ChatTranscriptView: View {
         self.onRegenerateWithModel = onRegenerateWithModel
         self.onSelectMessageVersion = onSelectMessageVersion
         self.onContinueReply = onContinueReply
+        self.onBranch = onBranch
         self.speechCoordinator = speechCoordinator
     }
 
@@ -72,6 +75,7 @@ struct ChatTranscriptView: View {
         rowActions.regenerateWithModel = onRegenerateWithModel
         rowActions.selectVersion = onSelectMessageVersion
         rowActions.continueReply = onContinueReply ?? {}
+        rowActions.branch = onBranch ?? { _ in }
         return rowActions
     }
 
@@ -99,6 +103,7 @@ struct ChatTranscriptView: View {
                             canContinue: onContinueReply != nil && !isGenerating && !isBusy
                                 && message.id == messages.last?.id
                                 && message.generationMetrics?.hitOutputLimit == true,
+                            canBranch: onBranch != nil && !isGenerating && !isBusy && message.role == .assistant,
                             availableModels: availableModels,
                             citations: citationsByMessageID[message.id] ?? [],
                             onEdit: { actions.edit(message) },
@@ -106,6 +111,7 @@ struct ChatTranscriptView: View {
                             onRegenerateWithModel: { target in actions.regenerateWithModel(message, target) },
                             onSelectVersion: { index in actions.selectVersion(message.id, index) },
                             onContinue: { actions.continueReply() },
+                            onBranch: { actions.branch(message) },
                             onPreviewArtifact: { previewArtifactRequest = $0 }
                         )
                         .equatable()
@@ -186,4 +192,5 @@ private final class TranscriptRowActions {
     var regenerateWithModel: (ChatMessage, LocalModel) -> Void = { _, _ in }
     var selectVersion: (UUID, Int) -> Void = { _, _ in }
     var continueReply: () -> Void = {}
+    var branch: (ChatMessage) -> Void = { _ in }
 }

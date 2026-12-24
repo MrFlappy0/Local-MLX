@@ -11,6 +11,7 @@ struct ChatMessageRow: View, Equatable {
     let canRegenerate: Bool
     let canSwitchVersion: Bool
     let canContinue: Bool
+    let canBranch: Bool
     let availableModels: [LocalModel]
     let citations: [DocumentTextSegment]
     let onEdit: () -> Void
@@ -18,6 +19,7 @@ struct ChatMessageRow: View, Equatable {
     let onRegenerateWithModel: (LocalModel) -> Void
     let onSelectVersion: (Int) -> Void
     let onContinue: () -> Void
+    let onBranch: () -> Void
     let onPreviewArtifact: (MarkdownArtifactPreviewRequest) -> Void
 
     @State private var selectedCitation: DocumentTextSegment?
@@ -38,6 +40,7 @@ struct ChatMessageRow: View, Equatable {
             && lhs.canRegenerate == rhs.canRegenerate
             && lhs.canSwitchVersion == rhs.canSwitchVersion
             && lhs.canContinue == rhs.canContinue
+            && lhs.canBranch == rhs.canBranch
             && lhs.availableModels == rhs.availableModels
             && lhs.citations == rhs.citations
     }
@@ -349,6 +352,17 @@ struct ChatMessageRow: View, Equatable {
                     }
                     .buttonStyle(.borderless)
                     .help("Share Response")
+                }
+
+                if canBranch, !message.content.isEmpty {
+                    Button(action: onBranch) {
+                        Label("Branch in New Chat", systemImage: "arrow.triangle.branch")
+                            .labelStyle(.iconOnly)
+                            .localMLXTouchTarget()
+                    }
+                    .buttonStyle(.borderless)
+                    .help("Continue from here in a new chat. This one stays unchanged.")
+                    .accessibilityHint("Continue from here in a new chat. This one stays unchanged.")
                 }
 
                 if canContinue {

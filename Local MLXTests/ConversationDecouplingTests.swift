@@ -189,6 +189,26 @@ struct ConversationDecouplingTests {
         #expect(viewModel.messages[1].modelName == "mlx-community/Qwen3-8B-4bit")
     }
 
+    @Test("branching a reply creates a new chat and leaves the original alone")
+    func branchingKeepsTheOriginal() async throws {
+        let (store, root) = try makeTempStore()
+        defer { try? FileManager.default.removeItem(at: root) }
+
+        let conversation = makeSampleConversation()
+        _ = try await store.save(conversation)
+        let viewModel = LocalChatViewModel(conversationStore: store)
+        await viewModel.openConversation(conversation)
+
+        await viewModel.branchConversation(through: conversation.messages[1].id)
+
+        #expect(viewModel.errorMessage == nil)
+        #expect(viewModel.activeConversationID != conversation.id)
+        #expect(viewModel.messages.map(\.id) == conversation.messages.prefix(2).map(\.id))
+        let original = try await store.readConversation(id: conversation.id)
+        #expect(original?.title == "Architecture Review")
+        #expect(original?.messages.count == 2)
+    }
+
     @Test("opens a conversation cleanly after unloading a model")
     func opensConversationAfterUnload() async throws {
         let (store, root) = try makeTempStore()

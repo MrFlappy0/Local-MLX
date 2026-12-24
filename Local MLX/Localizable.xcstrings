@@ -23227,6 +23227,36 @@
           }
         }
       }
+    },
+    "Branch in New Chat" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Créer une branche"
+          }
+        }
+      }
+    },
+    "Continue from here in a new chat. This one stays unchanged." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuer à partir d’ici dans une nouvelle discussion. Celle-ci reste inchangée."
+          }
+        }
+      }
+    },
+    "%@ (branch)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (branche)"
+          }
+        }
+      }
     }
   },
   "version" : "1.3"
