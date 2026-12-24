@@ -11,7 +11,7 @@ struct ModelCatalogRow: View {
     var body: some View {
         Button(action: onSelect) {
             HStack(alignment: .top, spacing: 10) {
-                ModelFamilyIcon(family: ModelFamily.matching(repositoryID: model.id), size: 36)
+                ModelFamilyIcon(repositoryID: model.id, size: 36)
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 6) {
                         Text(verbatim: model.title)

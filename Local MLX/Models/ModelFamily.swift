@@ -40,6 +40,8 @@ struct ModelFamily: Identifiable, Hashable {
 
     let name: String
     let query: String
+    /// Hugging Face account of the original publisher; its avatar is the family icon.
+    let publisher: String
     let summary: LocalizedStringResource
     let tint: Color
     let capabilities: [Capability]
@@ -50,27 +52,34 @@ struct ModelFamily: Identifiable, Hashable {
     func hash(into hasher: inout Hasher) { hasher.combine(query) }
 
     static let featured: [ModelFamily] = [
-        ModelFamily(name: "Qwen", query: "qwen", summary: "Versatile multilingual models in many sizes.",
+        ModelFamily(name: "Qwen", query: "qwen", publisher: "Qwen", summary: "Versatile multilingual models in many sizes.",
                     tint: .indigo, capabilities: [.recommended, .reasoning, .tools]),
-        ModelFamily(name: "Gemma", query: "gemma", summary: "Google's efficient models, strong on small devices.",
+        ModelFamily(name: "Gemma", query: "gemma", publisher: "google", summary: "Google's efficient models, strong on small devices.",
                     tint: .blue, capabilities: [.recommended, .vision, .compact]),
-        ModelFamily(name: "gpt-oss", query: "gpt-oss", summary: "OpenAI's open-weights reasoning models.",
+        ModelFamily(name: "gpt-oss", query: "gpt-oss", publisher: "openai", summary: "OpenAI's open-weights reasoning models.",
                     tint: .mint, capabilities: [.reasoning, .tools]),
-        ModelFamily(name: "Llama", query: "llama", summary: "Meta's widely supported general-purpose models.",
+        ModelFamily(name: "Llama", query: "llama", publisher: "meta-llama", summary: "Meta's widely supported general-purpose models.",
                     tint: .cyan, capabilities: [.tools, .vision]),
-        ModelFamily(name: "Mistral", query: "mistral", summary: "Fast European models for chat and code.",
+        ModelFamily(name: "Mistral", query: "mistral", publisher: "mistralai", summary: "Fast European models for chat and code.",
                     tint: .orange, capabilities: [.tools]),
-        ModelFamily(name: "DeepSeek", query: "deepseek", summary: "Step-by-step reasoning and coding.",
+        ModelFamily(name: "DeepSeek", query: "deepseek", publisher: "deepseek-ai", summary: "Step-by-step reasoning and coding.",
                     tint: .purple, capabilities: [.reasoning]),
-        ModelFamily(name: "Phi", query: "phi", summary: "Microsoft's small models that punch above their size.",
+        ModelFamily(name: "Phi", query: "phi", publisher: "microsoft", summary: "Microsoft's small models that punch above their size.",
                     tint: .pink, capabilities: [.reasoning, .compact]),
-        ModelFamily(name: "Granite", query: "granite", summary: "IBM's models for documents and tools.",
+        ModelFamily(name: "Granite", query: "granite", publisher: "ibm-granite", summary: "IBM's models for documents and tools.",
                     tint: .gray, capabilities: [.tools, .compact]),
-        ModelFamily(name: "SmolLM", query: "smollm", summary: "Tiny models for instant answers on any device.",
+        ModelFamily(name: "SmolLM", query: "smollm", publisher: "HuggingFaceTB", summary: "Tiny models for instant answers on any device.",
                     tint: .green, capabilities: [.compact]),
-        ModelFamily(name: "Bonsai", query: "bonsai", summary: "Very low-bit models with a tiny memory footprint.",
+        ModelFamily(name: "Bonsai", query: "bonsai", publisher: "prism-ml", summary: "Very low-bit models with a tiny memory footprint.",
                     tint: .brown, capabilities: [.compact])
     ]
+
+    /// The family's publisher when the model belongs to one, else the repository owner.
+    static func publisher(forRepositoryID repositoryID: String) -> String? {
+        if let family = matching(repositoryID: repositoryID) { return family.publisher }
+        let parts = repositoryID.split(separator: "/")
+        return parts.count == 2 ? String(parts[0]) : nil
+    }
 
     static func matching(repositoryID: String) -> ModelFamily? {
         let name = repositoryID.split(separator: "/").last.map { $0.lowercased() } ?? ""

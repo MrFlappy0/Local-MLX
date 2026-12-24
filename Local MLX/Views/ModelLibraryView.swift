@@ -456,7 +456,6 @@ struct ModelLibraryView: View {
 }
 
 private struct LocalModelRow: View {
-    @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 15
     let model: LocalModel
     let library: LocalModelLibrary
     let isSelected: Bool
@@ -489,15 +488,17 @@ private struct LocalModelRow: View {
     }
 
     private var modelIcon: some View {
-        Image(systemName: isLoaded ? "bolt.fill" : (model.kind == .vision ? "eye" : "text.alignleft"))
-            .font(.system(size: iconSize, weight: .medium))
-            .foregroundStyle(isLoaded ? LocalMLXTheme.successTint : LocalMLXTheme.accent)
-            .frame(width: 36, height: 36)
-            .background(
-                (isLoaded ? LocalMLXTheme.successTint.opacity(0.12) : LocalMLXTheme.accentWash),
-                in: RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.medium, style: .continuous)
-            )
-            .accessibilityHidden(true)
+        ModelFamilyIcon(repositoryID: model.name, size: 40)
+            .overlay(alignment: .bottomTrailing) {
+                if isLoaded {
+                    Image(systemName: "bolt.circle.fill")
+                        .font(.caption)
+                        .symbolRenderingMode(.palette)
+                        .foregroundStyle(.white, LocalMLXTheme.successTint)
+                        .offset(x: 4, y: 4)
+                        .accessibilityHidden(true)
+                }
+            }
     }
 
     /// Name on one line, one quiet facts line beneath it.

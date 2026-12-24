@@ -77,6 +77,7 @@ struct ModelCenterView: View {
         } action: { wide in
             isWide = wide
         }
+        .environment(\.loadsPublisherAvatars, !viewModel.isPreview)
         .navigationTitle("Explore")
         .toolbar { toolbarContent }
         .task {

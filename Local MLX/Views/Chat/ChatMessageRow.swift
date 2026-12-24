@@ -359,12 +359,16 @@ struct ChatMessageRow: View {
 
     /// A quiet model attribution above the reply, in place of an avatar badge.
     private var messageHeader: some View {
-        Text(displayModelName)
-            .font(LocalMLXTheme.Typography.metadata.weight(.medium))
-            .foregroundStyle(.secondary)
-            .lineLimit(1)
-            .truncationMode(.middle)
-            .accessibilityLabel(Text("Model: \(displayModelName)"))
+        HStack(spacing: 7) {
+            ModelFamilyIcon(repositoryID: displayModelName, size: 22)
+            Text(displayModelName)
+                .font(LocalMLXTheme.Typography.metadata.weight(.medium))
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .truncationMode(.middle)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("Model: \(displayModelName)"))
     }
 }
 

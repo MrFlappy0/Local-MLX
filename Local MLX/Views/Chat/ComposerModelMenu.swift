@@ -59,7 +59,10 @@ struct ComposerModelMenu: View {
                 if isLoadingModel {
                     ProgressView()
                         .controlSize(.mini)
-                } else if horizontalSizeClass != .compact || isModelLoaded {
+                } else if let name = selectedModel?.name ?? conversationModelName {
+                    ModelFamilyIcon(repositoryID: name, size: 18)
+                }
+                if !isLoadingModel, isModelLoaded || (selectedModel == nil && conversationModelName == nil && horizontalSizeClass != .compact) {
                     Image(systemName: isModelLoaded ? "checkmark.circle.fill" : "cpu")
                         .foregroundStyle(isModelLoaded ? LocalMLXTheme.successTint : .secondary)
                 }

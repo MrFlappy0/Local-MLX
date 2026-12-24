@@ -49,7 +49,7 @@ struct ModelCatalogDetailView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.md) {
             HStack(alignment: .top, spacing: 14) {
-                ModelFamilyIcon(family: ModelFamily.matching(repositoryID: model.id), size: 56)
+                ModelFamilyIcon(repositoryID: model.id, size: 56)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(verbatim: model.title)
                         .font(.title2.weight(.bold))

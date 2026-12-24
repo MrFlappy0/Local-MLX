@@ -1,26 +1,67 @@
 import SwiftUI
 
-/// Original monogram tile for a model family. Deliberately not a vendor logo.
+extension EnvironmentValues {
+    /// Off in previews, which must not reach the network.
+    @Entry var loadsPublisherAvatars = true
+}
+
+/// The publisher's avatar, with a monogram while it loads or when there is none.
 struct ModelFamilyIcon: View {
     let family: ModelFamily?
+    var publisher: String?
     var size: CGFloat = 40
 
+    @Environment(\.loadsPublisherAvatars) private var loadsAvatars
+    @State private var avatar: CGImage?
+
+    init(family: ModelFamily?, size: CGFloat = 40) {
+        self.family = family
+        publisher = family?.publisher
+        self.size = size
+    }
+
+    init(repositoryID: String, size: CGFloat = 40) {
+        family = ModelFamily.matching(repositoryID: repositoryID)
+        publisher = ModelFamily.publisher(forRepositoryID: repositoryID)
+        self.size = size
+    }
+
     var body: some View {
-        let tint = family?.tint ?? LocalMLXTheme.accent
-        RoundedRectangle(cornerRadius: size * 0.26, style: .continuous)
-            .fill(tint.gradient)
-            .frame(width: size, height: size)
-            .overlay {
-                if let initial = family?.name.first {
-                    Text(verbatim: String(initial).uppercased())
-                        .font(.system(size: size * 0.5, weight: .bold, design: .rounded))
-                } else {
-                    Image(systemName: "cpu")
-                        .font(.system(size: size * 0.46, weight: .semibold))
-                }
+        let shape = RoundedRectangle(cornerRadius: size * 0.26, style: .continuous)
+        ZStack {
+            if let avatar {
+                Color.white
+                Image(decorative: avatar, scale: 1)
+                    .resizable()
+                    .interpolation(.high)
+                    .scaledToFill()
+            } else {
+                monogram
             }
-            .foregroundStyle(.white)
-            .accessibilityHidden(true)
+        }
+        .frame(width: size, height: size)
+        .clipShape(shape)
+        .overlay { shape.strokeBorder(LocalMLXTheme.hairline, lineWidth: 1) }
+        .accessibilityHidden(true)
+        .task(id: publisher) {
+            avatar = nil
+            guard loadsAvatars, let publisher else { return }
+            avatar = await PublisherAvatarStore.shared.image(for: publisher)
+        }
+    }
+
+    private var monogram: some View {
+        ZStack {
+            Rectangle().fill((family?.tint ?? LocalMLXTheme.accent).gradient)
+            if let initial = family?.name.first {
+                Text(verbatim: String(initial).uppercased())
+                    .font(.system(size: size * 0.5, weight: .bold, design: .rounded))
+            } else {
+                Image(systemName: "cpu")
+                    .font(.system(size: size * 0.46, weight: .semibold))
+            }
+        }
+        .foregroundStyle(.white)
     }
 }
 
