@@ -3264,6 +3264,16 @@
         }
       }
     },
+    "Can send requests to the internet" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peut envoyer des requêtes sur Internet"
+          }
+        }
+      }
+    },
     "Cancel" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4752,6 +4762,36 @@
         }
       }
     },
+    "Connects to a local Apple documentation MCP bridge on 127.0.0.1:3001." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se connecte à un pont MCP local de documentation Apple sur 127.0.0.1:3001."
+          }
+        }
+      }
+    },
+    "Connects to a local reference/Wikipedia MCP bridge on 127.0.0.1:3002." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se connecte à un pont MCP local de référence/Wikipédia sur 127.0.0.1:3002."
+          }
+        }
+      }
+    },
+    "Connects to a local Streamable HTTP / SSE MCP server on 127.0.0.1:3000." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se connecte à un serveur MCP Streamable HTTP / SSE local sur 127.0.0.1:3000."
+          }
+        }
+      }
+    },
     "Conservative GPU cache and context window limits for memory-constrained devices." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5059,6 +5099,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les conversations, projets, épingles et prompts personnalisés sont toujours inclus. Les poids des modèles, clés d’API, serveurs MCP et espaces de documents ne quittent jamais cet appareil."
+          }
+        }
+      }
+    },
+    "Converts PDF, Office and web documents to Markdown." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Convertit des documents PDF, Office et web en Markdown."
           }
         }
       }
@@ -5973,6 +6023,16 @@
         }
       }
     },
+    "Disabled by default. Tool outputs are treated as untrusted data, and side-effect calls always require your explicit approval." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désactivé par défaut. Les résultats des outils sont traités comme non fiables et les actions à effet demandent toujours votre approbation explicite."
+          }
+        }
+      }
+    },
     "Discourages reusing tokens from recent context. Set 0 to disable the penalty." : {
       "localizations" : {
         "en" : {
@@ -6514,6 +6574,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Téléchargements"
+          }
+        }
+      }
+    },
+    "Downloads a web page and turns it into readable text." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Télécharge une page web et la transforme en texte lisible."
           }
         }
       }
@@ -8586,6 +8656,16 @@
         }
       }
     },
+    "Gives the current time and converts between time zones." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Donne l’heure actuelle et convertit entre fuseaux horaires."
+          }
+        }
+      }
+    },
     "Google's efficient models, strong on small devices." : {
       "localizations" : {
         "fr" : {
@@ -8686,6 +8766,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "M’aider à choisir"
+          }
+        }
+      }
+    },
+    "Helps the model work through a problem in numbered, revisable steps." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aide le modèle à résoudre un problème en étapes numérotées et révisables."
           }
         }
       }
@@ -9610,6 +9700,26 @@
         }
       }
     },
+    "Inspects files inside your Documents directory without external network access." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inspecte les fichiers de votre dossier Documents sans accès réseau externe."
+          }
+        }
+      }
+    },
+    "Inspects local CSV and JSON datasets via SQLite/DuckDB-compatible local MCP." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inspecte des jeux de données CSV et JSON locaux via un MCP local compatible SQLite/DuckDB."
+          }
+        }
+      }
+    },
     "Install at least two models to compare" : {
       "localizations" : {
         "en" : {
@@ -9785,6 +9895,7 @@
       }
     },
     "Integration Catalog" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -9796,6 +9907,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Catalogue d’intégrations"
+          }
+        }
+      }
+    },
+    "Integration Catalog (%lld)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Catalogue d’intégrations (%lld)"
           }
         }
       }
@@ -10865,6 +10986,16 @@
         }
       }
     },
+    "Local data access via uvx subprocess (macOS); mutations require approval" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accès aux données locales via un processus uvx (macOS) ; les modifications demandent une approbation"
+          }
+        }
+      }
+    },
     "Local document excerpts (JSON):" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -11271,6 +11402,16 @@
         }
       }
     },
+    "Local repository read/inspection via uvx subprocess (macOS)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lecture d’un dépôt local via un processus uvx (macOS)"
+          }
+        }
+      }
+    },
     "Local stdio subprocess" : {
       "localizations" : {
         "fr" : {
@@ -11407,6 +11548,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Recherche de modèles de texte publics avec des poids MLX et des architectures prises en charge."
+          }
+        }
+      }
+    },
+    "Looks up current documentation and examples for programming libraries." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cherche la documentation et les exemples à jour des bibliothèques de programmation."
+          }
+        }
+      }
+    },
+    "Loopback 127.0.0.1 / localhost only; redirects blocked" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boucle locale 127.0.0.1 / localhost uniquement ; redirections bloquées"
+          }
+        }
+      }
+    },
+    "Loopback 127.0.0.1:3001 only; redirects blocked" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boucle locale 127.0.0.1:3001 uniquement ; redirections bloquées"
+          }
+        }
+      }
+    },
+    "Loopback 127.0.0.1:3002 only; redirects blocked" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boucle locale 127.0.0.1:3002 uniquement ; redirections bloquées"
           }
         }
       }
@@ -13495,6 +13676,16 @@
         }
       }
     },
+    "Official sample tools for checking that MCP works on this Mac." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outils d’exemple officiels pour vérifier que MCP fonctionne sur ce Mac."
+          }
+        }
+      }
+    },
     "Offline" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -13920,6 +14111,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvre le catalogue de modèles."
+          }
+        }
+      }
+    },
+    "Opens, reads and clicks through web pages in a real browser." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre, lit et parcourt des pages web dans un vrai navigateur."
           }
         }
       }
@@ -15119,6 +15320,16 @@
         }
       }
     },
+    "Queries a local SQLite database with schema inspection." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interroge une base SQLite locale et inspecte son schéma."
+          }
+        }
+      }
+    },
     "Queued" : {
       "localizations" : {
         "fr" : {
@@ -15335,6 +15546,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lecture des fichiers du modèle…"
+          }
+        }
+      }
+    },
+    "Reads Git status, diffs, commits, and branches for a local repository." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lit l’état Git, les différences, les commits et les branches d’un dépôt local."
+          }
+        }
+      }
+    },
+    "Reads local Markdown notes and knowledge vaults inside your Documents folder." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lit les notes Markdown et bases de connaissances locales de votre dossier Documents."
           }
         }
       }
@@ -15655,6 +15886,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Libère la mémoire GPU en cas d’inactivité sans supprimer les fichiers téléchargés. Consulter l’historique ne recharge jamais le modèle."
+          }
+        }
+      }
+    },
+    "Remembers people, projects and facts as a local knowledge graph." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retient les personnes, projets et faits dans un graphe de connaissances local."
           }
         }
       }
@@ -16021,6 +16262,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Confirmation requise avant chaque exécution d'outil MCP."
+          }
+        }
+      }
+    },
+    "Requires Node.js (npx) on macOS" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nécessite Node.js (npx) sur macOS"
+          }
+        }
+      }
+    },
+    "Requires uv (uvx) on macOS" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nécessite uv (uvx) sur macOS"
           }
         }
       }
@@ -16612,6 +16873,16 @@
         }
       }
     },
+    "Runs locally; changes require explicit approval" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S’exécute localement ; les modifications demandent une approbation explicite"
+          }
+        }
+      }
+    },
     "Runtime" : {
       "localizations" : {
         "fr" : {
@@ -16622,7 +16893,9 @@
         }
       }
     },
-    "Safetensors" : {},
+    "Safetensors" : {
+
+    },
     "Safety Check" : {
       "localizations" : {
         "fr" : {
@@ -16721,6 +16994,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "« %@ » enregistrée."
+          }
+        }
+      }
+    },
+    "Scoped to Documents folder; write tools require explicit approval" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limité au dossier Documents ; les outils d’écriture demandent une approbation explicite"
           }
         }
       }
@@ -19407,6 +19690,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Température réglée sur %@."
+          }
+        }
+      }
+    },
+    "Template: requires a local Streamable HTTP MCP server on 127.0.0.1" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modèle : nécessite un serveur MCP Streamable HTTP local sur 127.0.0.1"
           }
         }
       }
@@ -22131,6 +22424,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Question de l’utilisateur :"
+          }
+        }
+      }
+    },
+    "Uses the internet" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilise Internet"
           }
         }
       }

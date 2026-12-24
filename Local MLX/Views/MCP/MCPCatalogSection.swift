@@ -21,7 +21,7 @@ struct MCPCatalogSection: View {
     }
 
     var body: some View {
-        Section("Integration Catalog") {
+        Section("Integration Catalog (\(LocalMCPServerPreset.allCases.count))") {
             HStack(spacing: LocalMLXTheme.Spacing.sm) {
                 Image(systemName: "magnifyingglass")
                     .foregroundStyle(.secondary)
@@ -75,9 +75,20 @@ struct MCPCatalogSection: View {
                 Text(preset.summaryDescription)
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                if preset.usesInternet {
+                    Label("Uses the internet", systemImage: "globe")
+                        .font(.caption2.weight(.medium))
+                        .foregroundStyle(LocalMLXTheme.warningTint)
+                }
                 Text("\(preset.requirementsSummary) · \(preset.permissionScope)")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
+                Text(verbatim: preset.launchSummary)
+                    .font(.caption2.monospaced())
+                    .foregroundStyle(.tertiary)
+                    .lineLimit(2)
+                    .truncationMode(.middle)
+                    .textSelection(.enabled)
             }
 
             Spacer()

@@ -223,6 +223,8 @@ struct LocalSkillStoreTests {
         let store = LocalSkillStore(rootURL: root.appendingPathComponent("store", isDirectory: true))
         let initial = try await store.load()
         #expect(initial.count == LocalSkillBuiltIns.all.count)
+        #expect(Set(initial.map(\.id)).count == initial.count)
+        #expect(Set(initial.map(\.slug)).count == initial.count)
 
         let custom = LocalSkill(
             name: "Swift Testing Helper",

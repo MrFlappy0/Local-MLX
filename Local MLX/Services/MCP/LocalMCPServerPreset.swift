@@ -9,22 +9,39 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
     case appleDocsLocal
     case wikipediaLocal
     case fetchLocal
+    case knowledgeMemory
+    case sequentialThinking
+    case timeZones
+    case protocolTestServer
+    case documentConverter
+    case webFetch
+    case libraryDocs
+    case browserAutomation
 
     var id: String { rawValue }
 
     var category: LocalMCPIntegrationCategory {
         switch self {
-        case .filesystemReadOnly, .markdownKnowledgeBase: .filesAndDocuments
-        case .gitReadOnly, .appleDocsLocal: .development
+        case .filesystemReadOnly, .markdownKnowledgeBase, .documentConverter: .filesAndDocuments
+        case .gitReadOnly, .appleDocsLocal, .protocolTestServer, .libraryDocs: .development
         case .sqliteLocal, .csvDataLocal: .data
-        case .wikipediaLocal, .fetchLocal: .research
+        case .wikipediaLocal, .fetchLocal, .webFetch, .browserAutomation: .research
+        case .knowledgeMemory, .sequentialThinking, .timeZones: .productivity
         }
     }
 
     var isTemplateOnly: Bool {
         switch self {
         case .appleDocsLocal, .wikipediaLocal, .fetchLocal: true
-        case .filesystemReadOnly, .markdownKnowledgeBase, .gitReadOnly, .sqliteLocal, .csvDataLocal: false
+        default: false
+        }
+    }
+
+    /// The server itself reaches the internet once it runs; shown before the user adds it.
+    var usesInternet: Bool {
+        switch self {
+        case .documentConverter, .webFetch, .libraryDocs, .browserAutomation: true
+        default: false
         }
     }
 
@@ -38,60 +55,95 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
         case .appleDocsLocal: "Apple Documentation Bridge"
         case .wikipediaLocal: "Wikipedia Reference Bridge"
         case .fetchLocal: "Local Streamable HTTP MCP"
+        case .knowledgeMemory: "Knowledge Graph Memory"
+        case .sequentialThinking: "Sequential Thinking"
+        case .timeZones: "Time & Time Zones"
+        case .protocolTestServer: "MCP Test Server"
+        case .documentConverter: "Document to Markdown"
+        case .webFetch: "Web Page Reader"
+        case .libraryDocs: "Library Documentation (Context7)"
+        case .browserAutomation: "Browser Automation (Playwright)"
         }
     }
 
     var summaryDescription: String {
         switch self {
         case .filesystemReadOnly:
-            "Inspects files inside your Documents directory without external network access."
+            localizedString("Inspects files inside your Documents directory without external network access.")
         case .markdownKnowledgeBase:
-            "Reads local Markdown notes and knowledge vaults inside your Documents folder."
+            localizedString("Reads local Markdown notes and knowledge vaults inside your Documents folder.")
         case .gitReadOnly:
-            "Reads Git status, diffs, commits, and branches for a local repository."
+            localizedString("Reads Git status, diffs, commits, and branches for a local repository.")
         case .sqliteLocal:
-            "Queries a local SQLite database with schema inspection."
+            localizedString("Queries a local SQLite database with schema inspection.")
         case .csvDataLocal:
-            "Inspects local CSV and JSON datasets via SQLite/DuckDB-compatible local MCP."
+            localizedString("Inspects local CSV and JSON datasets via SQLite/DuckDB-compatible local MCP.")
         case .appleDocsLocal:
-            "Connects to a local Apple documentation MCP bridge on 127.0.0.1:3001."
+            localizedString("Connects to a local Apple documentation MCP bridge on 127.0.0.1:3001.")
         case .wikipediaLocal:
-            "Connects to a local reference/Wikipedia MCP bridge on 127.0.0.1:3002."
+            localizedString("Connects to a local reference/Wikipedia MCP bridge on 127.0.0.1:3002.")
         case .fetchLocal:
-            "Connects to a local Streamable HTTP / SSE MCP server on 127.0.0.1:3000."
+            localizedString("Connects to a local Streamable HTTP / SSE MCP server on 127.0.0.1:3000.")
+        case .knowledgeMemory:
+            localizedString("Remembers people, projects and facts as a local knowledge graph.")
+        case .sequentialThinking:
+            localizedString("Helps the model work through a problem in numbered, revisable steps.")
+        case .timeZones:
+            localizedString("Gives the current time and converts between time zones.")
+        case .protocolTestServer:
+            localizedString("Official sample tools for checking that MCP works on this Mac.")
+        case .documentConverter:
+            localizedString("Converts PDF, Office and web documents to Markdown.")
+        case .webFetch:
+            localizedString("Downloads a web page and turns it into readable text.")
+        case .libraryDocs:
+            localizedString("Looks up current documentation and examples for programming libraries.")
+        case .browserAutomation:
+            localizedString("Opens, reads and clicks through web pages in a real browser.")
         }
     }
 
     var permissionScope: String {
         switch self {
         case .filesystemReadOnly, .markdownKnowledgeBase:
-            "Scoped to Documents folder; write tools require explicit approval"
+            localizedString("Scoped to Documents folder; write tools require explicit approval")
         case .gitReadOnly:
-            "Local repository read/inspection via uvx subprocess (macOS)"
+            localizedString("Local repository read/inspection via uvx subprocess (macOS)")
         case .sqliteLocal, .csvDataLocal:
-            "Local data access via uvx subprocess (macOS); mutations require approval"
+            localizedString("Local data access via uvx subprocess (macOS); mutations require approval")
         case .appleDocsLocal:
-            "Loopback 127.0.0.1:3001 only; redirects blocked"
+            localizedString("Loopback 127.0.0.1:3001 only; redirects blocked")
         case .wikipediaLocal:
-            "Loopback 127.0.0.1:3002 only; redirects blocked"
+            localizedString("Loopback 127.0.0.1:3002 only; redirects blocked")
         case .fetchLocal:
-            "Loopback 127.0.0.1 / localhost only; redirects blocked"
+            localizedString("Loopback 127.0.0.1 / localhost only; redirects blocked")
+        case .knowledgeMemory, .sequentialThinking, .timeZones, .protocolTestServer:
+            localizedString("Runs locally; changes require explicit approval")
+        case .documentConverter, .webFetch, .libraryDocs, .browserAutomation:
+            localizedString("Can send requests to the internet")
         }
     }
 
     var requirementsSummary: String {
-        switch self {
-        case .filesystemReadOnly, .markdownKnowledgeBase:
-            "Requires Node.js (npx) on macOS"
-        case .gitReadOnly, .sqliteLocal, .csvDataLocal:
-            "Requires uv (uvx) on macOS"
-        case .appleDocsLocal, .wikipediaLocal, .fetchLocal:
-            "Template: requires a local Streamable HTTP MCP server on 127.0.0.1"
+        if isTemplateOnly {
+            return localizedString("Template: requires a local Streamable HTTP MCP server on 127.0.0.1")
         }
+        return defaultConfiguration.commandOrURL == "npx"
+            ? localizedString("Requires Node.js (npx) on macOS")
+            : localizedString("Requires uv (uvx) on macOS")
+    }
+
+    /// Exactly what adding the preset will run or contact.
+    var launchSummary: String {
+        let configuration = defaultConfiguration
+        let documents = URL.documentsDirectory.path
+        return ([configuration.commandOrURL] + configuration.arguments)
+            .map { $0.replacingOccurrences(of: documents, with: "~/Documents") }
+            .joined(separator: " ")
     }
 
     var privacyNote: String {
-        "Disabled by default. Tool outputs are treated as untrusted data, and side-effect calls always require your explicit approval."
+        localizedString("Disabled by default. Tool outputs are treated as untrusted data, and side-effect calls always require your explicit approval.")
     }
 
     var platformBadge: String {
@@ -175,6 +227,70 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
                 transport: .httpLocalhost,
                 commandOrURL: "http://127.0.0.1:3000/mcp",
                 arguments: [],
+                isEnabled: false
+            )
+        case .knowledgeMemory:
+            return LocalMCPServerConfiguration(
+                name: "Knowledge Memory",
+                transport: .stdio,
+                commandOrURL: "npx",
+                arguments: ["-y", "@modelcontextprotocol/server-memory"],
+                isEnabled: false
+            )
+        case .sequentialThinking:
+            return LocalMCPServerConfiguration(
+                name: "Sequential Thinking",
+                transport: .stdio,
+                commandOrURL: "npx",
+                arguments: ["-y", "@modelcontextprotocol/server-sequential-thinking"],
+                isEnabled: false
+            )
+        case .timeZones:
+            return LocalMCPServerConfiguration(
+                name: "Time",
+                transport: .stdio,
+                commandOrURL: "uvx",
+                arguments: ["mcp-server-time"],
+                isEnabled: false
+            )
+        case .protocolTestServer:
+            return LocalMCPServerConfiguration(
+                name: "MCP Test Server",
+                transport: .stdio,
+                commandOrURL: "npx",
+                arguments: ["-y", "@modelcontextprotocol/server-everything"],
+                isEnabled: false
+            )
+        case .documentConverter:
+            return LocalMCPServerConfiguration(
+                name: "MarkItDown",
+                transport: .stdio,
+                commandOrURL: "uvx",
+                arguments: ["markitdown-mcp"],
+                isEnabled: false
+            )
+        case .webFetch:
+            return LocalMCPServerConfiguration(
+                name: "Web Reader",
+                transport: .stdio,
+                commandOrURL: "uvx",
+                arguments: ["mcp-server-fetch"],
+                isEnabled: false
+            )
+        case .libraryDocs:
+            return LocalMCPServerConfiguration(
+                name: "Context7 Docs",
+                transport: .stdio,
+                commandOrURL: "npx",
+                arguments: ["-y", "@upstash/context7-mcp"],
+                isEnabled: false
+            )
+        case .browserAutomation:
+            return LocalMCPServerConfiguration(
+                name: "Playwright Browser",
+                transport: .stdio,
+                commandOrURL: "npx",
+                arguments: ["-y", "@playwright/mcp@latest"],
                 isEnabled: false
             )
         }

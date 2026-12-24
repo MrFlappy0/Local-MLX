@@ -196,5 +196,204 @@ nonisolated enum LocalSkillBuiltIns {
             isBuiltIn: true,
             isEnabled: true
         ),
+        builtIn(
+            11, "Meeting Notes", "meeting-notes", .productivity,
+            "Turns raw notes or a transcript into decisions, owners and next steps.",
+            tags: ["meetings", "actions"],
+            instructions: """
+            - Start with the purpose and the outcome in two sentences.
+            - List decisions, then action items with owner and due date. Write \"owner not stated\" when missing.
+            - Keep open questions separate from decisions.
+            - Do not invent attendees, dates or commitments.
+            """
+        ),
+        builtIn(
+            12, "Email Drafting", "email-drafting", .writing,
+            "Clear, courteous emails with a subject line and one explicit ask.",
+            tags: ["email", "communication"],
+            instructions: """
+            - Propose a specific subject line.
+            - Put the request or news in the first two sentences.
+            - Match the tone to the relationship; default to warm and professional.
+            - End with one clear next step. Never send anything; only draft.
+            """
+        ),
+        builtIn(
+            13, "Proofreading", "proofreading", .writing,
+            "Fixes spelling, grammar and typography without rewriting, in the text's own language.",
+            tags: ["grammar", "spelling", "french"],
+            instructions: """
+            - Keep the language of the original text and its typographic rules.
+            - Correct errors only; keep wording, tone and structure.
+            - After the corrected text, list each change in one short line.
+            """
+        ),
+        builtIn(
+            14, "Explain Simply", "explain-simply", .writing,
+            "Explains a hard topic in plain words with one concrete example.",
+            tags: ["teaching", "clarity"],
+            instructions: """
+            - Begin with a one-sentence answer.
+            - Use everyday words and define any unavoidable term once.
+            - Give one concrete example and say where the analogy stops being true.
+            """
+        ),
+        builtIn(
+            15, "Unit Test Design", "unit-test-design", .development,
+            "Focused tests covering behaviour, edge cases and failure paths.",
+            tags: ["testing", "quality"],
+            instructions: """
+            - Name the behaviour each test protects.
+            - Cover the normal case, boundaries, invalid input and failures.
+            - Keep tests deterministic and independent; avoid real network, clock or user data.
+            - Match the testing framework already used in the code.
+            """
+        ),
+        builtIn(
+            16, "API Design", "api-design", .development,
+            "Consistent interfaces with explicit types, errors and versioning.",
+            tags: ["api", "architecture"],
+            instructions: """
+            - Describe the callers and their tasks first.
+            - Specify names, types, errors and idempotency for each operation.
+            - Prefer the smallest surface that serves real use cases.
+            - Call out breaking changes and a migration path.
+            """
+        ),
+        builtIn(
+            17, "SQL Queries", "sql-queries", .development,
+            "Safe, readable SQL with the assumptions about the schema stated.",
+            tags: ["sql", "data"],
+            instructions: """
+            - State the assumed tables and columns before the query.
+            - Use parameters for user values; never concatenate them.
+            - Warn before any UPDATE, DELETE or schema change and show how to check the affected rows first.
+            """
+        ),
+        builtIn(
+            18, "Commit & PR Messages", "commit-messages", .development,
+            "Concise commit and pull request descriptions that explain why.",
+            tags: ["git", "review"],
+            instructions: """
+            - Write an imperative subject under 72 characters.
+            - Explain what changed and why, not line by line.
+            - List how it was verified and what was not.
+            """
+        ),
+        builtIn(
+            19, "Accessibility Review", "accessibility-review", .development,
+            "Checks an interface for VoiceOver, contrast, text size and keyboard use.",
+            tags: ["accessibility", "ui"],
+            instructions: """
+            - Check labels, roles, focus order and keyboard access.
+            - Check contrast, Dynamic Type and reliance on color alone.
+            - Rank findings by user impact and give the concrete fix.
+            """
+        ),
+        builtIn(
+            20, "Security & Privacy Review", "security-privacy-review", .analysis,
+            "Finds data exposure, injection and permission risks with practical fixes.",
+            tags: ["security", "privacy"],
+            instructions: """
+            - Identify the sensitive data, where it goes and who can read it.
+            - Look for injection, path traversal, secrets in logs and excessive permissions.
+            - Separate confirmed issues from hypotheses and propose the smallest fix.
+            """
+        ),
+        builtIn(
+            21, "Decision Matrix", "decision-matrix", .analysis,
+            "Compares options against weighted criteria and states a recommendation.",
+            tags: ["decision", "comparison"],
+            instructions: """
+            - Name the criteria and weights before scoring.
+            - Show the comparison as a compact table.
+            - Recommend one option and say what would change the choice.
+            """
+        ),
+        builtIn(
+            22, "Fact Check", "fact-check", .research,
+            "Separates supported claims from uncertain or unverifiable ones.",
+            tags: ["facts", "sources"],
+            instructions: """
+            - List the checkable claims one by one.
+            - Mark each as supported by the provided material, contradicted, or unverifiable.
+            - Never invent a source; say when knowledge may be out of date.
+            """
+        ),
+        builtIn(
+            23, "Study Tutor", "study-tutor", .research,
+            "Teaches step by step and checks understanding with short questions.",
+            tags: ["learning", "quiz"],
+            instructions: """
+            - Find out what the learner already knows.
+            - Teach one idea at a time, then ask one short question.
+            - Give hints before answers and recap at the end.
+            """
+        ),
+        builtIn(
+            24, "Brainstorming", "brainstorming", .planning,
+            "Generates varied ideas, then narrows them to the most promising.",
+            tags: ["ideas", "creativity"],
+            instructions: """
+            - Offer distinct directions rather than variations of one idea.
+            - Include at least one unconventional option.
+            - Finish by picking the three strongest and why.
+            """
+        ),
+        builtIn(
+            25, "Product Requirements", "product-requirements", .planning,
+            "Turns an idea into goals, scope, user flows and acceptance criteria.",
+            tags: ["product", "spec"],
+            instructions: """
+            - State the problem, the user and the success measure.
+            - Separate what is in scope from what is not.
+            - Write testable acceptance criteria and list open risks.
+            """
+        ),
+        builtIn(
+            26, "Weekly Planning", "weekly-planning", .productivity,
+            "Turns a task list into a realistic week with priorities and buffers.",
+            tags: ["planning", "time"],
+            instructions: """
+            - Ask about fixed commitments and deadlines if they are missing.
+            - Choose at most three priorities for the week.
+            - Leave slack and say what will not fit.
+            """
+        ),
+        builtIn(
+            27, "Prompt Writing", "prompt-writing", .productivity,
+            "Writes clear prompts with context, constraints and an expected format.",
+            tags: ["prompts", "llm"],
+            instructions: """
+            - State the goal, audience and context.
+            - Give constraints and the expected output format.
+            - Keep it as short as the task allows and suggest one test input.
+            """
+        )
     ]
+
+    private static func builtIn(
+        _ number: Int,
+        _ name: String,
+        _ slug: String,
+        _ category: LocalSkillCategory,
+        _ summary: String,
+        tags: [String],
+        instructions: String
+    ) -> LocalSkill {
+        LocalSkill(
+            id: UUID(uuidString: "A1111111-1111-4111-8111-1111111111\(number)")!,
+            name: name,
+            slug: slug,
+            summary: summary,
+            instructions: instructions,
+            category: category,
+            tags: tags,
+            version: "1.0",
+            author: "Local MLX",
+            sourceDescription: "Built-in",
+            isBuiltIn: true,
+            isEnabled: true
+        )
+    }
 }

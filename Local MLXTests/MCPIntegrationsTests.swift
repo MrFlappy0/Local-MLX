@@ -11,7 +11,13 @@ struct MCPIntegrationsTests {
             #expect(!preset.displayTitle.isEmpty)
             #expect(!preset.permissionScope.isEmpty)
         }
-        #expect(LocalMCPServerPreset.allCases.count >= 8)
+        #expect(LocalMCPServerPreset.allCases.count >= 16)
+        // Each preset must be runnable by the command policy and keep a distinct name.
+        let configurations = LocalMCPServerPreset.allCases.map(\.defaultConfiguration)
+        #expect(Set(configurations.map(\.name)).count == configurations.count)
+        #expect(configurations.filter { $0.transport == .stdio }.allSatisfy {
+            LocalMCPCommandPolicy.accepts(command: $0.commandOrURL)
+        })
     }
 
     @Test("classifies local model tool-calling compatibility conservatively")
