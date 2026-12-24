@@ -103,8 +103,8 @@ struct ContentView: View {
             #if os(iOS)
             IOSRootView(
                 coordinator: coordinator,
-                isCompactHistoryPresented: $isCompactDrawerPresented,
-                onOpenHistory: { coordinator.selectedSection = .history },
+                isDrawerPresented: $isCompactDrawerPresented,
+                onNewChat: startNewChat,
                 sidebarContent: { appSidebar },
                 detailContent: { section in detailContent(for: section) }
             )
@@ -253,64 +253,71 @@ struct ContentView: View {
         )
     }
 
-    private var appSidebar: some View {
-        List(selection: $coordinator.selectedSection) {
-            Section {
-                HStack(spacing: 8) {
-                    Button {
-                        isCompactDrawerPresented = false
-                        Task { await coordinator.startNewConversation() }
-                    } label: {
-                        Label("New Chat", systemImage: "square.and.pencil")
-                            .font(.subheadline.weight(.medium))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                    .layoutPriority(1)
-                    .buttonStyle(.glassProminent)
-                    .buttonBorderShape(.capsule)
-                    .controlSize(.large)
-                    .disabled(chatViewModel.isLoadingModel || chatViewModel.isResettingConversation)
+    private var isSettingsArea: Bool {
+        coordinator.selectedSection?.isSettingsArea ?? false
+    }
 
-                    Button {
-                        isCompactDrawerPresented = false
-                        coordinator.isCommandPalettePresented = true
-                    } label: {
-                        Image(systemName: "magnifyingglass")
-                            .font(.subheadline.weight(.medium))
+    private var appSidebar: some View {
+        Group {
+            if isSettingsArea && !isCompact {
+                settingsSidebar
+            } else {
+                chatSidebar
+            }
+        }
+        .navigationSplitViewColumnWidth(min: 224, ideal: 252)
+    }
+
+    private var isCompact: Bool {
+        #if os(iOS)
+        horizontalSizeClass == .compact
+        #else
+        false
+        #endif
+    }
+
+    private var chatSidebar: some View {
+        List {
+            if !isCompact {
+                Section {
+                    if availableProjects.isEmpty {
+                        Text("No projects yet")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
                     }
-                    .buttonStyle(.glass)
-                    .buttonBorderShape(.circle)
-                    .controlSize(.large)
-                    .help("Command Palette (⌘K)")
-                    .accessibilityLabel("Command Palette")
+                    ForEach(availableProjects, id: \.self) { project in
+                        projectRow(project)
+                    }
+                    sidebarAction("New Project", symbol: "plus") {
+                        guard let active = activeSavedConversation else { return }
+                        beginProjectAssignment(active)
+                    }
+                    .disabled(activeSavedConversation == nil)
+                    .help("Assign the current chat to a new project")
+                } header: {
+                    sidebarGroupHeader("Projects")
                 }
             }
 
             if !pinnedConversations.isEmpty {
-                Section("Pinned") {
+                Section {
                     ForEach(pinnedConversations) { conversation in
                         sidebarConversationRow(conversation)
                     }
+                } header: {
+                    sidebarGroupHeader("Pinned")
                 }
             }
 
             Section {
-                if !availableProjects.isEmpty {
-                    Picker("Project", selection: $selectedProjectFilter) {
-                        Text("All Projects").tag(Optional<String>.none)
-                        ForEach(availableProjects, id: \.self) { project in
-                            Text(project).tag(Optional(project))
-                        }
-                    }
-                    .pickerStyle(.menu)
-                    .font(.caption)
+                if !isCompact {
+                    sidebarAction("New Chat", symbol: "square.and.pencil", action: startNewChat)
+                        .disabled(chatViewModel.isLoadingModel || chatViewModel.isResettingConversation)
                 }
 
                 if unpinnedConversations.isEmpty && pinnedConversations.isEmpty {
-                    Text(sidebarSearch.isEmpty ? "No recent conversations" : "No Matching Conversations")
-                        .font(.caption)
+                    Text(sidebarSearch.isEmpty ? "No chats yet" : "No Matching Conversations")
+                        .font(.subheadline)
                         .foregroundStyle(.secondary)
                 } else {
                     ForEach(recentConversationGroups) { section in
@@ -321,93 +328,140 @@ struct ContentView: View {
                             sidebarConversationRow(conversation)
                         }
                     }
+                    sidebarAction("All History", symbol: "clock.arrow.circlepath") {
+                        coordinator.selectedSection = .history
+                        isCompactDrawerPresented = false
+                    }
                 }
-
-                sidebarLink("All History", symbol: "clock.arrow.circlepath", section: .history)
             } header: {
-                sidebarGroupHeader("Recent Chats")
+                sidebarGroupHeader("Chats")
             }
-
-            #if os(macOS)
-            workspaceSidebarSection
-            #else
-            if horizontalSizeClass != .compact {
-                workspaceSidebarSection
-            }
-            #endif
         }
         .listStyle(.sidebar)
         .listItemTint(.monochrome)
-        #if os(macOS)
         .searchable(text: $sidebarSearch, placement: .sidebar, prompt: "Search")
-        #else
-        .searchable(
-            text: $sidebarSearch,
-            placement: horizontalSizeClass == .compact ? .navigationBarDrawer(displayMode: .always) : .sidebar,
-            prompt: "Search"
-        )
-        #endif
-        .onChange(of: coordinator.selectedSection) { _, _ in
-            isCompactDrawerPresented = false
-        }
+        #if os(macOS)
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            sidebarModelStatus
+            sidebarFooter
         }
-        .navigationSplitViewColumnWidth(min: 224, ideal: 252)
+        #else
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if !isCompact {
+                sidebarFooter
+            }
+        }
+        #endif
     }
 
-    @ViewBuilder
-    private var workspaceSidebarSection: some View {
-        Section {
-            sidebarLink("Chat", symbol: "bubble.left.and.bubble.right", section: .chat)
-            sidebarLink("Models", symbol: "square.stack.3d.up", section: .models)
-            sidebarLink("Discover", symbol: "globe", section: .discover)
-            sidebarLink("Documents", symbol: "doc.text.magnifyingglass", section: .documents)
-            sidebarLink("Skills", symbol: "sparkles.rectangle.stack", section: .skills)
-            sidebarLink("Compare", symbol: "rectangle.split.2x1", section: .compare)
-            sidebarLink("Settings", symbol: "gearshape", section: .settings)
-        } header: {
-            sidebarGroupHeader("Workspace")
+    private var settingsSidebar: some View {
+        List {
+            sidebarAction("App", symbol: "arrow.left") {
+                coordinator.selectedSection = .chat
+            }
+            .help("Back to the chat")
+
+            ForEach(SettingsGroup.all) { group in
+                Section {
+                    ForEach(group.destinations) { destination in
+                        settingsRow(destination)
+                    }
+                } header: {
+                    sidebarGroupHeader(group.title)
+                }
+            }
         }
+        .listStyle(.sidebar)
+        .listItemTint(.monochrome)
     }
 
-    /// One header style for every sidebar group, so "Recent Chats", the date buckets and "Workspace" read as one system.
+    private var sidebarFooter: some View {
+        Button {
+            coordinator.settingsCategory = .general
+            coordinator.selectedSection = .settings
+        } label: {
+            Label("Settings", systemImage: "gearshape")
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 18)
+                .padding(.vertical, 12)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func settingsRow(_ destination: SettingsDestination) -> some View {
+        let current = SettingsDestination.current(
+            section: coordinator.selectedSection,
+            category: coordinator.settingsCategory
+        )
+        let isSelected = current == destination
+        return Button {
+            switch destination {
+            case .category(let category):
+                coordinator.settingsCategory = category
+                coordinator.selectedSection = .settings
+            case .section(let section):
+                coordinator.selectedSection = section
+            }
+        } label: {
+            Label(destination.title, systemImage: destination.symbol)
+                .foregroundStyle(isSelected ? Color.white : Color.primary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .listRowBackground(
+            RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.control, style: .continuous)
+                .fill(isSelected ? LocalMLXTheme.accent : .clear)
+                .padding(.horizontal, 8)
+        )
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    private func sidebarAction(_ title: LocalizedStringKey, symbol: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Label(title, systemImage: symbol)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func projectRow(_ project: String) -> some View {
+        let isSelected = selectedProjectFilter == project
+        return Button {
+            selectedProjectFilter = isSelected ? nil : project
+        } label: {
+            Label(project, systemImage: isSelected ? "folder.fill" : "folder")
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .listRowBackground(isSelected ? LocalMLXTheme.accentWash : Color.clear)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    private var activeSavedConversation: LocalConversation? {
+        chatViewModel.recentConversations.first { $0.id == chatViewModel.activeConversationID }
+    }
+
+    private func beginProjectAssignment(_ conversation: LocalConversation) {
+        projectDraft = conversation.normalizedProjectName ?? ""
+        projectInstructionDraft = conversation.normalizedProjectName.flatMap { ProjectInstructionStore().instruction(for: $0) } ?? ""
+        conversationForProject = conversation
+    }
+
+    private func startNewChat() {
+        isCompactDrawerPresented = false
+        Task { await coordinator.startNewConversation() }
+    }
+
+    /// One header style for every sidebar group.
     private func sidebarGroupHeader(_ title: LocalizedStringKey) -> some View {
         Text(title)
             .font(.caption.weight(.semibold))
-            .foregroundStyle(.tertiary)
+            .foregroundStyle(.secondary)
             .textCase(nil)
             .accessibilityAddTraits(.isHeader)
-    }
-
-    @ViewBuilder
-    private func sidebarLink(_ title: LocalizedStringKey, symbol: String, section: AppSection) -> some View {
-        #if os(iOS)
-        if horizontalSizeClass == .compact {
-            Button {
-                coordinator.selectedSection = section
-                isCompactDrawerPresented = false
-            } label: {
-                HStack {
-                    Label(title, systemImage: symbol)
-                    Spacer()
-                    if coordinator.selectedSection == section {
-                        Image(systemName: "checkmark")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(.tint)
-                    }
-                }
-            }
-            .buttonStyle(.plain)
-            .foregroundStyle(coordinator.selectedSection == section ? Color.accentColor : Color.primary)
-        } else {
-            Label(title, systemImage: symbol)
-                .tag(section)
-        }
-        #else
-        Label(title, systemImage: symbol)
-            .tag(section)
-        #endif
     }
 
     private func sidebarConversationRow(_ conversation: LocalConversation) -> some View {
@@ -476,9 +530,7 @@ struct ContentView: View {
                 Task { await chatViewModel.togglePin(for: conversation) }
             }
             Button("Assign Project", systemImage: "folder") {
-                projectDraft = conversation.normalizedProjectName ?? ""
-                projectInstructionDraft = conversation.normalizedProjectName.flatMap { ProjectInstructionStore().instruction(for: $0) } ?? ""
-                conversationForProject = conversation
+                beginProjectAssignment(conversation)
             }
             if conversation.normalizedProjectName != nil {
                 Button("Remove from Project", systemImage: "folder.badge.minus") {
@@ -514,6 +566,7 @@ struct ContentView: View {
                 onOpenModels: { coordinator.selectedSection = .models },
                 onOpenSkills: { coordinator.selectedSection = .skills }
             )
+            .modifier(MainScreenChrome(section: $coordinator.selectedSection))
         case .discover:
             ModelCenterView(
                 library: modelLibrary,
@@ -529,6 +582,7 @@ struct ContentView: View {
                 generationSettings: generationSettings,
                 onOpenDiscover: { coordinator.selectedSection = .discover }
             )
+            .modifier(MainScreenChrome(section: $coordinator.selectedSection))
         case .documents:
             DocumentWorkspaceView { attachments, query in
                 coordinator.documentHandoff = ChatWorkspaceHandoff(attachments: attachments, query: query)
@@ -551,6 +605,7 @@ struct ContentView: View {
         case .settings:
             AppSettingsView(
                 coordinator: coordinator,
+                externalCategory: coordinator.settingsCategory,
                 onOpenModels: { coordinator.selectedSection = .models },
                 onOpenHistory: { coordinator.selectedSection = .history },
                 onOpenGeneration: { coordinator.selectedSection = .settingsGeneration },
@@ -587,128 +642,21 @@ struct ContentView: View {
             }
         }
     }
-
-    private var sidebarModelStatus: some View {
-        SidebarModelStatusFooter(
-            selectedModel: modelLibrary.selectedModel,
-            chatViewModel: chatViewModel,
-            onSelectDestination: { destination in
-                coordinator.selectedSection = destination
-                isCompactDrawerPresented = false
-            },
-            onShowFirstLaunch: {
-                coordinator.isFirstLaunchPresentationPresented = true
-                isCompactDrawerPresented = false
-            }
-        )
-    }
 }
 
-private struct SidebarModelStatusFooter: View {
-    let selectedModel: LocalModel?
-    let chatViewModel: LocalChatViewModel
-    let onSelectDestination: (AppSection) -> Void
-    let onShowFirstLaunch: () -> Void
+/// The Chat | Compare switch at the top of both main screens.
+private struct MainScreenChrome: ViewModifier {
+    @Binding var section: AppSection?
 
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Divider()
-
-            HStack(spacing: 8) {
-                if let model = selectedModel {
-                    Button {
-                        onSelectDestination(.models)
-                    } label: {
-                        VStack(alignment: .leading, spacing: 4) {
-                            HStack(spacing: 6) {
-                                Circle()
-                                    .fill(sidebarStatusColor(for: model))
-                                    .frame(width: 7, height: 7)
-                                    .accessibilityHidden(true)
-
-                                Text(sidebarStatusTitle(for: model))
-                                    .font(.caption.weight(.medium))
-                                    .foregroundStyle(.secondary)
-
-                                Spacer(minLength: 4)
-
-                                if let snapshot = chatViewModel.gpuMemorySnapshot,
-                                   chatViewModel.loadedModelID == model.id {
-                                    Text(ByteCountFormatter.string(fromByteCount: Int64(snapshot.activeBytes), countStyle: .memory))
-                                        .font(.caption2.monospacedDigit())
-                                        .foregroundStyle(.tertiary)
-                                }
-                            }
-
-                            Text(model.name)
-                                .font(.subheadline.weight(.medium))
-                                .lineLimit(1)
-                                .truncationMode(.middle)
-                                .foregroundStyle(.primary)
-                        }
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .help("Manage installed models")
-                    .accessibilityElement(children: .combine)
-                } else {
-                    Button {
-                        onSelectDestination(.discover)
-                    } label: {
-                        HStack(spacing: 8) {
-                            Image(systemName: "cpu")
-                                .font(.caption.weight(.semibold))
-                                .foregroundStyle(LocalMLXTheme.accent)
-                            VStack(alignment: .leading, spacing: 1) {
-                                Text("No model selected")
-                                    .font(.caption.weight(.semibold))
-                                    .foregroundStyle(.primary)
-                                Text("Browse Hugging Face")
-                                    .font(.caption2)
-                                    .foregroundStyle(.secondary)
-                            }
-                            Spacer(minLength: 4)
-                        }
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
+    func body(content: Content) -> some View {
+        content
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    ModeSwitcher(section: $section)
                 }
-
-                Menu {
-                    Button("Show the introduction", systemImage: "questionmark.circle") {
-                        onShowFirstLaunch()
-                    }
-                    Button("Settings", systemImage: "gearshape") {
-                        onSelectDestination(.settings)
-                    }
-                } label: {
-                    Image(systemName: "ellipsis.circle")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                        .frame(width: 28, height: 28)
-                        .contentShape(Rectangle())
-                }
-                .menuStyle(.borderlessButton)
-                .accessibilityLabel("Help and Settings")
             }
-        }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
-    }
-
-    private func sidebarStatusTitle(for model: LocalModel) -> LocalizedStringKey {
-        if chatViewModel.isLoadingModel { return "Loading…" }
-        if chatViewModel.isGenerating { return chatViewModel.isThinking ? "Thinking…" : "Generating…" }
-        if chatViewModel.loadedModelID == model.id { return "Ready" }
-        if chatViewModel.modelLoadError != nil { return "Load Error" }
-        return "Unloaded"
-    }
-
-    private func sidebarStatusColor(for model: LocalModel) -> Color {
-        if chatViewModel.isLoadingModel { return .orange }
-        if chatViewModel.isGenerating { return LocalMLXTheme.accent }
-        if chatViewModel.loadedModelID == model.id { return .green }
-        if chatViewModel.modelLoadError != nil { return .orange }
-        return .secondary.opacity(0.6)
+        #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+        #endif
     }
 }

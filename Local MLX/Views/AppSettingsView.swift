@@ -2,6 +2,7 @@ import SwiftUI
 
 enum SettingsCategory: String, CaseIterable, Hashable, Identifiable {
     case general
+    case appearance
     case chatAndGeneration
     case performance
     case storage
@@ -16,6 +17,7 @@ enum SettingsCategory: String, CaseIterable, Hashable, Identifiable {
     var title: LocalizedStringKey {
         switch self {
         case .general: "General"
+        case .appearance: "Appearance"
         case .chatAndGeneration: "Chat & Generation"
         case .performance: "Performance"
         case .storage: "Models & Storage"
@@ -30,6 +32,7 @@ enum SettingsCategory: String, CaseIterable, Hashable, Identifiable {
     func localizedTitle(locale: Locale) -> String {
         switch self {
         case .general: localizedString("General", locale: locale)
+        case .appearance: localizedString("Appearance", locale: locale)
         case .chatAndGeneration: localizedString("Chat & Generation", locale: locale)
         case .performance: localizedString("Performance", locale: locale)
         case .storage: localizedString("Models & Storage", locale: locale)
@@ -43,7 +46,8 @@ enum SettingsCategory: String, CaseIterable, Hashable, Identifiable {
 
     var searchTerms: String {
         switch self {
-        case .general: "general appearance theme light dark system language region menu bar intro history général apparence thème clair sombre langue barre menus historique"
+        case .general: "general menu bar intro history général barre menus historique"
+        case .appearance: "appearance theme light dark system language region apparence thème clair sombre langue"
         case .chatAndGeneration: "chat generation sampling temperature top-p thinking seed context json stop génération échantillonnage température réflexion graine contexte"
         case .performance: "performance mlx hardware memory unload benchmark profile gpu bandwidth matériel mémoire décharger profil bande passante"
         case .storage: "models storage hugging face cache clear download folder modèles stockage cache téléchargement dossier"
@@ -58,6 +62,7 @@ enum SettingsCategory: String, CaseIterable, Hashable, Identifiable {
     var symbol: String {
         switch self {
         case .general: "gearshape"
+        case .appearance: "paintbrush"
         case .chatAndGeneration: "slider.horizontal.3"
         case .performance: "gauge.with.dots.needle.67percent"
         case .storage: "internaldrive"
@@ -72,6 +77,8 @@ enum SettingsCategory: String, CaseIterable, Hashable, Identifiable {
 
 struct AppSettingsView: View {
     let coordinator: AppCoordinator?
+    /// Set when the surrounding shell already lists the categories: only that page is shown.
+    let externalCategory: SettingsCategory?
     let onOpenModels: () -> Void
     let onOpenHistory: () -> Void
     let onOpenGeneration: () -> Void
@@ -81,6 +88,7 @@ struct AppSettingsView: View {
 
     init(
         coordinator: AppCoordinator? = nil,
+        externalCategory: SettingsCategory? = nil,
         onOpenModels: @escaping () -> Void,
         onOpenHistory: @escaping () -> Void,
         onOpenGeneration: @escaping () -> Void,
@@ -89,6 +97,7 @@ struct AppSettingsView: View {
         runtimeMonitor: PlatformRuntimeMonitor = .shared
     ) {
         self.coordinator = coordinator
+        self.externalCategory = externalCategory
         self.onOpenModels = onOpenModels
         self.onOpenHistory = onOpenHistory
         self.onOpenGeneration = onOpenGeneration
@@ -105,7 +114,7 @@ struct AppSettingsView: View {
     @AppStorage("localMLX.iCloudSyncEnabled") private var iCloudSyncEnabled = false
     @AppStorage("localMLX.showMenuBarExtra") private var showMenuBarExtra = true
 
-    @State private var selectedCategory: SettingsCategory = .general
+    @State private var localCategory: SettingsCategory = .general
     @State private var settingsSearch = ""
     @State private var huggingFaceCacheBytes: Int64?
     @State private var huggingFaceCachePath: String?
@@ -119,6 +128,10 @@ struct AppSettingsView: View {
 
     private let hardwareProfile = AppleSiliconHardwareProfile.current
 
+    private var selectedCategory: SettingsCategory {
+        externalCategory ?? localCategory
+    }
+
     private var filteredCategories: [SettingsCategory] {
         let query = settingsSearch.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !query.isEmpty else { return SettingsCategory.allCases }
@@ -130,41 +143,23 @@ struct AppSettingsView: View {
 
     var body: some View {
         Group {
-            #if os(macOS)
-            HStack(spacing: 0) {
-                settingsSidebar
-                    .frame(minWidth: 200, idealWidth: 224, maxWidth: 280)
-
-                Divider()
-
+            if let externalCategory {
                 settingsDetailView
-                    .id(selectedCategory)
+                    .id(externalCategory)
+                    .frame(maxWidth: LocalMLXTheme.contentWidth)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            #else
-            if horizontalSizeClass == .regular {
-                HStack(spacing: 0) {
-                    settingsSidebar
-                        .frame(minWidth: 200, idealWidth: 236, maxWidth: 300)
-
-                    Divider()
-
-                    settingsDetailView
-                        .id(selectedCategory)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                }
+                    .navigationTitle(externalCategory.title)
             } else {
-                compactCategoryLayout
+                standaloneLayout
+                    .navigationTitle("Settings")
             }
-            #endif
         }
+        .scrollContentBackground(.hidden)
         .background(LocalMLXTheme.canvasBackground)
-        .navigationTitle("Settings")
         .tint(LocalMLXTheme.accent)
         .onChange(of: settingsSearch) { _, _ in
             if let firstMatch = filteredCategories.first, !filteredCategories.contains(selectedCategory) {
-                selectedCategory = firstMatch
+                localCategory = firstMatch
             }
         }
         .task {
@@ -238,6 +233,33 @@ struct AppSettingsView: View {
         }
     }
 
+    @ViewBuilder
+    private var standaloneLayout: some View {
+        #if os(iOS)
+        if horizontalSizeClass == .compact {
+            compactCategoryLayout
+        } else {
+            sidebarLayout
+        }
+        #else
+        sidebarLayout
+        #endif
+    }
+
+    private var sidebarLayout: some View {
+        HStack(spacing: 0) {
+            settingsSidebar
+                .frame(minWidth: 200, idealWidth: 224, maxWidth: 280)
+
+            Divider()
+
+            settingsDetailView
+                .id(selectedCategory)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
     private var compactCategoryLayout: some View {
         VStack(spacing: 0) {
             VStack(spacing: 8) {
@@ -256,7 +278,7 @@ struct AppSettingsView: View {
                                     symbol: category.symbol,
                                     isSelected: selectedCategory == category
                                 ) {
-                                    selectedCategory = category
+                                    localCategory = category
                                 }
                             }
                         }
@@ -314,7 +336,7 @@ struct AppSettingsView: View {
                         ForEach(filteredCategories) { category in
                             let isSelected = selectedCategory == category
                             Button {
-                                selectedCategory = category
+                                localCategory = category
                             } label: {
                                 Label(category.title, systemImage: category.symbol)
                                     .font(.subheadline.weight(isSelected ? .semibold : .regular))
@@ -345,6 +367,8 @@ struct AppSettingsView: View {
         switch selectedCategory {
         case .general:
             generalForm
+        case .appearance:
+            appearanceForm
         case .chatAndGeneration:
             if let coordinator {
                 GenerationSettingsView(store: coordinator.generationSettings, isEmbeddedInSettings: true)
@@ -399,21 +423,6 @@ struct AppSettingsView: View {
             }
             #endif
 
-            Section("Appearance & Language") {
-                Picker("Appearance", selection: $appearance) {
-                    Text("System").tag("system")
-                    Text("Light").tag("light")
-                    Text("Dark").tag("dark")
-                }
-                .pickerStyle(.segmented)
-
-                Picker("Interface language", selection: $interfaceLanguage) {
-                    Text("English").tag("en")
-                    Text("Français").tag("fr")
-                    Text("System language").tag("system")
-                }
-            }
-
             #if os(macOS)
             Section {
                 Toggle("Show Local MLX in menu bar", isOn: $showMenuBarExtra)
@@ -443,6 +452,26 @@ struct AppSettingsView: View {
                     } label: {
                         Label("Open Introduction Guide", systemImage: "questionmark.circle")
                     }
+                }
+            }
+        }
+        .formStyle(.grouped)
+    }
+
+    private var appearanceForm: some View {
+        Form {
+            Section("Appearance & Language") {
+                Picker("Appearance", selection: $appearance) {
+                    Text("System").tag("system")
+                    Text("Light").tag("light")
+                    Text("Dark").tag("dark")
+                }
+                .pickerStyle(.segmented)
+
+                Picker("Interface language", selection: $interfaceLanguage) {
+                    Text("English").tag("en")
+                    Text("Français").tag("fr")
+                    Text("System language").tag("system")
                 }
             }
         }
@@ -799,6 +828,21 @@ struct AppSettingsView: View {
             cacheNotice = error.localizedDescription
         }
     }
+}
+
+#Preview("Settings Page") {
+    NavigationStack {
+        AppSettingsView(
+            externalCategory: .general,
+            onOpenModels: {},
+            onOpenHistory: {},
+            onOpenGeneration: {},
+            onOpenLocalAPI: {}
+        )
+    }
+    #if os(macOS)
+    .frame(width: 900, height: 640)
+    #endif
 }
 
 #Preview("Settings") {

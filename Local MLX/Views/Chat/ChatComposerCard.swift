@@ -7,7 +7,7 @@ import AppKit
 import UIKit
 #endif
 
-struct ChatComposerCard: View {
+struct ChatComposerCard<Leading: View, Trailing: View>: View {
     @Binding var text: String
     let attachments: [DocumentAttachment]
     let isEnabled: Bool
@@ -25,6 +25,8 @@ struct ChatComposerCard: View {
     let onVoiceInput: ((Binding<String>) -> Void)?
     let isVoiceInputActive: Bool
     let onActivity: () -> Void
+    private let leadingAccessory: Leading
+    private let trailingAccessory: Trailing
 
     @Environment(\.locale) private var locale
     @FocusState private var isMessageFieldFocused: Bool
@@ -50,7 +52,9 @@ struct ChatComposerCard: View {
         onImportFailure: @escaping (String) -> Void = { _ in },
         onVoiceInput: ((Binding<String>) -> Void)? = nil,
         isVoiceInputActive: Bool = false,
-        onActivity: @escaping () -> Void = {}
+        onActivity: @escaping () -> Void = {},
+        @ViewBuilder leadingAccessory: () -> Leading = { EmptyView() },
+        @ViewBuilder trailingAccessory: () -> Trailing = { EmptyView() }
     ) {
         self._text = text
         self.attachments = attachments
@@ -69,6 +73,8 @@ struct ChatComposerCard: View {
         self.onVoiceInput = onVoiceInput
         self.isVoiceInputActive = isVoiceInputActive
         self.onActivity = onActivity
+        self.leadingAccessory = leadingAccessory()
+        self.trailingAccessory = trailingAccessory()
     }
 
     private var canSend: Bool {
@@ -135,8 +141,8 @@ struct ChatComposerCard: View {
                     .scrollIndicators(.hidden)
                 }
 
-                TextField("Message", text: $text, axis: .vertical)
-                    .lineLimit(1...6)
+                TextField("Ask Local MLX anything", text: $text, axis: .vertical)
+                    .lineLimit(2...8)
                     .textFieldStyle(.plain)
                     .focused($isMessageFieldFocused)
                     .disabled(!isEnabled)
@@ -226,6 +232,12 @@ struct ChatComposerCard: View {
                     .help("Add files, commands or prompt templates")
                     .accessibilityLabel("Add to Message")
 
+                    leadingAccessory
+
+                    Spacer(minLength: 4)
+
+                    trailingAccessory
+
                     if let onVoiceInput {
                         Button { onVoiceInput($text) } label: {
                             Image(systemName: isVoiceInputActive ? "waveform" : "mic")
@@ -244,16 +256,6 @@ struct ChatComposerCard: View {
                         .accessibilityValue(isVoiceInputActive ? "Listening" : "Not listening")
                         .help(isVoiceInputActive ? "Stop Dictation" : "Dictate a message")
                     }
-
-                    #if os(macOS)
-                    Text("Return to send · / for commands")
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                        .padding(.leading, 4)
-                    #endif
-
-                    Spacer(minLength: 4)
 
                     if isGenerating {
                         Button(action: onStop) {

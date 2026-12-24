@@ -2061,6 +2061,16 @@
         }
       }
     },
+    "App" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Application"
+          }
+        }
+      }
+    },
     "Appearance" : {
       "localizations" : {
         "en" : {
@@ -2093,6 +2103,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Matériel Apple Silicon"
+          }
+        }
+      }
+    },
+    "Applied to chats in this project that have no instruction of their own." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Applied to chats in this project that have no instruction of their own."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appliquée aux conversations de ce projet qui n’ont pas d’instruction propre."
           }
         }
       }
@@ -2289,6 +2315,16 @@
         }
       }
     },
+    "Ask Local MLX anything" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demandez à Local MLX"
+          }
+        }
+      }
+    },
     "Assign Project" : {
       "localizations" : {
         "en" : {
@@ -2301,6 +2337,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Assigner un projet"
+          }
+        }
+      }
+    },
+    "Assign the current chat to a new project" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ranger la discussion actuelle dans un nouveau projet"
+          }
+        }
+      }
+    },
+    "Assistant" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assistant"
           }
         }
       }
@@ -2507,6 +2563,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Retour"
+          }
+        }
+      }
+    },
+    "Back to the chat" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revenir à la discussion"
           }
         }
       }
@@ -3102,6 +3168,7 @@
       }
     },
     "Chat with a model on this device" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3113,6 +3180,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Discuter avec un modèle sur cet appareil"
+          }
+        }
+      }
+    },
+    "Chats" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discussions"
           }
         }
       }
@@ -3257,6 +3334,16 @@
         }
       }
     },
+    "Choose a model" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir un modèle"
+          }
+        }
+      }
+    },
     "Choose a Model" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3376,6 +3463,7 @@
       }
     },
     "Choose a model to start. Everything runs locally, and vision models can read images." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4043,6 +4131,7 @@
       }
     },
     "Command Palette (⌘K)" : {
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -6845,6 +6934,16 @@
         }
       }
     },
+    "Explore" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Explorer"
+          }
+        }
+      }
+    },
     "Export" : {
       "localizations" : {
         "en" : {
@@ -8027,6 +8126,7 @@
       }
     },
     "Help and Settings" : {
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -8899,6 +8999,7 @@
       }
     },
     "Insert this prompt in the message field" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -9128,7 +9229,6 @@
       }
     },
     "Integrations" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -9820,6 +9920,7 @@
       }
     },
     "Load Error" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -10079,6 +10180,7 @@
       }
     },
     "Loading…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -10271,6 +10373,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Serveurs MCP locaux"
+          }
+        }
+      }
+    },
+    "Local MCP tools. Every call asks for your approval." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outils MCP locaux. Chaque appel demande votre accord."
           }
         }
       }
@@ -10496,6 +10608,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Local MLX exécute des modèles de langage compatibles sur votre Mac, iPad ou iPhone."
+          }
+        }
+      }
+    },
+    "Local Models" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modèles locaux"
           }
         }
       }
@@ -10784,6 +10906,7 @@
       }
     },
     "Manage installed models" : {
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -11330,6 +11453,16 @@
         }
       }
     },
+    "Mode" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mode"
+          }
+        }
+      }
+    },
     "Model" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -11561,6 +11694,7 @@
       }
     },
     "Model Not Installed" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -11707,6 +11841,7 @@
       }
     },
     "Model will load when you send" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -11828,6 +11963,7 @@
       }
     },
     "More" : {
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -12012,6 +12148,16 @@
         }
       }
     },
+    "New Project" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouveau projet"
+          }
+        }
+      }
+    },
     "New Skill" : {
       "localizations" : {
         "en" : {
@@ -12050,6 +12196,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucun benchmark enregistré"
+          }
+        }
+      }
+    },
+    "No chats yet" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune discussion"
           }
         }
       }
@@ -12379,6 +12535,16 @@
         }
       }
     },
+    "No projects yet" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun projet"
+          }
+        }
+      }
+    },
     "No readable text was found in %@." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -12586,6 +12752,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plus ancien"
+          }
+        }
+      }
+    },
+    "On" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activé"
           }
         }
       }
@@ -13777,6 +13953,7 @@
       }
     },
     "Private on this device" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -13835,6 +14012,38 @@
         }
       }
     },
+    "Project instruction" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Project instruction"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instruction du projet"
+          }
+        }
+      }
+    },
+    "Project Instruction" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Project Instruction"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instruction du projet"
+          }
+        }
+      }
+    },
     "Project name" : {
       "localizations" : {
         "en" : {
@@ -13847,6 +14056,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nom du projet"
+          }
+        }
+      }
+    },
+    "Projects" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projets"
           }
         }
       }
@@ -14253,6 +14472,7 @@
       }
     },
     "Ready on this device" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -15074,6 +15294,7 @@
       }
     },
     "Return to send · / for commands" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -16502,6 +16723,7 @@
       }
     },
     "Show the introduction" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -17155,6 +17377,7 @@
       }
     },
     "Start with a shortcut or write your own request." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -18762,6 +18985,7 @@
       }
     },
     "Thinking…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -19405,6 +19629,7 @@
       }
     },
     "Toggle reasoning trace (or use /offthink and /onthink)" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -19421,6 +19646,7 @@
       }
     },
     "Toggle reasoning trace." : {
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -19967,6 +20193,7 @@
       }
     },
     "Type /skill, /offthink, /temp, or /help in the composer" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -20255,6 +20482,7 @@
       }
     },
     "Unload the selected model to release memory." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -20271,6 +20499,7 @@
       }
     },
     "Unloaded" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -20287,6 +20516,7 @@
       }
     },
     "Unloading Model" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -20878,6 +21108,7 @@
       }
     },
     "What would you like to work on?" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -21246,50 +21477,12 @@
         }
       }
     },
-    "Project Instruction" : {
+    "Close Chats" : {
       "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Project Instruction"
-          }
-        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Instruction du projet"
-          }
-        }
-      }
-    },
-    "Project instruction" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Project instruction"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Instruction du projet"
-          }
-        }
-      }
-    },
-    "Applied to chats in this project that have no instruction of their own." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Applied to chats in this project that have no instruction of their own."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Appliquée aux conversations de ce projet qui n’ont pas d’instruction propre."
+            "value" : "Fermer les discussions"
           }
         }
       }

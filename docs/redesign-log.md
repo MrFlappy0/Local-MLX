@@ -580,3 +580,9 @@ Non vérifié :
 - VoiceOver réel, iPad physique, split view, téléchargement réel sur appareil.
 
 STATUT: TERMINÉ (fiche modèle rendue clair et sombre, builds et tests verts ; non vérifié : VoiceOver, iPad, téléchargements sur appareil).
+
+## Passage du 24/12 (nouvelle forme : barre latérale, composeur, réglages, tiroir iPhone)
+
+- Coque refaite sur le modèle de captures fournies, avec une mascotte et des textes propres à Local MLX.
+- Vérifié : build macOS et iOS Simulator, 160/160 tests, rendus du chat (clair, sombre) et d'une page de réglages, parcours sur simulateur iPad et iPhone 17.
+- Non vérifié : app macOS lancée (barre latérale vue sur iPad seulement), conversations réelles avec modèle chargé, VoiceOver, appareil physique.

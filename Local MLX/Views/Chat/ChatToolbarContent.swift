@@ -19,39 +19,43 @@ struct ChatToolbarContent: ToolbarContent {
     let onStop: () -> Void
     let onNewConversation: () -> Void
     let onToggleInspector: () -> Void
+    /// iPhone keeps only the inspector: new chats live in the drawer and stop lives in the composer.
+    var isCompact = false
 
     var body: some ToolbarContent {
-        ToolbarItem(placement: .automatic) {
-            Button(action: onShowWorkspaces) {
-                Label("Document Workspaces", systemImage: "folder")
+        if !isCompact {
+            ToolbarItem(placement: .automatic) {
+                Button(action: onShowWorkspaces) {
+                    Label("Document Workspaces", systemImage: "folder")
+                }
+                .help("Search local document collections")
+                .accessibilityHint("Search local document collections")
             }
-            .help("Search local document collections")
-            .accessibilityHint("Search local document collections")
-        }
 
-        ToolbarItem(placement: .primaryAction) {
-            if isResettingConversation {
-                ProgressView()
-                    .controlSize(.small)
-                    .accessibilityLabel("Starting a New Conversation")
-            } else if isStoppingGeneration {
-                ProgressView("Stopping Generation")
-                    .controlSize(.small)
-            } else if isGenerating {
-                Button(action: onStop) {
-                    Label("Stop Generation", systemImage: "stop.fill")
+            ToolbarItem(placement: .primaryAction) {
+                if isResettingConversation {
+                    ProgressView()
+                        .controlSize(.small)
+                        .accessibilityLabel("Starting a New Conversation")
+                } else if isStoppingGeneration {
+                    ProgressView("Stopping Generation")
+                        .controlSize(.small)
+                } else if isGenerating {
+                    Button(action: onStop) {
+                        Label("Stop Generation", systemImage: "stop.fill")
+                    }
+                    .help("Stop the current response")
+                    .accessibilityHint("Stop the current response")
+                } else if isServingExternalRequest {
+                    LocalMLXStatusPill(title: "Serving Local API", symbol: "network")
+                } else {
+                    Button(action: onNewConversation) {
+                        Label("New Conversation", systemImage: "square.and.pencil")
+                    }
+                    .disabled(!canStartNewConversation)
+                    .help("Start a new conversation")
+                    .accessibilityHint("Start a new conversation")
                 }
-                .help("Stop the current response")
-                .accessibilityHint("Stop the current response")
-            } else if isServingExternalRequest {
-                LocalMLXStatusPill(title: "Serving Local API", symbol: "network")
-            } else {
-                Button(action: onNewConversation) {
-                    Label("New Conversation", systemImage: "square.and.pencil")
-                }
-                .disabled(!canStartNewConversation)
-                .help("Start a new conversation")
-                .accessibilityHint("Start a new conversation")
             }
         }
 
@@ -59,6 +63,7 @@ struct ChatToolbarContent: ToolbarContent {
             Button(action: onToggleInspector) {
                 Label("Inspector", systemImage: "sidebar.right")
             }
+            .tint(.primary)
             .help("Show or hide model and sampling inspector")
             .accessibilityHint("Show or hide model and sampling inspector")
         }

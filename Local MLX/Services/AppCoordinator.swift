@@ -24,12 +24,21 @@ enum AppSection: Hashable {
     case settings
     case settingsGeneration
     case settingsLocalAPI
+
+    /// Sections shown inside the settings shell, where the sidebar lists settings instead of chats.
+    var isSettingsArea: Bool {
+        switch self {
+        case .chat, .compare, .history: false
+        case .discover, .models, .documents, .skills, .settings, .settingsGeneration, .settingsLocalAPI: true
+        }
+    }
 }
 
 @MainActor
 @Observable
 final class AppCoordinator {
     var selectedSection: AppSection? = .chat
+    var settingsCategory: SettingsCategory = .general
     let modelLibrary: LocalModelLibrary
     let conversationStore: LocalConversationStore
     let generationSettings: GenerationSettingsStore

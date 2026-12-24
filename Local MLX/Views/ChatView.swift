@@ -91,53 +91,6 @@ struct ChatView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            if library.selectedModel != nil || viewModel.hasOpenConversation {
-                ChatHeaderView(
-                    selectedModel: library.selectedModel,
-                    conversationModelName: viewModel.conversationModelName,
-                    models: library.models,
-                    isDisabled: library.isLoading || viewModel.isBusy,
-                    isModelLoaded: library.selectedModel.map { viewModel.loadedModelID == $0.id } ?? false,
-                    isLoadingModel: viewModel.isLoadingModel,
-                    isGenerating: viewModel.isGenerating,
-                    isThinking: viewModel.isThinking,
-                    isBenchmarking: viewModel.isBenchmarking,
-                    isServingExternalRequest: viewModel.isServingExternalRequest,
-                    isUnloadingModel: viewModel.isUnloadingModel,
-                    isResettingConversation: viewModel.isResettingConversation,
-                    hasModelLoadError: viewModel.modelLoadError != nil,
-                    liveTokensPerSecond: viewModel.liveTokensPerSecond,
-                    loadedModelMemoryBytes: viewModel.loadedModelMemoryBytes,
-                    isThinkingEnabled: generationSettings.settings.enableThinking,
-                    onToggleThinking: {
-                        let nextValue = !generationSettings.settings.enableThinking
-                        generationSettings.setEnableThinking(nextValue)
-                        showFeedback(
-                            icon: nextValue ? "brain.head.profile" : "bolt.fill",
-                            message: localizedString(
-                                nextValue
-                                    ? "Thinking mode enabled."
-                                    : "Fast mode enabled (thinking off).",
-                                locale: locale
-                            )
-                        )
-                    },
-                    onSelectModel: { model in
-                        library.selectModel(model)
-                        viewModel.clearModelLoadError()
-                    },
-                    onLoadModel: {
-                        guard let model = library.selectedModel else { return }
-                        Task { await loadModel(model) }
-                    },
-                    onUnloadModel: {
-                        Task { _ = await viewModel.unloadModel() }
-                    },
-                    onOpenModels: onOpenModels,
-                    onOpenDiscover: onOpenDiscover
-                )
-            }
-
             if let prefillProgress = viewModel.prefillProgress, viewModel.isGenerating {
                 ProgressView(value: prefillProgress)
                     .progressViewStyle(.linear)
@@ -148,19 +101,14 @@ struct ChatView: View {
             if library.isLoading && !viewModel.hasOpenConversation {
                 ProgressView("Loading Models")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else if library.selectedModel != nil || viewModel.hasOpenConversation {
+            } else {
                 // The composer floats over the transcript: messages scroll beneath it and
                 // SwiftUI keeps it above the keyboard on iOS without a manual offset.
-                ChatScreen {
+                ChatScreen(centersComposer: viewModel.messages.isEmpty && !isCompactWidth) {
                     conversationWorkspaceContent(selectedModel: library.selectedModel)
                 } composer: {
                     composerPanel(for: library.selectedModel)
                 }
-            } else {
-                ChatEmptyState(
-                    onOpenDiscover: onOpenDiscover ?? onOpenModels,
-                    onOpenModels: onOpenModels
-                )
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -184,7 +132,8 @@ struct ChatView: View {
                         draftMessage = ""
                     }
                 },
-                onToggleInspector: { isInspectorPresented.toggle() }
+                onToggleInspector: { isInspectorPresented.toggle() },
+                isCompact: isCompactWidth
             )
         }
         #if os(iOS)
@@ -365,24 +314,7 @@ struct ChatView: View {
         }
 
         if viewModel.messages.isEmpty {
-            if let model = selectedModel {
-                ChatReadyState(
-                    modelName: model.name,
-                    isModelLoaded: viewModel.loadedModelID == model.id,
-                    onChoosePrompt: { prompt in
-                        draftMessage = prompt
-                        composerFocusTrigger += 1
-                    },
-                    onShowSlashHelp: {
-                        isSlashHelpPresented = true
-                    }
-                )
-            } else {
-                ChatEmptyState(
-                    onOpenDiscover: onOpenDiscover ?? onOpenModels,
-                    onOpenModels: onOpenModels
-                )
-            }
+            ChatHomeHero()
         } else {
             ChatTranscriptView(
                 messages: viewModel.messages,
@@ -439,6 +371,83 @@ struct ChatView: View {
                 speechCoordinator: .shared
             )
         }
+    }
+
+    private var suggestionChips: some View {
+        ChatSuggestionChips(
+            onChoosePrompt: { prompt in
+                draftMessage = prompt
+                composerFocusTrigger += 1
+            },
+            onShowSlashHelp: { isSlashHelpPresented = true }
+        )
+    }
+
+    private var isCompactWidth: Bool {
+        #if os(iOS)
+        horizontalSizeClass == .compact
+        #else
+        false
+        #endif
+    }
+
+    private var modelMenu: some View {
+        ComposerModelMenu(
+            selectedModel: library.selectedModel,
+            conversationModelName: viewModel.conversationModelName,
+            models: library.models,
+            isDisabled: library.isLoading || viewModel.isBusy,
+            isModelLoaded: library.selectedModel.map { viewModel.loadedModelID == $0.id } ?? false,
+            isLoadingModel: viewModel.isLoadingModel,
+            liveTokensPerSecond: viewModel.liveTokensPerSecond,
+            isThinkingEnabled: generationSettings.settings.enableThinking,
+            onToggleThinking: {
+                let nextValue = !generationSettings.settings.enableThinking
+                generationSettings.setEnableThinking(nextValue)
+                showFeedback(
+                    icon: nextValue ? "brain.head.profile" : "bolt.fill",
+                    message: localizedString(
+                        nextValue ? "Thinking mode enabled." : "Fast mode enabled (thinking off).",
+                        locale: locale
+                    )
+                )
+            },
+            onSelectModel: { model in
+                library.selectModel(model)
+                viewModel.clearModelLoadError()
+            },
+            onLoadModel: {
+                guard let model = library.selectedModel else { return }
+                Task { await loadModel(model) }
+            },
+            onUnloadModel: {
+                Task { _ = await viewModel.unloadModel() }
+            },
+            onOpenModels: onOpenModels,
+            onOpenDiscover: onOpenDiscover
+        )
+    }
+
+    private var mcpToolsButton: some View {
+        Button {
+            viewModel.isMCPToolsEnabled.toggle()
+            if viewModel.isMCPToolsEnabled {
+                Task { await viewModel.refreshMCPTools() }
+            }
+        } label: {
+            Image(systemName: viewModel.isMCPToolsEnabled ? "checkmark.shield.fill" : "checkmark.shield")
+                .foregroundStyle(viewModel.isMCPToolsEnabled ? LocalMLXTheme.accent : .primary)
+                .frame(width: 34, height: 34)
+                .background(
+                    viewModel.isMCPToolsEnabled ? LocalMLXTheme.accentWash : LocalMLXTheme.subtleFill,
+                    in: Circle()
+                )
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .help("Local MCP tools. Every call asks for your approval.")
+        .accessibilityLabel("Enable Local MCP Tools")
+        .accessibilityValue(viewModel.isMCPToolsEnabled ? "On" : "Off")
     }
 
     private func composerPanel(for model: LocalModel?) -> some View {
@@ -516,14 +525,18 @@ struct ChatView: View {
                 .transition(.opacity.combined(with: .move(edge: .bottom)))
             }
 
+            if viewModel.messages.isEmpty && isCompactWidth {
+                suggestionChips
+            }
+
             VStack(alignment: .leading, spacing: 8) {
                 let activeSkills = viewModel.activeSkillsForCurrentConversation()
                 let enabledSkills = viewModel.installedSkills.filter(\.isEnabled)
                 let skillBudget = viewModel.skillContextBudget()
-                if viewModel.contextTokenCount != nil || !viewModel.currentSystemInstruction.isEmpty || !activeSkills.isEmpty || !viewModel.installedSkills.isEmpty || viewModel.activeToolWorkspaceName != nil || (!selectedAttachments.isEmpty && (model?.kind ?? .text) == .text) || isExtractingAttachments {
+                if viewModel.contextTokenCount != nil || !viewModel.currentSystemInstruction.isEmpty || !activeSkills.isEmpty || (!viewModel.installedSkills.isEmpty && !viewModel.messages.isEmpty) || viewModel.activeToolWorkspaceName != nil || (!selectedAttachments.isEmpty && (model?.kind ?? .text) == .text) || isExtractingAttachments {
                     ScrollView(.horizontal) {
                         HStack(spacing: 10) {
-                            if !viewModel.installedSkills.isEmpty {
+                            if !viewModel.installedSkills.isEmpty && (!viewModel.messages.isEmpty || !activeSkills.isEmpty) {
                                 Menu {
                                     if enabledSkills.isEmpty {
                                         Text("No Enabled Skills")
@@ -637,12 +650,20 @@ struct ChatView: View {
                     onVoiceInput: onVoiceInput,
                     isVoiceInputActive: isVoiceInputActive,
                     onActivity: viewModel.recordModelActivity
-                )
+                ) {
+                    mcpToolsButton
+                } trailingAccessory: {
+                    modelMenu
+                }
             }
             .frame(maxWidth: ChatStyle.columnWidth)
             .padding(.horizontal, 16)
             .padding(.bottom, 12)
             .frame(maxWidth: .infinity)
+
+            if viewModel.messages.isEmpty && !isCompactWidth {
+                suggestionChips
+            }
         }
     }
 
@@ -884,6 +905,25 @@ struct ChatView: View {
         ChatView(
             library: library,
             viewModel: viewModel,
+            generationSettings: GenerationSettingsStore(),
+            autoLoadsSelectedModel: false,
+            onOpenModels: {}
+        )
+    }
+    #if os(macOS)
+    .frame(width: 920, height: 640)
+    #endif
+}
+
+#Preview("Empty Chat") {
+    NavigationStack {
+        ChatView(
+            library: LocalModelLibrary(previewModels: []),
+            viewModel: LocalChatViewModel(
+                conversationStore: LocalConversationStore(
+                    rootURL: FileManager.default.temporaryDirectory.appendingPathComponent("LocalMLXPreview-empty", isDirectory: true)
+                )
+            ),
             generationSettings: GenerationSettingsStore(),
             autoLoadsSelectedModel: false,
             onOpenModels: {}

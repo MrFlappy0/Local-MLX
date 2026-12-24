@@ -77,18 +77,18 @@ enum LocalMLXTheme {
         static let floating: Color = LocalMLXTheme.cardShadow
     }
 
-    /// Terracotta accent: warm, legible on both canvases, distinct from system blue.
-    static let accent = adaptive(light: (0.78, 0.39, 0.24), dark: (0.90, 0.56, 0.41))
+    /// Clear blue accent, used for selection and the primary action only.
+    static let accent = adaptive(light: (0.04, 0.42, 1.0), dark: (0.29, 0.58, 1.0))
     static let accentWash = accent.opacity(0.12)
     static let accentOutline = accent.opacity(0.30)
     static let successTint = Color.green
     static let warningTint = Color.orange
     static let dangerTint = Color.red
 
-    /// Warm paper canvas in light mode, a softened graphite in dark mode.
-    static let canvasBackground = adaptive(light: (0.98, 0.977, 0.96), dark: (0.15, 0.15, 0.14))
-    /// Raised surfaces (composer, cards, menus) sit one step lighter than the canvas.
-    static let cardBackground = adaptive(light: (1.0, 1.0, 1.0), dark: (0.20, 0.20, 0.19))
+    /// Plain white canvas in light mode, neutral graphite in dark mode.
+    static let canvasBackground = adaptive(light: (1.0, 1.0, 1.0), dark: (0.11, 0.11, 0.12))
+    /// Raised surfaces (composer, cards, menus).
+    static let cardBackground = adaptive(light: (1.0, 1.0, 1.0), dark: (0.16, 0.16, 0.17))
 
     static let subtleFill = Color.primary.opacity(0.05)
     static let surface = Color.primary.opacity(0.04)
@@ -112,8 +112,8 @@ enum ChatStyle {
     static let columnWidth: CGFloat = 760
     static let userBubbleMaxWidth: CGFloat = 560
     static let userBubbleCornerRadius: CGFloat = LocalMLXTheme.Radius.bubble
-    /// Warm, quiet bubble for the user's prompts: it reads as a note, not as a second accent.
-    static let userBubbleFill = LocalMLXTheme.adaptive(light: (0.94, 0.93, 0.90), dark: (0.25, 0.24, 0.23))
+    /// Quiet neutral bubble for the user's prompts.
+    static let userBubbleFill = LocalMLXTheme.adaptive(light: (0.945, 0.945, 0.95), dark: (0.22, 0.22, 0.23))
     static let composerCornerRadius: CGFloat = LocalMLXTheme.Radius.composer
 }
 

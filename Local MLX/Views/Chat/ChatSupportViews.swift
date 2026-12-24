@@ -162,180 +162,59 @@ struct ConversationInstructionsSheet: View {
     }
 }
 
-struct ChatEmptyState: View {
-    @ScaledMetric(relativeTo: .largeTitle) private var heroSize: CGFloat = 26
-    let onOpenDiscover: () -> Void
-    let onOpenModels: () -> Void
-
+/// Home of an empty conversation: the mascot sits just above the composer.
+struct ChatHomeHero: View {
     var body: some View {
-        VStack(spacing: 28) {
+        VStack {
             Spacer(minLength: 0)
-
-            VStack(spacing: 16) {
-                Image(systemName: "sparkles")
-                    .font(.system(size: heroSize, weight: .medium))
-                    .foregroundStyle(LocalMLXTheme.accent)
-                    .frame(width: 64, height: 64)
-                    .background(LocalMLXTheme.accentWash, in: Circle())
-                    .accessibilityHidden(true)
-
-                VStack(spacing: 8) {
-                    Text("Chat with a model on this device")
-                        .font(.title2.weight(.semibold))
-                        .multilineTextAlignment(.center)
-                    Text("Choose a model to start. Everything runs locally, and vision models can read images.")
-                        .font(.body)
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 10) {
-                    primaryAction
-                    secondaryAction
-                }
-                VStack(spacing: 10) {
-                    primaryAction
-                    secondaryAction
-                }
-            }
-
-            Label("Private on this device", systemImage: "lock.fill")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-
-            Spacer(minLength: 0)
-        }
-        .padding(.horizontal, 32)
-        .frame(maxWidth: 560, maxHeight: .infinity)
-        .frame(maxWidth: .infinity)
-    }
-
-    private var primaryAction: some View {
-        Button(action: onOpenDiscover) {
-            Label("Browse Hugging Face", systemImage: "globe")
-                .frame(minWidth: 180)
-        }
-        .buttonStyle(.borderedProminent)
-        .buttonBorderShape(.capsule)
-        .tint(LocalMLXTheme.accent)
-        .controlSize(.large)
-    }
-
-    private var secondaryAction: some View {
-        Button(action: onOpenModels) {
-            Label("Manage Models", systemImage: "square.stack.3d.up")
-                .frame(minWidth: 180)
-        }
-        .buttonStyle(.bordered)
-        .buttonBorderShape(.capsule)
-        .controlSize(.large)
-    }
-}
-
-struct ChatReadyState: View {
-    let modelName: String
-    let isModelLoaded: Bool
-    let onChoosePrompt: (String) -> Void
-    let onShowSlashHelp: () -> Void
-
-    private let starterTemplates: [ChatPromptTemplate] = [
-        .summarize,
-        .explainCode,
-        .improveWriting,
-        .makePlan
-    ]
-
-    private let gridColumns: [GridItem] = [
-        GridItem(.adaptive(minimum: 240), spacing: 12, alignment: .leading)
-    ]
-
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .center, spacing: 32) {
-                VStack(spacing: 14) {
-                    readyBadge
-
-                    Text("What would you like to work on?")
-                        .font(.largeTitle.weight(.semibold))
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
-
-                    Text("Start with a shortcut or write your own request.")
-                        .font(.body)
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
-                }
-
-                LazyVGrid(columns: gridColumns, alignment: .center, spacing: 12) {
-                    ForEach(starterTemplates) { template in
-                        Button {
-                            onChoosePrompt(template.prompt)
-                        } label: {
-                            HStack(alignment: .center, spacing: 14) {
-                                Image(systemName: template.symbol)
-                                    .font(.body.weight(.semibold))
-                                    .foregroundStyle(LocalMLXTheme.accent)
-                                    .frame(width: 34, height: 34)
-                                    .background(LocalMLXTheme.accentWash, in: Circle())
-
-                                VStack(alignment: .leading, spacing: 3) {
-                                    Text(template.title)
-                                        .font(.subheadline.weight(.semibold))
-                                        .foregroundStyle(.primary)
-                                    Text(template.subtitle)
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                        .lineLimit(2)
-                                }
-                                Spacer(minLength: 0)
-                            }
-                            .padding(16)
-                            .frame(maxWidth: .infinity, minHeight: 76, alignment: .leading)
-                            .localMLXSurface(cornerRadius: LocalMLXTheme.Radius.panel)
-                            .contentShape(RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.panel, style: .continuous))
-                        }
-                        .buttonStyle(.plain)
-                        .help("Insert this prompt in the message field")
-                    }
-                }
-
-                Button(action: onShowSlashHelp) {
-                    Label("Type /skill, /offthink, /temp, or /help in the composer", systemImage: "apple.terminal")
-                        .font(.caption.weight(.medium))
-                        .foregroundStyle(.secondary)
-                }
-                .buttonStyle(.plain)
-            }
-            .padding(.horizontal, 28)
-            .padding(.vertical, 32)
-            .frame(maxWidth: 740)
-            .frame(maxWidth: .infinity, minHeight: 420, alignment: .center)
+            LocalMLXMascot()
+                .padding(.bottom, LocalMLXTheme.Spacing.xl)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
+}
 
-    private var readyBadge: some View {
-        HStack(spacing: 6) {
-            Image(systemName: isModelLoaded ? "checkmark.circle.fill" : "memorychip")
-                .foregroundStyle(isModelLoaded ? LocalMLXTheme.successTint : .secondary)
-            Text(isModelLoaded ? "Ready on this device" : "Model will load when you send")
-            Text("·")
-                .foregroundStyle(.secondary)
-            Text(modelName)
-                .lineLimit(1)
-                .truncationMode(.middle)
+/// Horizontally scrolling shortcuts shown next to the composer of an empty conversation.
+struct ChatSuggestionChips: View {
+    let onChoosePrompt: (String) -> Void
+    let onShowSlashHelp: () -> Void
+
+    private let templates: [ChatPromptTemplate] = [.summarize, .explainCode, .improveWriting, .makePlan]
+
+    var body: some View {
+        ScrollView(.horizontal) {
+            HStack(spacing: LocalMLXTheme.Spacing.sm) {
+                ForEach(templates) { template in
+                    chip(Text(template.title), symbol: template.symbol) {
+                        onChoosePrompt(template.prompt)
+                    }
+                }
+                chip(Text("Slash Commands"), symbol: "apple.terminal", action: onShowSlashHelp)
+            }
+            .padding(.horizontal, LocalMLXTheme.Spacing.lg)
         }
-        .font(.caption.weight(.medium))
-        .foregroundStyle(.secondary)
-        .padding(.horizontal, 12)
-        .padding(.vertical, 6)
-        .background(LocalMLXTheme.subtleFill, in: Capsule())
-        .overlay {
-            Capsule().strokeBorder(LocalMLXTheme.outline, lineWidth: 1)
-        }
-        .frame(maxWidth: 480)
+        .scrollIndicators(.hidden)
+        .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+        .frame(maxWidth: ChatStyle.columnWidth)
     }
+
+    private func chip(_ title: Text, symbol: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Label { title } icon: { Image(systemName: symbol).foregroundStyle(.secondary) }
+                .font(.subheadline.weight(.medium))
+                .padding(.horizontal, 14)
+                .padding(.vertical, 9)
+                .background(LocalMLXTheme.subtleFill, in: Capsule())
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+#Preview("Home") {
+    VStack {
+        ChatHomeHero()
+        ChatSuggestionChips(onChoosePrompt: { _ in }, onShowSlashHelp: {})
+    }
+    .frame(width: 720, height: 420)
 }

@@ -2,49 +2,38 @@
 import SwiftUI
 import WidgetKit
 
+/// iPhone: the chat fills the screen, chats live in a sliding drawer and settings in a sheet.
+/// iPad in regular width: the same split layout as the Mac.
 struct IOSRootView<DetailContent: View, SidebarContent: View>: View {
     @Bindable var coordinator: AppCoordinator
-    @Binding var isCompactHistoryPresented: Bool
-    let onOpenHistory: () -> Void
+    @Binding var isDrawerPresented: Bool
+    let onNewChat: () -> Void
     @ViewBuilder let sidebarContent: () -> SidebarContent
     @ViewBuilder let detailContent: (AppSection?) -> DetailContent
 
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.scenePhase) private var scenePhase
-    @State private var settingsPath: [AppSection] = []
-    @State private var modelsPath: [AppSection] = []
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var settingsPath: [SettingsDestination] = []
 
     private var chatViewModel: LocalChatViewModel { coordinator.chatViewModel }
 
-    private static func isSettingsSubSection(_ section: AppSection) -> Bool {
-        switch section {
-        case .settingsGeneration, .settingsLocalAPI, .compare, .skills:
-            return true
-        case .chat, .discover, .documents, .models, .settings, .history:
-            return false
+    /// What stays on screen behind the drawer and the settings sheet.
+    private var mainSection: AppSection {
+        switch coordinator.selectedSection {
+        case .compare: .compare
+        case .history: .history
+        default: .chat
         }
     }
 
-    private var compactTabSelection: Binding<AppSection> {
+    private var isSettingsPresented: Binding<Bool> {
         Binding(
-            get: {
-                switch coordinator.selectedSection {
-                case .chat, .models, .history, .settings:
-                    return coordinator.selectedSection ?? .chat
-                case .discover, .documents:
-                    return .models
-                case .compare, .skills, .settingsGeneration, .settingsLocalAPI, nil:
-                    return .settings
+            get: { coordinator.selectedSection?.isSettingsArea ?? false },
+            set: { isPresented in
+                if !isPresented {
+                    coordinator.selectedSection = .chat
                 }
-            },
-            set: { next in
-                if next == .settings {
-                    settingsPath = []
-                }
-                if next == .models {
-                    modelsPath = []
-                }
-                coordinator.selectedSection = next
             }
         )
     }
@@ -52,7 +41,7 @@ struct IOSRootView<DetailContent: View, SidebarContent: View>: View {
     var body: some View {
         Group {
             if horizontalSizeClass == .compact {
-                compactTabShell
+                compactShell
             } else {
                 regularSplitShell
             }
@@ -73,147 +62,201 @@ struct IOSRootView<DetailContent: View, SidebarContent: View>: View {
         }
     }
 
-    private var compactTabShell: some View {
-        TabView(selection: compactTabSelection) {
-            Tab("Chat", systemImage: "bubble.left.and.bubble.right", value: AppSection.chat) {
-                NavigationStack {
-                    detailContent(.chat)
-                        .toolbar {
-                            ToolbarItem(placement: .topBarLeading) {
-                                Button {
-                                    isCompactHistoryPresented = true
-                                } label: {
-                                    Label("Recent Chats", systemImage: "clock.arrow.circlepath")
-                                }
-                            }
-                            ToolbarItem(placement: .topBarLeading) {
-                                Button {
-                                    coordinator.isCommandPalettePresented = true
-                                } label: {
-                                    Label("Command Palette", systemImage: "magnifyingglass")
-                                }
-                            }
-                        }
-                }
-            }
+    private var compactShell: some View {
+        GeometryReader { geometry in
+            let drawerWidth = min(geometry.size.width * 0.82, 360)
+            ZStack(alignment: .leading) {
+                drawer
+                    .frame(width: drawerWidth)
+                    .accessibilityHidden(!isDrawerPresented)
 
-            Tab("Models", systemImage: "square.stack.3d.up", value: AppSection.models) {
-                NavigationStack(path: $modelsPath) {
-                    detailContent(.models)
-                        .navigationDestination(for: AppSection.self) { section in
-                            detailContent(section)
+                mainScreen
+                    .overlay {
+                        if isDrawerPresented {
+                            Color.black.opacity(0.04)
+                                .ignoresSafeArea()
+                                .onTapGesture { setDrawer(false) }
+                                .accessibilityLabel("Close Chats")
+                                .accessibilityAddTraits(.isButton)
                         }
-                        .toolbar {
-                            ToolbarItem(placement: .topBarTrailing) {
-                                Menu {
-                                    Button("Discover", systemImage: "globe") {
-                                        coordinator.selectedSection = .discover
-                                    }
-                                    Button("Documents", systemImage: "doc.text.magnifyingglass") {
-                                        coordinator.selectedSection = .documents
-                                    }
-                                } label: {
-                                    Label("More", systemImage: "ellipsis.circle")
-                                }
-                            }
-                        }
-                }
-                .onChange(of: coordinator.selectedSection) { _, newValue in
-                    syncModelsPath(with: newValue)
-                }
-                .onChange(of: modelsPath) { _, newPath in
-                    if newPath.isEmpty,
-                       let current = coordinator.selectedSection,
-                       current == .discover || current == .documents {
-                        coordinator.selectedSection = .models
                     }
-                }
+                    .clipShape(RoundedRectangle(cornerRadius: isDrawerPresented ? 36 : 0, style: .continuous))
+                    .shadow(color: .black.opacity(isDrawerPresented ? 0.12 : 0), radius: 18)
+                    .offset(x: isDrawerPresented ? drawerWidth : 0)
+                    .accessibilityHidden(isDrawerPresented)
             }
-
-            Tab("History", systemImage: "clock.arrow.circlepath", value: AppSection.history) {
-                NavigationStack {
-                    detailContent(.history)
-                }
-            }
-
-            Tab("Settings", systemImage: "gearshape", value: AppSection.settings) {
-                NavigationStack(path: $settingsPath) {
-                    detailContent(.settings)
-                        .navigationDestination(for: AppSection.self) { section in
-                            detailContent(section)
-                        }
-                        .toolbar {
-                            ToolbarItem(placement: .topBarTrailing) {
-                                Menu {
-                                    Button("Skills", systemImage: "sparkles.rectangle.stack") {
-                                        coordinator.selectedSection = .skills
-                                    }
-                                    Button("Compare Models", systemImage: "rectangle.split.2x1") {
-                                        coordinator.selectedSection = .compare
-                                    }
-                                } label: {
-                                    Label("More", systemImage: "ellipsis.circle")
-                                }
-                            }
-                        }
-                }
-                .onAppear {
-                    syncSettingsPath(with: coordinator.selectedSection)
-                }
-                .onChange(of: coordinator.selectedSection) { _, newValue in
-                    syncSettingsPath(with: newValue)
-                }
-                .onChange(of: settingsPath) { _, newPath in
-                    if newPath.isEmpty,
-                       let current = coordinator.selectedSection,
-                       Self.isSettingsSubSection(current) {
-                        coordinator.selectedSection = .settings
-                    }
-                }
-            }
+            .background(LocalMLXTheme.canvasBackground)
+            .gesture(drawerDrag)
         }
-        .tabBarMinimizeBehavior(.onScrollDown)
-        .sheet(isPresented: $isCompactHistoryPresented) {
-            NavigationStack {
-                sidebarContent()
-                    .navigationTitle("Recent Chats")
-                    .navigationBarTitleDisplayMode(.inline)
-                    .toolbar {
-                        ToolbarItem(placement: .topBarLeading) {
-                            Button("All History") {
-                                isCompactHistoryPresented = false
-                                onOpenHistory()
-                            }
+        .sheet(isPresented: isSettingsPresented) {
+            settingsSheet
+        }
+    }
+
+    private var drawerDrag: some Gesture {
+        DragGesture(minimumDistance: 30)
+            .onEnded { value in
+                guard abs(value.translation.width) > abs(value.translation.height) else { return }
+                if value.translation.width > 70, value.startLocation.x < 40 {
+                    setDrawer(true)
+                } else if value.translation.width < -70, isDrawerPresented {
+                    setDrawer(false)
+                }
+            }
+    }
+
+    private func setDrawer(_ isPresented: Bool) {
+        withAnimation(LocalMLXTheme.Motion.resolved(LocalMLXTheme.Motion.standard, reduceMotion: reduceMotion)) {
+            isDrawerPresented = isPresented
+        }
+    }
+
+    private var mainScreen: some View {
+        NavigationStack {
+            detailContent(mainSection)
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button {
+                            setDrawer(true)
+                        } label: {
+                            Label("Chats", systemImage: "line.3.horizontal")
                         }
+                        .tint(.primary)
+                    }
+                    if mainSection == .history {
                         ToolbarItem(placement: .confirmationAction) {
-                            Button("Done") { isCompactHistoryPresented = false }
+                            Button("Done") { coordinator.selectedSection = .chat }
                         }
                     }
+                }
+        }
+        .background(LocalMLXTheme.canvasBackground)
+    }
+
+    private var drawer: some View {
+        VStack(spacing: 0) {
+            HStack {
+                Text("Local MLX")
+                    .font(.title2.weight(.bold))
+                Spacer()
+                Button {
+                    setDrawer(false)
+                    coordinator.settingsCategory = .general
+                    coordinator.selectedSection = .settings
+                } label: {
+                    Image(systemName: "gearshape")
+                        .frame(width: 28, height: 28)
+                }
+                .buttonStyle(.glass)
+                .buttonBorderShape(.circle)
+                .tint(.primary)
+                .accessibilityLabel("Settings")
             }
-            .presentationDetents([.medium, .large])
+            .padding(.horizontal, 20)
+            .padding(.vertical, 8)
+
+            sidebarContent()
+                .scrollContentBackground(.hidden)
+
+            HStack {
+                Button {
+                    setDrawer(false)
+                    coordinator.isCommandPalettePresented = true
+                } label: {
+                    Image(systemName: "magnifyingglass")
+                        .font(.title3)
+                        .frame(width: 36, height: 36)
+                }
+                .buttonStyle(.glass)
+                .buttonBorderShape(.circle)
+                .tint(.primary)
+                .accessibilityLabel("Command Palette")
+
+                Spacer()
+
+                Button {
+                    setDrawer(false)
+                    onNewChat()
+                } label: {
+                    Image(systemName: "square.and.pencil")
+                        .font(.title3)
+                        .frame(width: 36, height: 36)
+                }
+                .buttonStyle(.glassProminent)
+                .buttonBorderShape(.circle)
+                .accessibilityLabel("New Chat")
+            }
+            .padding(.horizontal, 24)
+            .padding(.vertical, 8)
         }
     }
 
-    private func syncModelsPath(with section: AppSection?) {
-        guard let section else { return }
-        if section == .discover || section == .documents {
-            if modelsPath.last != section {
-                modelsPath = [section]
+    private var settingsSheet: some View {
+        NavigationStack(path: $settingsPath) {
+            List {
+                ForEach(SettingsGroup.all) { group in
+                    Section(group.title) {
+                        ForEach(group.destinations) { destination in
+                            NavigationLink(value: destination) {
+                                Label {
+                                    Text(destination.title)
+                                } icon: {
+                                    Image(systemName: destination.symbol)
+                                        .foregroundStyle(.primary)
+                                }
+                            }
+                        }
+                    }
+                }
             }
-        } else if !modelsPath.isEmpty {
-            modelsPath = []
+            .navigationTitle("Settings")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(role: .close) {
+                        coordinator.selectedSection = .chat
+                    }
+                    .buttonStyle(.glass)
+                    .tint(.primary)
+                }
+            }
+            .navigationDestination(for: SettingsDestination.self) { destination in
+                settingsPage(destination)
+            }
+        }
+        .onAppear { syncSettingsPath() }
+        .onChange(of: coordinator.selectedSection) { _, _ in syncSettingsPath() }
+        .onChange(of: coordinator.settingsCategory) { _, _ in syncSettingsPath() }
+        .onDisappear { settingsPath = [] }
+    }
+
+    @ViewBuilder
+    private func settingsPage(_ destination: SettingsDestination) -> some View {
+        switch destination {
+        case .category(let category):
+            AppSettingsView(
+                coordinator: coordinator,
+                externalCategory: category,
+                onOpenModels: { coordinator.selectedSection = .models },
+                onOpenHistory: { coordinator.selectedSection = .history },
+                onOpenGeneration: { coordinator.selectedSection = .settingsGeneration },
+                onOpenLocalAPI: { coordinator.selectedSection = .settingsLocalAPI }
+            )
+        case .section(let section):
+            detailContent(section)
         }
     }
 
-    private func syncSettingsPath(with section: AppSection?) {
-        guard let section else { return }
-        if Self.isSettingsSubSection(section) {
-            if settingsPath.last != section {
-                settingsPath = [section]
-            }
-        } else if !settingsPath.isEmpty {
-            settingsPath = []
-        }
+    /// Pushes the page asked for from outside the list (deep link, command palette, chat shortcuts).
+    private func syncSettingsPath() {
+        guard let section = coordinator.selectedSection, section.isSettingsArea else { return }
+        // The plain settings root keeps whatever the user is browsing.
+        if section == .settings, coordinator.settingsCategory == .general { return }
+        guard let destination = SettingsDestination.current(section: section, category: coordinator.settingsCategory),
+              settingsPath.last != destination
+        else { return }
+        settingsPath = [destination]
     }
 
     private var regularSplitShell: some View {
