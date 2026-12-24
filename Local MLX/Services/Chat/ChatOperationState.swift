@@ -4,6 +4,7 @@ enum ChatOperationState: Equatable, Sendable {
         case generation
         case benchmark
         case modelUnload
+        case comparison
     }
 
     case idle
@@ -13,6 +14,7 @@ enum ChatOperationState: Equatable, Sendable {
     case generating(isThinking: Bool)
     case benchmarking
     case unloadingModel
+    case comparing
     case resettingConversation(stoppingGeneration: Bool)
 
     var isLoadingModel: Bool { self == .loadingModel }
@@ -43,6 +45,8 @@ enum ChatOperationState: Equatable, Sendable {
             self = .benchmarking
         case .modelUnload:
             self = .unloadingModel
+        case .comparison:
+            self = .comparing
         }
         return true
     }
@@ -69,6 +73,7 @@ enum ChatOperationState: Equatable, Sendable {
         case (.modelLoad, .loadingModel),
              (.benchmark, .benchmarking),
              (.modelUnload, .unloadingModel),
+             (.comparison, .comparing),
              (.generation, .generating):
             self = .idle
         case (.generation, .resettingConversation(stoppingGeneration: true)):

@@ -8,7 +8,7 @@ struct ContentView: View {
 
     @Environment(\.horizontalSizeClass) var horizontalSizeClass
     @AppStorage("localMLX.hasCompletedFirstLaunchPresentation") private var hasCompletedFirstLaunchPresentation = false
-    @AppStorage("localMLX.iCloudSyncEnabled") var isICloudSyncEnabled = false
+    @AppStorage(ICloudSyncPreferenceKeys.enabled) var isICloudSyncEnabled = false
     @Environment(\.scenePhase) private var scenePhase
 
     @State var sidebarSearch = ""

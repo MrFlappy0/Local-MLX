@@ -7,9 +7,9 @@ import SwiftUI
 @main
 struct MyApp: App {
     @State private var coordinator: AppCoordinator
-    @AppStorage("localMLX.interfaceLanguage") private var interfaceLanguage = "en"
-    @AppStorage("localMLX.appearance") private var appearance = "system"
-    @AppStorage("localMLX.showMenuBarExtra") private var showMenuBarExtra = true
+    @AppStorage(LocalMLXPreferenceKeys.interfaceLanguage) private var interfaceLanguage = "en"
+    @AppStorage(LocalMLXPreferenceKeys.appearance) private var appearance = "system"
+    @AppStorage(LocalMLXPreferenceKeys.showMenuBarExtra) private var showMenuBarExtra = true
     #if os(macOS)
     @Environment(\.openWindow) private var openWindow
     private let textService: MacTextService

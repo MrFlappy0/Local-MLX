@@ -180,25 +180,6 @@ final class AppCoordinator {
         }
     }
 
-    func syncMutationFromHistory(_ conversation: LocalConversation) async {
-        await chatViewModel.refreshRecentConversations()
-        guard sync.isEnabled else { return }
-        await sync.push(conversation)
-    }
-
-    func syncDeletionFromHistory(id: UUID) async -> String? {
-        await chatViewModel.refreshRecentConversations()
-        if chatViewModel.activeConversationID == id {
-            await chatViewModel.newConversation(discardingCurrent: true)
-        }
-        do {
-            try await sync.deleteRemoteConversation(id: id)
-            return nil
-        } catch {
-            return error.localizedDescription
-        }
-    }
-
     func openConversation(_ conversation: LocalConversation) {
         selectedSection = .chat
         if let modelID = conversation.modelID,
@@ -225,14 +206,7 @@ final class AppCoordinator {
     @discardableResult
     private func load(_ model: LocalModel) async -> Bool {
         do {
-            let directoryURL = try await modelLibrary.directoryURL(for: model)
-            await chatViewModel.load(
-                modelID: model.id,
-                name: model.name,
-                directoryURL: directoryURL,
-                kind: model.kind,
-                performanceProfile: generationSettings.settings.performanceProfile
-            )
+            try await chatViewModel.load(model, from: modelLibrary, settings: generationSettings.settings)
             return chatViewModel.loadedModelID == model.id
         } catch {
             modelLibrary.report(error)
@@ -332,7 +306,7 @@ final class AppCoordinator {
                 return
             }
 
-            if UserDefaults.standard.bool(forKey: "localMLX.iCloudSyncEnabled") {
+            if UserDefaults.standard.bool(forKey: ICloudSyncPreferenceKeys.enabled) {
                 await sync.syncNow()
                 if let synced = try? await conversationStore.readConversation(id: uuid) {
                     openConversation(synced)

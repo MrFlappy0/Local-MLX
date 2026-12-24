@@ -1,8 +1,8 @@
 import SwiftUI
 
 struct AppearanceSettingsPage: View {
-    @AppStorage("localMLX.appearance") private var appearance = "system"
-    @AppStorage("localMLX.interfaceLanguage") private var interfaceLanguage = "en"
+    @AppStorage(LocalMLXPreferenceKeys.appearance) private var appearance = "system"
+    @AppStorage(LocalMLXPreferenceKeys.interfaceLanguage) private var interfaceLanguage = "en"
 
     var body: some View {
         Form {

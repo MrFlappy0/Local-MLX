@@ -7,7 +7,7 @@ struct GeneralSettingsPage: View {
     let onOpenGeneration: () -> Void
     let onOpenLocalAPI: () -> Void
 
-    @AppStorage("localMLX.showMenuBarExtra") private var showMenuBarExtra = true
+    @AppStorage(LocalMLXPreferenceKeys.showMenuBarExtra) private var showMenuBarExtra = true
 
     var body: some View {
         Form {

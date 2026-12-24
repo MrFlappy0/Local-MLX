@@ -135,7 +135,7 @@ final class LocalChatViewModel {
     var onConversationSaved: (@Sendable (LocalConversation) async -> Void)?
     var onConversationDeleted: (@Sendable (UUID) async throws -> Void)?
 
-    let engine: LocalChatEngine
+    let engine: any ChatEngine
     let conversationStore: LocalConversationStore
     let skillStore: LocalSkillStore
     let documentStore: LocalDocumentWorkspaceStore
@@ -191,7 +191,7 @@ final class LocalChatViewModel {
     }
 
     init(
-        engine: LocalChatEngine = LocalChatEngine(),
+        engine: any ChatEngine = LocalChatEngine(),
         conversationStore: LocalConversationStore = LocalConversationStore(),
         skillStore: LocalSkillStore = .shared,
         documentStore: LocalDocumentWorkspaceStore = .shared,

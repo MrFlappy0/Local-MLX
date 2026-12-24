@@ -245,7 +245,7 @@ final class ICloudSyncController {
         }
         var current = iCloudSyncedPreferences(
             updatedAt: stored?.updatedAt ?? Date(timeIntervalSince1970: 0),
-            appearance: defaults.string(forKey: "localMLX.appearance") ?? "system",
+            appearance: defaults.string(forKey: LocalMLXPreferenceKeys.appearance) ?? "system",
             interfaceLanguage: defaults.string(forKey: AppLanguage.storageKey) ?? "en",
             enableThinking: generationSettings.settings.enableThinking,
             autoUnloadIntervalSeconds: chatViewModel.autoUnloadIntervalSeconds
@@ -258,7 +258,7 @@ final class ICloudSyncController {
     }
 
     private func apply(_ preferences: iCloudSyncedPreferences) {
-        defaults.set(preferences.appearance, forKey: "localMLX.appearance")
+        defaults.set(preferences.appearance, forKey: LocalMLXPreferenceKeys.appearance)
         defaults.set(preferences.interfaceLanguage, forKey: AppLanguage.storageKey)
         generationSettings.setEnableThinking(preferences.enableThinking)
         chatViewModel.setAutoUnloadInterval(preferences.autoUnloadIntervalSeconds)

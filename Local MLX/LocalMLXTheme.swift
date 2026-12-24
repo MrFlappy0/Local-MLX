@@ -122,7 +122,7 @@ enum ChatStyle {
 
 /// The interface language picked in Settings, readable from views and services alike.
 nonisolated enum AppLanguage {
-    static let storageKey = "localMLX.interfaceLanguage"
+    static let storageKey = LocalMLXPreferenceKeys.interfaceLanguage
     static let defaultCode = "en"
 
     static var locale: Locale {

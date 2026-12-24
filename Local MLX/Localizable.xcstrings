@@ -75769,6 +75769,52 @@
           }
         }
       }
+    },
+    "A model comparison is running. Chat resumes when it finishes." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une comparaison de modèles est en cours. La discussion reprendra à la fin."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在比较模型。完成后即可继续聊天。"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se están comparando modelos. El chat se reanuda al terminar."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मॉडल की तुलना चल रही है। पूरा होने पर चैट फिर शुरू होगी।"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تجري مقارنة النماذج. تُستأنف الدردشة عند انتهائها."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma comparação de modelos está em andamento. O chat volta quando ela terminar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Идёт сравнение моделей. Чат продолжит работу после его завершения."
+          }
+        }
+      }
     }
   },
   "version" : "1.3"

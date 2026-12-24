@@ -9,7 +9,7 @@ struct ConversationHistoryView: View {
 
     @Environment(\.locale) private var locale
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-    @AppStorage("localMLX.iCloudSyncEnabled") private var iCloudSyncEnabled = false
+    @AppStorage(ICloudSyncPreferenceKeys.enabled) private var iCloudSyncEnabled = false
 
     @State private var conversations: [LocalConversation] = []
     @State private var searchText = ""
@@ -407,63 +407,38 @@ struct ConversationHistoryView: View {
     #endif
 
     private func rename(_ conversation: LocalConversation, to title: String) async {
-        do {
-            let updated = try await store.rename(id: conversation.id, to: title)
-            await coordinator?.syncMutationFromHistory(updated)
-            await reloadHistory()
-        } catch {
-            presentNotice(error.localizedDescription, tone: .error)
-        }
+        await apply { await $0.renameConversation(conversation, to: title) }
     }
 
     private func togglePin(_ conversation: LocalConversation) async {
-        do {
-            let updated = try await store.setPinned(!conversation.pinned, id: conversation.id)
-            await coordinator?.syncMutationFromHistory(updated)
-            await reloadHistory()
-        } catch {
-            presentNotice(error.localizedDescription, tone: .error)
-        }
+        await apply { await $0.togglePin(for: conversation) }
     }
 
     private func resolveConflictCopy(_ conversation: LocalConversation) async {
-        do {
-            let updated = try await store.clearSyncConflictMarker(id: conversation.id)
-            await coordinator?.syncMutationFromHistory(updated)
-            await reloadHistory()
-            presentNotice(
-                localizedString("\"\(updated.title)\" is now kept as a standalone conversation.", locale: locale),
-                tone: .success
-            )
-        } catch {
-            presentNotice(error.localizedDescription, tone: .error)
-        }
+        guard await apply({ await $0.resolveConflictCopy(conversation) }) else { return }
+        presentNotice(
+            localizedString("\"\(conversation.title)\" is now kept as a standalone conversation.", locale: locale),
+            tone: .success
+        )
     }
 
     private func delete(_ conversation: LocalConversation) async {
-        do {
-            let snapshot = try await store.delete(id: conversation.id)
-            conversations = try await store.search(searchText).conversations
-            if let syncErr = await coordinator?.syncDeletionFromHistory(id: conversation.id) {
-                presentNotice(
-                    localizedString(
-                        "The conversation was deleted on this device, but its deletion could not be synced to iCloud: \(syncErr)",
-                        locale: locale
-                    ),
-                    tone: .warning
-                )
-            } else if snapshot.recoveredCorruptFiles > 0 {
-                presentNotice(
-                    localizedString(
-                        "Local MLX moved damaged history files to the Quarantine folder. The original files were preserved.",
-                        locale: locale
-                    ),
-                    tone: .warning
-                )
-            }
-        } catch {
-            presentNotice(error.localizedDescription, tone: .error)
-        }
+        await apply { await $0.deleteConversation(conversation) }
+    }
+
+    /// Changes history through the view model, which keeps the open chat, the sidebar, widgets and
+    /// iCloud in step, and shows its failure here. Returns false when the change failed.
+    @discardableResult
+    private func apply(_ change: (LocalChatViewModel) async -> Void) async -> Bool {
+        guard let viewModel = coordinator?.chatViewModel else { return false }
+        viewModel.clearError()
+        await change(viewModel)
+        let failure = viewModel.errorMessage
+        viewModel.clearError()
+        await reloadHistory()
+        guard let failure else { return true }
+        presentNotice(failure, tone: .error)
+        return false
     }
 
     private func prepareExport(for conversation: LocalConversation) async {

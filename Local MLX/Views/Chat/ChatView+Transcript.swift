@@ -62,6 +62,16 @@ extension ChatView {
                 .padding(.top, 8)
         }
 
+        // A comparison keeps running when its screen is left, and the chat waits for it.
+        if viewModel.operationState == .comparing {
+            LocalMLXInlineNotice(
+                tone: .info,
+                message: localizedString("A model comparison is running. Chat resumes when it finishes.", locale: locale)
+            )
+            .padding(.horizontal, 16)
+            .padding(.top, 8)
+        }
+
         if needsModelChoice {
             ChatModelChoiceCard(
                 appleAvailability: .current,

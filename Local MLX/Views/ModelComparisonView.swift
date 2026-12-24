@@ -80,9 +80,6 @@ struct ModelComparisonView: View {
         .onChange(of: library.models) { _, _ in
             seedDefaultSelections()
         }
-        .onDisappear {
-            comparisonModel.cancel()
-        }
     }
 
     private var insufficientModelsState: some View {

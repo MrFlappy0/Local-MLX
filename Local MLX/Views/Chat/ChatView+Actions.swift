@@ -200,23 +200,7 @@ extension ChatView {
     func loadModel(_ model: LocalModel) async {
         do {
             library.clearError()
-            let directoryURL = try await library.directoryURL(for: model)
-            var draftURL: URL?
-            if model.kind == .text,
-               let draftID = generationSettings.settings.draftModelID,
-               draftID != model.id,
-               let draftModel = library.models.first(where: { $0.id == draftID && $0.kind == .text }) {
-                draftURL = try? await library.directoryURL(for: draftModel)
-            }
-            await viewModel.load(
-                modelID: model.id,
-                name: model.name,
-                directoryURL: directoryURL,
-                kind: model.kind,
-                performanceProfile: generationSettings.settings.performanceProfile,
-                draftModelURL: draftURL,
-                initialSettings: generationSettings.settings
-            )
+            try await viewModel.load(model, from: library, settings: generationSettings.settings)
         } catch {
             library.report(error)
             viewModel.reportModelLoadError(error.localizedDescription)

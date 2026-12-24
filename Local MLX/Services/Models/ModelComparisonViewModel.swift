@@ -25,6 +25,12 @@ final class ModelComparisonViewModel {
 
     @ObservationIgnored
     private var comparisonTask: Task<Void, Never>?
+    @ObservationIgnored
+    private let makeEngine: () -> any ChatEngine
+
+    init(makeEngine: @escaping () -> any ChatEngine = { LocalChatEngine() }) {
+        self.makeEngine = makeEngine
+    }
 
     func cancel() {
         comparisonTask?.cancel()
@@ -57,17 +63,14 @@ final class ModelComparisonViewModel {
                 self.comparisonTask = nil
             }
 
-            if chatViewModel.loadedModelID != nil {
-                let didUnload = await chatViewModel.unloadModel()
-                guard didUnload else {
-                    let busyMessage = localizedString("Wait for the active chat or API request to finish before comparing models.")
-                    self.resultA = ComparisonSlotResult(errorMessage: busyMessage)
-                    self.resultB = ComparisonSlotResult(statusText: cancelledStatus)
-                    return
-                }
+            guard await chatViewModel.beginComparison() else {
+                let busyMessage = localizedString("Wait for the active chat or API request to finish before comparing models.")
+                self.resultA = ComparisonSlotResult(errorMessage: busyMessage)
+                self.resultB = ComparisonSlotResult(statusText: cancelledStatus)
+                return
             }
 
-            let engine = LocalChatEngine()
+            let engine = self.makeEngine()
 
             await self.runSingleModel(
                 modelA,
@@ -80,19 +83,20 @@ final class ModelComparisonViewModel {
                 cancelledStatus: cancelledStatus,
                 update: { [weak self] in self?.resultA = $0 }
             )
-            if Task.isCancelled { return }
-
-            await self.runSingleModel(
-                modelB,
-                prompt: trimmedPrompt,
-                library: library,
-                settings: settings,
-                engine: engine,
-                loadingStatus: loadingStatus,
-                generatingStatus: generatingStatus,
-                cancelledStatus: cancelledStatus,
-                update: { [weak self] in self?.resultB = $0 }
-            )
+            if !Task.isCancelled {
+                await self.runSingleModel(
+                    modelB,
+                    prompt: trimmedPrompt,
+                    library: library,
+                    settings: settings,
+                    engine: engine,
+                    loadingStatus: loadingStatus,
+                    generatingStatus: generatingStatus,
+                    cancelledStatus: cancelledStatus,
+                    update: { [weak self] in self?.resultB = $0 }
+                )
+            }
+            await chatViewModel.endComparison()
         }
     }
 
@@ -101,7 +105,7 @@ final class ModelComparisonViewModel {
         prompt: String,
         library: LocalModelLibrary,
         settings: GenerationSettings,
-        engine: LocalChatEngine,
+        engine: any ChatEngine,
         loadingStatus: String,
         generatingStatus: String,
         cancelledStatus: String,

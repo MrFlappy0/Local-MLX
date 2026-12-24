@@ -85,7 +85,7 @@ struct CommandPaletteView: View {
             ))
         }
 
-        if UserDefaults.standard.bool(forKey: "localMLX.iCloudSyncEnabled") {
+        if UserDefaults.standard.bool(forKey: ICloudSyncPreferenceKeys.enabled) {
             items.append(PaletteItem(
                 id: "action.icloud-sync",
                 section: .actions,
