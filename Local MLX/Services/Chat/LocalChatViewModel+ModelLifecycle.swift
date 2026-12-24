@@ -1,12 +1,20 @@
 import Foundation
 
 extension LocalChatViewModel {
+    /// iOS forbids GPU work in the background, so every inference stops before the app is suspended.
     func handleBackgroundTransition() async {
+        ResponseSpeechCoordinator.shared.stop()
+        cancelModelLoad()
+        cancelBenchmark?()
+        await stopGeneration()
+        await NeuralVoiceEngine.shared.unload()
         await engine.trimCacheForBackground()
         await refreshMemorySnapshot()
     }
 
     func handleMemoryWarning() async {
+        ResponseSpeechCoordinator.shared.stop()
+        await NeuralVoiceEngine.shared.unload()
         let shouldUnloadIfIdle = AppleSiliconHardwareProfile.current.isMobileDevice
             && operationState == .idle
             && !isServingExternalRequest
@@ -115,6 +123,9 @@ extension LocalChatViewModel {
         clearLoadedModelState()
         lastBenchmarkResult = nil
         publishWidgetSnapshot(statusOverride: localizedString("Loading Model"))
+        // Speech models give their memory back before the chat model takes it.
+        ResponseSpeechCoordinator.shared.stop()
+        await NeuralVoiceEngine.shared.unload()
 
 
     #if os(iOS) && canImport(ActivityKit)

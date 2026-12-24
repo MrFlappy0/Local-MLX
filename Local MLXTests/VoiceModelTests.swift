@@ -44,3 +44,29 @@ struct VoiceModelTests {
         #expect(try OnDeviceSpeechInput.resample([], from: 48_000, to: 16_000).isEmpty)
     }
 }
+
+@Suite("Voice safety")
+struct VoiceSafetyTests {
+    @Test("a model that is not installed is never fetched by using it")
+    func uninstalledModelIsRefused() async throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("LocalMLXVoice-\(UUID().uuidString)", isDirectory: true)
+        let model = try #require(VoiceModelCatalog.all.first { $0.kind == .voice })
+
+        await #expect(throws: NeuralVoiceError.self) {
+            _ = try await NeuralVoiceEngine.shared.synthesize("Hello.", with: model, directory: directory, language: nil)
+        }
+        #expect(!FileManager.default.fileExists(atPath: directory.path))
+    }
+
+    @Test("dictation keeps what was typed while it ran")
+    func dictationKeepsEdits() {
+        var live = DictationDraft("Hello")
+        let partial = live.merging("big", into: "Hello")
+        #expect(partial == "Hello big")
+        #expect(live.merging("big world", into: partial) == "Hello big world")
+
+        var late = DictationDraft("Hello")
+        #expect(late.merging("world", into: "Hello, edited") == "Hello, edited world")
+    }
+}

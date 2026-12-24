@@ -38,9 +38,12 @@ final class NeuralSpeechPlayer {
                     try Task.checkCancellation()
                     lastBuffer = try schedule(audio.samples, sampleRate: audio.sampleRate) ?? lastBuffer
                 }
+                // The voice is only needed to render: playback works from the queued samples.
+                await NeuralVoiceEngine.shared.unload()
                 await lastBuffer?.value
                 if !Task.isCancelled { completion(nil) }
             } catch {
+                await NeuralVoiceEngine.shared.unload()
                 if !Task.isCancelled { completion(error.localizedDescription) }
             }
         }

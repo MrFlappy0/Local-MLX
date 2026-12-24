@@ -14,9 +14,15 @@ final class ResponseSpeechCoordinator {
     private let delegate = ResponseSpeechPlaybackDelegate()
 
     private let player = NeuralSpeechPlayer()
+    private var currentUtterance: ObjectIdentifier?
+    /// Lets dictation stop before something is read aloud.
+    @ObservationIgnored var onWillSpeak: (() -> Void)?
 
     private init() {
-        delegate.onFinish = { [weak self] in
+        delegate.onFinish = { [weak self] utterance in
+            // A late callback from a replaced utterance must not end the current one.
+            guard self?.currentUtterance == utterance else { return }
+            self?.currentUtterance = nil
             self?.activeMessageID = nil
         }
         synthesizer.delegate = delegate
@@ -33,6 +39,7 @@ final class ResponseSpeechCoordinator {
     func startSpeaking(id: String, markdownText: String, locale: Locale) {
         let plainText = Self.plainSpeechText(from: markdownText)
         guard !plainText.isEmpty else { return }
+        onWillSpeak?()
 
         #if os(iOS)
         let session = AVAudioSession.sharedInstance()
@@ -48,6 +55,7 @@ final class ResponseSpeechCoordinator {
         }
         #endif
 
+        currentUtterance = nil
         synthesizer.stopSpeaking(at: .immediate)
         player.stop()
 
@@ -73,14 +81,17 @@ final class ResponseSpeechCoordinator {
         let utterance = AVSpeechUtterance(string: plainText)
         utterance.voice = AVSpeechSynthesisVoice(language: locale.identifier)
         activeMessageID = id
+        currentUtterance = ObjectIdentifier(utterance)
         synthesizer.speak(utterance)
     }
 
     func stop(id: String? = nil) {
         if let id, activeMessageID != id { return }
+        currentUtterance = nil
         synthesizer.stopSpeaking(at: .immediate)
         player.stop()
         activeMessageID = nil
+        Task { await NeuralVoiceEngine.shared.unload() }
     }
 
     func dismissError() {
@@ -104,14 +115,16 @@ final class ResponseSpeechCoordinator {
 
 @MainActor
 private final class ResponseSpeechPlaybackDelegate: NSObject, AVSpeechSynthesizerDelegate {
-    var onFinish: (@MainActor @Sendable () -> Void)?
+    var onFinish: (@MainActor @Sendable (ObjectIdentifier) -> Void)?
 
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
-        Task { @MainActor [weak self] in self?.onFinish?() }
+        let id = ObjectIdentifier(utterance)
+        Task { @MainActor [weak self] in self?.onFinish?(id) }
     }
 
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
-        Task { @MainActor [weak self] in self?.onFinish?() }
+        let id = ObjectIdentifier(utterance)
+        Task { @MainActor [weak self] in self?.onFinish?(id) }
     }
 }
 

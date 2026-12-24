@@ -20,9 +20,19 @@ private nonisolated struct VoiceBox: @unchecked Sendable {
     }
 }
 
+nonisolated enum NeuralVoiceError: LocalizedError {
+    case modelNotInstalled
+
+    var errorDescription: String? {
+        localizedString("This voice model is no longer installed.")
+    }
+}
+
 /// Owns the loaded speech models. One at a time per kind, so memory stays predictable.
 actor NeuralVoiceEngine {
     static let shared = NeuralVoiceEngine()
+    /// Written once a model is fully downloaded. Using a model without it would download it again.
+    static let installedMarkerName = ".installed"
 
     private var voice: (id: String, model: any SpeechGenerationModel)?
     private var transcriber: (id: String, model: WhisperModel)?
@@ -33,14 +43,30 @@ actor NeuralVoiceEngine {
         switch model.kind {
         case .voice:
             // A first short synthesis also fetches the assets some voices load lazily.
-            _ = try await synthesize("Hello.", with: model, directory: directory, language: "English")
+            _ = try await render("Hello.", with: model, directory: directory, language: "English")
         case .dictation:
             _ = try await loadTranscriber(model, directory: directory)
         }
     }
 
-    /// Returns mono samples and their sample rate.
+    /// Returns mono samples and their sample rate. Only installed models are used.
     func synthesize(
+        _ text: String,
+        with model: VoiceModel,
+        directory: URL,
+        language: String?
+    ) async throws -> (samples: [Float], sampleRate: Double) {
+        try requireInstalled(in: directory)
+        return try await render(text, with: model, directory: directory, language: language)
+    }
+
+    private func requireInstalled(in directory: URL) throws {
+        guard FileManager.default.fileExists(atPath: directory.appending(path: Self.installedMarkerName).path) else {
+            throw NeuralVoiceError.modelNotInstalled
+        }
+    }
+
+    private func render(
         _ text: String,
         with model: VoiceModel,
         directory: URL,
@@ -69,6 +95,7 @@ actor NeuralVoiceEngine {
 
     /// Transcribes 16 kHz mono samples.
     func transcribe(_ samples: [Float], with model: VoiceModel, directory: URL, languageCode: String?) async throws -> String {
+        try requireInstalled(in: directory)
         let loaded = try await loadTranscriber(model, directory: directory)
         let output = loaded.generate(
             audio: MLXArray(samples),

@@ -10,6 +10,15 @@ extension LocalChatViewModel {
         }
     }
 
+    private func cancellable<Value: Sendable>(
+        _ work: @escaping @MainActor () async throws -> Value
+    ) async throws -> Value {
+        let task = Task { try await work() }
+        cancelBenchmark = { task.cancel() }
+        defer { cancelBenchmark = nil }
+        return try await task.value
+    }
+
     /// Runs a deterministic local benchmark on the loaded model without altering the active conversation.
     @discardableResult
     func runModelBenchmark(settings: GenerationSettings = .default) async -> ModelBenchmarkResult? {
@@ -33,7 +42,9 @@ extension LocalChatViewModel {
         }
 
         do {
-            let result = try await engine.runBenchmark(modelName: modelName, settings: settings)
+            let result = try await cancellable { [engine] in
+                try await engine.runBenchmark(modelName: modelName, settings: settings)
+            }
             lastBenchmarkResult = result
             await saveBenchmarkEntry(result)
             await refreshMemorySnapshot()
@@ -80,21 +91,23 @@ extension LocalChatViewModel {
             var profileSettings = settings
             profileSettings.performanceProfile = profile
             do {
-                // Warm-up run excluded from measured median.
-                _ = try await engine.runBenchmark(
-                    modelName: modelName,
-                    settings: profileSettings,
-                    targetTokens: min(targetTokens, 64),
-                    isWarmRun: false,
-                    prompt: sustainedPrompt
-                )
-                let suite = try await engine.runBenchmarkSuite(
-                    modelName: modelName,
-                    settings: profileSettings,
-                    runs: 3,
-                    targetTokens: targetTokens,
-                    prompt: sustainedPrompt
-                )
+                let suite = try await cancellable { [engine, profileSettings] in
+                    // Warm-up run excluded from measured median.
+                    _ = try await engine.runBenchmark(
+                        modelName: modelName,
+                        settings: profileSettings,
+                        targetTokens: min(targetTokens, 64),
+                        isWarmRun: false,
+                        prompt: sustainedPrompt
+                    )
+                    return try await engine.runBenchmarkSuite(
+                        modelName: modelName,
+                        settings: profileSettings,
+                        runs: 3,
+                        targetTokens: targetTokens,
+                        prompt: sustainedPrompt
+                    )
+                }
                 if let medianTPS = suite.medianGenerationTPS,
                    let representative = suite.runs.min(by: {
                        abs(($0.generationTokensPerSecond ?? 0) - medianTPS)

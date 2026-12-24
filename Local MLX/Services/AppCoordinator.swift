@@ -140,6 +140,9 @@ final class AppCoordinator {
         self.chatViewModel = chatViewModel
         self.localAPIServer = localAPIServer
         self.speechInput = speechInput
+        ResponseSpeechCoordinator.shared.onWillSpeak = { [weak speechInput] in
+            speechInput?.cancelListening()
+        }
         sync = ICloudSyncController(
             service: iCloudSyncService,
             conversationStore: conversationStore,

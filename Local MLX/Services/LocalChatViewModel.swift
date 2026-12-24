@@ -157,6 +157,9 @@ final class LocalChatViewModel {
     var conversationSwitchGeneration: UInt64 = 0
     @ObservationIgnored
     var openConversationTask: Task<Void, Never>?
+    /// Stops the benchmark step in flight, if any.
+    @ObservationIgnored
+    var cancelBenchmark: (() -> Void)?
     var conversationID = UUID()
     var conversationCreatedAt = Date.now
     var generationSaveTask: Task<Void, Never>?

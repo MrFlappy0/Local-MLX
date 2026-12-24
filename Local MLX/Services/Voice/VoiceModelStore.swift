@@ -15,7 +15,7 @@ final class VoiceModelStore {
     private let rootDirectory: URL
     private let defaults: UserDefaults
     private var installs: [String: Task<Void, Never>] = [:]
-    private static let markerName = ".installed"
+    private static let markerName = NeuralVoiceEngine.installedMarkerName
 
     init(rootDirectory: URL = VoiceModelStore.defaultDirectory, defaults: UserDefaults = .standard) {
         self.rootDirectory = rootDirectory
@@ -83,6 +83,8 @@ final class VoiceModelStore {
     }
 
     func remove(_ model: VoiceModel) async {
+        // Anything still using the model would download it again.
+        ResponseSpeechCoordinator.shared.stop()
         await NeuralVoiceEngine.shared.unload()
         do {
             try FileManager.default.removeItem(at: directory(for: model))

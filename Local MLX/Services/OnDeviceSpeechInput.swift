@@ -78,6 +78,32 @@ private nonisolated final class RecordedSamples: Sendable {
     var samples: [Float] { storage.withLock { $0 } }
 }
 
+/// Writes dictated words into a draft the user may keep editing while speaking or waiting.
+nonisolated struct DictationDraft {
+    private var base: String
+    private var written: String
+    private var words = ""
+
+    init(_ draft: String) {
+        base = draft
+        written = draft
+    }
+
+    /// `words` is everything recognized so far; `current` is the draft as it stands.
+    mutating func merging(_ words: String, into current: String) -> String {
+        if current != written {
+            // Edited meanwhile: keep the edit and replace only what dictation had added.
+            base = current
+            if !self.words.isEmpty, let range = base.range(of: self.words, options: .backwards) {
+                base.removeSubrange(range)
+            }
+        }
+        self.words = words.trimmingCharacters(in: .whitespacesAndNewlines)
+        written = OnDeviceSpeechInput.insertingRecognizedText(words, into: base)
+        return written
+    }
+}
+
 /// Captures microphone audio and transcribes it only when Apple's recognizer explicitly supports on-device use.
 /// No request is made unless `requiresOnDeviceRecognition` can be honored.
 @MainActor
@@ -99,13 +125,14 @@ final class OnDeviceSpeechInput {
     )
 
     var isListening: Bool { state == .listening }
+    /// Listening, or still turning the recording into text.
+    var isActive: Bool { state == .listening || state == .finishing }
 
     private let audioEngine = AVAudioEngine()
     private var recognizer: SFSpeechRecognizer?
     private var recognitionRequest: SFSpeechAudioBufferRecognitionRequest?
     private var recognitionTask: SFSpeechRecognitionTask?
     private var transcriptHandler: (@MainActor @Sendable (String, Bool) -> Void)?
-    private var existingDraft = ""
     private var activeSessionID: UUID?
     private var inputTapInstalled = false
     private var recording: (model: VoiceModel, audio: RecordedSamples, sampleRate: Double, language: String?)?
@@ -174,18 +201,16 @@ final class OnDeviceSpeechInput {
         return authorization
     }
 
-    /// Begins live dictation and sends each partial/final draft back to the caller.
-    /// `existingText` is preserved; recognized words are appended to that draft as they arrive.
+    /// Begins live dictation and sends the words recognized so far back to the caller.
     func startListening(
         locale: Locale = .current,
-        existingText: String = "",
         onTextChange: @escaping @MainActor @Sendable (String, Bool) -> Void
     ) async throws {
         guard state == .idle else { return }
         if recognitionTask != nil { cancelListening() }
 
         if let model = VoiceModelStore.shared.selectedModel(of: .dictation) {
-            try await startRecording(with: model, locale: locale, existingText: existingText, onTextChange: onTextChange)
+            try await startRecording(with: model, locale: locale, onTextChange: onTextChange)
             return
         }
 
@@ -201,7 +226,6 @@ final class OnDeviceSpeechInput {
 
         lastError = nil
         transcript = ""
-        existingDraft = existingText
         transcriptHandler = onTextChange
         state = .requestingAuthorization
         authorization = await performAuthorizationRequest()
@@ -313,12 +337,10 @@ final class OnDeviceSpeechInput {
     private func startRecording(
         with model: VoiceModel,
         locale: Locale,
-        existingText: String,
         onTextChange: @escaping @MainActor @Sendable (String, Bool) -> Void
     ) async throws {
         lastError = nil
         transcript = ""
-        existingDraft = existingText
         state = .requestingAuthorization
         let permission = await requestMicrophonePermission()
         guard !Task.isCancelled, state == .requestingAuthorization else {
@@ -373,9 +395,11 @@ final class OnDeviceSpeechInput {
                 let text = samples.isEmpty ? "" : try await NeuralVoiceEngine.shared.transcribe(
                     samples, with: recording.model, directory: directory, languageCode: recording.language
                 )
+                await NeuralVoiceEngine.shared.unload()
                 guard !Task.isCancelled, let sessionID else { return }
                 receiveRecognitionUpdate(text: text, isFinal: true, errorMessage: nil, sessionID: sessionID)
             } catch {
+                await NeuralVoiceEngine.shared.unload()
                 guard !Task.isCancelled, let sessionID else { return }
                 receiveRecognitionUpdate(text: nil, isFinal: true, errorMessage: error.localizedDescription, sessionID: sessionID)
             }
@@ -450,7 +474,7 @@ final class OnDeviceSpeechInput {
         Self.insertingRecognizedText(transcript, into: draft)
     }
 
-    static func insertingRecognizedText(_ transcript: String, into draft: String) -> String {
+    nonisolated static func insertingRecognizedText(_ transcript: String, into draft: String) -> String {
         let words = transcript.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !words.isEmpty else { return draft }
         guard !draft.isEmpty else { return words }
@@ -468,8 +492,7 @@ final class OnDeviceSpeechInput {
 
         if let text, !text.isEmpty {
             transcript = text
-            let updatedDraft = Self.insertingRecognizedText(text, into: existingDraft)
-            transcriptHandler?(updatedDraft, isFinal)
+            transcriptHandler?(text, isFinal)
         }
 
         if let errorMessage {

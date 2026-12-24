@@ -232,7 +232,7 @@ struct ContentView: View {
                 generationSettings: generationSettings,
                 composer: coordinator.composer,
                 onVoiceInput: toggleDictation,
-                isVoiceInputActive: speechInput.isListening,
+                isVoiceInputActive: speechInput.isActive,
                 workspaceHandoff: $coordinator.documentHandoff,
                 pendingPromptDraft: $coordinator.pendingPromptDraft,
                 isInspectorPresented: $coordinator.isInspectorPresented,
@@ -304,17 +304,27 @@ struct ContentView: View {
     }
 
     private func toggleDictation(in draft: Binding<String>) {
-        if speechInput.isListening {
+        switch speechInput.state {
+        case .listening:
             speechInput.stopListening()
             return
+        case .finishing:
+            // A second press gives up on a slow transcription.
+            speechInput.cancelListening()
+            return
+        case .idle, .requestingAuthorization:
+            break
         }
 
+        ResponseSpeechCoordinator.shared.stop()
+        let conversationID = chatViewModel.activeConversationID
+        var dictation = DictationDraft(draft.wrappedValue)
         Task { @MainActor in
             do {
-                try await speechInput.startListening(
-                    existingText: draft.wrappedValue
-                ) { updatedDraft, _ in
-                    draft.wrappedValue = updatedDraft
+                try await speechInput.startListening { words, _ in
+                    // Words dictated for one chat never land in another.
+                    guard chatViewModel.activeConversationID == conversationID else { return }
+                    draft.wrappedValue = dictation.merging(words, into: draft.wrappedValue)
                 }
             } catch {
                 chatViewModel.reportError(error.localizedDescription)

@@ -49,7 +49,14 @@ struct IOSRootView<DetailContent: View, SidebarContent: View>: View {
         .onChange(of: scenePhase) { _, phase in
             switch phase {
             case .background:
-                Task { await chatViewModel.handleBackgroundTransition() }
+                coordinator.speechInput.cancelListening()
+                coordinator.comparison.cancel()
+                // Asks for the few seconds needed to stop cleanly.
+                let task = UIApplication.shared.beginBackgroundTask()
+                Task {
+                    await chatViewModel.handleBackgroundTransition()
+                    UIApplication.shared.endBackgroundTask(task)
+                }
                 WidgetCenter.shared.reloadAllTimelines()
             case .active:
                 Task {

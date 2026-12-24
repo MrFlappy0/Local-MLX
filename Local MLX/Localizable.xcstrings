@@ -9801,16 +9801,10 @@
     },
     "Built in, no download" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Intégré, sans téléchargement"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "内置，无需下载"
+            "value" : "مدمج، دون تنزيل"
           }
         },
         "es" : {
@@ -9819,16 +9813,16 @@
             "value" : "Integrado, sin descarga"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intégré, sans téléchargement"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "अंतर्निहित, डाउनलोड नहीं"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "مدمج، دون تنزيل"
           }
         },
         "pt-BR" : {
@@ -9841,6 +9835,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Встроенный, без загрузки"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "内置，无需下载"
           }
         }
       }
@@ -18918,16 +18918,10 @@
     },
     "Dictation" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dictée"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "听写"
+            "value" : "الإملاء"
           }
         },
         "es" : {
@@ -18936,16 +18930,16 @@
             "value" : "Dictado"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dictée"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "श्रुतलेख"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "الإملاء"
           }
         },
         "pt-BR" : {
@@ -18958,6 +18952,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Диктовка"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "听写"
           }
         }
       }
@@ -31474,16 +31474,10 @@
     },
     "Install" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Installer"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "安装"
+            "value" : "تثبيت"
           }
         },
         "es" : {
@@ -31492,16 +31486,16 @@
             "value" : "Instalar"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installer"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "इंस्टॉल करें"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تثبيت"
           }
         },
         "pt-BR" : {
@@ -31514,6 +31508,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Установить"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "安装"
           }
         }
       }
@@ -31873,16 +31873,10 @@
     },
     "Installing %@" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Installation de %@"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "正在安装 %@"
+            "value" : "جارٍ تثبيت %@"
           }
         },
         "es" : {
@@ -31891,16 +31885,16 @@
             "value" : "Instalando %@"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installation de %@"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ इंस्टॉल हो रहा है"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "جارٍ تثبيت %@"
           }
         },
         "pt-BR" : {
@@ -31913,6 +31907,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Установка %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在安装 %@"
           }
         }
       }
@@ -41849,16 +41849,10 @@
     },
     "Multilingual" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Multilingue"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "多语言"
+            "value" : "متعدد اللغات"
           }
         },
         "es" : {
@@ -41867,16 +41861,16 @@
             "value" : "Multilingüe"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Multilingue"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "बहुभाषी"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "متعدد اللغات"
           }
         },
         "pt-BR" : {
@@ -41889,6 +41883,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Многоязычный"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "多语言"
           }
         }
       }
@@ -50508,16 +50508,10 @@
     },
     "Reading Voice" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voix de lecture"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "朗读语音"
+            "value" : "صوت القراءة"
           }
         },
         "es" : {
@@ -50526,16 +50520,16 @@
             "value" : "Voz de lectura"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voix de lecture"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "पढ़ने की आवाज़"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "صوت القراءة"
           }
         },
         "pt-BR" : {
@@ -50548,6 +50542,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Голос для чтения"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "朗读语音"
           }
         }
       }
@@ -65947,16 +65947,10 @@
     },
     "The voice model could not be installed: %@" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossible d’installer le modèle vocal : %@"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "无法安装语音模型：%@"
+            "value" : "تعذّر تثبيت نموذج الصوت: %@"
           }
         },
         "es" : {
@@ -65965,16 +65959,16 @@
             "value" : "No se pudo instalar el modelo de voz: %@"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’installer le modèle vocal : %@"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "आवाज़ का मॉडल इंस्टॉल नहीं हो सका: %@"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تعذّر تثبيت نموذج الصوت: %@"
           }
         },
         "pt-BR" : {
@@ -65987,6 +65981,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не удалось установить голосовую модель: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法安装语音模型：%@"
           }
         }
       }
@@ -68313,6 +68313,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此视觉语言模型使用的架构不受当前版本 MLX 支持。"
+          }
+        }
+      }
+    },
+    "This voice model is no longer installed." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce modèle vocal n’est plus installé."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此语音模型已不再安装。"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este modelo de voz ya no está instalado."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह वॉइस मॉडल अब इंस्टॉल नहीं है।"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم يعد نموذج الصوت هذا مثبتًا."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este modelo de voz não está mais instalado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эта голосовая модель больше не установлена."
           }
         }
       }
@@ -73147,16 +73193,10 @@
     },
     "Voice" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voix"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "语音"
+            "value" : "الصوت"
           }
         },
         "es" : {
@@ -73165,16 +73205,16 @@
             "value" : "Voz"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voix"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "आवाज़"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "الصوت"
           }
         },
         "pt-BR" : {
@@ -73188,21 +73228,21 @@
             "state" : "translated",
             "value" : "Голос"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "语音"
+          }
         }
       }
     },
     "Voice models are downloaded from Hugging Face only when you install them. Speech is then processed on this device." : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les modèles vocaux sont téléchargés depuis Hugging Face uniquement quand vous les installez. La voix est ensuite traitée sur cet appareil."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "仅当你安装语音模型时，才会从 Hugging Face 下载。之后语音在本设备上处理。"
+            "value" : "لا تُنزَّل نماذج الصوت من Hugging Face إلا عند تثبيتها. بعد ذلك يُعالج الصوت على هذا الجهاز."
           }
         },
         "es" : {
@@ -73211,16 +73251,16 @@
             "value" : "Los modelos de voz se descargan de Hugging Face solo cuando los instalas. Después, la voz se procesa en este dispositivo."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les modèles vocaux sont téléchargés depuis Hugging Face uniquement quand vous les installez. La voix est ensuite traitée sur cet appareil."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "आवाज़ के मॉडल Hugging Face से तभी डाउनलोड होते हैं जब आप उन्हें इंस्टॉल करते हैं। इसके बाद आवाज़ इसी डिवाइस पर प्रोसेस होती है।"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "لا تُنزَّل نماذج الصوت من Hugging Face إلا عند تثبيتها. بعد ذلك يُعالج الصوت على هذا الجهاز."
           }
         },
         "pt-BR" : {
@@ -73233,6 +73273,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Голосовые модели загружаются из Hugging Face только при установке. Затем речь обрабатывается на этом устройстве."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅当你安装语音模型时，才会从 Hugging Face 下载。之后语音在本设备上处理。"
           }
         }
       }
