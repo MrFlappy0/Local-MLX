@@ -1,0 +1,453 @@
+import Foundation
+import os
+
+private final class LoopbackNoRedirectDelegate: NSObject, URLSessionTaskDelegate, Sendable {
+    func urlSession(
+        _ session: URLSession,
+        task: URLSessionTask,
+        willPerformHTTPRedirection response: HTTPURLResponse,
+        newRequest request: URLRequest,
+        completionHandler: @escaping @Sendable (URLRequest?) -> Void
+    ) {
+        completionHandler(nil)
+    }
+}
+
+/// Surface utilisée par l'interface et le chat. Permet de remplacer le client réel par un faux dans les tests.
+nonisolated protocol LocalMCPServing: Sendable {
+    func servers() async throws -> [LocalMCPServerConfiguration]
+    @discardableResult
+    func saveServer(_ config: LocalMCPServerConfiguration) async throws -> [LocalMCPServerConfiguration]
+    @discardableResult
+    func deleteServer(id: UUID) async throws -> [LocalMCPServerConfiguration]
+    func discoverTools(for server: LocalMCPServerConfiguration) async throws -> [LocalMCPToolDescriptor]
+    func callTool(
+        name: String,
+        arguments: sending [String: Any],
+        on server: LocalMCPServerConfiguration,
+        userApproved: Bool
+    ) async throws -> String
+}
+
+actor LocalMCPClientService: LocalMCPServing {
+    static let shared = LocalMCPClientService()
+
+    private nonisolated struct StorageDocument: Codable, Sendable {
+        let schemaVersion: Int
+        let servers: [LocalMCPServerConfiguration]
+    }
+
+    private static let schemaVersion = 1
+    private static let fileName = "mcp-servers.json"
+    private static let maxResponseBytes = 2_097_152
+    private static let mcpProtocolVersion = "2025-03-26"
+
+    private let injectedFileURL: URL?
+    private let fileManager = FileManager.default
+    private let noRedirectDelegate = LoopbackNoRedirectDelegate()
+    private let httpSession: URLSession
+    private var httpSessionIDs: [UUID: String] = [:]
+    private var initializedHTTPServers: Set<UUID> = []
+    #if os(macOS)
+    private var stdioSessions: [UUID: PersistentStdioMCPSession] = [:]
+    #endif
+
+    init(fileURL: URL? = nil) {
+        self.injectedFileURL = fileURL?.standardizedFileURL
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.timeoutIntervalForRequest = 10
+        configuration.timeoutIntervalForResource = 15
+        self.httpSession = URLSession(configuration: configuration, delegate: noRedirectDelegate, delegateQueue: nil)
+    }
+
+    func servers() async throws -> [LocalMCPServerConfiguration] {
+        try loadServers()
+    }
+
+    private func loadServers() throws -> [LocalMCPServerConfiguration] {
+        let url = try resolveFileURL()
+        guard fileManager.fileExists(atPath: url.path) else { return [] }
+        let data = try Data(contentsOf: url)
+        let decoded = try JSONDecoder().decode(StorageDocument.self, from: data)
+        return decoded.servers
+    }
+
+    nonisolated static func exportConfigurationsJSON(
+        _ servers: [LocalMCPServerConfiguration],
+        redactSensitiveArguments shouldRedactSensitiveArguments: Bool = true
+    ) throws -> Data {
+        let sanitized = servers.map { server -> LocalMCPServerConfiguration in
+            var copy = server
+            if shouldRedactSensitiveArguments {
+                if copy.transport == .httpLocalhost {
+                    copy.commandOrURL = displayTarget(for: copy)
+                }
+                copy.arguments = redactSensitiveArguments(server.arguments)
+            }
+            copy.isEnabled = false
+            return copy
+        }
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        return try encoder.encode(StorageDocument(schemaVersion: schemaVersion, servers: sanitized))
+    }
+
+    nonisolated static func importConfigurationsJSON(_ data: Data) throws -> [LocalMCPServerConfiguration] {
+        let decoded = try JSONDecoder().decode(StorageDocument.self, from: data)
+        var imported: [LocalMCPServerConfiguration] = []
+        imported.reserveCapacity(decoded.servers.count)
+        for server in decoded.servers {
+            guard !server.name.isEmpty, !server.commandOrURL.isEmpty else {
+                throw LocalMCPError.invalidConfiguration
+            }
+            if server.transport == .httpLocalhost,
+               !LocalMCPJSONRPCCodec.isLoopbackURL(server.commandOrURL) {
+                throw LocalMCPError.nonLoopbackHostRejected
+            }
+            if server.transport == .stdio,
+               !LocalMCPCommandPolicy.accepts(command: server.commandOrURL) {
+                throw LocalMCPError.unsupportedExecutable
+            }
+            imported.append(
+                LocalMCPServerConfiguration(
+                    id: UUID(),
+                    name: server.name,
+                    transport: server.transport,
+                    commandOrURL: server.commandOrURL,
+                    arguments: server.arguments,
+                    isEnabled: false
+                )
+            )
+        }
+        return imported
+    }
+
+    nonisolated static func displayTarget(for server: LocalMCPServerConfiguration) -> String {
+        switch server.transport {
+        case .stdio:
+            return ([server.commandOrURL] + redactSensitiveArguments(server.arguments))
+                .joined(separator: " ")
+        case .httpLocalhost:
+            guard var components = URLComponents(string: server.commandOrURL) else {
+                return server.commandOrURL
+            }
+            components.user = nil
+            components.password = nil
+            components.queryItems = components.queryItems?.map { item in
+                let key = item.name.lowercased()
+                let isSensitive = ["token", "key", "secret", "password", "passwd", "auth"]
+                    .contains(where: key.contains)
+                return isSensitive ? URLQueryItem(name: item.name, value: "<REDACTED>") : item
+            }
+            return components.string ?? server.commandOrURL
+        }
+    }
+
+    nonisolated static func redactSensitiveArguments(_ arguments: [String]) -> [String] {
+        let sensitiveFlags = ["--token", "--api-key", "--apikey", "--secret", "--password", "--auth", "-t"]
+        var result: [String] = []
+        var redactNext = false
+        for arg in arguments {
+            if redactNext {
+                result.append("<REDACTED>")
+                redactNext = false
+                continue
+            }
+            let lower = arg.lowercased()
+            if sensitiveFlags.contains(lower) {
+                result.append(arg)
+                redactNext = true
+            } else if lower.contains("token=")
+                || lower.contains("key=")
+                || lower.contains("secret=")
+                || lower.contains("password=")
+                || lower.contains("passwd=")
+                || lower.contains("auth=")
+                || lower.contains("bearer ") {
+                if let eq = arg.firstIndex(of: "=") {
+                    result.append(String(arg[...eq]) + "<REDACTED>")
+                } else {
+                    result.append("<REDACTED>")
+                }
+            } else {
+                result.append(arg)
+            }
+        }
+        return result
+    }
+
+    @discardableResult
+    func saveServer(_ config: LocalMCPServerConfiguration) async throws -> [LocalMCPServerConfiguration] {
+        guard !config.name.isEmpty, !config.commandOrURL.isEmpty else {
+            throw LocalMCPError.invalidConfiguration
+        }
+        if config.transport == .httpLocalhost,
+           !LocalMCPJSONRPCCodec.isLoopbackURL(config.commandOrURL) {
+            throw LocalMCPError.nonLoopbackHostRejected
+        }
+        if config.transport == .stdio,
+           !LocalMCPCommandPolicy.accepts(command: config.commandOrURL) {
+            throw LocalMCPError.unsupportedExecutable
+        }
+        let current: [LocalMCPServerConfiguration]
+        do {
+            current = try loadServers()
+        } catch {
+            quarantineCorruptConfigIfPresent()
+            current = []
+        }
+        var updated = current
+        if let idx = updated.firstIndex(where: { $0.id == config.id }) {
+            updated[idx] = config
+        } else {
+            updated.append(config)
+        }
+        try persist(updated)
+        httpSessionIDs.removeValue(forKey: config.id)
+        initializedHTTPServers.remove(config.id)
+        #if os(macOS)
+        if let existingSession = stdioSessions.removeValue(forKey: config.id) {
+            await existingSession.invalidate()
+        }
+        #endif
+        return updated
+    }
+
+    @discardableResult
+    func deleteServer(id: UUID) async throws -> [LocalMCPServerConfiguration] {
+        var current = (try? loadServers()) ?? []
+        current.removeAll { $0.id == id }
+        try persist(current)
+        httpSessionIDs.removeValue(forKey: id)
+        initializedHTTPServers.remove(id)
+        #if os(macOS)
+        if let existingSession = stdioSessions.removeValue(forKey: id) {
+            await existingSession.invalidate()
+        }
+        #endif
+        return current
+    }
+
+    private func quarantineCorruptConfigIfPresent() {
+        guard let url = try? resolveFileURL(), fileManager.fileExists(atPath: url.path) else { return }
+        let backupURL = url.deletingLastPathComponent()
+            .appendingPathComponent("mcp-servers.corrupt-\(Int(Date.now.timeIntervalSince1970)).json")
+        try? fileManager.moveItem(at: url, to: backupURL)
+    }
+
+    func discoverTools(for server: LocalMCPServerConfiguration) async throws -> [LocalMCPToolDescriptor] {
+        let responseData = try await sendRequest(method: "tools/list", params: [:], to: server)
+        return try LocalMCPJSONRPCCodec.parseToolsListResponse(
+            data: responseData,
+            serverID: server.id,
+            serverName: server.name
+        )
+    }
+
+    func callTool(
+        name: String,
+        arguments: sending [String: Any],
+        on server: LocalMCPServerConfiguration,
+        userApproved: Bool
+    ) async throws -> String {
+        guard server.isEnabled else {
+            throw LocalMCPError.serverDisabled
+        }
+        guard userApproved else {
+            throw LocalMCPError.confirmationRequired
+        }
+        let responseData = try await sendRequest(
+            method: "tools/call",
+            params: ["name": name, "arguments": arguments],
+            to: server
+        )
+        return try LocalMCPJSONRPCCodec.parseToolCallText(from: responseData)
+    }
+
+    private func sendRequest(
+        method: String,
+        params: [String: Any],
+        to server: LocalMCPServerConfiguration
+    ) async throws -> Data {
+        switch server.transport {
+        case .httpLocalhost:
+            try await ensureHTTPInitialized(for: server)
+            let reqData = try LocalMCPJSONRPCCodec.makeRequestData(id: 2, method: method, params: params)
+            do {
+                return try await sendRawHTTPJSONRPC(reqData, to: server)
+            } catch LocalMCPError.httpStatus(404) {
+                httpSessionIDs.removeValue(forKey: server.id)
+                initializedHTTPServers.remove(server.id)
+                try await ensureHTTPInitialized(for: server)
+                return try await sendRawHTTPJSONRPC(reqData, to: server)
+            }
+
+        case .stdio:
+            #if os(macOS)
+            let paramsData = try JSONSerialization.data(withJSONObject: params, options: [])
+            let signature = "\(server.commandOrURL)|\(server.arguments.joined(separator: "\u{0}"))"
+            let session: PersistentStdioMCPSession
+            if let existing = stdioSessions[server.id],
+               await existing.matches(signature: signature) {
+                session = existing
+            } else {
+                if let old = stdioSessions.removeValue(forKey: server.id) {
+                    await old.invalidate()
+                }
+                let created = PersistentStdioMCPSession(
+                    command: server.commandOrURL,
+                    arguments: server.arguments,
+                    signature: signature
+                )
+                stdioSessions[server.id] = created
+                session = created
+            }
+            do {
+                return try await session.send(method: method, paramsData: paramsData)
+            } catch {
+                stdioSessions.removeValue(forKey: server.id)
+                await session.invalidate()
+                throw error
+            }
+            #else
+            throw LocalMCPError.stdioUnavailableOnMobile
+            #endif
+        }
+    }
+
+    private func ensureHTTPInitialized(for server: LocalMCPServerConfiguration) async throws {
+        guard !initializedHTTPServers.contains(server.id) else { return }
+        let initReq = try LocalMCPJSONRPCCodec.makeRequestData(
+            id: 1,
+            method: "initialize",
+            params: [
+                "protocolVersion": Self.mcpProtocolVersion,
+                "capabilities": [:],
+                "clientInfo": ["name": "Local MLX", "version": "1.0"]
+            ]
+        )
+        _ = try await sendRawHTTPJSONRPC(initReq, to: server)
+        initializedHTTPServers.insert(server.id)
+        if let initializedNote = try? JSONSerialization.data(
+            withJSONObject: ["jsonrpc": "2.0", "method": "notifications/initialized"],
+            options: []
+        ) {
+            _ = try? await sendRawHTTPJSONRPC(initializedNote, to: server, allowEmptyResponse: true)
+        }
+    }
+
+    private func sendRawHTTPJSONRPC(
+        _ payload: Data,
+        to server: LocalMCPServerConfiguration,
+        allowEmptyResponse: Bool = false
+    ) async throws -> Data {
+        guard LocalMCPJSONRPCCodec.isLoopbackURL(server.commandOrURL),
+              let url = URL(string: server.commandOrURL)
+        else {
+            throw LocalMCPError.nonLoopbackHostRejected
+        }
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.timeoutInterval = 10
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue("application/json, text/event-stream", forHTTPHeaderField: "Accept")
+        request.setValue(Self.mcpProtocolVersion, forHTTPHeaderField: "MCP-Protocol-Version")
+        if let sessionID = httpSessionIDs[server.id] {
+            request.setValue(sessionID, forHTTPHeaderField: "Mcp-Session-Id")
+        }
+        request.httpBody = payload
+
+        let (data, response) = try await httpSession.data(for: request)
+        if let http = response as? HTTPURLResponse {
+            if (300...399).contains(http.statusCode) {
+                throw LocalMCPError.redirectRejected
+            }
+            if !(200...299).contains(http.statusCode) {
+                throw LocalMCPError.httpStatus(http.statusCode)
+            }
+            if let sessionID = http.value(forHTTPHeaderField: "Mcp-Session-Id"),
+               !sessionID.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                httpSessionIDs[server.id] = sessionID.trimmingCharacters(in: .whitespacesAndNewlines)
+            }
+            guard data.count <= Self.maxResponseBytes else {
+                throw LocalMCPError.responseTooLarge
+            }
+            if allowEmptyResponse && data.isEmpty {
+                return data
+            }
+            let contentType = http.value(forHTTPHeaderField: "Content-Type")
+            return LocalMCPJSONRPCCodec.extractJSONRPCData(from: data, contentType: contentType)
+        }
+        guard data.count <= Self.maxResponseBytes else {
+            throw LocalMCPError.responseTooLarge
+        }
+        return LocalMCPJSONRPCCodec.extractJSONRPCData(from: data, contentType: nil)
+    }
+
+    private func persist(_ servers: [LocalMCPServerConfiguration]) throws {
+        let url = try resolveFileURL()
+        let dir = url.deletingLastPathComponent()
+        if !fileManager.fileExists(atPath: dir.path) {
+            try fileManager.createDirectory(at: dir, withIntermediateDirectories: true)
+        }
+        let doc = StorageDocument(schemaVersion: Self.schemaVersion, servers: servers)
+        let data = try JSONEncoder().encode(doc)
+        try data.write(to: url, options: .atomic)
+    }
+
+    private func resolveFileURL() throws -> URL {
+        if let injectedFileURL {
+            return injectedFileURL
+        }
+        guard let base = fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else {
+            throw LocalMCPError.storageUnavailable
+        }
+        return base
+            .appendingPathComponent("Local MLX", isDirectory: true)
+            .appendingPathComponent(Self.fileName, isDirectory: false)
+    }
+}
+
+nonisolated enum LocalMCPError: LocalizedError, Equatable, Sendable {
+    case invalidConfiguration
+    case unsupportedExecutable
+    case nonLoopbackHostRejected
+    case redirectRejected
+    case responseTooLarge
+    case serverDisabled
+    case confirmationRequired
+    case stdioUnavailableOnMobile
+    case invalidResponse
+    case httpStatus(Int)
+    case serverError(String)
+    case storageUnavailable
+
+    var errorDescription: String? {
+        switch self {
+        case .invalidConfiguration:
+            localizedString("Provide a valid local MCP server name and command or localhost URL.")
+        case .unsupportedExecutable:
+            localizedString("Stdio MCP servers must use the approved npx or uvx executable. Use its absolute path if needed.")
+        case .nonLoopbackHostRejected:
+            localizedString("Local MCP HTTP servers must point strictly to localhost or 127.0.0.1.")
+        case .redirectRejected:
+            localizedString("Local MCP HTTP servers cannot redirect requests to another location.")
+        case .responseTooLarge:
+            localizedString("The local MCP server response exceeded the 2 MB safety limit.")
+        case .serverDisabled:
+            localizedString("Enable this local MCP server before invoking its tools.")
+        case .confirmationRequired:
+            localizedString("Explicit confirmation is required before running an MCP tool.")
+        case .stdioUnavailableOnMobile:
+            localizedString("Stdio MCP subprocesses are available only on macOS. Use localhost HTTP on iOS.")
+        case .invalidResponse:
+            localizedString("The local MCP server returned an invalid JSON-RPC payload.")
+        case .httpStatus(let code):
+            localizedString("The local MCP server returned HTTP status \(code).")
+        case .serverError(let message):
+            message
+        case .storageUnavailable:
+            localizedString("Local MCP configuration storage is unavailable.")
+        }
+    }
+}
