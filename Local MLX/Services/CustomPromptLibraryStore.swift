@@ -28,6 +28,8 @@ actor CustomPromptLibraryStore {
     private struct StorageDocument: Codable {
         let schemaVersion: Int
         let prompts: [CustomSystemPrompt]
+        /// Deletion dates by prompt ID; absent in files written before tombstones.
+        var deleted: [String: Date]?
     }
 
     private static let schemaVersion = 1
@@ -41,11 +43,14 @@ actor CustomPromptLibraryStore {
     }
 
     func prompts() throws -> [CustomSystemPrompt] {
+        (try document()?.prompts ?? []).sorted { $0.updatedAt > $1.updatedAt }
+    }
+
+    private func document() throws -> StorageDocument? {
         let url = try resolveFileURL()
-        guard fileManager.fileExists(atPath: url.path) else { return [] }
+        guard fileManager.fileExists(atPath: url.path) else { return nil }
         let data = try Data(contentsOf: url)
-        let decoded = try JSONDecoder().decode(StorageDocument.self, from: data)
-        return decoded.prompts.sorted { $0.updatedAt > $1.updatedAt }
+        return try JSONDecoder().decode(StorageDocument.self, from: data)
     }
 
     @discardableResult
@@ -86,12 +91,19 @@ actor CustomPromptLibraryStore {
     func delete(id: UUID) throws -> [CustomSystemPrompt] {
         var existing = (try? prompts()) ?? []
         existing.removeAll { $0.id == id }
-        try save(existing)
+        var deleted = (try? document()?.deleted) ?? [:]
+        deleted[id.uuidString] = .now
+        try save(existing, deleted: deleted)
         return existing
     }
 
     /// Merges remote custom system prompts with local prompts non-destructively by `id` (`updatedAt` wins).
-    func mergeRemotePrompts(_ remote: [CustomSystemPrompt]) throws -> (merged: [CustomSystemPrompt], toUpload: [CustomSystemPrompt]) {
+    func mergeRemotePrompts(
+        _ remote: [CustomSystemPrompt],
+        remoteDeleted: [String: Date] = [:]
+    ) throws -> (merged: [CustomSystemPrompt], toUpload: [CustomSystemPrompt], deleted: [String: Date]) {
+        let localDeleted = (try? document()?.deleted) ?? [:]
+        let deleted = localDeleted.merging(remoteDeleted) { max($0, $1) }
         let local = (try? prompts()) ?? []
         let localByID = Dictionary(local.map { ($0.id, $0) }, uniquingKeysWith: { a, b in a.updatedAt >= b.updatedAt ? a : b })
         let remoteByID = Dictionary(remote.map { ($0.id, $0) }, uniquingKeysWith: { a, b in a.updatedAt >= b.updatedAt ? a : b })
@@ -124,20 +136,32 @@ actor CustomPromptLibraryStore {
             }
         }
 
-        merged.sort { $0.updatedAt > $1.updatedAt }
-        if localChanged {
-            try save(merged)
+        // A prompt edited after its deletion elsewhere survives.
+        func isDeleted(_ prompt: CustomSystemPrompt) -> Bool {
+            deleted[prompt.id.uuidString].map { $0 >= prompt.updatedAt } ?? false
         }
-        return (merged, toUpload)
+        if merged.contains(where: isDeleted) { localChanged = true }
+        merged.removeAll(where: isDeleted)
+        toUpload.removeAll(where: isDeleted)
+        merged.sort { $0.updatedAt > $1.updatedAt }
+        if localChanged || deleted != localDeleted {
+            try save(merged, deleted: deleted)
+        }
+        return (merged, toUpload, deleted)
     }
 
-    private func save(_ prompts: [CustomSystemPrompt]) throws {
+    private func save(_ prompts: [CustomSystemPrompt], deleted: [String: Date]? = nil) throws {
         let url = try resolveFileURL()
         let directory = url.deletingLastPathComponent()
         if !fileManager.fileExists(atPath: directory.path) {
             try fileManager.createDirectory(at: directory, withIntermediateDirectories: true)
         }
-        let payload = StorageDocument(schemaVersion: Self.schemaVersion, prompts: prompts)
+        // Adding or editing keeps the recorded deletions.
+        let payload = StorageDocument(
+            schemaVersion: Self.schemaVersion,
+            prompts: prompts,
+            deleted: deleted ?? (try? document()?.deleted)
+        )
         let data = try JSONEncoder().encode(payload)
         try data.write(to: url, options: .atomic)
     }

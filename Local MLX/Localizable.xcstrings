@@ -509,7 +509,7 @@
     },
     "%lld conversations" : {
       "localizations" : {
-        "fr" : {
+        "en" : {
           "variations" : {
             "plural" : {
               "one" : {
@@ -527,7 +527,7 @@
             }
           }
         },
-        "en" : {
+        "fr" : {
           "variations" : {
             "plural" : {
               "one" : {
@@ -741,24 +741,6 @@
     },
     "%lld tools" : {
       "localizations" : {
-        "fr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld outil"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld outils"
-                }
-              }
-            }
-          }
-        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -772,6 +754,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld tools"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld outil"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld outils"
                 }
               }
             }
@@ -19468,6 +19468,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "L’API locale ne prend pas en charge le rôle de message %@. Utilisez system, user ou assistant."
+          }
+        }
+      }
+    },
+    "The local API is answering a request. Try again in a moment." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’API locale répond à une requête. Réessayez dans un instant."
           }
         }
       }

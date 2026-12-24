@@ -105,7 +105,7 @@ struct DocumentWorkspaceView: View {
             }
         }
         .background(LocalMLXTheme.canvasBackground)
-        .navigationTitle(selectedWorkspace?.name ?? "Document Workspaces")
+        .navigationTitle(selectedWorkspace?.name ?? localizedString("Document Workspaces", locale: locale))
         .toolbar {
             if isPresentedAsSheet {
                 ToolbarItem(placement: .cancellationAction) {

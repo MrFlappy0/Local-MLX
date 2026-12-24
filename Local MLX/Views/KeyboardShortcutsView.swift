@@ -66,7 +66,7 @@ struct KeyboardShortcutsView: View {
                     }
                 }
             }
-            .navigationTitle("Keyboard Shortcuts")
+            .localizedNavigationTitle("Keyboard Shortcuts")
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif

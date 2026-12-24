@@ -8,7 +8,7 @@ struct ModelCatalogDetailSheet: View {
     var body: some View {
         NavigationStack {
             detail
-                .navigationTitle("Model Details")
+                .localizedNavigationTitle("Model Details")
                 #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)
                 #endif

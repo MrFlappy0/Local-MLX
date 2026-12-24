@@ -106,7 +106,7 @@ struct PerformanceDashboardSheet: View {
                 .padding(20)
             }
             .background(LocalMLXTheme.canvasBackground)
-            .navigationTitle("Performance & Telemetry")
+            .localizedNavigationTitle("Performance & Telemetry")
             .alert(
                 "Error",
                 isPresented: Binding(

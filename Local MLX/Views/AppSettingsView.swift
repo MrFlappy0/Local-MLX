@@ -68,10 +68,10 @@ struct AppSettingsView: View {
                     .id(externalCategory)
                     .frame(maxWidth: LocalMLXTheme.contentWidth)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .navigationTitle(externalCategory.title)
+                    .navigationTitle(externalCategory.localizedTitle(locale: locale))
             } else {
                 standaloneLayout
-                    .navigationTitle("Settings")
+                    .localizedNavigationTitle("Settings")
             }
         }
         .scrollContentBackground(.hidden)

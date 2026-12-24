@@ -4,6 +4,7 @@ struct ConversationHistoryRow: View {
     @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 14
     let conversation: LocalConversation
     let onOpen: () -> Void
+    let onTogglePin: () -> Void
     let onRename: () -> Void
     let onDelete: () -> Void
     let onExport: () -> Void
@@ -72,6 +73,7 @@ struct ConversationHistoryRow: View {
                         Button("Keep as Separate Conversation", systemImage: "checkmark.circle", action: onResolveConflictCopy)
                         Divider()
                     }
+                    Button(conversation.pinned ? "Unpin" : "Pin", systemImage: conversation.pinned ? "pin.slash" : "pin", action: onTogglePin)
                     Button("Rename", systemImage: "pencil", action: onRename)
                     Button("Export as Markdown", systemImage: "square.and.arrow.up", action: onExport)
                     Divider()
@@ -109,6 +111,7 @@ struct ConversationHistoryRow: View {
                 Button("Keep as Separate Conversation", systemImage: "checkmark.circle", action: onResolveConflictCopy)
                 Divider()
             }
+            Button(conversation.pinned ? "Unpin" : "Pin", systemImage: conversation.pinned ? "pin.slash" : "pin", action: onTogglePin)
             Button("Rename", systemImage: "pencil", action: onRename)
             Button("Export as Markdown", systemImage: "square.and.arrow.up", action: onExport)
             Button("Delete", systemImage: "trash", role: .destructive, action: onDelete)

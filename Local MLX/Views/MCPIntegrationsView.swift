@@ -111,7 +111,7 @@ struct MCPIntegrationsView: View {
                 formContent
             } else {
                 formContent
-                    .navigationTitle("MCP & Integrations")
+                    .localizedNavigationTitle("MCP & Integrations")
             }
         }
         .task {

@@ -180,6 +180,27 @@ struct iCloudConversationSyncTests {
         #expect(Set(promptsA.map(\.title)) == Set(["Code Audit", "Writer"]))
     }
 
+    @Test("a deleted custom prompt does not come back from iCloud")
+    func deletedPromptStaysDeleted() async throws {
+        let base = FileManager.default.temporaryDirectory
+            .appendingPathComponent("PromptTombstone-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: base) }
+        let service = iCloudConversationSyncService(remoteDirectory: base.appendingPathComponent("remote"))
+        let first = CustomPromptLibraryStore(fileURL: base.appendingPathComponent("a.json"))
+        let second = CustomPromptLibraryStore(fileURL: base.appendingPathComponent("b.json"))
+        let id = try #require(try await first.add(title: "Old", content: "Remove me.").first?.id)
+        _ = try await service.syncCustomPrompts(with: first)
+        _ = try await service.syncCustomPrompts(with: second)
+
+        _ = try await first.delete(id: id)
+        _ = try await service.syncCustomPrompts(with: first)
+        _ = try await service.syncCustomPrompts(with: second)
+        _ = try await service.syncCustomPrompts(with: first)
+
+        #expect(try await first.prompts().isEmpty)
+        #expect(try await second.prompts().isEmpty)
+    }
+
     @Test("does not resurrect a tombstoned deterministic conflict copy")
     func doesNotResurrectTombstonedConflictCopy() async throws {
         let baseDir = FileManager.default.temporaryDirectory

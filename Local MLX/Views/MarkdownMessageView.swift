@@ -160,6 +160,7 @@ struct MarkdownMessageView: View {
                 } label: {
                     Image(systemName: "doc.on.doc")
                         .font(.caption2)
+                        .localMLXTouchTarget()
                 }
                 .buttonStyle(.borderless)
                 .foregroundStyle(.secondary)
@@ -256,6 +257,7 @@ private struct MarkdownCodeBlockView: View {
                     } label: {
                         Label("Preview", systemImage: "eye")
                             .font(.caption2.weight(.medium))
+                            .localMLXTouchTarget()
                     }
                     .buttonStyle(.borderless)
                     .foregroundStyle(LocalMLXTheme.accent)

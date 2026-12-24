@@ -30,6 +30,9 @@ nonisolated struct GenerationMetrics: Codable, Equatable, Sendable {
         (generatedTokenCount ?? 0) >= 16 && (generationDuration ?? 0) >= 0.25
     }
 
+    /// A reply delivered in one burst has no meaningful speed.
+    private static let minimumRateDuration: TimeInterval = 0.05
+
     init(
         timeToFirstToken: TimeInterval?,
         generatedTokenCount: Int?,
@@ -57,7 +60,7 @@ nonisolated struct GenerationMetrics: Codable, Equatable, Sendable {
            generatedTokenCount > 0,
            let generationDuration,
            generationDuration.isFinite,
-           generationDuration > 0 {
+           generationDuration >= Self.minimumRateDuration {
             let rate = Double(generatedTokenCount) / generationDuration
             self.tokensPerSecond = rate.isFinite && rate > 0 ? rate : nil
         } else {
@@ -98,6 +101,7 @@ nonisolated struct GenerationMetrics: Codable, Equatable, Sendable {
         tokensPerSecond = (safeCount ?? 0) > 0
             && decodedRate?.isFinite == true
             && (decodedRate ?? 0) > 0
+            && (generationDuration.map { $0 >= Self.minimumRateDuration } ?? true)
             ? decodedRate
             : nil
         tokenCountSource = try container.decodeIfPresent(

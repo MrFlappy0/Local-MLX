@@ -71,7 +71,7 @@ struct ModelComparisonView: View {
             }
         }
         .background(LocalMLXTheme.canvasBackground)
-        .navigationTitle("Compare Models")
+        .localizedNavigationTitle("Compare Models")
         .onAppear {
             seedDefaultSelections()
         }

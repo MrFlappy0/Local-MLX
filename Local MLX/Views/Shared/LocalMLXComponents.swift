@@ -93,6 +93,7 @@ nonisolated struct LocalMLXFlowLayout: Layout {
 }
 
 struct LocalMLXPageHeader<Actions: View>: View {
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     private let titleText: Text
     var subtitle: LocalizedStringKey? = nil
     var statusTitle: LocalizedStringKey? = nil
@@ -145,22 +146,22 @@ struct LocalMLXPageHeader<Actions: View>: View {
                 actions()
             }
         }
-        .padding(.bottom, LocalMLXTheme.Spacing.md)
-        .overlay(alignment: .bottom) {
-            LocalMLXTheme.hairline.frame(height: 1)
-        }
+        .padding(.bottom, LocalMLXTheme.Spacing.sm)
     }
 
     private var titleBlock: some View {
         VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.xs) {
             HStack(spacing: LocalMLXTheme.Spacing.sm) {
-                titleText
-                    .font(.title2.weight(.bold))
+                // On iPhone the navigation bar already shows the title.
+                if horizontalSizeClass != .compact {
+                    titleText
+                        .font(.title2.weight(.semibold))
+                }
                 if let statusTitle, let statusSymbol {
                     LocalMLXStatusPill(title: statusTitle, symbol: statusSymbol, tint: statusTint)
                 }
             }
-            if let subtitle {
+            if let subtitle, horizontalSizeClass != .compact {
                 Text(subtitle)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)

@@ -128,7 +128,7 @@ struct ConversationHistoryView: View {
         .frame(maxWidth: LocalMLXTheme.wideContentWidth, maxHeight: .infinity, alignment: .topLeading)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(LocalMLXTheme.canvasBackground)
-        .navigationTitle("History")
+        .localizedNavigationTitle("History")
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 backupAndStorageMenu
@@ -244,6 +244,7 @@ struct ConversationHistoryView: View {
         ConversationHistoryRow(
             conversation: conversation,
             onOpen: { onOpenConversation(conversation) },
+            onTogglePin: { Task { await togglePin(conversation) } },
             onRename: { conversationToRename = conversation },
             onDelete: { conversationToDelete = conversation },
             onExport: { Task { await prepareExport(for: conversation) } },

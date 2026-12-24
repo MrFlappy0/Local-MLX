@@ -65,7 +65,8 @@ struct ComposerModelMenu: View {
                 } else if let name = selectedModel?.name ?? conversationModelName {
                     ModelFamilyIcon(repositoryID: name, size: 18)
                 }
-                if !isLoadingModel, isModelLoaded || (selectedModel == nil && conversationModelName == nil && horizontalSizeClass != .compact) {
+                // On iPhone the family icon is enough; the name needs the room.
+                if !isLoadingModel, horizontalSizeClass != .compact, isModelLoaded || (selectedModel == nil && conversationModelName == nil) {
                     Image(systemName: isModelLoaded ? "checkmark.circle.fill" : "cpu")
                         .foregroundStyle(isModelLoaded ? LocalMLXTheme.successTint : .secondary)
                 }
@@ -83,6 +84,7 @@ struct ComposerModelMenu: View {
             .padding(.horizontal, 12)
             .padding(.vertical, 7)
             .background(LocalMLXTheme.subtleFill, in: Capsule())
+            .localMLXTouchTarget()
         }
         .menuOrder(.fixed)
         .menuStyle(.button)

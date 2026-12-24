@@ -37,7 +37,7 @@ struct MyApp: App {
         .defaultSize(width: 1_240, height: 820)
         .windowResizability(.contentMinSize)
         .commands {
-            LocalMLXCommands(coordinator: coordinator)
+            LocalMLXCommands(coordinator: coordinator, locale: selectedLocale)
         }
         #endif
 
@@ -100,86 +100,93 @@ struct MyApp: App {
 #if os(macOS)
 private struct LocalMLXCommands: Commands {
     let coordinator: AppCoordinator
+    /// Menus do not receive the scene's environment, so titles are looked up with this locale.
+    /// Menus added by the system (File, Edit, Window, Quit) follow the system language.
+    let locale: Locale
+
+    private func title(_ key: String.LocalizationValue) -> String {
+        localizedString(key, locale: locale)
+    }
 
     var body: some Commands {
         CommandGroup(replacing: .newItem) {
-            Button("New Conversation") {
+            Button(title("New Conversation")) {
                 Task { await coordinator.startNewConversation() }
             }
             .keyboardShortcut("n", modifiers: .command)
         }
 
         CommandGroup(after: .newItem) {
-            Button("Command Palette") {
+            Button(title("Command Palette")) {
                 coordinator.isCommandPalettePresented.toggle()
             }
             .keyboardShortcut("k", modifiers: .command)
         }
 
         CommandGroup(after: .help) {
-            Button("Keyboard Shortcuts") {
+            Button(title("Keyboard Shortcuts")) {
                 coordinator.isShortcutsHelpPresented = true
             }
             .keyboardShortcut("/", modifiers: .command)
         }
 
         CommandGroup(after: .sidebar) {
-            Button("Chat") {
+            Button(title("Chat")) {
                 coordinator.selectedSection = .chat
             }
             .keyboardShortcut("1", modifiers: .command)
 
-            Button("Models") {
+            Button(title("Models")) {
                 coordinator.selectedSection = .models
             }
             .keyboardShortcut("2", modifiers: .command)
 
-            Button("Discover") {
+            Button(title("Discover")) {
                 coordinator.selectedSection = .discover
             }
             .keyboardShortcut("3", modifiers: .command)
 
-            Button("Documents") {
+            Button(title("Documents")) {
                 coordinator.selectedSection = .documents
             }
             .keyboardShortcut("4", modifiers: .command)
 
-            Button("Skills") {
+            Button(title("Skills")) {
                 coordinator.selectedSection = .skills
             }
             .keyboardShortcut("5", modifiers: .command)
 
-            Button("History") {
+            Button(title("History")) {
                 coordinator.selectedSection = .history
             }
             .keyboardShortcut("6", modifiers: .command)
 
-            Button("Compare Models") {
+            Button(title("Compare Models")) {
                 coordinator.selectedSection = .compare
             }
             .keyboardShortcut("7", modifiers: .command)
 
             Divider()
 
-            Button("Toggle Inspector") {
+            Button(title("Toggle Inspector")) {
                 coordinator.isInspectorPresented.toggle()
             }
             .keyboardShortcut("i", modifiers: [.command, .option])
         }
 
-        CommandMenu("Chat") {
-            Button("Focus Message Input") {
+        CommandMenu(title("Chat")) {
+            Button(title("Focus Message Input")) {
                 coordinator.focusComposer()
             }
             .keyboardShortcut("l", modifiers: .command)
 
-            Button("Regenerate Response") {
+            Button(title("Regenerate Response")) {
                 Task { await coordinator.chatViewModel.regenerateLatestResponse(settings: coordinator.generationSettings.settings) }
             }
             .keyboardShortcut("r", modifiers: [.command, .shift])
             .disabled(coordinator.chatViewModel.isGenerating || !coordinator.chatViewModel.messages.contains { $0.role == .assistant })
 
-            Button("Copy Last Response") {
+            Button(title("Copy Last Response")) {
                 if let last = coordinator.chatViewModel.messages.last(where: { $0.role == .assistant && !$0.content.isEmpty }) {
                     LocalMLXClipboard.copy(last.content)
                 }
@@ -188,21 +195,21 @@ private struct LocalMLXCommands: Commands {
 
             Divider()
 
-            Button("Stop Generation") {
+            Button(title("Stop Generation")) {
                 Task { await coordinator.chatViewModel.stopGeneration() }
             }
             .keyboardShortcut(".", modifiers: .command)
             .disabled(!coordinator.chatViewModel.isGenerating)
         }
 
-        CommandMenu("Model") {
-            Button("Toggle Thinking Mode") {
+        CommandMenu(title("Model")) {
+            Button(title("Toggle Thinking Mode")) {
                 let current = coordinator.generationSettings.settings.enableThinking
                 coordinator.generationSettings.setEnableThinking(!current)
             }
             .keyboardShortcut("t", modifiers: [.command, .shift])
 
-            Button("Run Benchmark") {
+            Button(title("Run Benchmark")) {
                 Task {
                     _ = await coordinator.chatViewModel.runModelBenchmark(
                         settings: coordinator.generationSettings.settings
@@ -214,16 +221,16 @@ private struct LocalMLXCommands: Commands {
 
             Divider()
 
-            Button("Discover Hugging Face Models") {
+            Button(title("Discover Hugging Face Models")) {
                 coordinator.selectedSection = .discover
             }
 
-            Button("Manage Models") {
+            Button(title("Manage Models")) {
                 coordinator.selectedSection = .models
             }
             .keyboardShortcut("m", modifiers: [.command, .shift])
 
-            Button("Unload Model") {
+            Button(title("Unload Model")) {
                 Task { _ = await coordinator.chatViewModel.unloadModel() }
             }
             .keyboardShortcut("u", modifiers: [.command, .shift])

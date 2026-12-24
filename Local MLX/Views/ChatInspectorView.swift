@@ -174,7 +174,7 @@ struct ChatInspectorView: View {
                         .lineLimit(5)
                 }
                 .formStyle(.grouped)
-                .navigationTitle("Save System Prompt")
+                .localizedNavigationTitle("Save System Prompt")
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button("Cancel") { isSavePromptSheetPresented = false }

@@ -270,9 +270,7 @@ struct ChatMessageRow: View, Equatable {
             Button(action: onEdit) {
                 Label("Edit Prompt", systemImage: "pencil")
                     .labelStyle(.iconOnly)
-                    #if os(iOS)
-                    .frame(minWidth: 44, minHeight: 32)
-                    #endif
+                    .localMLXTouchTarget()
             }
             .buttonStyle(.borderless)
             .font(.caption)
@@ -289,9 +287,7 @@ struct ChatMessageRow: View, Equatable {
                         } label: {
                             Image(systemName: "chevron.left")
                                 .font(.caption2.weight(.semibold))
-                                #if os(iOS)
-                                .frame(minWidth: 32, minHeight: 32)
-                                #endif
+                                .localMLXTouchTarget()
                         }
                         .buttonStyle(.borderless)
                         .disabled(currentIdx <= 0)
@@ -306,17 +302,17 @@ struct ChatMessageRow: View, Equatable {
                         } label: {
                             Image(systemName: "chevron.right")
                                 .font(.caption2.weight(.semibold))
-                                #if os(iOS)
-                                .frame(minWidth: 32, minHeight: 32)
-                                #endif
+                                .localMLXTouchTarget()
                         }
                         .buttonStyle(.borderless)
                         .disabled(currentIdx >= message.versionCount - 1)
                         .accessibilityLabel("Next response version")
                         .accessibilityHint("Show the next version of this response")
                     }
+                    #if os(macOS)
                     .padding(.horizontal, 7)
                     .padding(.vertical, 3)
+                    #endif
                     .background(LocalMLXTheme.subtleFill, in: Capsule())
                 }
 
@@ -334,9 +330,7 @@ struct ChatMessageRow: View, Equatable {
                             systemImage: copiedResponse ? "checkmark" : "doc.on.doc"
                         )
                         .labelStyle(.iconOnly)
-                        #if os(iOS)
-                        .frame(minHeight: 44)
-                        #endif
+                        .localMLXTouchTarget()
                     }
                     .buttonStyle(.borderless)
                     .help(copiedResponse ? "Copied" : "Copy Response")
@@ -348,9 +342,7 @@ struct ChatMessageRow: View, Equatable {
                     Button(action: onEdit) {
                         Label("Edit Prompt", systemImage: "pencil")
                             .labelStyle(.iconOnly)
-                            #if os(iOS)
-                            .frame(minHeight: 44)
-                            #endif
+                            .localMLXTouchTarget()
                     }
                     .buttonStyle(.borderless)
                     .help("Edit this question and branch the conversation from here.")
@@ -359,9 +351,7 @@ struct ChatMessageRow: View, Equatable {
                     Button(action: onRegenerate) {
                         Label("Regenerate Response", systemImage: "arrow.clockwise")
                             .labelStyle(.iconOnly)
-                            #if os(iOS)
-                            .frame(minHeight: 44)
-                            #endif
+                            .localMLXTouchTarget()
                     }
                     .buttonStyle(.borderless)
                     .help("Regenerate this response.")
@@ -376,9 +366,7 @@ struct ChatMessageRow: View, Equatable {
                             }
                         } label: {
                             Label("Try with…", systemImage: "arrow.triangle.2.circlepath")
-                                #if os(iOS)
-                                .frame(minHeight: 44)
-                                #endif
+                                .localMLXTouchTarget()
                         }
                         .menuStyle(.borderlessButton)
                         .help("Regenerate this response using another local model.")
@@ -434,7 +422,7 @@ struct DocumentCitationDetailSheet: View {
                 .frame(maxWidth: 720, alignment: .leading)
                 .frame(maxWidth: .infinity)
             }
-            .navigationTitle("Source Excerpt")
+            .localizedNavigationTitle("Source Excerpt")
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { dismiss() }

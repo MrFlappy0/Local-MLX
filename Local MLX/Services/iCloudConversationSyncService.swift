@@ -210,6 +210,7 @@ private nonisolated struct iCloudTombstoneDocument: Codable, Sendable {
 private nonisolated struct iCloudPromptSyncDocument: Codable, Sendable {
     let schemaVersion: Int
     let prompts: [CustomSystemPrompt]
+    var deleted: [String: Date]?
 
     static let currentSchemaVersion = 1
 }
@@ -412,21 +413,26 @@ actor iCloudConversationSyncService {
         let remotePromptsURL = remoteDir.appendingPathComponent(Self.promptsFileName)
         let decoder = Self.makeDecoder()
         let remotePrompts: [CustomSystemPrompt]
+        var remoteDeleted: [String: Date] = [:]
         if let data = try coordinatedReadData(at: remotePromptsURL) {
             guard let doc = try? decoder.decode(iCloudPromptSyncDocument.self, from: data) else {
                 throw iCloudSyncError.remoteMetadataUnreadable
             }
             remotePrompts = doc.prompts
+            remoteDeleted = doc.deleted ?? [:]
         } else {
             remotePrompts = []
         }
 
-        let merge = try await promptStore.mergeRemotePrompts(remotePrompts)
-        if !merge.toUpload.isEmpty || (!merge.merged.isEmpty && remotePrompts.isEmpty) {
+        let merge = try await promptStore.mergeRemotePrompts(remotePrompts, remoteDeleted: remoteDeleted)
+        // Dates lose sub-second precision in the file, so compare the deleted IDs only.
+        if !merge.toUpload.isEmpty || (!merge.merged.isEmpty && remotePrompts.isEmpty)
+            || Set(merge.deleted.keys) != Set(remoteDeleted.keys) {
             let encoder = Self.makeEncoder()
             let payload = iCloudPromptSyncDocument(
                 schemaVersion: iCloudPromptSyncDocument.currentSchemaVersion,
-                prompts: merge.merged
+                prompts: merge.merged,
+                deleted: merge.deleted
             )
             let data = try encoder.encode(payload)
             try await coordinatedWriteWithRetry(data, to: remotePromptsURL)

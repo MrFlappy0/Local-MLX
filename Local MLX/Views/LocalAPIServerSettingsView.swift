@@ -38,7 +38,7 @@ struct LocalAPIServerSettingsView: View {
                 scrollContent
             } else {
                 scrollContent
-                    .navigationTitle("Local API")
+                    .localizedNavigationTitle("Local API")
             }
         }
         .onChange(of: server.isRunning) { _, _ in

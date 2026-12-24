@@ -12,8 +12,12 @@ struct SyncStatusButton: View {
                 .symbolEffect(.rotate, isActive: coordinator.isSyncingICloud)
                 .foregroundStyle(coordinator.iCloudSyncError == nil ? AnyShapeStyle(.secondary) : AnyShapeStyle(LocalMLXTheme.warningTint))
                 .contentTransition(.symbolEffect(.replace))
+                #if os(iOS)
+                .localMLXTouchTarget()
+                #else
                 .frame(minWidth: 32, minHeight: 32)
                 .contentShape(Rectangle())
+                #endif
         }
         .buttonStyle(.plain)
         .disabled(coordinator.isSyncingICloud)

@@ -88,7 +88,7 @@ struct ContentView: View {
                         .accessibilityLabel("Conversation title")
                 }
                 .formStyle(.grouped)
-                .navigationTitle("Rename Conversation")
+                .localizedNavigationTitle("Rename Conversation")
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button("Cancel") { conversationToRename = nil }

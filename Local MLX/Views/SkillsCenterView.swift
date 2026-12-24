@@ -97,7 +97,7 @@ struct SkillsCenterView: View {
                 embeddedListLayout
             } else {
                 splitWorkspaceLayout
-                    .navigationTitle("Skills")
+                    .localizedNavigationTitle("Skills")
                     .searchable(text: $searchText, prompt: "Search skills, tags, or descriptions")
                     .toolbar {
                         ToolbarItemGroup(placement: .automatic) {
@@ -306,6 +306,7 @@ struct SkillsCenterView: View {
                 } label: {
                     Image(systemName: "xmark.circle.fill")
                         .foregroundStyle(.secondary)
+                        .localMLXTouchTarget()
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Clear search")

@@ -103,21 +103,36 @@ struct ResponseSpeechPlaybackControls: View {
         localeOverride ?? environmentLocale
     }
 
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+
+    private struct SpeechLabelStyle: LabelStyle {
+        let isIconOnly: Bool
+
+        func makeBody(configuration: Configuration) -> some View {
+            HStack(spacing: 6) {
+                configuration.icon
+                if !isIconOnly { configuration.title }
+            }
+        }
+    }
+
     private var isSpeaking: Bool {
         coordinator.activeMessageID == controlID
     }
 
     var body: some View {
-        Button(
-            isSpeaking ? "Stop Reading" : "Read Response",
-            systemImage: isSpeaking ? "stop.fill" : "speaker.wave.2"
-        ) {
+        Button {
             coordinator.toggleSpeaking(id: controlID, markdownText: text, locale: activeLocale)
+        } label: {
+            Label(
+                isSpeaking ? "Stop Reading" : "Read Response",
+                systemImage: isSpeaking ? "stop.fill" : "speaker.wave.2"
+            )
+            // Icon only on iPhone so the reply actions stay on one line.
+            .labelStyle(SpeechLabelStyle(isIconOnly: horizontalSizeClass == .compact))
+            .localMLXTouchTarget()
         }
         .buttonStyle(.borderless)
-        #if os(iOS)
-        .frame(minHeight: 44)
-        #endif
         .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !isSpeaking)
         .onChange(of: text) {
             coordinator.stop(id: controlID)

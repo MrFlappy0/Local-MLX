@@ -107,9 +107,11 @@ final class AppCoordinator {
 
         localAPIServer.configure(
             modelProvider: { [weak chatViewModel] in
-                guard let id = chatViewModel?.loadedModelID,
+                // A model released after inactivity still serves: the request reloads it.
+                let unloaded = chatViewModel?.unloadedModelRequest
+                guard let id = chatViewModel?.loadedModelID ?? unloaded?.modelID,
                       id != LocalModel.appleIntelligenceID,
-                      let name = chatViewModel?.loadedModelName
+                      let name = chatViewModel?.loadedModelName ?? unloaded?.name
                 else {
                     return nil
                 }
@@ -266,7 +268,7 @@ final class AppCoordinator {
     func openConversation(_ conversation: LocalConversation) {
         selectedSection = .chat
         if let modelID = conversation.modelID,
-           let model = modelLibrary.models.first(where: { $0.id == modelID }) {
+           let model = (modelLibrary.models + [.appleIntelligence]).first(where: { $0.id == modelID }) {
             modelLibrary.selectModel(model)
         }
         chatViewModel.queueRestore(conversation)

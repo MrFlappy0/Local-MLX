@@ -27,10 +27,12 @@ struct ChatModelChoiceCard: View {
     }
 
     private var card: some View {
-        VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.md) {
-            VStack(alignment: .leading, spacing: 4) {
+        VStack(spacing: LocalMLXTheme.Spacing.xl) {
+            VStack(spacing: LocalMLXTheme.Spacing.sm) {
+                LocalMLXAvatar(size: 72, isAnimated: true)
+                    .padding(.bottom, LocalMLXTheme.Spacing.sm)
                 Text("Choose a model")
-                    .font(.headline)
+                    .font(.title2.weight(.semibold))
                     .accessibilityAddTraits(.isHeader)
                 if isHighlighted {
                     Label("Choose a model to send your message.", systemImage: "exclamationmark.circle")
@@ -42,53 +44,60 @@ struct ChatModelChoiceCard: View {
                         .foregroundStyle(.secondary)
                 }
             }
+            .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
 
-            options
-        }
-        .padding(LocalMLXTheme.Spacing.lg)
-        .localMLXSurface(cornerRadius: LocalMLXTheme.Radius.medium)
-        .overlay {
-            if isHighlighted {
-                RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.medium, style: .continuous)
-                    .strokeBorder(.orange, lineWidth: 1.5)
+            VStack(spacing: LocalMLXTheme.Spacing.md) {
+                options
             }
         }
-        .frame(maxWidth: 440)
+        .frame(maxWidth: 340)
     }
 
     @ViewBuilder
     private var options: some View {
         if appleAvailability == .available {
-            Button("Use Apple Intelligence", systemImage: "apple.logo") {
+            primaryButton("Use Apple Intelligence", systemImage: "apple.logo") {
                 onSelectModel(.appleIntelligence)
             }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.large)
             Text("Built in, nothing to download")
                 .font(.caption)
                 .foregroundStyle(.secondary)
             installedMenu
             Button("Browse Models", action: onBrowseModels)
-                .buttonStyle(.bordered)
+                .buttonStyle(.borderless)
+                .localMLXTouchTarget()
         } else {
             if installedModels.isEmpty {
                 recommendationList
             } else {
                 installedMenu
             }
-            Button("Browse Models", systemImage: "square.and.arrow.down", action: onBrowseModels)
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
+            primaryButton("Browse Models", systemImage: "square.and.arrow.down", action: onBrowseModels)
             // Only reasons the user can act on or wait out.
             if appleAvailability == .intelligenceNotEnabled || appleAvailability == .modelNotReady,
                let reason = appleAvailability.reason {
                 Text(reason)
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
+    }
+
+    private func primaryButton(
+        _ title: LocalizedStringKey,
+        systemImage: String,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            Label(title, systemImage: systemImage)
+                .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.borderedProminent)
+        .buttonBorderShape(.capsule)
+        .controlSize(.large)
     }
 
     @ViewBuilder

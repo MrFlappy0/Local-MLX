@@ -105,7 +105,7 @@ struct GenerationSettingsView: View {
                 scrollContent
             } else {
                 scrollContent
-                    .navigationTitle("Generation")
+                    .localizedNavigationTitle("Generation")
             }
         }
         .onChange(of: store.settings.stopSequences) { _, next in

@@ -67,6 +67,7 @@ struct IOSRootView<DetailContent: View, SidebarContent: View>: View {
             let drawerWidth = min(geometry.size.width * 0.82, 360)
             ZStack(alignment: .leading) {
                 drawer
+                    .gesture(drawerDrag)
                     .frame(width: drawerWidth)
                     .accessibilityHidden(!isDrawerPresented)
 
@@ -76,8 +77,19 @@ struct IOSRootView<DetailContent: View, SidebarContent: View>: View {
                             Color.black.opacity(0.04)
                                 .ignoresSafeArea()
                                 .onTapGesture { setDrawer(false) }
+                                .gesture(drawerDrag)
                                 .accessibilityLabel("Close Chats")
                                 .accessibilityAddTraits(.isButton)
+                        }
+                    }
+                    // Only this edge opens the drawer, so rows keep their own swipe actions.
+                    .overlay(alignment: .leading) {
+                        if !isDrawerPresented {
+                            Color.clear
+                                .frame(width: 16)
+                                .contentShape(Rectangle())
+                                .gesture(drawerDrag)
+                                .accessibilityHidden(true)
                         }
                     }
                     .clipShape(RoundedRectangle(cornerRadius: isDrawerPresented ? 36 : 0, style: .continuous))
@@ -86,7 +98,6 @@ struct IOSRootView<DetailContent: View, SidebarContent: View>: View {
                     .accessibilityHidden(isDrawerPresented)
             }
             .background(LocalMLXTheme.canvasBackground)
-            .gesture(drawerDrag)
         }
         .sheet(isPresented: isSettingsPresented) {
             settingsSheet
@@ -210,7 +221,7 @@ struct IOSRootView<DetailContent: View, SidebarContent: View>: View {
                     }
                 }
             }
-            .navigationTitle("Settings")
+            .localizedNavigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {

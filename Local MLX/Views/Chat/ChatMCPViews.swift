@@ -112,14 +112,15 @@ struct ChatMCPToolsButton: View {
             .font(.subheadline.weight(.medium))
             .lineLimit(1)
             .fixedSize()
-            .foregroundStyle(viewModel.isMCPToolsEnabled ? LocalMLXTheme.accent : .primary)
+            .foregroundStyle(viewModel.isMCPToolsEnabled ? LocalMLXTheme.accent : .secondary)
             .padding(.horizontal, 8)
             .frame(minWidth: 34, minHeight: 34)
             .background(
-                viewModel.isMCPToolsEnabled ? LocalMLXTheme.accentWash : LocalMLXTheme.subtleFill,
+                viewModel.isMCPToolsEnabled ? LocalMLXTheme.accentWash : .clear,
                 in: Capsule()
             )
             .contentShape(Capsule())
+            .localMLXTouchTarget()
         }
         .buttonStyle(.plain)
         .disabled(viewModel.isAppleModelLoaded)

@@ -21,7 +21,7 @@ struct GenerationMetricsView: View {
             } label: {
                 HStack(spacing: 6) {
                     Image(systemName: "waveform.path")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.tertiary)
 
                     if let count = metrics.generatedTokenCount {
                         Text(metrics.usesEstimatedTokenCount ? "~\(count.formatted(.number.locale(locale))) tok" : "\(count.formatted(.number.locale(locale))) tok")
@@ -37,7 +37,6 @@ struct GenerationMetricsView: View {
                         Text("·")
                             .foregroundStyle(.secondary)
                         Text("\(number(tokensPerSecond, fractionDigits: 1)) tok/s")
-                            .foregroundStyle(.primary)
                     } else if let timeToFirstToken = metrics.timeToFirstToken, metrics.generatedTokenCount == nil {
                         Text("First output in \(duration(timeToFirstToken))")
                     }
@@ -49,12 +48,8 @@ struct GenerationMetricsView: View {
                 .font(.caption)
                 .monospacedDigit()
                 .foregroundStyle(.secondary)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 5)
-                .background(LocalMLXTheme.surface, in: Capsule())
-                .overlay {
-                    Capsule().strokeBorder(LocalMLXTheme.outline, lineWidth: 1)
-                }
+                .padding(.vertical, 4)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityHint("Show measured response timing and token counts.")

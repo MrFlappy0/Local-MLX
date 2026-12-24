@@ -367,18 +367,6 @@ extension LocalChatViewModel {
                (assistantMessage.reasoningContent ?? "").isEmpty {
                 removeMessage(withID: assistantMessageID)
                 errorMessage = localizedString("The model returned no response text.")
-            } else if activeConversationID == conversationID,
-                      var versions = existingVersions,
-                      let assistantIdx = messages.firstIndex(where: { $0.id == assistantMessageID })
-            {
-                let latest = messages[assistantIdx]
-                versions.append(ChatMessageVersion(
-                    content: latest.content,
-                    reasoningContent: latest.reasoningContent,
-                    generationMetrics: latest.generationMetrics
-                ))
-                messages[assistantIdx].versions = versions
-                messages[assistantIdx].activeVersionIndex = versions.count - 1
             }
         } catch is CancellationError {
             if activeConversationID == conversationID {
@@ -394,6 +382,20 @@ extension LocalChatViewModel {
                 removeEmptyAssistantMessage(withID: assistantMessageID)
                 errorMessage = error.localizedDescription
             }
+        }
+
+        // Also after Stop or an error: a partial reply must not replace the earlier versions.
+        if activeConversationID == conversationID,
+           var versions = existingVersions,
+           let assistantIdx = messages.firstIndex(where: { $0.id == assistantMessageID }) {
+            let latest = messages[assistantIdx]
+            versions.append(ChatMessageVersion(
+                content: latest.content,
+                reasoningContent: latest.reasoningContent,
+                generationMetrics: latest.generationMetrics
+            ))
+            messages[assistantIdx].versions = versions
+            messages[assistantIdx].activeVersionIndex = versions.count - 1
         }
 
         operationState.setThinking(false)

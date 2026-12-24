@@ -95,7 +95,7 @@ extension ChatView {
             .padding(.bottom, 12)
             .frame(maxWidth: .infinity)
 
-            if viewModel.messages.isEmpty && !isCompactWidth {
+            if viewModel.messages.isEmpty && !isCompactWidth && !needsModelChoice {
                 suggestionChips
             }
         }

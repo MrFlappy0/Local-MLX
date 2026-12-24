@@ -377,6 +377,15 @@ extension ChatView {
             }
             return
         }
+        // The send would be refused while the local API generates: keep the draft.
+        guard !viewModel.isServingExternalRequest else {
+            showFeedback(
+                icon: "network",
+                isWarning: true,
+                message: localizedString("The local API is answering a request. Try again in a moment.", locale: locale)
+            )
+            return
+        }
         let attachments = selectedAttachments
         let targetEditID = editingMessageID
         draftMessage = ""

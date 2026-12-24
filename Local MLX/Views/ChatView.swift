@@ -64,6 +64,13 @@ struct ChatView: View {
     }
 
     @Environment(\.locale) var locale
+
+    /// The placeholder title is stored in the system language; show it in the chosen one.
+    private var displayedConversationTitle: String {
+        viewModel.currentConversationTitle == LocalConversation.untitledTitle
+            ? localizedString("New Conversation", locale: locale)
+            : viewModel.currentConversationTitle
+    }
     @Environment(\.horizontalSizeClass) var horizontalSizeClass
 
     @State var draftMessage = ""
@@ -113,7 +120,7 @@ struct ChatView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(LocalMLXTheme.canvasBackground)
-        .navigationTitle(viewModel.currentConversationTitle)
+        .navigationTitle(displayedConversationTitle)
         .toolbar {
             ChatToolbarContent(
                 isResettingConversation: viewModel.isResettingConversation,
@@ -145,7 +152,7 @@ struct ChatView: View {
         )) {
             NavigationStack {
                 inspectorContent
-                    .navigationTitle("Inspector")
+                    .localizedNavigationTitle("Inspector")
                     .navigationBarTitleDisplayMode(.inline)
                     .toolbar {
                         ToolbarItem(placement: .confirmationAction) {

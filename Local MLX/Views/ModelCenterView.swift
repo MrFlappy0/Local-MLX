@@ -83,7 +83,7 @@ struct ModelCenterView: View {
             isWide = wide
         }
         .environment(\.loadsPublisherAvatars, !viewModel.isPreview)
-        .navigationTitle("Discover")
+        .localizedNavigationTitle("Discover")
         .toolbar { toolbarContent }
         .onAppear {
             // A shared view model keeps its last query; a requested one replaces it.
@@ -242,6 +242,7 @@ struct ModelCenterView: View {
             Label("Filter and Sort", systemImage: "line.3.horizontal.decrease.circle")
                 .labelStyle(.iconOnly)
                 .font(.body)
+                .localMLXTouchTarget()
         }
         .pickerStyle(.menu)
         .menuStyle(.borderlessButton)

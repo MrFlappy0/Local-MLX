@@ -77,6 +77,7 @@ extension ChatView {
         guard !isExtractingAttachments else { return }
         viewModel.recordModelActivity()
         isExtractingAttachments = true
+        let conversationID = viewModel.activeConversationID
         Task {
             defer { isExtractingAttachments = false }
             let extractor = LocalDocumentExtractor()
@@ -92,6 +93,8 @@ extension ChatView {
                 }
             }
 
+            // Files picked for one chat never land in another.
+            guard viewModel.activeConversationID == conversationID else { return }
             var seenNames = Set(selectedAttachments.map { "\($0.fileName.lowercased())|\($0.format.rawValue)" })
             let uniqueAttachments = imported.filter { candidate in
                 let key = "\(candidate.fileName.lowercased())|\(candidate.format.rawValue)"

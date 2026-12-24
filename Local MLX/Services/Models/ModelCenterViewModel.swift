@@ -216,7 +216,9 @@ final class ModelCenterViewModel {
         guard downloadTask == nil, !isCheckingDownload else { return }
         isCheckingDownload = true
         pendingConfirmation = nil
-        Task { @MainActor [weak self] in
+        Task { @MainActor [weak self, service] in
+            // The space check needs the size, which may not be hydrated yet.
+            let model = model.estimatedSizeBytes == nil ? await service.hydrateMetadata(for: model) : model
             let warnings = await ModelDownloadPreflight.warnings(for: model)
             guard let self else { return }
             self.isCheckingDownload = false
@@ -256,6 +258,8 @@ final class ModelCenterViewModel {
 
         downloadTask = Task { @MainActor [weak self] in
             guard let self else { return }
+            let keepAwake = DownloadKeepAwake()
+            defer { keepAwake.end() }
             var stagingURL: URL?
 
             do {

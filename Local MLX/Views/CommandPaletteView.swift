@@ -288,12 +288,16 @@ struct CommandPaletteView: View {
                     } label: {
                         Image(systemName: "xmark.circle.fill")
                             .foregroundStyle(.secondary)
+                            .localMLXTouchTarget()
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Clear Search")
                 }
-                Button("Close") {
+                Button {
                     dismiss()
+                } label: {
+                    Text("Close")
+                        .localMLXTouchTarget()
                 }
                 .buttonStyle(.borderless)
                 .font(.caption)

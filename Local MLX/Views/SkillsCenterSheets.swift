@@ -74,7 +74,7 @@ struct SkillImportPreviewSheet: View {
                 }
             }
             .formStyle(.grouped)
-            .navigationTitle("Review Skill Import")
+            .localizedNavigationTitle("Review Skill Import")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel", action: onCancel)
@@ -148,7 +148,7 @@ struct GitHubSkillImportSheet: View {
                 }
             }
             .formStyle(.grouped)
-            .navigationTitle("Import from GitHub")
+            .localizedNavigationTitle("Import from GitHub")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel", action: onCancel)
@@ -212,7 +212,7 @@ struct SkillEditorSheet: View {
                 }
             }
             .formStyle(.grouped)
-            .navigationTitle(initialSkill == nil ? "New Skill" : "Edit Skill")
+            .localizedNavigationTitle(initialSkill == nil ? "New Skill" : "Edit Skill")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel", action: onCancel)

@@ -98,7 +98,7 @@ struct SlashCommandHelpSheet: View {
                     }
                 }
             }
-            .navigationTitle("Slash Commands")
+            .localizedNavigationTitle("Slash Commands")
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { dismiss() }
@@ -149,7 +149,7 @@ struct ConversationInstructionsSheet: View {
             }
         }
         .formStyle(.grouped)
-        .navigationTitle("Conversation Instructions")
+        .localizedNavigationTitle("Conversation Instructions")
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
                 Button("Cancel", action: onCancel)
@@ -207,7 +207,7 @@ struct ChatSuggestionChips: View {
                 .font(.subheadline.weight(.medium))
                 .padding(.horizontal, 14)
                 .padding(.vertical, 9)
-                .background(LocalMLXTheme.subtleFill, in: Capsule())
+                .overlay { Capsule().strokeBorder(LocalMLXTheme.outline) }
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)

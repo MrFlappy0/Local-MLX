@@ -125,6 +125,15 @@ struct ChatComposerCard<Leading: View, Trailing: View>: View {
         #endif
     }
 
+    /// Tighter on iPhone: the 44 pt targets already leave room around the circles.
+    private var controlSpacing: CGFloat {
+        #if os(iOS)
+        return 2
+        #else
+        return 6
+        #endif
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             if isCommandPopupVisible {
@@ -147,6 +156,7 @@ struct ChatComposerCard<Leading: View, Trailing: View>: View {
                         Spacer()
                         Button(action: onCancelEdit) {
                             Label("Cancel", systemImage: "xmark")
+                                .localMLXTouchTarget()
                         }
                         .labelStyle(.iconOnly)
                         .buttonStyle(.borderless)
@@ -165,7 +175,10 @@ struct ChatComposerCard<Leading: View, Trailing: View>: View {
                             .font(.caption)
                             .foregroundStyle(.secondary)
                         Spacer()
-                        Button("Cancel", action: onCancelImageImport)
+                        Button(action: onCancelImageImport) {
+                            Text("Cancel")
+                                .localMLXTouchTarget()
+                        }
                             .buttonStyle(.borderless)
                             .controlSize(.small)
                             .accessibilityLabel("Cancel Image Import")
@@ -230,7 +243,7 @@ struct ChatComposerCard<Leading: View, Trailing: View>: View {
                     .accessibilityLabel("Message")
                     .accessibilityHint("Enter a message or slash command for the selected local model.")
 
-                HStack(spacing: 6) {
+                HStack(spacing: controlSpacing) {
                     Menu {
                         Button("Choose Files…", systemImage: "doc.badge.plus") {
                             isAttachmentImporterPresented = true
@@ -282,14 +295,18 @@ struct ChatComposerCard<Leading: View, Trailing: View>: View {
                         }
                     } label: {
                         Image(systemName: "plus")
-                            .font(.subheadline.weight(.medium))
+                            .font(.body.weight(.medium))
+                            .foregroundStyle(.secondary)
                             .frame(width: iconButtonSize, height: iconButtonSize)
-                            .background(LocalMLXTheme.subtleFill, in: Circle())
+                            .localMLXTouchTarget()
                     }
                     .menuOrder(.fixed)
                     .menuStyle(.borderlessButton)
                     .menuIndicator(.hidden)
+                    .tint(.primary)
+                    #if os(macOS)
                     .contentShape(Circle())
+                    #endif
                     .disabled(!isEnabled)
                     .help("Add files, photos, commands or prompt templates")
                     .accessibilityLabel("Add to Message")
@@ -303,16 +320,16 @@ struct ChatComposerCard<Leading: View, Trailing: View>: View {
                     if let onVoiceInput {
                         Button { onVoiceInput($text) } label: {
                             Image(systemName: isVoiceInputActive ? "waveform" : "mic")
-                                .font(.subheadline.weight(.medium))
+                                .font(.body.weight(.medium))
                                 .frame(width: iconButtonSize, height: iconButtonSize)
-                                .background(
-                                    isVoiceInputActive ? Color.orange.opacity(0.18) : LocalMLXTheme.subtleFill,
-                                    in: Circle()
-                                )
-                                .foregroundStyle(isVoiceInputActive ? .orange : .primary)
+                                .background(isVoiceInputActive ? Color.orange.opacity(0.18) : .clear, in: Circle())
+                                .foregroundStyle(isVoiceInputActive ? .orange : .secondary)
+                                .localMLXTouchTarget()
                         }
                         .buttonStyle(.plain)
+                        #if os(macOS)
                         .contentShape(Circle())
+                        #endif
                         .disabled(!isEnabled)
                         .accessibilityLabel(isVoiceInputActive ? "Stop Dictation" : "Dictate a message")
                         .accessibilityValue(isVoiceInputActive ? "Listening" : "Not listening")
@@ -347,7 +364,7 @@ struct ChatComposerCard<Leading: View, Trailing: View>: View {
                 }
             }
             .padding(.horizontal, 14)
-            .padding(.vertical, 10)
+            .padding(.vertical, 12)
             // Not interactive: the card is a container, and interactive glass tracks
             // touches across its whole area, under the menus opened from it.
             .localMLXFloatingGlass()
@@ -462,9 +479,9 @@ struct ChatComposerCard<Leading: View, Trailing: View>: View {
             } label: {
                 Image(systemName: "xmark.circle.fill")
                     .foregroundStyle(.secondary)
-                    .padding(12)
+                    .padding(15)
                     .contentShape(Rectangle())
-                    .padding(-12)
+                    .padding(-15)
             }
             .buttonStyle(.plain)
             .disabled(!isEnabled)

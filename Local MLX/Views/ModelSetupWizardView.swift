@@ -61,7 +61,7 @@ struct ModelSetupWizardView: View {
                 }
             }
             .background(LocalMLXTheme.canvasBackground)
-            .navigationTitle("Model Finder")
+            .localizedNavigationTitle("Model Finder")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Close") { dismiss() }

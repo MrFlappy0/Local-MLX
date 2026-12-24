@@ -68,7 +68,7 @@ struct MCPServerEditorSheet: View {
                 }
             }
             .formStyle(.grouped)
-            .navigationTitle(initialServer == nil ? "Add MCP Server" : "Edit MCP Server")
+            .localizedNavigationTitle(initialServer == nil ? "Add MCP Server" : "Edit MCP Server")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel", action: onCancel)

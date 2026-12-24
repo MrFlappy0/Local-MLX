@@ -138,7 +138,7 @@ struct ModelLibraryView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(LocalMLXTheme.canvasBackground)
-        .navigationTitle("Models")
+        .localizedNavigationTitle("Models")
         .toolbar {
             ToolbarItem(placement: .automatic) {
                 Button(action: openCatalog) {

@@ -14,10 +14,10 @@ enum LocalMLXTheme {
     /// Corner radii shared by cards, notices, bubbles and the composer.
     enum Radius {
         static let small: CGFloat = 8
-        static let medium: CGFloat = 12
-        static let large: CGFloat = 14
-        static let bubble: CGFloat = 18
-        static let composer: CGFloat = 22
+        static let medium: CGFloat = 14
+        static let large: CGFloat = 18
+        static let bubble: CGFloat = 20
+        static let composer: CGFloat = 26
         /// Small surfaces: chips, attachment thumbnails and composer controls.
         static let inline: CGFloat = 6
         /// Controls and compact cards between `small` and `medium`.
@@ -93,9 +93,9 @@ enum LocalMLXTheme {
     static let subtleFill = Color.primary.opacity(0.05)
     static let surface = Color.primary.opacity(0.04)
     static let raisedSurface = Color.primary.opacity(0.07)
-    static let outline = Color.primary.opacity(0.11)
-    static let hairline = Color.primary.opacity(0.08)
-    static let cardShadow = Color.black.opacity(0.06)
+    static let outline = Color.primary.opacity(0.07)
+    static let hairline = Color.primary.opacity(0.06)
+    static let cardShadow = Color.black.opacity(0.05)
 
     static let compactCornerRadius: CGFloat = Radius.small
     static let mediumCornerRadius: CGFloat = Radius.medium
@@ -141,12 +141,44 @@ nonisolated func localizedString(_ key: String.LocalizationValue, locale: Locale
     String(localized: LocalizedStringResource(key, locale: locale))
 }
 
+extension View {
+    /// Grows the hit area to 44 pt on touch devices. Apply inside a button or menu label.
+    @ViewBuilder
+    func localMLXTouchTarget() -> some View {
+        #if os(iOS)
+        frame(minWidth: 44, minHeight: 44)
+            .contentShape(Rectangle())
+        #else
+        self
+        #endif
+    }
+
+    /// A navigation title that follows a language change right away. The bars do not look up
+    /// a title key again when only the environment locale changes, so pass them the string.
+    func localizedNavigationTitle(_ title: String.LocalizationValue) -> some View {
+        modifier(LocalizedNavigationTitle(title: title))
+    }
+}
+
+private struct LocalizedNavigationTitle: ViewModifier {
+    @Environment(\.locale) private var locale
+    let title: String.LocalizationValue
+
+    func body(content: Content) -> some View {
+        content.navigationTitle(localizedString(title, locale: locale))
+    }
+}
+
 private struct LocalMLXSurfaceModifier: ViewModifier {
     var cornerRadius: CGFloat
 
     func body(content: Content) -> some View {
         content
-            .background(LocalMLXTheme.cardBackground, in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+            .background {
+                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                    .fill(LocalMLXTheme.cardBackground)
+                    .shadow(color: LocalMLXTheme.cardShadow, radius: 12, y: 4)
+            }
             .overlay {
                 RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
                     .strokeBorder(LocalMLXTheme.outline, lineWidth: 1)
@@ -236,10 +268,7 @@ struct LocalMLXStatusPill: View {
             .lineLimit(1)
             .padding(.horizontal, 10)
             .padding(.vertical, 5)
-            .background(tint.opacity(0.11), in: Capsule())
-            .overlay {
-                Capsule().strokeBorder(tint.opacity(0.24), lineWidth: 1)
-            }
+            .background(tint.opacity(0.10), in: Capsule())
             .accessibilityElement(children: .combine)
     }
 }
@@ -257,9 +286,6 @@ struct LocalMLXMetricBadge: View {
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
             .background(LocalMLXTheme.subtleFill, in: Capsule())
-            .overlay {
-                Capsule().strokeBorder(LocalMLXTheme.outline, lineWidth: 0.75)
-            }
             .accessibilityElement(children: .combine)
     }
 }

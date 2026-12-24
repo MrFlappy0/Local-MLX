@@ -79,7 +79,7 @@ struct ArtifactPreviewSheet: View {
                 .padding(12)
                 .background(.bar)
             }
-            .navigationTitle("Artifact Preview")
+            .localizedNavigationTitle("Artifact Preview")
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { dismiss() }
