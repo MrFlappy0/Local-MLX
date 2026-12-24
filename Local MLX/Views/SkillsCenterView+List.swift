@@ -3,15 +3,32 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 extension SkillsCenterView {
+    private var permissionsSafetyMessage: String {
+        localizedString(
+            "Skills inject Markdown instructions into prompts within your context budget. They cannot run scripts, touch files, or access the network. Any executable script detected in an imported folder or ZIP archive is skipped and never executed.",
+            locale: locale
+        )
+    }
+
     var permissionsSafetyNotice: some View {
         LocalMLXInlineNotice(
             tone: .info,
             title: "Permissions & Execution Limits",
-            message: localizedString(
-                "Skills inject Markdown instructions into prompts within your context budget. They cannot run scripts, touch files, or access the network. Any executable script detected in an imported folder or ZIP archive is skipped and never executed.",
-                locale: locale
-            )
+            message: permissionsSafetyMessage
         )
+    }
+
+    /// The same limits without a tinted box, for rows that already sit in a grouped form.
+    var permissionsSafetyText: some View {
+        Label {
+            Text(permissionsSafetyMessage)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        } icon: {
+            Image(systemName: "lock.shield")
+                .foregroundStyle(LocalMLXTheme.accent)
+        }
     }
 
     var skillsListColumn: some View {
@@ -50,9 +67,22 @@ extension SkillsCenterView {
             }
             .overlay {
                 if !isLoading && filteredSkills.isEmpty {
-                    ContentUnavailableView.search(text: searchText)
+                    emptySkillsState
                 }
             }
+        }
+    }
+
+    var emptySkillsState: some View {
+        LocalMLXEmptyState(
+            title: "No Matching Skills",
+            message: "Try another search or filter."
+        ) {
+            Button("Reset Filters") {
+                searchText = ""
+                selectedFilter = .all
+            }
+            .buttonStyle(.bordered)
         }
     }
 
@@ -87,6 +117,9 @@ extension SkillsCenterView {
             skillListRow(skill)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 8)
+                #if os(iOS)
+                .frame(minHeight: 44)
+                #endif
                 .background(
                     isSelected ? LocalMLXTheme.accentWash : Color.clear,
                     in: RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.small, style: .continuous)
@@ -94,6 +127,7 @@ extension SkillsCenterView {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
     func skillListRow(_ skill: LocalSkill) -> some View {

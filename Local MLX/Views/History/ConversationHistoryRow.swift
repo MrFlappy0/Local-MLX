@@ -1,0 +1,117 @@
+import SwiftUI
+
+struct ConversationHistoryRow: View {
+    @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 14
+    let conversation: LocalConversation
+    let onOpen: () -> Void
+    let onRename: () -> Void
+    let onDelete: () -> Void
+    let onExport: () -> Void
+    let onResolveConflictCopy: (() -> Void)?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.sm) {
+            HStack(spacing: 10) {
+                Button(action: onOpen) {
+                    HStack(alignment: .top, spacing: 12) {
+                        Image(systemName: conversation.pinned ? "pin.fill" : "bubble.left.and.bubble.right")
+                            .font(.system(size: iconSize, weight: .medium))
+                            .foregroundStyle(LocalMLXTheme.accent)
+                            .frame(width: 24, height: 24)
+                            .padding(.top, 2)
+
+                        VStack(alignment: .leading, spacing: 5) {
+                            LocalMLXFlowLayout(spacing: 6, lineSpacing: 4) {
+                                Text(conversation.title)
+                                    .font(.headline)
+                                    .lineLimit(1)
+                                    .truncationMode(.middle)
+
+                                if conversation.syncConflictOriginalID != nil {
+                                    LocalMLXStatusPill(
+                                        title: "Sync Conflict Copy",
+                                        symbol: "exclamationmark.triangle.fill",
+                                        tint: LocalMLXTheme.warningTint
+                                    )
+                                }
+
+                                if let projectName = conversation.normalizedProjectName {
+                                    LocalMLXMetricBadge(
+                                        text: projectName,
+                                        symbol: "folder",
+                                        tint: .secondary
+                                    )
+                                }
+                            }
+
+                            Text(conversation.preview)
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                                .lineLimit(2)
+
+                            HStack(spacing: 8) {
+                                Text(conversation.modelName ?? "Local MLX")
+                                Text("·")
+                                Text(conversation.updatedAt.formatted(date: .abbreviated, time: .shortened))
+                            }
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                        }
+
+                        Spacer(minLength: 0)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityHint("Open this local conversation.")
+
+                Menu {
+                    if let onResolveConflictCopy {
+                        Button("Keep as Separate Conversation", systemImage: "checkmark.circle", action: onResolveConflictCopy)
+                        Divider()
+                    }
+                    Button("Rename", systemImage: "pencil", action: onRename)
+                    Button("Export as Markdown", systemImage: "square.and.arrow.up", action: onExport)
+                    Divider()
+                    Button("Delete", systemImage: "trash", role: .destructive, action: onDelete)
+                } label: {
+                    Image(systemName: "ellipsis")
+                        #if os(iOS)
+                        .frame(width: 44, height: 44)
+                        #else
+                        .frame(width: 34, height: 34)
+                        #endif
+                        .contentShape(Rectangle())
+                }
+                .menuStyle(.borderlessButton)
+                .accessibilityLabel("Conversation actions")
+            }
+
+            if let onResolveConflictCopy {
+                HStack {
+                    Spacer()
+                    Button("Keep as Separate Conversation", action: onResolveConflictCopy)
+                        .buttonStyle(.bordered)
+                        .controlSize(.small)
+                }
+            }
+        }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 10)
+        .overlay(alignment: .bottom) {
+            LocalMLXTheme.hairline
+                .frame(height: 1)
+        }
+        .contextMenu {
+            if let onResolveConflictCopy {
+                Button("Keep as Separate Conversation", systemImage: "checkmark.circle", action: onResolveConflictCopy)
+                Divider()
+            }
+            Button("Rename", systemImage: "pencil", action: onRename)
+            Button("Export as Markdown", systemImage: "square.and.arrow.up", action: onExport)
+            Button("Delete", systemImage: "trash", role: .destructive, action: onDelete)
+        }
+    }
+}

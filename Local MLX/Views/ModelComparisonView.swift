@@ -6,12 +6,12 @@ struct ModelComparisonView: View {
     let generationSettings: GenerationSettingsStore
     let onOpenDiscover: () -> Void
 
-    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.locale) private var locale
 
     @State private var modelAID: UUID?
     @State private var modelBID: UUID?
     @State private var prompt = ""
+    @State private var gridWidth: CGFloat = 0
     @State private var comparisonModel = ModelComparisonViewModel()
 
     private var isRunningComparison: Bool { comparisonModel.isRunningComparison }
@@ -62,7 +62,8 @@ struct ModelComparisonView: View {
                         noticesSection
                         comparisonGrid
                     }
-                    .padding(24)
+                    .padding(.horizontal, LocalMLXTheme.Spacing.lg)
+                    .padding(.vertical, LocalMLXTheme.Spacing.xl)
                     .frame(maxWidth: LocalMLXTheme.wideContentWidth, alignment: .leading)
                     .frame(maxWidth: .infinity)
                 }
@@ -87,19 +88,19 @@ struct ModelComparisonView: View {
             ? "Install at least two models to compare"
             : "Install one more model to compare"
 
-        return ContentUnavailableView {
-            Label(title, systemImage: "rectangle.split.2x1")
-        } description: {
-            Text("Compare answers, latency, and throughput side by side across two local models or quantizations (e.g., 4-bit vs. 8-bit).")
-        } actions: {
-            Button(action: onOpenDiscover) {
-                Label("Browse Hugging Face", systemImage: "globe")
+        return ScrollView {
+            LocalMLXEmptyState(
+                title: title,
+                message: "Compare answers, latency, and throughput side by side across two local models or quantizations (e.g., 4-bit vs. 8-bit)."
+            ) {
+                Button(action: onOpenDiscover) {
+                    Label("Browse Hugging Face", systemImage: "globe")
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(LocalMLXTheme.accent)
             }
-            .buttonStyle(.borderedProminent)
-            .tint(LocalMLXTheme.accent)
+            .containerRelativeFrame(.vertical, alignment: .center)
         }
-        .padding(24)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     @ViewBuilder
@@ -146,8 +147,6 @@ struct ModelComparisonView: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
-        .padding(16)
-        .localMLXSurface(cornerRadius: LocalMLXTheme.cardCornerRadius)
     }
 
     private var promptField: some View {
@@ -196,26 +195,21 @@ struct ModelComparisonView: View {
         .disabled(isRunningComparison)
     }
 
-    @ViewBuilder
     private var comparisonGrid: some View {
-        let useTwoColumns: Bool = {
-            #if os(macOS)
-            return true
-            #else
-            return horizontalSizeClass == .regular
-            #endif
-        }()
+        // AnyLayout keeps each card's state when the window crosses the two-column width.
+        let layout = gridWidth >= 640
+            ? AnyLayout(HStackLayout(alignment: .top, spacing: LocalMLXTheme.Spacing.lg))
+            : AnyLayout(VStackLayout(spacing: LocalMLXTheme.Spacing.lg))
 
-        if useTwoColumns {
-            HStack(alignment: .top, spacing: 16) {
-                resultCard(title: modelA?.name ?? "Model A", slot: "A", result: resultA, isFaster: fasterSlot == "A")
-                resultCard(title: modelB?.name ?? "Model B", slot: "B", result: resultB, isFaster: fasterSlot == "B")
-            }
-        } else {
-            VStack(spacing: 16) {
-                resultCard(title: modelA?.name ?? "Model A", slot: "A", result: resultA, isFaster: fasterSlot == "A")
-                resultCard(title: modelB?.name ?? "Model B", slot: "B", result: resultB, isFaster: fasterSlot == "B")
-            }
+        return layout {
+            resultCard(title: modelA?.name ?? "Model A", slot: "A", result: resultA, isFaster: fasterSlot == "A")
+            resultCard(title: modelB?.name ?? "Model B", slot: "B", result: resultB, isFaster: fasterSlot == "B")
+        }
+        .frame(maxWidth: .infinity)
+        .onGeometryChange(for: CGFloat.self) { proxy in
+            proxy.size.width
+        } action: { width in
+            gridWidth = width
         }
     }
 
@@ -225,120 +219,13 @@ struct ModelComparisonView: View {
         result: ComparisonSlotResult,
         isFaster: Bool
     ) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 8) {
-                Text(slot)
-                    .font(.caption.weight(.bold).monospacedDigit())
-                    .foregroundStyle(LocalMLXTheme.accent)
-                    .frame(width: 24, height: 24)
-                    .background(LocalMLXTheme.accentWash, in: Circle())
-
-                Text(title)
-                    .font(.headline)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-
-                Spacer()
-
-                if isFaster {
-                    LocalMLXStatusPill(
-                        title: "Faster",
-                        symbol: "bolt.fill",
-                        tint: LocalMLXTheme.successTint
-                    )
-                } else if result.isRunning {
-                    ProgressView()
-                        .controlSize(.small)
-                }
-            }
-
-            if let metrics = result.metrics {
-                metricsSummary(metrics, peakOverride: result.peakMemoryBytes)
-            } else if !result.statusText.isEmpty {
-                Text(result.statusText)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-
-            Divider()
-
-            if let errorMessage = result.errorMessage {
-                LocalMLXInlineNotice(
-                    tone: .warning,
-                    message: errorMessage,
-                    actionTitle: canRun ? "Retry" : nil,
-                    onAction: canRun ? { startComparison() } : nil
-                )
-            } else if result.text.isEmpty && result.reasoning.isEmpty {
-                Text(result.isRunning ? "Generating…" : "Run a prompt above to compare output and speed.")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, minHeight: 120, alignment: .topLeading)
-            } else {
-                VStack(alignment: .leading, spacing: 10) {
-                    if !result.reasoning.isEmpty {
-                        DisclosureGroup("Thinking") {
-                            MarkdownMessageView(text: result.reasoning, isStreaming: result.isRunning)
-                                .font(.callout)
-                                .foregroundStyle(.secondary)
-                                .padding(.top, 4)
-                        }
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.secondary)
-                    }
-                    if !result.text.isEmpty {
-                        MarkdownMessageView(text: result.text, isStreaming: result.isRunning)
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-        }
-        .padding(16)
-        .frame(maxWidth: .infinity, minHeight: 220, alignment: .topLeading)
-        .localMLXSurface(cornerRadius: LocalMLXTheme.cardCornerRadius)
-    }
-
-    /// One headline number (speed) with the supporting figures in a quiet caption line.
-    private func metricsSummary(_ metrics: GenerationMetrics, peakOverride: Int?) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 14) {
-            if let tps = metrics.tokensPerSecond {
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(tps.formatted(.number.precision(.fractionLength(1)).locale(locale)))
-                        .font(.title2.weight(.semibold).monospacedDigit())
-                        .foregroundStyle(LocalMLXTheme.accent)
-                    Text("tok/s")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-                .accessibilityElement(children: .combine)
-            }
-
-            LocalMLXFlowLayout(spacing: 12, lineSpacing: 4) {
-                if let ttft = metrics.timeToFirstToken {
-                    Text("TTFT \(ttft.formatted(.number.precision(.fractionLength(2)).locale(locale))) s")
-                }
-                if let count = metrics.generatedTokenCount {
-                    Text("\(count) tok")
-                }
-                if let peak = metrics.peakMemoryBytes ?? peakOverride {
-                    Text(ByteCountFormatter.string(fromByteCount: Int64(peak), countStyle: .memory))
-                }
-            }
-            .font(.caption.monospacedDigit())
-            .foregroundStyle(.secondary)
-
-            Spacer(minLength: 0)
-
-            Image(systemName: metrics.usesEstimatedTokenCount ? "sparkles" : "checkmark.seal")
-                .font(.caption)
-                .foregroundStyle(metrics.usesEstimatedTokenCount ? LocalMLXTheme.warningTint : .secondary)
-                .help(metrics.usesEstimatedTokenCount
-                    ? localizedString("Estimated", locale: locale)
-                    : localizedString("Measured", locale: locale))
-                .accessibilityLabel(metrics.usesEstimatedTokenCount
-                    ? localizedString("Estimated", locale: locale)
-                    : localizedString("Measured", locale: locale))
-        }
+        ComparisonResultCard(
+            title: title,
+            slot: slot,
+            result: result,
+            isFaster: isFaster,
+            onRetry: canRun ? { startComparison() } : nil
+        )
     }
 
     private func seedDefaultSelections() {

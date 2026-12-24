@@ -41,6 +41,7 @@ struct ModelCatalogTests {
     @Test func familyIsMatchedFromRepositoryName() {
         #expect(ModelFamily.matching(repositoryID: "mlx-community/Qwen3-4B-4bit")?.name == "Qwen")
         #expect(ModelFamily.matching(repositoryID: "qwen-fan/unrelated-model") == nil)
+        #expect(ModelFamily.matching(repositoryID: "a/DeepSeek-R1-Qwen3-8B")?.name == "DeepSeek")
     }
 
     @Test func conversationDatesFallIntoSidebarBuckets() {

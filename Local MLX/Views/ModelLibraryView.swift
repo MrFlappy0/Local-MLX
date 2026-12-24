@@ -1,37 +1,16 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-private enum LibraryKindFilter: String, CaseIterable, Identifiable {
-    case all
-    case text
-    case vision
-
-    var id: String { rawValue }
-
-    var title: LocalizedStringKey {
-        switch self {
-        case .all: "All"
-        case .text: "Text"
-        case .vision: "Vision"
-        }
-    }
-
-    func matches(_ model: LocalModel) -> Bool {
-        switch self {
-        case .all: true
-        case .text: model.kind == .text
-        case .vision: model.kind == .vision
-        }
-    }
-}
-
 struct ModelLibraryView: View {
-    @ScaledMetric(relativeTo: .title) private var heroIconSize: CGFloat = 24
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+
     let library: LocalModelLibrary
     let loadedModelID: UUID?
     let isModelBusy: Bool
     let onUnloadSelectedModel: @MainActor @Sendable () async -> Bool
     let onOpenDiscover: (() -> Void)?
+    /// Fixed facts for previews, so rows never read model storage.
+    private let previewStorageDetails: [UUID: LocalModelStorageDetails]?
 
     @State private var searchText = ""
     @State private var kindFilter: LibraryKindFilter = .all
@@ -48,13 +27,15 @@ struct ModelLibraryView: View {
         loadedModelID: UUID? = nil,
         isModelBusy: Bool = false,
         onUnloadSelectedModel: @escaping @MainActor @Sendable () async -> Bool = { true },
-        onOpenDiscover: (() -> Void)? = nil
+        onOpenDiscover: (() -> Void)? = nil,
+        previewStorageDetails: [UUID: LocalModelStorageDetails]? = nil
     ) {
         self.library = library
         self.loadedModelID = loadedModelID
         self.isModelBusy = isModelBusy
         self.onUnloadSelectedModel = onUnloadSelectedModel
         self.onOpenDiscover = onOpenDiscover
+        self.previewStorageDetails = previewStorageDetails
     }
 
     private var filteredModels: [LocalModel] {
@@ -66,8 +47,8 @@ struct ModelLibraryView: View {
         }
     }
 
-    private var hasActiveFilter: Bool {
-        !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || kindFilter != .all
+    private var isLibraryBusy: Bool {
+        library.isLoading || library.isImporting || library.isUninstallingModel
     }
 
     var body: some View {
@@ -91,7 +72,7 @@ struct ModelLibraryView: View {
                             .buttonStyle(.borderedProminent)
                             .tint(LocalMLXTheme.accent)
                             .controlSize(.small)
-                            .disabled(library.isLoading || library.isImporting || library.isUninstallingModel)
+                            .disabled(isLibraryBusy)
 
                             Button {
                                 isSetupGuidePresented = true
@@ -100,7 +81,7 @@ struct ModelLibraryView: View {
                             }
                             .buttonStyle(.bordered)
                             .controlSize(.small)
-                            .disabled(library.isLoading || library.isImporting || library.isUninstallingModel)
+                            .disabled(isLibraryBusy)
 
                             Button {
                                 isImporterPresented = true
@@ -109,11 +90,11 @@ struct ModelLibraryView: View {
                             }
                             .buttonStyle(.bordered)
                             .controlSize(.small)
-                            .disabled(library.isLoading || library.isImporting || library.isUninstallingModel)
+                            .disabled(isLibraryBusy)
                         }
                     }
 
-                    filterControls
+                    ModelLibraryFilterBar(searchText: $searchText, kindFilter: $kindFilter)
                 }
 
                 if let errorMessage = library.errorMessage, !library.models.isEmpty {
@@ -131,23 +112,22 @@ struct ModelLibraryView: View {
                 } else if library.models.isEmpty {
                     emptyModelsState
                 } else if filteredModels.isEmpty {
-                    ContentUnavailableView {
-                        Label("No Matching Models", systemImage: "magnifyingglass")
-                    } description: {
-                        Text("No installed models match your current filter.")
-                    } actions: {
+                    LocalMLXEmptyState(
+                        title: "No Matching Models",
+                        message: "No installed models match your current filter."
+                    ) {
                         Button("Reset Filters") {
                             searchText = ""
                             kindFilter = .all
                         }
                         .buttonStyle(.bordered)
                     }
-                    .frame(maxWidth: .infinity, minHeight: 320)
+                    .frame(minHeight: 320)
                 } else {
                     modelList
                 }
             }
-            .padding(.horizontal, 24)
+            .padding(.horizontal, horizontalSizeClass == .compact ? LocalMLXTheme.Spacing.lg : LocalMLXTheme.Spacing.xl)
             .padding(.vertical, 20)
             .frame(maxWidth: LocalMLXTheme.wideContentWidth, alignment: .topLeading)
             .frame(maxWidth: .infinity, alignment: .top)
@@ -174,7 +154,7 @@ struct ModelLibraryView: View {
                 } label: {
                     Label("Add Model", systemImage: "plus")
                 }
-                .disabled(library.isLoading || library.isImporting || library.isUninstallingModel)
+                .disabled(isLibraryBusy)
             }
         }
         .overlay {
@@ -244,76 +224,15 @@ struct ModelLibraryView: View {
         }
     }
 
-    private var filterControls: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: LocalMLXTheme.Spacing.md) {
-                searchField
-                kindFilterChips
-            }
-
-            VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.sm) {
-                searchField
-                kindFilterChips
-            }
-        }
-    }
-
-    private var searchField: some View {
-        HStack(spacing: 8) {
-            Image(systemName: "magnifyingglass")
-                .foregroundStyle(.secondary)
-            TextField("Filter installed models…", text: $searchText)
-                .textFieldStyle(.plain)
-            if !searchText.isEmpty {
-                Button {
-                    searchText = ""
-                } label: {
-                    Image(systemName: "xmark.circle.fill")
-                        .foregroundStyle(.secondary)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Clear Search")
-            }
-        }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
-        .background(
-            LocalMLXTheme.cardBackground,
-            in: RoundedRectangle(cornerRadius: LocalMLXTheme.compactCornerRadius, style: .continuous)
-        )
-        .overlay {
-            RoundedRectangle(cornerRadius: LocalMLXTheme.compactCornerRadius, style: .continuous)
-                .strokeBorder(LocalMLXTheme.outline, lineWidth: 1)
-        }
-    }
-
-    private var kindFilterChips: some View {
-        LocalMLXFlowLayout(spacing: 8, lineSpacing: 6) {
-            ForEach(LibraryKindFilter.allCases) { option in
-                LocalMLXFilterChip(
-                    title: option.title,
-                    isSelected: kindFilter == option
-                ) {
-                    kindFilter = option
-                }
-            }
-            if hasActiveFilter {
-                Button("Reset") {
-                    searchText = ""
-                    kindFilter = .all
-                }
-                .buttonStyle(.borderless)
-                .font(.caption)
-            }
-        }
-    }
-
     private var modelList: some View {
         LazyVStack(spacing: 0) {
             ForEach(filteredModels) { model in
-                LocalModelRow(
+                ModelLibraryRow(
                     model: model,
-                    library: library,
+                    loadStorageDetails: {
+                        if let previewStorageDetails { return previewStorageDetails[model.id] }
+                        return await library.storageDetails(for: model)
+                    },
                     isSelected: model.id == library.selectedModelID,
                     isLoaded: model.id == loadedModelID,
                     isModelBusy: isModelBusy,
@@ -357,6 +276,36 @@ struct ModelLibraryView: View {
         }
     }
 
+    private var emptyModelsState: some View {
+        VStack(spacing: LocalMLXTheme.Spacing.md) {
+            if let errorMessage = library.errorMessage {
+                LocalMLXInlineNotice(
+                    tone: .warning,
+                    message: errorMessage,
+                    onDismiss: { library.clearError() }
+                )
+                .frame(maxWidth: 520)
+            }
+
+            LocalMLXEmptyState(
+                title: library.errorMessage == nil ? "No Models Installed" : "Model Library Needs Attention",
+                message: "Choose a compatible model to begin. Import a model folder from this device or browse Hugging Face."
+            ) {
+                browseButton
+                setupGuideButton
+                importButton
+            }
+
+            Text("Model discovery and downloads use the internet. Generation runs on this device after the model is installed.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: 440)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, minHeight: 420, alignment: .center)
+    }
+
     private var setupGuideButton: some View {
         Button {
             isSetupGuidePresented = true
@@ -364,74 +313,7 @@ struct ModelLibraryView: View {
             Label("Help Me Choose", systemImage: "wand.and.stars")
         }
         .buttonStyle(.bordered)
-        .disabled(library.isLoading || library.isImporting || library.isUninstallingModel)
-    }
-
-    private var emptyModelsState: some View {
-        VStack(spacing: 20) {
-            Image(systemName: library.errorMessage == nil ? "cpu.fill" : "exclamationmark.triangle")
-                .font(.system(size: heroIconSize, weight: .semibold))
-                .foregroundStyle(library.errorMessage == nil ? LocalMLXTheme.accent : LocalMLXTheme.warningTint)
-                .frame(width: 56, height: 56)
-                .background(
-                    library.errorMessage == nil ? LocalMLXTheme.accentWash : LocalMLXTheme.warningTint.opacity(0.12),
-                    in: RoundedRectangle(cornerRadius: LocalMLXTheme.mediumCornerRadius, style: .continuous)
-                )
-                .overlay {
-                    RoundedRectangle(cornerRadius: LocalMLXTheme.mediumCornerRadius, style: .continuous)
-                        .strokeBorder(
-                            library.errorMessage == nil ? LocalMLXTheme.accentOutline : LocalMLXTheme.warningTint.opacity(0.25),
-                            lineWidth: 1
-                        )
-                }
-                .accessibilityHidden(true)
-
-            VStack(spacing: 8) {
-                Text(library.errorMessage == nil ? "No Models Installed" : "Model Library Needs Attention")
-                    .font(.title2.weight(.bold))
-                    .multilineTextAlignment(.center)
-
-                if let errorMessage = library.errorMessage {
-                    LocalMLXInlineNotice(
-                        tone: .warning,
-                        message: errorMessage,
-                        onDismiss: { library.clearError() }
-                    )
-                } else {
-                    Text("Choose a compatible model to begin. Import a model folder from this device or browse Hugging Face.")
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 10) {
-                    browseButton
-                    setupGuideButton
-                    importButton
-                }
-
-                VStack(spacing: 10) {
-                    browseButton
-                    setupGuideButton
-                    importButton
-                }
-            }
-
-            Divider()
-
-            Text("Model discovery and downloads use the internet. Generation runs on this device after the model is installed.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(24)
-        .frame(maxWidth: 560)
-        .localMLXSurface(cornerRadius: LocalMLXTheme.cardCornerRadius)
-        .frame(maxWidth: .infinity, minHeight: 420, alignment: .center)
+        .disabled(isLibraryBusy)
     }
 
     private var importButton: some View {
@@ -441,7 +323,7 @@ struct ModelLibraryView: View {
             Label("Import Folder…", systemImage: "square.and.arrow.down")
         }
         .buttonStyle(.bordered)
-        .disabled(library.isLoading || library.isImporting || library.isUninstallingModel)
+        .disabled(isLibraryBusy)
     }
 
     private var browseButton: some View {
@@ -450,142 +332,37 @@ struct ModelLibraryView: View {
         }
         .buttonStyle(.borderedProminent)
         .tint(LocalMLXTheme.accent)
-        .controlSize(.large)
-        .disabled(library.isLoading || library.isImporting || library.isUninstallingModel)
+        .disabled(isLibraryBusy)
     }
 }
 
-private struct LocalModelRow: View {
-    let model: LocalModel
-    let library: LocalModelLibrary
-    let isSelected: Bool
-    let isLoaded: Bool
-    let isModelBusy: Bool
-    let isOperationInProgress: Bool
-    let onSelect: () -> Void
-    let onUnload: () -> Void
-    let onUninstall: () -> Void
-
-    @State private var storageDetails: LocalModelStorageDetails?
-
-    var body: some View {
-        HStack(spacing: 14) {
-            modelIcon
-            modelDetails
-            Spacer(minLength: 10)
-            selectionButtons
-            optionsMenu
-        }
-        .padding(.horizontal, 4)
-        .padding(.vertical, 12)
-        .overlay(alignment: .bottom) {
-            LocalMLXTheme.hairline
-                .frame(height: 1)
-        }
-        .task(id: model.id) {
-            storageDetails = await library.storageDetails(for: model)
-        }
+#Preview("Model Library") {
+    let models = [
+        LocalModel(id: UUID(), name: "mlx-community/Qwen3-8B-4bit", directoryName: "preview-qwen", importedAt: .now),
+        LocalModel(id: UUID(), name: "mlx-community/gemma-3-4b-it-qat-4bit", directoryName: "preview-gemma", importedAt: .now, kind: .vision),
+    ]
+    let details = Dictionary(uniqueKeysWithValues: models.map {
+        ($0.id, LocalModelStorageDetails(byteCount: 4_600_000_000, architecture: nil, maximumContextTokens: nil, quantizationBits: 4))
+    })
+    NavigationStack {
+        ModelLibraryView(
+            library: LocalModelLibrary(previewModels: models),
+            loadedModelID: models[0].id,
+            previewStorageDetails: details
+        )
     }
+    .environment(\.loadsPublisherAvatars, false)
+    #if os(macOS)
+    .frame(width: 860, height: 560)
+    #endif
+}
 
-    private var modelIcon: some View {
-        ModelFamilyIcon(repositoryID: model.name, size: 40)
-            .overlay(alignment: .bottomTrailing) {
-                if isLoaded {
-                    Image(systemName: "bolt.circle.fill")
-                        .font(.caption)
-                        .symbolRenderingMode(.palette)
-                        .foregroundStyle(.white, LocalMLXTheme.successTint)
-                        .offset(x: 4, y: 4)
-                        .accessibilityHidden(true)
-                }
-            }
+#Preview("Empty Model Library") {
+    NavigationStack {
+        ModelLibraryView(library: LocalModelLibrary(previewModels: []))
     }
-
-    /// Name on one line, one quiet facts line beneath it.
-    private var modelDetails: some View {
-        VStack(alignment: .leading, spacing: 3) {
-            Text(model.name)
-                .font(.body.weight(.semibold))
-                .lineLimit(1)
-                .truncationMode(.middle)
-
-            HStack(spacing: 6) {
-                Text(model.kind == .vision ? "Vision Model" : "Text Model")
-                if let quantizationBits = storageDetails?.quantizationBits {
-                    Text("·").accessibilityHidden(true)
-                    Text("\(quantizationBits)-bit weights")
-                }
-                if let byteCount = storageDetails?.byteCount, byteCount > 0 {
-                    Text("·").accessibilityHidden(true)
-                    Text(byteCount.formatted(.byteCount(style: .file)))
-                }
-                Text("·").accessibilityHidden(true)
-                Text("Imported \(model.importedAt, format: .dateTime.month(.abbreviated).day().year())")
-                    .lineLimit(1)
-            }
-            .font(.caption)
-            .foregroundStyle(.secondary)
-        }
-    }
-
-    private var rowControls: some View {
-        HStack(spacing: 8) {
-            selectionButtons
-            optionsMenu
-        }
-    }
-
-    @ViewBuilder
-    private var selectionButtons: some View {
-        if isLoaded {
-            HStack(spacing: 8) {
-                LocalMLXStatusPill(
-                    title: "Loaded",
-                    symbol: "checkmark.circle.fill",
-                    tint: LocalMLXTheme.successTint
-                )
-                Button("Unload", action: onUnload)
-                    .buttonStyle(.bordered)
-                    .controlSize(.small)
-                    .disabled(isModelBusy || isOperationInProgress)
-            }
-        } else if isSelected {
-            LocalMLXStatusPill(
-                title: "Selected",
-                symbol: "checkmark.circle.fill"
-            )
-        } else {
-            Button(action: onSelect) {
-                Label("Use", systemImage: "bubble.left")
-            }
-            .buttonStyle(.bordered)
-            .controlSize(.small)
-            .disabled(isModelBusy || isOperationInProgress)
-        }
-    }
-
-    private var optionsMenu: some View {
-        Menu {
-            if !isSelected {
-                Button("Use for Chat", systemImage: "bubble.left", action: onSelect)
-                    .disabled(isModelBusy || isOperationInProgress)
-            }
-            if isLoaded {
-                Button("Unload Model", systemImage: "eject", action: onUnload)
-                    .disabled(isModelBusy || isOperationInProgress)
-            }
-            Button(role: .destructive, action: onUninstall) {
-                Label("Delete Model", systemImage: "trash")
-            }
-            .disabled(isModelBusy || isOperationInProgress)
-        } label: {
-            Image(systemName: "ellipsis")
-                .font(.body.weight(.medium))
-                .frame(width: 30, height: 30)
-                .contentShape(Rectangle())
-        }
-        .menuStyle(.borderlessButton)
-        .accessibilityLabel("Model options for \(model.name)")
-        .help("Model options")
-    }
+    .environment(\.loadsPublisherAvatars, false)
+    #if os(macOS)
+    .frame(width: 720, height: 600)
+    #endif
 }

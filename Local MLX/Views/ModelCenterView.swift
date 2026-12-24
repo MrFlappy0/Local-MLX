@@ -137,6 +137,9 @@ struct ModelCenterView: View {
                 .frame(maxWidth: .infinity)
             }
             .scrollEdgeEffectStyle(.soft, for: .top)
+            #if os(iOS)
+            .toolbarMinimizationBehavior(.onScrollDown, for: .navigationBar)
+            #endif
         }
     }
 
@@ -385,6 +388,7 @@ struct ModelCenterView: View {
             }
             .disabled(viewModel.downloadingModelID != nil)
         }
+        .visibilityPriority(.low)
         if let downloadingID = viewModel.downloadingModelID {
             ToolbarItem(placement: .primaryAction) {
                 Button {
@@ -410,6 +414,7 @@ struct ModelCenterView: View {
                     .presentationCompactAdaptation(.popover)
                 }
             }
+            .visibilityPriority(.high)
         }
     }
 

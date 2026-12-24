@@ -1,0 +1,260 @@
+import Foundation
+
+extension LocalChatViewModel {
+    func handleBackgroundTransition() async {
+        await engine.trimCacheForBackground()
+        await refreshMemorySnapshot()
+    }
+
+    func handleMemoryWarning() async {
+        let shouldUnloadIfIdle = AppleSiliconHardwareProfile.current.isMobileDevice
+            && operationState == .idle
+            && !isServingExternalRequest
+        let didUnload = await engine.handleMemoryPressure(unloadIfIdle: shouldUnloadIfIdle)
+        if didUnload {
+            if let activeModelRequest {
+                unloadedModelRequest = activeModelRequest
+            }
+            autoUnloadTask?.cancel()
+            autoUnloadTask = nil
+            clearLoadedModelState()
+            contextTokenCount = nil
+            needsEngineHistorySync = !messages.isEmpty || !currentSystemInstruction.isEmpty
+        }
+        await refreshMemorySnapshot()
+        publishWidgetSnapshot()
+    }
+
+    func refreshMemorySnapshot() async {
+        let snapshot = await engine.memorySnapshot()
+        gpuMemorySnapshot = snapshot
+        if loadedModelMemoryBytes == nil {
+            loadedModelMemoryBytes = snapshot.modelBytes
+        }
+    }
+
+    func load(
+        modelID: UUID,
+        name: String,
+        directoryURL: URL,
+        kind: LocalModelKind = .text,
+        performanceProfile: MLXPerformanceProfile = .platformDefault,
+        draftModelURL: URL? = nil,
+        draftModelEstimatedBytes: Int = 0,
+        initialSettings: GenerationSettings? = nil
+    ) async {
+        if loadedModelID == modelID, loadedModelKind == kind {
+            pendingModelLoad = nil
+            modelLoadError = nil
+            recordModelActivity()
+            return
+        }
+
+        pendingModelLoad = ModelLoadRequest(
+            modelID: modelID,
+            name: name,
+            directoryURL: directoryURL,
+            kind: kind,
+            performanceProfile: performanceProfile,
+            draftModelURL: draftModelURL,
+            draftModelEstimatedBytes: draftModelEstimatedBytes,
+            initialSettings: initialSettings
+        )
+        await loadPendingModelIfPossible()
+    }
+
+    func loadPendingModelIfPossible() async {
+        guard !isBusy,
+              let request = pendingModelLoad
+        else {
+            return
+        }
+        pendingModelLoad = nil
+        guard loadedModelID != request.modelID else { return }
+
+        guard operationState.begin(.modelLoad) else {
+            pendingModelLoad = request
+            return
+        }
+        let isRestoringUnloadedModel = unloadedModelRequest?.modelID == request.modelID
+            && unloadedModelRequest?.kind == request.kind
+        let hasActiveTranscript = hasOpenConversation
+
+        if !isRestoringUnloadedModel {
+            guard await saveCurrentConversationIfNeeded() else {
+                pendingModelLoad = request
+                operationState.finish(.modelLoad)
+                return
+            }
+            if !hasActiveTranscript {
+                resetConversationIdentity()
+                messages = []
+            }
+        }
+
+        autoUnloadTask?.cancel()
+        autoUnloadTask = nil
+        errorMessage = nil
+        modelLoadError = nil
+        clearLoadedModelState()
+        lastBenchmarkResult = nil
+        publishWidgetSnapshot(statusOverride: String(localized: "Loading Model"))
+
+
+    #if os(iOS) && canImport(ActivityKit)
+        liveActivityManager.start(
+            modelName: request.name,
+            conversationTitle: currentConversationTitle,
+            phase: .loading
+        )
+        #endif
+
+        do {
+            try await engine.load(
+                from: request.directoryURL,
+                kind: request.kind,
+                performanceProfile: request.performanceProfile,
+                draftModelURL: request.draftModelURL,
+                draftModelEstimatedBytes: request.draftModelEstimatedBytes,
+                initialSettings: request.initialSettings
+            )
+            await engine.warmUpLoadedModel(
+                performanceProfile: request.performanceProfile,
+                settings: request.initialSettings
+            )
+            if isRestoringUnloadedModel || !messages.isEmpty || !currentSystemInstruction.isEmpty {
+                try await engine.restore(
+                    history: messages,
+                    instructions: currentSystemInstruction.isEmpty ? nil : currentSystemInstruction
+                )
+                contextTokenCount = await engine.contextTokenCount()
+                needsEngineHistorySync = false
+            } else {
+                needsEngineHistorySync = false
+            }
+            loadedModelID = request.modelID
+            loadedModelName = request.name
+            loadedModelKind = request.kind
+            activeModelRequest = request
+            unloadedModelRequest = nil
+            lastModelLoadDuration = await engine.loadDuration()
+            let snapshot = await engine.memorySnapshot()
+            gpuMemorySnapshot = snapshot
+            loadedModelMemoryBytes = snapshot.modelBytes
+            recordModelActivity()
+        } catch {
+            if isRestoringUnloadedModel {
+                _ = await engine.unload()
+            }
+            needsEngineHistorySync = !messages.isEmpty || !currentSystemInstruction.isEmpty
+            modelLoadError = error.localizedDescription
+        }
+
+        operationState.finish(.modelLoad)
+
+    #if os(iOS) && canImport(ActivityKit)
+        liveActivityManager.endImmediately()
+        #endif
+        publishWidgetSnapshot()
+        await loadPendingModelIfPossible()
+    }
+
+    func setAutoUnloadInterval(_ seconds: Int) {
+        let sanitized = max(seconds, 0)
+        UserDefaults.standard.set(sanitized, forKey: LocalMLXPreferenceKeys.autoUnloadIntervalSeconds)
+        autoUnloadIntervalSeconds = sanitized
+        recordModelActivity()
+    }
+
+    /// Restarts the idle countdown after meaningful use of the loaded model.
+    func recordModelActivity() {
+        lastModelActivity = .now
+        autoUnloadIntervalSeconds = storedAutoUnloadIntervalSeconds()
+        autoUnloadTask?.cancel()
+        autoUnloadTask = nil
+        guard autoUnloadIntervalSeconds > 0,
+              loadedModelID != nil,
+              !isLoadingModel,
+              !isGenerating,
+              !isBenchmarking,
+              !isServingExternalRequest,
+              !isUnloadingModel
+        else { return }
+
+        let modelID = loadedModelID
+        autoUnloadTask = Task { @MainActor [weak self] in
+            guard let self else { return }
+            while !Task.isCancelled, self.loadedModelID == modelID {
+                self.autoUnloadIntervalSeconds = self.storedAutoUnloadIntervalSeconds()
+                guard self.autoUnloadIntervalSeconds > 0 else { return }
+                guard !self.isServingExternalRequest,
+                      !self.isGenerating,
+                      !self.isBenchmarking,
+                      !self.isLoadingModel,
+                      !self.isResettingConversation,
+                      !self.isUnloadingModel
+                else { return }
+
+                let idleDuration = Date.now.timeIntervalSince(self.lastModelActivity)
+                let remaining = Double(self.autoUnloadIntervalSeconds) - idleDuration
+                if remaining <= 0 {
+                    _ = await self.performUnloadModel(cancellingAutoUnloadTimer: false)
+                    return
+                }
+
+                do {
+                    try await Task.sleep(for: .seconds(min(remaining, 60)))
+                } catch {
+                    return
+                }
+            }
+        }
+    }
+
+    func storedAutoUnloadIntervalSeconds() -> Int {
+        guard UserDefaults.standard.object(forKey: LocalMLXPreferenceKeys.autoUnloadIntervalSeconds) != nil else {
+            return 1_800
+        }
+        return max(UserDefaults.standard.integer(forKey: LocalMLXPreferenceKeys.autoUnloadIntervalSeconds), 0)
+    }
+
+    /// Releases the active MLX session while preserving the installed model,
+    /// selected model identity, transcript, and conversation instructions.
+    @discardableResult
+    func unloadModel() async -> Bool {
+        await performUnloadModel(cancellingAutoUnloadTimer: true)
+    }
+
+    private func performUnloadModel(cancellingAutoUnloadTimer: Bool) async -> Bool {
+        guard !isBusy
+        else { return false }
+        guard loadedModelID != nil else { return true }
+
+        guard operationState.begin(.modelUnload) else { return false }
+        if cancellingAutoUnloadTimer {
+            autoUnloadTask?.cancel()
+        }
+        autoUnloadTask = nil
+        defer { operationState.finish(.modelUnload) }
+
+        await finishPendingGenerationSave()
+        guard await saveCurrentConversationIfNeeded() else { return false }
+        guard await engine.unload() else { return false }
+
+        unloadedModelRequest = activeModelRequest
+        clearLoadedModelState()
+        contextTokenCount = nil
+        needsEngineHistorySync = !messages.isEmpty || !currentSystemInstruction.isEmpty
+        gpuMemorySnapshot = await engine.memorySnapshot()
+        publishWidgetSnapshot()
+        return true
+    }
+
+    private func clearLoadedModelState() {
+        loadedModelID = nil
+        loadedModelName = nil
+        loadedModelKind = .text
+        loadedModelMemoryBytes = nil
+        lastModelLoadDuration = nil
+    }
+}

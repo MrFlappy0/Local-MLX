@@ -9,6 +9,9 @@ struct ModelCatalogDetailSheet: View {
         NavigationStack {
             detail
                 .navigationTitle("Model Details")
+                #if os(iOS)
+                .navigationBarTitleDisplayMode(.inline)
+                #endif
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
                         Button("Close") { dismiss() }

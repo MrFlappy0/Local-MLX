@@ -274,6 +274,10 @@ struct SkillsCenterView: View {
                         showingCompactDetail = false
                     } label: {
                         Label("All Skills", systemImage: "chevron.left")
+                            #if os(iOS)
+                            .frame(minHeight: 44)
+                            #endif
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.borderless)
                     Spacer()
@@ -288,59 +292,75 @@ struct SkillsCenterView: View {
         }
     }
 
+    private var skillSearchField: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "magnifyingglass")
+                .foregroundStyle(.secondary)
+                .accessibilityHidden(true)
+            TextField("Search skills, tags, or descriptions", text: $searchText)
+                .textFieldStyle(.plain)
+                .accessibilityLabel("Search skills, tags, or descriptions")
+            if !searchText.isEmpty {
+                Button {
+                    searchText = ""
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .foregroundStyle(.secondary)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Clear search")
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .localMLXGlass(in: Capsule(), interactive: true)
+    }
+
+    @ViewBuilder
+    private var skillActionButtons: some View {
+        Menu {
+            Button {
+                isImporterPresented = true
+            } label: {
+                Label("Import File, Folder, or ZIP…", systemImage: "square.and.arrow.down")
+            }
+            Button {
+                gitHubURLDraft = ""
+                gitHubImportError = nil
+                isGitHubImportPresented = true
+            } label: {
+                Label("Import from GitHub URL…", systemImage: "link")
+            }
+        } label: {
+            Label("Import Skill", systemImage: "square.and.arrow.down")
+        }
+        .buttonStyle(.bordered)
+        .controlSize(.small)
+
+        Button {
+            isNewSkillSheetPresented = true
+        } label: {
+            Label("New Skill", systemImage: "plus")
+        }
+        .buttonStyle(.bordered)
+        .controlSize(.small)
+    }
+
     var embeddedListLayout: some View {
         VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.md) {
             permissionsSafetyNotice
 
-            HStack(spacing: 10) {
-                HStack(spacing: 8) {
-                    Image(systemName: "magnifyingglass")
-                        .foregroundStyle(.secondary)
-                        .accessibilityHidden(true)
-                    TextField("Search skills, tags, or descriptions", text: $searchText)
-                        .textFieldStyle(.plain)
-                        .accessibilityLabel("Search skills, tags, or descriptions")
-                    if !searchText.isEmpty {
-                        Button {
-                            searchText = ""
-                        } label: {
-                            Image(systemName: "xmark.circle.fill")
-                                .foregroundStyle(.secondary)
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("Clear search")
-                    }
+            // Narrow screens put the search field above the actions instead of truncating both.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 10) {
+                    skillSearchField
+                        .frame(minWidth: 260)
+                    skillActionButtons
                 }
-                .padding(.horizontal, 12)
-                .padding(.vertical, 8)
-                .localMLXGlass(in: Capsule(), interactive: true)
-
-                Menu {
-                    Button {
-                        isImporterPresented = true
-                    } label: {
-                        Label("Import File, Folder, or ZIP…", systemImage: "square.and.arrow.down")
-                    }
-                    Button {
-                        gitHubURLDraft = ""
-                        gitHubImportError = nil
-                        isGitHubImportPresented = true
-                    } label: {
-                        Label("Import from GitHub URL…", systemImage: "link")
-                    }
-                } label: {
-                    Label("Import Skill", systemImage: "square.and.arrow.down")
+                VStack(alignment: .leading, spacing: 10) {
+                    skillSearchField
+                    HStack(spacing: 10) { skillActionButtons }
                 }
-                .buttonStyle(.bordered)
-                .controlSize(.small)
-
-                Button {
-                    isNewSkillSheetPresented = true
-                } label: {
-                    Label("New Skill", systemImage: "plus")
-                }
-                .buttonStyle(.bordered)
-                .controlSize(.small)
             }
 
             skillsFilterBar
@@ -368,15 +388,22 @@ struct SkillsCenterView: View {
                         }
                     }
                 }
-                Section("Built-In Skills") {
-                    ForEach(builtInSkills) { skill in
-                        skillListRow(skill)
+                if !builtInSkills.isEmpty {
+                    Section("Built-In Skills") {
+                        ForEach(builtInSkills) { skill in
+                            skillListRow(skill)
+                        }
                     }
                 }
             }
             #if os(macOS)
             .listStyle(.inset)
             #endif
+            .overlay {
+                if !isLoading && filteredSkills.isEmpty {
+                    emptySkillsState
+                }
+            }
         }
         .padding(20)
     }

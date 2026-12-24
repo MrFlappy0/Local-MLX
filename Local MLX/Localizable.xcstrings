@@ -21768,6 +21768,26 @@
           }
         }
       }
+    },
+    "No Matching Skills" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune compétence correspondante"
+          }
+        }
+      }
+    },
+    "Try another search or filter." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essayez une autre recherche ou un autre filtre."
+          }
+        }
+      }
     }
   },
   "version" : "1.3"

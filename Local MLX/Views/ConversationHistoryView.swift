@@ -2,19 +2,13 @@ import Observation
 import SwiftUI
 import UniformTypeIdentifiers
 
-private enum HistoryFilter: Hashable {
-    case all
-    case pinned
-    case conflicts
-    case project(String)
-}
-
 struct ConversationHistoryView: View {
     let store: LocalConversationStore
     let coordinator: AppCoordinator?
     let onOpenConversation: (LocalConversation) -> Void
 
     @Environment(\.locale) private var locale
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @AppStorage("localMLX.iCloudSyncEnabled") private var iCloudSyncEnabled = false
 
     @State private var conversations: [LocalConversation] = []
@@ -75,6 +69,10 @@ struct ConversationHistoryView: View {
         }
     }
 
+    private var horizontalInset: CGFloat {
+        horizontalSizeClass == .compact ? LocalMLXTheme.Spacing.lg : LocalMLXTheme.Spacing.xl
+    }
+
     var body: some View {
         let visibleConversations = filteredConversations
         List {
@@ -83,7 +81,9 @@ struct ConversationHistoryView: View {
                     .padding(.top, 16)
 
                 if iCloudSyncEnabled, let coordinator {
-                    iCloudStatusStrip(coordinator: coordinator)
+                    ConversationHistorySyncStatus(coordinator: coordinator) {
+                        await reloadHistory()
+                    }
                 }
 
                 if let noticeMessage {
@@ -95,12 +95,16 @@ struct ConversationHistoryView: View {
                 }
 
                 if !conversations.isEmpty || selectedFilter != .all {
-                    filterBar
+                    ConversationHistoryFilterBar(
+                        selectedFilter: $selectedFilter,
+                        conflictCount: conflictCount,
+                        availableProjects: availableProjects
+                    )
                 }
             }
             .listRowSeparator(.hidden)
             .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets(top: 0, leading: 24, bottom: 8, trailing: 24))
+            .listRowInsets(EdgeInsets(top: 0, leading: horizontalInset, bottom: 8, trailing: horizontalInset))
 
             ForEach(visibleConversations) { conversation in
                 ConversationHistoryRow(
@@ -115,7 +119,7 @@ struct ConversationHistoryView: View {
                 )
                 .listRowSeparator(.hidden)
                 .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets(top: 5, leading: 24, bottom: 5, trailing: 24))
+                .listRowInsets(EdgeInsets(top: 2, leading: horizontalInset, bottom: 2, trailing: horizontalInset))
             }
 
             if isLoading && conversations.isEmpty {
@@ -259,147 +263,6 @@ struct ConversationHistoryView: View {
         )
     }
 
-    private var filterBar: some View {
-        LocalMLXFlowLayout(spacing: 8, lineSpacing: 6) {
-            LocalMLXFilterChip(title: "All", isSelected: selectedFilter == .all) {
-                selectedFilter = .all
-            }
-            LocalMLXFilterChip(title: "Pinned", symbol: "pin", isSelected: selectedFilter == .pinned) {
-                selectedFilter = .pinned
-            }
-            if conflictCount > 0 || selectedFilter == .conflicts {
-                LocalMLXFilterChip(
-                    title: "Conflict Copies",
-                    symbol: "exclamationmark.triangle",
-                    isSelected: selectedFilter == .conflicts
-                ) {
-                    selectedFilter = .conflicts
-                }
-            }
-            if !availableProjects.isEmpty {
-                Menu {
-                    Button("All Projects") {
-                        selectedFilter = .all
-                    }
-                    Divider()
-                    ForEach(availableProjects, id: \.self) { project in
-                        Button(project) {
-                            selectedFilter = .project(project)
-                        }
-                    }
-                } label: {
-                    let activeProject: String? = {
-                        if case .project(let name) = selectedFilter { return name }
-                        return nil
-                    }()
-                    Label(
-                        activeProject ?? localizedString("Project", locale: locale),
-                        systemImage: "folder"
-                    )
-                    .font(.caption.weight(activeProject != nil ? .semibold : .medium))
-                    .padding(.horizontal, 11)
-                    .padding(.vertical, 6)
-                    .localMLXGlass(
-                        in: Capsule(),
-                        tint: activeProject != nil ? LocalMLXTheme.accent : nil,
-                        interactive: true
-                    )
-                }
-                .menuStyle(.borderlessButton)
-                .foregroundStyle({
-                    if case .project = selectedFilter { return LocalMLXTheme.accent }
-                    return Color.secondary
-                }())
-            }
-        }
-    }
-
-    private func iCloudStatusStrip(coordinator: AppCoordinator) -> some View {
-        VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.sm) {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 10) {
-                    iCloudStatusInfo(coordinator: coordinator)
-                    Spacer(minLength: 8)
-                    iCloudSyncButton(coordinator: coordinator)
-                }
-                VStack(alignment: .leading, spacing: 8) {
-                    iCloudStatusInfo(coordinator: coordinator)
-                    iCloudSyncButton(coordinator: coordinator)
-                }
-            }
-
-            if let syncError = coordinator.iCloudSyncError {
-                LocalMLXInlineNotice(
-                    tone: .error,
-                    title: "iCloud Sync Issue",
-                    message: syncError,
-                    actionTitle: "Retry",
-                    onAction: {
-                        Task {
-                            await coordinator.syncICloudNow()
-                            await reloadHistory()
-                        }
-                    }
-                )
-            }
-        }
-        .padding(12)
-        .localMLXSurface(cornerRadius: LocalMLXTheme.mediumCornerRadius)
-    }
-
-    private func iCloudStatusInfo(coordinator: AppCoordinator) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 8) {
-                switch coordinator.iCloudAvailability {
-                case .available:
-                    LocalMLXStatusPill(title: "iCloud Connected", symbol: "icloud.and.arrow.up", tint: LocalMLXTheme.successTint)
-                case .signedOut:
-                    LocalMLXStatusPill(title: "iCloud Signed Out", symbol: "icloud.slash", tint: LocalMLXTheme.warningTint)
-                case .containerUnavailable:
-                    LocalMLXStatusPill(title: "iCloud Unavailable", symbol: "icloud.slash", tint: LocalMLXTheme.warningTint)
-                }
-
-                if let syncedAt = coordinator.lastICloudSyncDate {
-                    Text(syncedAt, format: .dateTime.hour().minute())
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-            }
-
-            if let syncMessage = coordinator.lastICloudSyncMessage {
-                Text(syncMessage)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            } else {
-                Text("iCloud Drive container: \(iCloudConversationSyncService.containerIdentifier)")
-                    .font(.caption2.monospaced())
-                    .foregroundStyle(.secondary)
-            }
-        }
-    }
-
-    private func iCloudSyncButton(coordinator: AppCoordinator) -> some View {
-        Button {
-            Task {
-                await coordinator.syncICloudNow()
-                await reloadHistory()
-            }
-        } label: {
-            if coordinator.isSyncingICloud {
-                HStack(spacing: 6) {
-                    ProgressView()
-                        .controlSize(.small)
-                    Text("Syncing…")
-                }
-            } else {
-                Label("Sync Now", systemImage: "arrow.triangle.2.circlepath")
-            }
-        }
-        .buttonStyle(.bordered)
-        .controlSize(.small)
-        .disabled(coordinator.isSyncingICloud)
-    }
-
     private var backupAndStorageMenu: some View {
         Menu {
             Button("Export All Conversations", systemImage: "archivebox") {
@@ -444,40 +307,29 @@ struct ConversationHistoryView: View {
     }
 
     private var emptyState: some View {
-        VStack(spacing: 12) {
-        ContentUnavailableView {
-            Label(
-                conversations.isEmpty
-                    ? (searchText.isEmpty ? "No Conversations Yet" : "No Matching Conversations")
-                    : "No Conversations in This Filter",
-                systemImage: conversations.isEmpty && searchText.isEmpty ? "bubble.left.and.bubble.right" : "magnifyingglass"
-            )
-        } description: {
-            Text(
-                conversations.isEmpty
-                    ? (searchText.isEmpty
-                        ? "Your saved local conversations will appear here."
-                        : "Try a different title, model name, or message.")
-                    : "Clear the active filter to view all saved conversations."
-            )
-        } actions: {
-            EmptyView()
-        }
-        .padding(.bottom, 8)
-
-        if selectedFilter != .all {
-            Button("Show All Conversations") {
-                selectedFilter = .all
+        LocalMLXEmptyState(
+            title: conversations.isEmpty
+                ? (searchText.isEmpty ? "No Conversations Yet" : "No Matching Conversations")
+                : "No Conversations in This Filter",
+            message: conversations.isEmpty
+                ? (searchText.isEmpty
+                    ? "Your saved local conversations will appear here."
+                    : "Try a different title, model name, or message.")
+                : "Clear the active filter to view all saved conversations."
+        ) {
+            if selectedFilter != .all {
+                Button("Show All Conversations") {
+                    selectedFilter = .all
+                }
+                .buttonStyle(.bordered)
+            } else if conversations.isEmpty && searchText.isEmpty {
+                Button {
+                    isBackupImporterPresented = true
+                } label: {
+                    Label("Restore Backup", systemImage: "square.and.arrow.down")
+                }
+                .buttonStyle(.bordered)
             }
-            .buttonStyle(.bordered)
-        } else if conversations.isEmpty && searchText.isEmpty {
-            Button {
-                isBackupImporterPresented = true
-            } label: {
-                Label("Restore Backup", systemImage: "square.and.arrow.down")
-            }
-            .buttonStyle(.bordered)
-        }
         }
     }
 
@@ -648,160 +500,5 @@ struct ConversationHistoryView: View {
 
     private static func backupFilename(for date: Date) -> String {
         "Local-MLX-Conversations-\(date.formatted(.iso8601.year().month().day()))"
-    }
-}
-
-private struct ConversationHistoryRow: View {
-    @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 14
-    let conversation: LocalConversation
-    let onOpen: () -> Void
-    let onRename: () -> Void
-    let onDelete: () -> Void
-    let onExport: () -> Void
-    let onResolveConflictCopy: (() -> Void)?
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.sm) {
-            HStack(spacing: 10) {
-                Button(action: onOpen) {
-                    HStack(alignment: .top, spacing: 12) {
-                        Image(systemName: conversation.pinned ? "pin.fill" : "bubble.left.and.bubble.right")
-                            .font(.system(size: iconSize, weight: .medium))
-                            .foregroundStyle(LocalMLXTheme.accent)
-                            .frame(width: 24, height: 24)
-                            .padding(.top, 2)
-
-                        VStack(alignment: .leading, spacing: 5) {
-                            LocalMLXFlowLayout(spacing: 6, lineSpacing: 4) {
-                                Text(conversation.title)
-                                    .font(.headline)
-                                    .lineLimit(1)
-                                    .truncationMode(.middle)
-
-                                if conversation.syncConflictOriginalID != nil {
-                                    LocalMLXStatusPill(
-                                        title: "Sync Conflict Copy",
-                                        symbol: "exclamationmark.triangle.fill",
-                                        tint: LocalMLXTheme.warningTint
-                                    )
-                                }
-
-                                if let projectName = conversation.normalizedProjectName {
-                                    LocalMLXMetricBadge(
-                                        text: projectName,
-                                        symbol: "folder",
-                                        tint: .secondary
-                                    )
-                                }
-                            }
-
-                            Text(conversation.preview)
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
-                                .lineLimit(2)
-
-                            HStack(spacing: 8) {
-                                Text(conversation.modelName ?? "Local MLX")
-                                Text("·")
-                                Text(conversation.updatedAt.formatted(date: .abbreviated, time: .shortened))
-                            }
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
-                        }
-
-                        Spacer(minLength: 0)
-                    }
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityHint("Open this local conversation.")
-
-                Menu {
-                    if let onResolveConflictCopy {
-                        Button("Keep as Separate Conversation", systemImage: "checkmark.circle", action: onResolveConflictCopy)
-                        Divider()
-                    }
-                    Button("Rename", systemImage: "pencil", action: onRename)
-                    Button("Export as Markdown", systemImage: "square.and.arrow.up", action: onExport)
-                    Divider()
-                    Button("Delete", systemImage: "trash", role: .destructive, action: onDelete)
-                } label: {
-                    Image(systemName: "ellipsis")
-                        .frame(width: 34, height: 34)
-                        .contentShape(Rectangle())
-                }
-                .menuStyle(.borderlessButton)
-                .accessibilityLabel("Conversation actions")
-            }
-
-            if let onResolveConflictCopy {
-                HStack {
-                    Spacer()
-                    Button("Keep as Separate Conversation", action: onResolveConflictCopy)
-                        .buttonStyle(.bordered)
-                        .controlSize(.small)
-                }
-            }
-        }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 10)
-        .overlay(alignment: .bottom) {
-            LocalMLXTheme.hairline
-                .frame(height: 1)
-        }
-        .contextMenu {
-            if let onResolveConflictCopy {
-                Button("Keep as Separate Conversation", systemImage: "checkmark.circle", action: onResolveConflictCopy)
-                Divider()
-            }
-            Button("Rename", systemImage: "pencil", action: onRename)
-            Button("Export as Markdown", systemImage: "square.and.arrow.up", action: onExport)
-            Button("Delete", systemImage: "trash", role: .destructive, action: onDelete)
-        }
-    }
-}
-
-private struct RenameConversationSheet: View {
-    @Environment(\.dismiss) private var dismiss
-    @State private var title: String
-    let onSave: (String) -> Void
-
-    init(title: String, onSave: @escaping (String) -> Void) {
-        _title = State(initialValue: title)
-        self.onSave = onSave
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Text("Rename Conversation")
-                .font(.title2.weight(.semibold))
-
-            TextField("Conversation title", text: $title)
-                .textFieldStyle(.roundedBorder)
-                .onSubmit(save)
-
-            HStack {
-                Spacer()
-                Button("Cancel", role: .cancel) { dismiss() }
-                Button("Save", action: save)
-                    .keyboardShortcut(.defaultAction)
-                    .buttonStyle(.borderedProminent)
-                    .tint(LocalMLXTheme.accent)
-                    .disabled(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-            }
-        }
-        .padding(24)
-        #if os(macOS)
-        .frame(minWidth: 340)
-        #endif
-    }
-
-    private func save() {
-        let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmedTitle.isEmpty else { return }
-        onSave(trimmedTitle)
-        dismiss()
     }
 }

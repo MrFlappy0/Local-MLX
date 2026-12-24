@@ -9,13 +9,12 @@ extension SkillsCenterView {
             skillDetailContent(skill)
         } else {
             VStack(spacing: LocalMLXTheme.Spacing.lg) {
-                permissionsSafetyNotice
-                    .frame(maxWidth: 580)
-                ContentUnavailableView(
-                    "Select a Skill",
-                    systemImage: "sparkles.rectangle.stack",
-                    description: Text("Choose a built-in or imported skill to inspect its instructions, context budget, and security status.")
+                LocalMLXEmptyState(
+                    title: "Select a Skill",
+                    message: "Choose a built-in or imported skill to inspect its instructions, context budget, and security status."
                 )
+                permissionsSafetyNotice
+                    .frame(maxWidth: 520)
             }
             .padding(24)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -64,7 +63,7 @@ extension SkillsCenterView {
             }
 
             Section("Permissions & Safety") {
-                permissionsSafetyNotice
+                permissionsSafetyText
                 if !skill.unsupportedScripts.isEmpty {
                     LocalMLXInlineNotice(
                         tone: .warning,

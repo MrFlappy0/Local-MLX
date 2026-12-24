@@ -192,6 +192,12 @@ struct ModelCatalogDetailView: View {
         }
     }
 
+    /// Hub tags prefix the relation ("finetune:owner/name"); only the repository matters here.
+    private var baseModelNames: String {
+        let names = model.baseModels.compactMap { $0.split(separator: ":").last.map(String.init) }
+        return Set(names).sorted().joined(separator: ", ")
+    }
+
     private var detailsCard: some View {
         card("Details") {
             if !model.capabilities.isEmpty {
@@ -225,7 +231,7 @@ struct ModelCatalogDetailView: View {
                     detailRow("Languages", model.languages.joined(separator: ", "))
                 }
                 if !model.baseModels.isEmpty {
-                    detailRow("Base models", model.baseModels.joined(separator: ", "))
+                    detailRow("Base models", baseModelNames)
                 }
                 detailRow("Revision", model.revision)
             }

@@ -83,6 +83,9 @@ struct ModelFamily: Identifiable, Hashable {
 
     static func matching(repositoryID: String) -> ModelFamily? {
         let name = repositoryID.split(separator: "/").last.map { $0.lowercased() } ?? ""
-        return featured.first { name.contains($0.query) }
+        // The leftmost family wins: "DeepSeek-R1-Qwen3" is a DeepSeek model built on Qwen.
+        return featured
+            .compactMap { family in name.range(of: family.query).map { (family, $0.lowerBound) } }
+            .min { $0.1 < $1.1 }?.0
     }
 }

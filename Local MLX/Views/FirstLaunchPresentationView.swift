@@ -3,7 +3,6 @@ import SwiftUI
 /// A short first-run introduction. The app shell owns persistence and routing so this
 /// presentation can also be previewed without touching real user preferences.
 struct FirstLaunchPresentationView: View {
-    @ScaledMetric(relativeTo: .title3) private var titleIconSize: CGFloat = 18
     @ScaledMetric(relativeTo: .largeTitle) private var heroIconSize: CGFloat = 26
     let onChooseModel: () -> Void
     let onContinue: () -> Void
@@ -47,15 +46,7 @@ struct FirstLaunchPresentationView: View {
 
     private var header: some View {
         HStack(spacing: 12) {
-            Image(systemName: "cpu.fill")
-                .font(.system(size: titleIconSize, weight: .semibold))
-                .foregroundStyle(LocalMLXTheme.accent)
-                .frame(width: 42, height: 42)
-                .background(LocalMLXTheme.accentWash, in: RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.medium, style: .continuous))
-                .overlay {
-                    RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.medium, style: .continuous)
-                        .strokeBorder(LocalMLXTheme.accentOutline, lineWidth: 1)
-                }
+            LocalMLXAvatar(size: 46)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text("Local MLX")
