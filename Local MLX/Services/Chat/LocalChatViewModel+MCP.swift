@@ -96,7 +96,7 @@ extension LocalChatViewModel {
             }
         } catch is CancellationError {
             if approval.conversationID == conversationID, !stopRequested {
-                errorMessage = String(localized: "Generation was cancelled; any partial response may be incomplete.")
+                errorMessage = localizedString("Generation was cancelled; any partial response may be incomplete.")
             }
         } catch {
             if approval.conversationID == conversationID {

@@ -21,8 +21,23 @@ struct ChatToolbarContent: ToolbarContent {
     let onToggleInspector: () -> Void
     /// iPhone keeps only the inspector: new chats live in the drawer and stop lives in the composer.
     var isCompact = false
+    /// Both are needed to follow a model download from the chat.
+    var modelCenter: ModelCenterViewModel?
+    var library: LocalModelLibrary?
 
     var body: some ToolbarContent {
+        if let modelCenter, let library,
+           ModelDownloadToolbarButton.isNeeded(modelCenter: modelCenter, library: library) {
+            ToolbarItem(placement: .automatic) {
+                ModelDownloadToolbarButton(
+                    modelCenter: modelCenter,
+                    library: library,
+                    isModelBusy: isGenerating || isStoppingGeneration || isServingExternalRequest
+                        || isResettingConversation
+                )
+            }
+        }
+
         if !isCompact {
             ToolbarItem(placement: .automatic) {
                 Button(action: onShowWorkspaces) {

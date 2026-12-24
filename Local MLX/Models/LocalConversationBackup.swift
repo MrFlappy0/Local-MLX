@@ -42,21 +42,21 @@ nonisolated enum LocalConversationBackupError: LocalizedError, Sendable {
     var errorDescription: String? {
         switch self {
         case .notARegularFile:
-            String(localized: "Choose a regular JSON backup file.")
+            localizedString("Choose a regular JSON backup file.")
         case .fileTooLarge:
-            String(localized: "This backup is larger than the supported 256 MB limit.")
+            localizedString("This backup is larger than the supported 256 MB limit.")
         case .invalidArchive:
-            String(localized: "This file is not a valid Local MLX conversation backup.")
+            localizedString("This file is not a valid Local MLX conversation backup.")
         case .unsupportedVersion(let version):
-            String(localized: "This backup version (\(version)) is not supported by this version of Local MLX.")
+            localizedString("This backup version (\(version)) is not supported by this version of Local MLX.")
         case .tooManyConversations:
-            String(localized: "This backup contains more conversations than Local MLX can restore at once.")
+            localizedString("This backup contains more conversations than Local MLX can restore at once.")
         case .invalidConversation:
-            String(localized: "This backup contains a conversation with invalid or incomplete data.")
+            localizedString("This backup contains a conversation with invalid or incomplete data.")
         case .duplicateConversationIDs:
-            String(localized: "This backup contains duplicate conversation identifiers and cannot be restored safely.")
+            localizedString("This backup contains duplicate conversation identifiers and cannot be restored safely.")
         case .couldNotCommitImport:
-            String(localized: "Local MLX couldn't finish restoring the backup. Existing conversations were kept.")
+            localizedString("Local MLX couldn't finish restoring the backup. Existing conversations were kept.")
         }
     }
 }

@@ -52,7 +52,7 @@ struct ComposerModelMenu: View {
             Section {
                 Button("Manage Models", systemImage: "square.stack.3d.up", action: onOpenModels)
                 if let onOpenDiscover {
-                    Button("Browse Hugging Face", systemImage: "globe", action: onOpenDiscover)
+                    Button("Discover Models", systemImage: "globe", action: onOpenDiscover)
                 }
             }
         } label: {

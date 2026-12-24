@@ -539,27 +539,27 @@ enum ModelLibraryError: LocalizedError, Sendable {
     var errorDescription: String? {
         switch self {
         case .folderAccessUnavailable:
-            String(localized: "Local MLX couldn't access the selected folder. Choose it again from Files.")
+            localizedString("Local MLX couldn't access the selected folder. Choose it again from Files.")
         case .notAFolder:
-            String(localized: "Choose a model folder.")
+            localizedString("Choose a model folder.")
         case .missingModelFiles:
-            String(localized: "This folder needs config.json, a tokenizer file, and .safetensors weights.")
+            localizedString("This folder needs config.json, a tokenizer file, and .safetensors weights.")
         case .invalidModelFolder:
-            String(localized: "This folder has an invalid model configuration or an incomplete safetensors shard index.")
+            localizedString("This folder has an invalid model configuration or an incomplete safetensors shard index.")
         case .unsupportedVisionModel:
-            String(localized: "This vision-language model uses an architecture that this version of MLX does not support.")
+            localizedString("This vision-language model uses an architecture that this version of MLX does not support.")
         case .unsupportedAudioModel:
-            String(localized: "Audio models are not supported yet. Choose a text or vision-language model.")
+            localizedString("Audio models are not supported yet. Choose a text or vision-language model.")
         case .folderContainsSymbolicLinks:
-            String(localized: "This model folder contains symbolic links. Export or copy the Hugging Face snapshot to a standalone folder without symbolic links, then import that folder.")
+            localizedString("This model folder contains symbolic links. Export or copy the Hugging Face snapshot to a standalone folder without symbolic links, then import that folder.")
         case .storageUnavailable:
-            String(localized: "Local MLX couldn't find a location for model storage.")
+            localizedString("Local MLX couldn't find a location for model storage.")
         case .modelNotFound:
-            String(localized: "This model is no longer available in the local library.")
+            localizedString("This model is no longer available in the local library.")
         case .modelAlreadyImported:
-            String(localized: "This model is already in your local library.")
+            localizedString("This model is already in your local library.")
         case .operationInProgress:
-            String(localized: "Wait for the current model operation to finish.")
+            localizedString("Wait for the current model operation to finish.")
         }
     }
 }

@@ -69,14 +69,20 @@ nonisolated struct DocumentSourceReference: Codable, Equatable, Sendable {
     let lineEnd: Int?
     let imageRegion: DocumentOCRRegion?
 
-    var label: String {
+    /// Sent to the model inside prompts, so it does not follow the interface language.
+    var label: String { label(locale: .current) }
+
+    /// The same reference, in the interface language, for display.
+    var displayLabel: String { label(locale: AppLanguage.locale) }
+
+    private func label(locale: Locale) -> String {
         var details = [fileName]
         if let pageNumber {
-            details.append(String(localized: "page \(pageNumber)"))
+            details.append(localizedString("page \(pageNumber)", locale: locale))
         } else if let lineStart, let lineEnd {
-            details.append(String(localized: "lines \(lineStart)–\(lineEnd)"))
+            details.append(localizedString("lines \(lineStart)–\(lineEnd)", locale: locale))
         } else if let imageRegion {
-            details.append(String(localized: "OCR region \(imageRegion.index)"))
+            details.append(localizedString("OCR region \(imageRegion.index)", locale: locale))
         }
         var scalars = String.UnicodeScalarView()
         for scalar in details.joined(separator: ", ").unicodeScalars {

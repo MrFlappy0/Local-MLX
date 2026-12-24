@@ -22,6 +22,7 @@ struct ChatView: View {
     let onOpenDiscover: (() -> Void)?
     let onOpenModels: () -> Void
     let onOpenSkills: (() -> Void)?
+    var modelCenter: ModelCenterViewModel? = nil
     let onVoiceInput: ((Binding<String>) -> Void)?
     let isVoiceInputActive: Bool
     let externalFocusTrigger: Int
@@ -43,7 +44,8 @@ struct ChatView: View {
         autoLoadsSelectedModel: Bool = false,
         onOpenDiscover: (() -> Void)? = nil,
         onOpenModels: @escaping () -> Void,
-        onOpenSkills: (() -> Void)? = nil
+        onOpenSkills: (() -> Void)? = nil,
+        modelCenter: ModelCenterViewModel? = nil
     ) {
         self.library = library
         self.viewModel = viewModel
@@ -58,6 +60,7 @@ struct ChatView: View {
         self.onOpenDiscover = onOpenDiscover
         self.onOpenModels = onOpenModels
         self.onOpenSkills = onOpenSkills
+        self.modelCenter = modelCenter
     }
 
     @Environment(\.locale) var locale
@@ -77,6 +80,8 @@ struct ChatView: View {
     /// What was in the composer before editing started.
     @State var draftBeforeEditing: (text: String, attachments: [DocumentAttachment])?
     @State var isStoppingGeneration = false
+    /// Set when a send was attempted before any model was chosen.
+    @State var isModelChoiceHighlighted = false
     @State var composerFocusTrigger = 0
     @State var feedbackBanner: ChatFeedbackBannerState?
     @State var feedbackDismissTask: Task<Void, Never>?
@@ -99,7 +104,7 @@ struct ChatView: View {
             } else {
                 // The composer floats over the transcript: messages scroll beneath it and
                 // SwiftUI keeps it above the keyboard on iOS without a manual offset.
-                ChatScreen(centersComposer: viewModel.messages.isEmpty && !isCompactWidth) {
+                ChatScreen(centersComposer: viewModel.messages.isEmpty && !isCompactWidth && !needsModelChoice) {
                     conversationWorkspaceContent(selectedModel: library.selectedModel)
                 } composer: {
                     composerPanel(for: library.selectedModel)
@@ -128,7 +133,9 @@ struct ChatView: View {
                     }
                 },
                 onToggleInspector: { isInspectorPresented.toggle() },
-                isCompact: isCompactWidth
+                isCompact: isCompactWidth,
+                modelCenter: modelCenter,
+                library: library
             )
         }
         #if os(iOS)
@@ -162,6 +169,7 @@ struct ChatView: View {
         }
         #endif
         .task(id: library.selectedModelID) {
+            isModelChoiceHighlighted = false
             // The built-in Apple model has no weights to load, so choosing it is enough.
             guard let model = library.selectedModel,
                   autoLoadsSelectedModel || (model.isAppleSystemModel && viewModel.loadedModelID != model.id)

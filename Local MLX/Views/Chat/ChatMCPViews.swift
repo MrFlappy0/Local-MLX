@@ -68,30 +68,93 @@ struct ChatMCPApprovalCard: View {
     }
 }
 
-/// Composer toggle for local MCP tools.
+/// Equatable wrapper so the environment value does not invalidate on every shell update.
+struct OpenMCPSettingsAction: Equatable {
+    let perform: () -> Void
+
+    static func == (lhs: Self, rhs: Self) -> Bool { true }
+}
+
+extension EnvironmentValues {
+    /// Opens the MCP settings page; set by the app shell.
+    @Entry var openMCPSettings: OpenMCPSettingsAction? = nil
+    /// True while settings are on screen, so the composer rereads the server list afterwards.
+    @Entry var isSettingsAreaPresented = false
+}
+
+/// Composer toggle for local MCP tools. Offers setup when no server is enabled.
 struct ChatMCPToolsButton: View {
     let viewModel: LocalChatViewModel
 
+    @Environment(\.openMCPSettings) private var openSettings
+    @Environment(\.isSettingsAreaPresented) private var isSettingsPresented
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @State private var hasEnabledServer: Bool?
+
+    private var needsConfiguration: Bool {
+        hasEnabledServer == false && openSettings != nil
+    }
+
     var body: some View {
         Button {
-            viewModel.isMCPToolsEnabled.toggle()
-            if viewModel.isMCPToolsEnabled {
-                Task { await viewModel.refreshMCPTools() }
-            }
+            Task { await activate() }
         } label: {
-            Image(systemName: viewModel.isMCPToolsEnabled ? "checkmark.shield.fill" : "checkmark.shield")
-                .foregroundStyle(viewModel.isMCPToolsEnabled ? LocalMLXTheme.accent : .primary)
-                .frame(width: 34, height: 34)
-                .background(
-                    viewModel.isMCPToolsEnabled ? LocalMLXTheme.accentWash : LocalMLXTheme.subtleFill,
-                    in: Circle()
-                )
-                .contentShape(Circle())
+            HStack(spacing: 4) {
+                Image(systemName: viewModel.isMCPToolsEnabled ? "wrench.and.screwdriver.fill" : "wrench.and.screwdriver")
+                // Icon only on iPhone: the composer row has no room for the word.
+                if needsConfiguration, horizontalSizeClass != .compact {
+                    Text("Configure")
+                } else if viewModel.isMCPToolsEnabled {
+                    Text(viewModel.availableMCPTools.count, format: .number)
+                        .monospacedDigit()
+                }
+            }
+            .font(.subheadline.weight(.medium))
+            .lineLimit(1)
+            .fixedSize()
+            .foregroundStyle(viewModel.isMCPToolsEnabled ? LocalMLXTheme.accent : .primary)
+            .padding(.horizontal, 8)
+            .frame(minWidth: 34, minHeight: 34)
+            .background(
+                viewModel.isMCPToolsEnabled ? LocalMLXTheme.accentWash : LocalMLXTheme.subtleFill,
+                in: Capsule()
+            )
+            .contentShape(Capsule())
         }
         .buttonStyle(.plain)
         .disabled(viewModel.isAppleModelLoaded)
         .help("Local MCP tools. Every call asks for your approval.")
-        .accessibilityLabel("Enable Local MCP Tools")
-        .accessibilityValue(viewModel.isMCPToolsEnabled ? "On" : "Off")
+        .accessibilityLabel(needsConfiguration ? "Configure MCP Servers" : "Enable Local MCP Tools")
+        .accessibilityValue(accessibilityValue)
+        .task(id: isSettingsPresented) { await reloadServers() }
+    }
+
+    private var accessibilityValue: Text {
+        if needsConfiguration {
+            Text(verbatim: "")
+        } else if viewModel.isMCPToolsEnabled {
+            Text("\(viewModel.availableMCPTools.count) tools")
+        } else {
+            Text("Off")
+        }
+    }
+
+    /// Reads the saved configuration only; no server is contacted until tools are enabled.
+    private func reloadServers() async {
+        guard let servers = try? await viewModel.mcpClient.servers() else { return }
+        hasEnabledServer = servers.contains(where: \.isEnabled)
+    }
+
+    private func activate() async {
+        await reloadServers()
+        if needsConfiguration {
+            viewModel.isMCPToolsEnabled = false
+            openSettings?.perform()
+            return
+        }
+        viewModel.isMCPToolsEnabled.toggle()
+        if viewModel.isMCPToolsEnabled {
+            await viewModel.refreshMCPTools()
+        }
     }
 }

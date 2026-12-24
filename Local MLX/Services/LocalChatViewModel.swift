@@ -17,6 +17,21 @@ final class LocalChatViewModel {
         let initialSettings: GenerationSettings?
     }
 
+    /// What the model load in flight is doing, shown by the chat screen.
+    struct ModelLoadProgress: Equatable, Sendable {
+        enum Phase: Sendable {
+            case preparing
+            case readingModel
+            case warmingUp
+            case restoringConversation
+        }
+
+        let modelName: String
+        var phase = Phase.preparing
+        var isCancellable: Bool
+        var isCancelling = false
+    }
+
     var messages: [ChatMessage] = [] {
         didSet {
             let nonEmpty = !messages.isEmpty
@@ -35,6 +50,7 @@ final class LocalChatViewModel {
     var activeExternalRequestCount = 0
     var errorMessage: String?
     var modelLoadError: String?
+    var modelLoadProgress: ModelLoadProgress?
     var loadedModelID: UUID? {
         didSet {
             guard isAppleModelLoaded else { return }
@@ -229,11 +245,11 @@ final class LocalChatViewModel {
         if let statusOverride {
             status = statusOverride
         } else if isGenerating {
-            status = isThinking ? String(localized: "Thinking") : String(localized: "Generating")
+            status = isThinking ? localizedString("Thinking") : localizedString("Generating")
         } else if loadedModelID != nil {
-            status = String(localized: "On Device")
+            status = localizedString("On Device")
         } else {
-            status = String(localized: "Model Unloaded")
+            status = localizedString("Model Unloaded")
         }
 
         let recent = recentConversations.prefix(3).map {

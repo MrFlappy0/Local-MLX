@@ -124,15 +124,15 @@ nonisolated enum ModelDownloadStage: String, Equatable, Sendable {
 
     var displayTitle: String {
         switch self {
-        case .queued: String(localized: "Queued")
-        case .preparing: String(localized: "Preparing download…")
-        case .resolvingFiles: String(localized: "Resolving model files…")
-        case .downloading: String(localized: "Downloading model weights…")
-        case .verifying: String(localized: "Verifying integrity…")
-        case .finalizing: String(localized: "Installing model…")
-        case .completed: String(localized: "Ready")
-        case .cancelled: String(localized: "Download cancelled")
-        case .failed: String(localized: "Download failed")
+        case .queued: localizedString("Queued")
+        case .preparing: localizedString("Preparing download…")
+        case .resolvingFiles: localizedString("Resolving model files…")
+        case .downloading: localizedString("Downloading model weights…")
+        case .verifying: localizedString("Verifying integrity…")
+        case .finalizing: localizedString("Installing model…")
+        case .completed: localizedString("Ready")
+        case .cancelled: localizedString("Download cancelled")
+        case .failed: localizedString("Download failed")
         }
     }
 
@@ -230,7 +230,7 @@ nonisolated struct ModelCenterDownloadProgress: Sendable {
         return idle >= 15
     }
 
-    func formattedPercentage(locale: Locale = .current) -> String? {
+    func formattedPercentage(locale: Locale = AppLanguage.locale) -> String? {
         guard let fraction = displayFraction else { return nil }
         let clamped = min(max(fraction, 0), 1)
         if clamped == 0 {
@@ -251,23 +251,23 @@ nonisolated struct ModelCenterDownloadProgress: Sendable {
         return "\(formatted)%"
     }
 
-    func formattedByteProgress(locale: Locale = .current) -> String? {
+    func formattedByteProgress(locale: Locale = AppLanguage.locale) -> String? {
         if totalBytes > 0 {
             let done = completedBytes.formatted(.byteCount(style: .file).locale(locale))
             let total = totalBytes.formatted(.byteCount(style: .file).locale(locale))
             return "\(done) / \(total)"
         }
         if let completedFiles, let totalFiles, totalFiles > 0 {
-            return String(localized: "File \(completedFiles) of \(totalFiles)")
+            return localizedString("File \(completedFiles) of \(totalFiles)", locale: locale)
         }
         if completedBytes > 0 {
             let done = completedBytes.formatted(.byteCount(style: .file).locale(locale))
-            return String(localized: "\(done) downloaded")
+            return localizedString("\(done) downloaded", locale: locale)
         }
         return nil
     }
 
-    func formattedSpeed(locale: Locale = .current) -> String? {
+    func formattedSpeed(locale: Locale = AppLanguage.locale) -> String? {
         guard let transferRateBytesPerSecond,
               transferRateBytesPerSecond.isFinite,
               transferRateBytesPerSecond >= 1
@@ -276,11 +276,11 @@ nonisolated struct ModelCenterDownloadProgress: Sendable {
         return "\(rateText)/s"
     }
 
-    func formattedETA(locale: Locale = .current) -> String? {
+    func formattedETA(locale: Locale = AppLanguage.locale) -> String? {
         guard let remaining = estimatedRemainingTime, remaining > 0 else { return nil }
         if remaining < 60 {
             let seconds = max(Int(remaining.rounded(.up)), 1)
-            return String(localized: "\(seconds)s remaining")
+            return localizedString("\(seconds)s remaining", locale: locale)
         }
         let formatter = DateComponentsFormatter()
         formatter.allowedUnits = remaining >= 3_600 ? [.hour, .minute] : [.minute, .second]
@@ -290,7 +290,7 @@ nonisolated struct ModelCenterDownloadProgress: Sendable {
         calendar.locale = locale
         formatter.calendar = calendar
         guard let formatted = formatter.string(from: remaining) else { return nil }
-        return String(localized: "\(formatted) remaining")
+        return localizedString("\(formatted) remaining", locale: locale)
     }
 }
 
@@ -504,10 +504,10 @@ nonisolated enum ModelMemoryFit: Hashable, Sendable {
 
     var title: String {
         switch self {
-        case .likelyFits: String(localized: "Likely fits")
-        case .tight: String(localized: "Tight memory fit")
-        case .mayExceed: String(localized: "May exceed memory")
-        case .unknown: String(localized: "Memory fit unknown")
+        case .likelyFits: localizedString("Likely fits")
+        case .tight: localizedString("Tight memory fit")
+        case .mayExceed: localizedString("May exceed memory")
+        case .unknown: localizedString("Memory fit unknown")
         }
     }
 }

@@ -64,7 +64,7 @@ nonisolated enum ModelLoadingGuardrail: String, CaseIterable, Identifiable, Send
         guard weights > limit else { return nil }
         let size = ByteCountFormatter.string(fromByteCount: weights, countStyle: .memory)
         let maximum = ByteCountFormatter.string(fromByteCount: limit, countStyle: .memory)
-        return String(localized: "This model (\(size)) is above your loading limit (\(maximum)). Choose a smaller model or change the guardrail in Settings.")
+        return localizedString("This model (\(size)) is above your loading limit (\(maximum)). Choose a smaller model or change the guardrail in Settings.")
     }
 
     static func weightBytes(at directoryURL: URL) -> Int64 {

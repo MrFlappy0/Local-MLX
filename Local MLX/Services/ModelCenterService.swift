@@ -417,9 +417,9 @@ private enum ModelCenterError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .invalidCatalogEntry:
-            String(localized: "This Hugging Face entry contains an invalid repository ID or unsupported file set.")
+            localizedString("This Hugging Face entry contains an invalid repository ID or unsupported file set.")
         case .incompleteSnapshot:
-            String(localized: "The downloaded model snapshot is incomplete and cannot be installed.")
+            localizedString("The downloaded model snapshot is incomplete and cannot be installed.")
         }
     }
 }

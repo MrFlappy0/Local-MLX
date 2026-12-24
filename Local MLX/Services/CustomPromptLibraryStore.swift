@@ -162,9 +162,9 @@ private enum CustomPromptLibraryError: LocalizedError, Sendable {
     var errorDescription: String? {
         switch self {
         case .invalidPrompt:
-            String(localized: "Enter a title and content for the custom prompt.")
+            localizedString("Enter a title and content for the custom prompt.")
         case .storageUnavailable:
-            String(localized: "Local prompt storage is unavailable.")
+            localizedString("Local prompt storage is unavailable.")
         }
     }
 }

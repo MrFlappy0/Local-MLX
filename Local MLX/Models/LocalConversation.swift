@@ -61,7 +61,7 @@ nonisolated struct LocalConversation: Codable, Equatable, Identifiable, Sendable
 
     var preview: String {
         messages.reversed().first(where: { !$0.content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty })?.content
-            ?? String(localized: "No messages yet")
+            ?? localizedString("No messages yet")
     }
 
     static func suggestedTitle(from messages: [ChatMessage]) -> String {

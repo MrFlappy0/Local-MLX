@@ -53,25 +53,23 @@ extension ContentView {
 
     private var chatSidebar: some View {
         List {
-            if !isCompact {
-                Section {
-                    if availableProjects.isEmpty {
-                        Text("No projects yet")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                    }
-                    ForEach(availableProjects, id: \.self) { project in
-                        projectRow(project)
-                    }
-                    sidebarAction("New Project", symbol: "plus") {
-                        guard let active = activeSavedConversation else { return }
-                        beginProjectAssignment(active)
-                    }
-                    .disabled(activeSavedConversation == nil)
-                    .help("Assign the current chat to a new project")
-                } header: {
-                    sidebarGroupHeader("Projects")
+            Section {
+                if availableProjects.isEmpty {
+                    Text("No projects yet")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
                 }
+                ForEach(availableProjects, id: \.self) { project in
+                    projectRow(project)
+                }
+                sidebarAction("New Project", symbol: "plus") {
+                    guard let active = activeSavedConversation else { return }
+                    beginProjectAssignment(active)
+                }
+                .disabled(activeSavedConversation == nil)
+                .help("Assign the current chat to a new project")
+            } header: {
+                sidebarGroupHeader("Projects")
             }
 
             if !pinnedConversations.isEmpty {

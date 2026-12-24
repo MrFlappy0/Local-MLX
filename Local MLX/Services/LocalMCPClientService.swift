@@ -44,11 +44,11 @@ nonisolated enum LocalMCPIntegrationCategory: String, Codable, CaseIterable, Ide
 
     var displayTitle: String {
         switch self {
-        case .filesAndDocuments: String(localized: "Files & Documents")
-        case .development: String(localized: "Development")
-        case .productivity: String(localized: "Productivity")
-        case .research: String(localized: "Research")
-        case .data: String(localized: "Data")
+        case .filesAndDocuments: localizedString("Files & Documents")
+        case .development: localizedString("Development")
+        case .productivity: localizedString("Productivity")
+        case .research: localizedString("Research")
+        case .data: localizedString("Data")
         }
     }
 
@@ -71,10 +71,10 @@ nonisolated enum LocalModelToolCallingSupport: String, Equatable, Sendable {
 
     var displayTitle: String {
         switch self {
-        case .supported: String(localized: "Tool Calling Supported")
-        case .experimental: String(localized: "Experimental Tool Calling")
-        case .unsupported: String(localized: "Unsupported")
-        case .unverified: String(localized: "Not Yet Verified")
+        case .supported: localizedString("Tool Calling Supported")
+        case .experimental: localizedString("Experimental Tool Calling")
+        case .unsupported: localizedString("Unsupported")
+        case .unverified: localizedString("Not Yet Verified")
         }
     }
 
@@ -842,29 +842,29 @@ nonisolated enum LocalMCPError: LocalizedError, Equatable, Sendable {
     var errorDescription: String? {
         switch self {
         case .invalidConfiguration:
-            String(localized: "Provide a valid local MCP server name and command or localhost URL.")
+            localizedString("Provide a valid local MCP server name and command or localhost URL.")
         case .unsupportedExecutable:
-            String(localized: "Stdio MCP servers must use the approved npx or uvx executable. Use its absolute path if needed.")
+            localizedString("Stdio MCP servers must use the approved npx or uvx executable. Use its absolute path if needed.")
         case .nonLoopbackHostRejected:
-            String(localized: "Local MCP HTTP servers must point strictly to localhost or 127.0.0.1.")
+            localizedString("Local MCP HTTP servers must point strictly to localhost or 127.0.0.1.")
         case .redirectRejected:
-            String(localized: "Local MCP HTTP servers cannot redirect requests to another location.")
+            localizedString("Local MCP HTTP servers cannot redirect requests to another location.")
         case .responseTooLarge:
-            String(localized: "The local MCP server response exceeded the 2 MB safety limit.")
+            localizedString("The local MCP server response exceeded the 2 MB safety limit.")
         case .serverDisabled:
-            String(localized: "Enable this local MCP server before invoking its tools.")
+            localizedString("Enable this local MCP server before invoking its tools.")
         case .confirmationRequired:
-            String(localized: "Explicit confirmation is required before running an MCP tool.")
+            localizedString("Explicit confirmation is required before running an MCP tool.")
         case .stdioUnavailableOnMobile:
-            String(localized: "Stdio MCP subprocesses are available only on macOS. Use localhost HTTP on iOS.")
+            localizedString("Stdio MCP subprocesses are available only on macOS. Use localhost HTTP on iOS.")
         case .invalidResponse:
-            String(localized: "The local MCP server returned an invalid JSON-RPC payload.")
+            localizedString("The local MCP server returned an invalid JSON-RPC payload.")
         case .httpStatus(let code):
-            String(localized: "The local MCP server returned HTTP status \(code).")
+            localizedString("The local MCP server returned HTTP status \(code).")
         case .serverError(let message):
             message
         case .storageUnavailable:
-            String(localized: "Local MCP configuration storage is unavailable.")
+            localizedString("Local MCP configuration storage is unavailable.")
         }
     }
 }

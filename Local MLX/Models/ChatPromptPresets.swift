@@ -10,10 +10,10 @@ nonisolated enum ChatPromptCategory: String, CaseIterable, Identifiable, Sendabl
 
     var title: String {
         switch self {
-        case .documents: String(localized: "Documents and research")
-        case .coding: String(localized: "Code")
-        case .writing: String(localized: "Writing")
-        case .planning: String(localized: "Planning")
+        case .documents: localizedString("Documents and research")
+        case .coding: localizedString("Code")
+        case .writing: localizedString("Writing")
+        case .planning: localizedString("Planning")
         }
     }
 }
@@ -54,27 +54,27 @@ nonisolated enum ChatPromptTemplate: String, CaseIterable, Identifiable, Sendabl
 
     var title: String {
         switch self {
-        case .summarize: String(localized: "Summarize")
-        case .extractKeyPoints: String(localized: "Extract key points")
-        case .explainCode: String(localized: "Explain code")
-        case .reviewCode: String(localized: "Review for bugs")
-        case .designTests: String(localized: "Design tests")
-        case .improveWriting: String(localized: "Improve writing")
-        case .proofread: String(localized: "Proofread")
-        case .makePlan: String(localized: "Make a plan")
+        case .summarize: localizedString("Summarize")
+        case .extractKeyPoints: localizedString("Extract key points")
+        case .explainCode: localizedString("Explain code")
+        case .reviewCode: localizedString("Review for bugs")
+        case .designTests: localizedString("Design tests")
+        case .improveWriting: localizedString("Improve writing")
+        case .proofread: localizedString("Proofread")
+        case .makePlan: localizedString("Make a plan")
         }
     }
 
     var subtitle: String {
         switch self {
-        case .summarize: String(localized: "Get a short summary of a text")
-        case .extractKeyPoints: String(localized: "Find decisions and action items")
-        case .explainCode: String(localized: "Understand a snippet step by step")
-        case .reviewCode: String(localized: "Find issues and minimal fixes")
-        case .designTests: String(localized: "Cover common and edge cases")
-        case .improveWriting: String(localized: "Make a draft clearer and smoother")
-        case .proofread: String(localized: "Correct language without rewriting")
-        case .makePlan: String(localized: "Turn a goal into practical steps")
+        case .summarize: localizedString("Get a short summary of a text")
+        case .extractKeyPoints: localizedString("Find decisions and action items")
+        case .explainCode: localizedString("Understand a snippet step by step")
+        case .reviewCode: localizedString("Find issues and minimal fixes")
+        case .designTests: localizedString("Cover common and edge cases")
+        case .improveWriting: localizedString("Make a draft clearer and smoother")
+        case .proofread: localizedString("Correct language without rewriting")
+        case .makePlan: localizedString("Turn a goal into practical steps")
         }
     }
 
@@ -109,9 +109,9 @@ nonisolated enum ConversationInstructionPreset: String, CaseIterable, Identifiab
 
     var title: String {
         switch self {
-        case .concise: String(localized: "Concise Answers")
-        case .coding: String(localized: "Swift Coding Assistant")
-        case .tutor: String(localized: "Study Tutor")
+        case .concise: localizedString("Concise Answers")
+        case .coding: localizedString("Swift Coding Assistant")
+        case .tutor: localizedString("Study Tutor")
         }
     }
 

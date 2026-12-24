@@ -341,7 +341,7 @@ struct PerformanceDashboardSheet: View {
                 .accessibilityLabel("Benchmark History")
                 .accessibilityChartDescriptor(
                     BenchmarkChartDescriptor(
-                        metricTitle: String(localized: String.LocalizationValue(selectedMetric.rawValue)),
+                        metricTitle: localizedString(String.LocalizationValue(selectedMetric.rawValue)),
                         points: chartPoints
                     )
                 )
@@ -537,7 +537,7 @@ private struct BenchmarkChartDescriptor: AXChartDescriptorRepresentable {
         let lower = min(values.min() ?? 0, 0)
         let upper = max(values.max() ?? 0, lower + 1)
         let xAxis = AXCategoricalDataAxisDescriptor(
-            title: String(localized: "Run"),
+            title: localizedString("Run"),
             categoryOrder: points.map(\.label)
         )
         let yAxis = AXNumericDataAxisDescriptor(
@@ -553,7 +553,7 @@ private struct BenchmarkChartDescriptor: AXChartDescriptorRepresentable {
             dataPoints: points.map { AXDataPoint(x: $0.label, y: $0.value) }
         )
         return AXChartDescriptor(
-            title: String(localized: "Benchmark History"),
+            title: localizedString("Benchmark History"),
             summary: nil,
             xAxis: xAxis,
             yAxis: yAxis,

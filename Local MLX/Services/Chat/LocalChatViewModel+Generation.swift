@@ -10,7 +10,7 @@ extension LocalChatViewModel {
         guard !prompt.isEmpty else { return }
         guard !isBusy else { return }
         guard loadedModelID != nil else {
-            errorMessage = String(localized: "Load a local model before sending a message.")
+            errorMessage = localizedString("Load a local model before sending a message.")
             return
         }
 
@@ -171,7 +171,7 @@ extension LocalChatViewModel {
             needsEngineHistorySync = false
         } catch {
             needsEngineHistorySync = true
-            let notice = String(localized: "The conversation context could not be restored. It will be resynchronized before your next message.")
+            let notice = localizedString("The conversation context could not be restored. It will be resynchronized before your next message.")
             errorMessage = [errorMessage, notice].compactMap { $0 }.joined(separator: "\n")
         }
     }
@@ -366,7 +366,7 @@ extension LocalChatViewModel {
                assistantMessage.content.isEmpty,
                (assistantMessage.reasoningContent ?? "").isEmpty {
                 removeMessage(withID: assistantMessageID)
-                errorMessage = String(localized: "The model returned no response text.")
+                errorMessage = localizedString("The model returned no response text.")
             } else if activeConversationID == conversationID,
                       var versions = existingVersions,
                       let assistantIdx = messages.firstIndex(where: { $0.id == assistantMessageID })

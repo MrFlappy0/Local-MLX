@@ -784,7 +784,7 @@ nonisolated struct DocumentWorkspaceSearchHit: Equatable, Identifiable, Sendable
     let relevanceScore: Double
 
     var id: String { "\(documentID.uuidString)-\(segment.id.uuidString)" }
-    var sourceLabel: String { segment.source.label }
+    var sourceLabel: String { segment.source.displayLabel }
 }
 
 nonisolated enum DocumentWorkspaceError: Error, LocalizedError, Equatable, Sendable {
@@ -802,25 +802,25 @@ nonisolated enum DocumentWorkspaceError: Error, LocalizedError, Equatable, Senda
     var errorDescription: String? {
         switch self {
         case .emptyName:
-            String(localized: "Enter a name for this document workspace.")
+            localizedString("Enter a name for this document workspace.")
         case .nameTooLong:
-            String(localized: "Workspace names can contain up to 80 characters.")
+            localizedString("Workspace names can contain up to 80 characters.")
         case .noFilesSelected:
-            String(localized: "Choose at least one document to add.")
+            localizedString("Choose at least one document to add.")
         case .importLimitReached(let limit):
-            String(localized: "Add up to \(limit) files at a time.")
+            localizedString("Add up to \(limit) files at a time.")
         case .documentLimitReached(let limit):
-            String(localized: "A workspace can contain up to \(limit) documents.")
+            localizedString("A workspace can contain up to \(limit) documents.")
         case .workspaceLimitReached(let limit):
-            String(localized: "You can create up to \(limit) document workspaces.")
+            localizedString("You can create up to \(limit) document workspaces.")
         case .workspaceNotFound:
-            String(localized: "This document workspace could not be found.")
+            localizedString("This document workspace could not be found.")
         case .workspaceTooLarge:
-            String(localized: "This workspace is too large to save safely.")
+            localizedString("This workspace is too large to save safely.")
         case .storageUnavailable:
-            String(localized: "Local document workspace storage is unavailable.")
+            localizedString("Local document workspace storage is unavailable.")
         case .invalidWorkspaceArchive(let name):
-            String(localized: "The saved workspace \(name) is invalid. Its file was left untouched.")
+            localizedString("The saved workspace \(name) is invalid. Its file was left untouched.")
         }
     }
 }

@@ -1728,19 +1728,19 @@ nonisolated enum LocalChatEngineError: LocalizedError, Sendable {
     var errorDescription: String? {
         switch self {
         case .modelNotLoaded:
-            String(localized: "Load a local model before starting a conversation.")
+            localizedString("Load a local model before starting a conversation.")
         case .operationInProgress:
-            String(localized: "The model is loading, resetting, benchmarking, or generating. Try again when it finishes.")
+            localizedString("The model is loading, resetting, benchmarking, or generating. Try again when it finishes.")
         case .invalidVisionImage:
-            String(localized: "An attached image could not be decoded for local vision.")
+            localizedString("An attached image could not be decoded for local vision.")
         case .visionModelRequired:
-            String(localized: "Choose a vision model to send image pixels. Text models can use only extracted text.")
+            localizedString("Choose a vision model to send image pixels. Text models can use only extracted text.")
         case .invalidExternalMessages:
-            String(localized: "The local API request contains an empty or misplaced message.")
+            localizedString("The local API request contains an empty or misplaced message.")
         case .externalRequestMustEndWithUser:
-            String(localized: "The local API request must end with a user message.")
+            localizedString("The local API request must end with a user message.")
         case .unsupportedExternalRole(let role):
-            String(localized: "The local API doesn't support the message role \(role). Use system, user, or assistant.")
+            localizedString("The local API doesn't support the message role \(role). Use system, user, or assistant.")
         }
     }
 }

@@ -34,10 +34,13 @@ struct SlashSuggestionsList: View {
                                     Text(suggestion.displayTitle)
                                         .font(.subheadline.weight(.semibold).monospaced())
                                         .foregroundStyle(.primary)
+                                        .lineLimit(1)
+                                        .fixedSize()
                                     if let hint = suggestion.argumentHint {
                                         Text(hint)
                                             .font(.caption.monospaced())
                                             .foregroundStyle(.secondary)
+                                            .lineLimit(1)
                                     }
                                 }
 

@@ -28,6 +28,8 @@ struct ChatComposerCard<Leading: View, Trailing: View>: View {
     let onPickImages: ([ChatImageSource]) -> Void
     let isImportingImages: Bool
     let onCancelImageImport: () -> Void
+    /// Offers Document Workspaces in the add menu when set.
+    let onUseWorkspace: (([DocumentAttachment], String) -> Void)?
     private let leadingAccessory: Leading
     private let trailingAccessory: Trailing
 
@@ -39,6 +41,7 @@ struct ChatComposerCard<Leading: View, Trailing: View>: View {
     @State private var isDropTargeted = false
     @State private var isPhotosPickerPresented = false
     @State private var photoSelection: [PhotosPickerItem] = []
+    @State private var isWorkspacePresented = false
     #if os(iOS)
     @State private var isCameraPresented = false
     @State private var isCameraAccessAlertPresented = false
@@ -66,6 +69,7 @@ struct ChatComposerCard<Leading: View, Trailing: View>: View {
         onPickImages: @escaping ([ChatImageSource]) -> Void = { _ in },
         isImportingImages: Bool = false,
         onCancelImageImport: @escaping () -> Void = {},
+        onUseWorkspace: (([DocumentAttachment], String) -> Void)? = nil,
         @ViewBuilder leadingAccessory: () -> Leading = { EmptyView() },
         @ViewBuilder trailingAccessory: () -> Trailing = { EmptyView() }
     ) {
@@ -89,6 +93,7 @@ struct ChatComposerCard<Leading: View, Trailing: View>: View {
         self.onPickImages = onPickImages
         self.isImportingImages = isImportingImages
         self.onCancelImageImport = onCancelImageImport
+        self.onUseWorkspace = onUseWorkspace
         self.leadingAccessory = leadingAccessory()
         self.trailingAccessory = trailingAccessory()
     }
@@ -245,6 +250,11 @@ struct ChatComposerCard<Leading: View, Trailing: View>: View {
                         Button("Paste Image", systemImage: "photo.on.rectangle") {
                             pasteImageFromClipboard()
                         }
+                        if onUseWorkspace != nil {
+                            Button("Document Workspaces", systemImage: "folder") {
+                                isWorkspacePresented = true
+                            }
+                        }
 
                         Divider()
 
@@ -338,7 +348,9 @@ struct ChatComposerCard<Leading: View, Trailing: View>: View {
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
-            .localMLXFloatingGlass(interactive: true)
+            // Not interactive: the card is a container, and interactive glass tracks
+            // touches across its whole area, under the menus opened from it.
+            .localMLXFloatingGlass()
             .overlay {
                 if isDropTargeted {
                     RoundedRectangle(cornerRadius: ChatStyle.composerCornerRadius, style: .continuous)
@@ -382,6 +394,15 @@ struct ChatComposerCard<Leading: View, Trailing: View>: View {
             Text("Allow camera access for Local MLX in Settings to take a photo.")
         }
         #endif
+        .sheet(isPresented: $isWorkspacePresented) {
+            DocumentWorkspaceView(isPresentedAsSheet: true) { attachments, query in
+                onUseWorkspace?(attachments, query)
+                isWorkspacePresented = false
+            }
+            #if os(macOS)
+            .frame(minWidth: 720, minHeight: 520)
+            #endif
+        }
         .fileImporter(
             isPresented: $isAttachmentImporterPresented,
             allowedContentTypes: [.pdf, .image, .plainText, .markdown, .commaSeparatedText],

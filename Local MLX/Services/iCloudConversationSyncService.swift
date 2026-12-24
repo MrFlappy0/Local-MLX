@@ -187,15 +187,15 @@ enum iCloudSyncError: LocalizedError, Sendable {
     var errorDescription: String? {
         switch self {
         case .signedOut:
-            String(localized: "Sign in to iCloud in System Settings to synchronize conversations across devices.")
+            localizedString("Sign in to iCloud in System Settings to synchronize conversations across devices.")
         case .containerUnavailable:
-            String(localized: "iCloud Drive container is not available on this build or Apple Account. Sign in to iCloud and ensure the iCloud capability is enabled in Xcode.")
+            localizedString("iCloud Drive container is not available on this build or Apple Account. Sign in to iCloud and ensure the iCloud capability is enabled in Xcode.")
         case .remoteConversationsDownloading:
-            String(localized: "iCloud is still downloading conversations. Try syncing again in a moment.")
+            localizedString("iCloud is still downloading conversations. Try syncing again in a moment.")
         case .remoteConversationUnreadable:
-            String(localized: "A conversation in iCloud could not be read. Sync stopped to protect your data.")
+            localizedString("A conversation in iCloud could not be read. Sync stopped to protect your data.")
         case .remoteMetadataUnreadable:
-            String(localized: "iCloud sync metadata could not be read. Sync stopped to prevent overwriting deleted or shared items.")
+            localizedString("iCloud sync metadata could not be read. Sync stopped to prevent overwriting deleted or shared items.")
         }
     }
 }

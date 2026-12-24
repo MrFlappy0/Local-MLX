@@ -100,17 +100,17 @@ final class LocalAPIServer {
     func start() {
         guard listener == nil else { return }
         guard isConfigured else {
-            lastError = String(localized: "Load a local model before starting the API server.")
+            lastError = localizedString("Load a local model before starting the API server.")
             return
         }
         guard currentModel != nil else {
-            lastError = String(localized: "Load a local model before starting the API server.")
+            lastError = localizedString("Load a local model before starting the API server.")
             return
         }
         guard let rawPort = UInt16(exactly: port), rawPort > 0,
               let endpointPort = NWEndpoint.Port(rawValue: rawPort)
         else {
-            lastError = String(localized: "Enter a valid local port from 1 to 65535.")
+            lastError = localizedString("Enter a valid local port from 1 to 65535.")
             return
         }
 

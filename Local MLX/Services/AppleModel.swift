@@ -41,10 +41,10 @@ nonisolated enum AppleModelAvailability: Equatable, Sendable {
     var reason: String? {
         switch self {
         case .available: nil
-        case .deviceNotEligible: String(localized: "This device doesn't support Apple Intelligence.")
-        case .intelligenceNotEnabled: String(localized: "Turn on Apple Intelligence in Settings.")
-        case .modelNotReady: String(localized: "The Apple model is still being prepared. Try again later.")
-        case .unavailable: String(localized: "The Apple model is currently unavailable.")
+        case .deviceNotEligible: localizedString("This device doesn't support Apple Intelligence.")
+        case .intelligenceNotEnabled: localizedString("Turn on Apple Intelligence in Settings.")
+        case .modelNotReady: localizedString("The Apple model is still being prepared. Try again later.")
+        case .unavailable: localizedString("The Apple model is currently unavailable.")
         }
     }
 }
@@ -60,17 +60,17 @@ nonisolated enum AppleModelError: LocalizedError, Equatable, Sendable {
     var errorDescription: String? {
         switch self {
         case .unavailable(let availability):
-            availability.reason ?? String(localized: "The Apple model is currently unavailable.")
+            availability.reason ?? localizedString("The Apple model is currently unavailable.")
         case .unsupportedFeature:
-            String(localized: "This feature isn't available with the Apple model. Load a downloaded model to use it.")
+            localizedString("This feature isn't available with the Apple model. Load a downloaded model to use it.")
         case .contextTooLong:
-            String(localized: "This conversation is too long for the Apple model. Start a new chat or choose another model.")
+            localizedString("This conversation is too long for the Apple model. Start a new chat or choose another model.")
         case .blockedBySafety:
-            String(localized: "The Apple model declined this request for safety reasons.")
+            localizedString("The Apple model declined this request for safety reasons.")
         case .unsupportedLanguage:
-            String(localized: "The Apple model doesn't support this language.")
+            localizedString("The Apple model doesn't support this language.")
         case .busy:
-            String(localized: "The Apple model is busy. Try again in a moment.")
+            localizedString("The Apple model is busy. Try again in a moment.")
         }
     }
 

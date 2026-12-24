@@ -85,11 +85,21 @@ extension LocalChatViewModel {
         let isRestoringUnloadedModel = unloadedModelRequest?.modelID == request.modelID
             && unloadedModelRequest?.kind == request.kind
         let hasActiveTranscript = hasOpenConversation
+        // The Apple model has no weights to read, so there is nothing worth cancelling.
+        modelLoadProgress = ModelLoadProgress(modelName: request.name, isCancellable: !isAppleModel)
 
         if !isRestoringUnloadedModel {
             guard await saveCurrentConversationIfNeeded() else {
-                pendingModelLoad = request
-                operationState.finish(.modelLoad)
+                // A cancelled load must not come back later.
+                if !isModelLoadCancelled, pendingModelLoad == nil { pendingModelLoad = request }
+                finishModelLoad()
+                return
+            }
+            // Cancelled before anything was released: the previous model stays loaded.
+            if isModelLoadCancelled {
+                finishModelLoad()
+                recordModelActivity()
+                await loadPendingModelIfPossible()
                 return
             }
             if !hasActiveTranscript {
@@ -104,7 +114,7 @@ extension LocalChatViewModel {
         modelLoadError = nil
         clearLoadedModelState()
         lastBenchmarkResult = nil
-        publishWidgetSnapshot(statusOverride: String(localized: "Loading Model"))
+        publishWidgetSnapshot(statusOverride: localizedString("Loading Model"))
 
 
     #if os(iOS) && canImport(ActivityKit)
@@ -115,10 +125,13 @@ extension LocalChatViewModel {
         )
         #endif
 
+        // Cancellation is cooperative: the running engine step always completes, then the
+        // model is released. The engine is never interrupted halfway through a step.
         do {
             if isAppleModel {
                 try await engine.loadAppleModel()
             } else {
+                modelLoadProgress?.phase = .readingModel
                 try await engine.load(
                     from: request.directoryURL,
                     kind: request.kind,
@@ -127,46 +140,84 @@ extension LocalChatViewModel {
                     draftModelEstimatedBytes: request.draftModelEstimatedBytes,
                     initialSettings: request.initialSettings
                 )
-                await engine.warmUpLoadedModel(
-                    performanceProfile: request.performanceProfile,
-                    settings: request.initialSettings
-                )
+                if !isModelLoadCancelled {
+                    modelLoadProgress?.phase = .warmingUp
+                    await engine.warmUpLoadedModel(
+                        performanceProfile: request.performanceProfile,
+                        settings: request.initialSettings
+                    )
+                }
             }
-            if isRestoringUnloadedModel || !messages.isEmpty || !currentSystemInstruction.isEmpty {
-                try await engine.restore(
-                    history: messages,
-                    instructions: currentSystemInstruction.isEmpty ? nil : currentSystemInstruction
-                )
-                contextTokenCount = await engine.contextTokenCount()
+            if !isModelLoadCancelled {
+                if isRestoringUnloadedModel || !messages.isEmpty || !currentSystemInstruction.isEmpty {
+                    modelLoadProgress?.phase = .restoringConversation
+                    try await engine.restore(
+                        history: messages,
+                        instructions: currentSystemInstruction.isEmpty ? nil : currentSystemInstruction
+                    )
+                    contextTokenCount = await engine.contextTokenCount()
+                }
                 needsEngineHistorySync = false
+            }
+            if isModelLoadCancelled {
+                await discardCancelledModelLoad()
             } else {
-                needsEngineHistorySync = false
+                // Past this point the model is committed and can no longer be cancelled.
+                modelLoadProgress?.isCancellable = false
+                loadedModelID = request.modelID
+                loadedModelName = request.name
+                loadedModelKind = request.kind
+                activeModelRequest = request
+                unloadedModelRequest = nil
+                lastModelLoadDuration = await engine.loadDuration()
+                let snapshot = await engine.memorySnapshot()
+                gpuMemorySnapshot = snapshot
+                loadedModelMemoryBytes = snapshot.modelBytes
+                recordModelActivity()
             }
-            loadedModelID = request.modelID
-            loadedModelName = request.name
-            loadedModelKind = request.kind
-            activeModelRequest = request
-            unloadedModelRequest = nil
-            lastModelLoadDuration = await engine.loadDuration()
-            let snapshot = await engine.memorySnapshot()
-            gpuMemorySnapshot = snapshot
-            loadedModelMemoryBytes = snapshot.modelBytes
-            recordModelActivity()
         } catch {
-            if isRestoringUnloadedModel {
-                _ = await engine.unload()
+            if isModelLoadCancelled {
+                await discardCancelledModelLoad()
+            } else {
+                if isRestoringUnloadedModel {
+                    _ = await engine.unload()
+                }
+                needsEngineHistorySync = !messages.isEmpty || !currentSystemInstruction.isEmpty
+                modelLoadError = error.localizedDescription
             }
-            needsEngineHistorySync = !messages.isEmpty || !currentSystemInstruction.isEmpty
-            modelLoadError = error.localizedDescription
         }
 
-        operationState.finish(.modelLoad)
+        finishModelLoad()
+        recordModelActivity()
 
     #if os(iOS) && canImport(ActivityKit)
         liveActivityManager.endImmediately()
         #endif
         publishWidgetSnapshot()
         await loadPendingModelIfPossible()
+    }
+
+    /// Asks the load in flight to stop. A newer selection queued afterwards still loads.
+    func cancelModelLoad() {
+        guard isLoadingModel, modelLoadProgress?.isCancellable == true else { return }
+        pendingModelLoad = nil
+        modelLoadProgress?.isCancelling = true
+    }
+
+    private var isModelLoadCancelled: Bool {
+        modelLoadProgress?.isCancelling == true
+    }
+
+    private func discardCancelledModelLoad() async {
+        _ = await engine.unload()
+        contextTokenCount = nil
+        needsEngineHistorySync = !messages.isEmpty || !currentSystemInstruction.isEmpty
+        gpuMemorySnapshot = await engine.memorySnapshot()
+    }
+
+    private func finishModelLoad() {
+        modelLoadProgress = nil
+        operationState.finish(.modelLoad)
     }
 
     func setAutoUnloadInterval(_ seconds: Int) {

@@ -32,21 +32,21 @@ nonisolated enum OnDeviceSpeechInputError: LocalizedError, Equatable, Sendable {
     var errorDescription: String? {
         switch self {
         case .speechPermissionDenied:
-            String(localized: "Speech recognition permission is off. Allow it in System Settings to dictate.")
+            localizedString("Speech recognition permission is off. Allow it in System Settings to dictate.")
         case .speechPermissionRestricted:
-            String(localized: "Speech recognition is restricted on this device.")
+            localizedString("Speech recognition is restricted on this device.")
         case .microphonePermissionDenied:
-            String(localized: "Microphone permission is off. Allow it in System Settings to dictate.")
+            localizedString("Microphone permission is off. Allow it in System Settings to dictate.")
         case .recognizerUnavailable:
-            String(localized: "Speech recognition is temporarily unavailable. Try again later.")
+            localizedString("Speech recognition is temporarily unavailable. Try again later.")
         case .onDeviceRecognitionUnavailable(let locale):
-            String(localized: "On-device speech recognition is unavailable for \(locale). No network recognition was started.")
+            localizedString("On-device speech recognition is unavailable for \(locale). No network recognition was started.")
         case .noAudioInput:
-            String(localized: "No microphone input is available.")
+            localizedString("No microphone input is available.")
         case .audioCaptureFailed(let detail):
-            String(localized: "Local MLX couldn't start microphone capture: \(detail)")
+            localizedString("Local MLX couldn't start microphone capture: \(detail)")
         case .recognitionFailed(let detail):
-            String(localized: "On-device speech recognition failed: \(detail)")
+            localizedString("On-device speech recognition failed: \(detail)")
         }
     }
 }

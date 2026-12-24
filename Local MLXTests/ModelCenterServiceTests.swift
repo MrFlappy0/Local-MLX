@@ -510,7 +510,7 @@ struct ModelCenterServiceTests {
     @Test("formats repository file summaries truthfully without fabricating weight formats")
     func formatsCatalogFileSummaryTruthfully() {
         let emptySummary = ModelCenterCatalogPolicy.fileFormatSummary(for: [])
-        #expect(emptySummary == String(localized: "Pending file list"))
+        #expect(emptySummary == localizedString("Pending file list"))
 
         let safetensorsSummary = ModelCenterCatalogPolicy.fileFormatSummary(
             for: [
@@ -521,8 +521,8 @@ struct ModelCenterServiceTests {
             ]
         )
         #expect(safetensorsSummary.contains("Safetensors (2)"))
-        #expect(safetensorsSummary.contains(String(localized: "Config")))
-        #expect(safetensorsSummary.contains(String(localized: "Tokenizer")))
+        #expect(safetensorsSummary.contains(localizedString("Config")))
+        #expect(safetensorsSummary.contains(localizedString("Tokenizer")))
 
         let npzSummary = ModelCenterCatalogPolicy.fileFormatSummary(for: ["weights.npz", "config.json"])
         #expect(npzSummary.contains("NPZ"))

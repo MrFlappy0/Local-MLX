@@ -26,8 +26,8 @@ nonisolated enum ToolEventCardExtractor {
         var idx = 0
 
         let patterns: [(regex: NSRegularExpression?, title: String, icon: String)] = [
-            (toolCallRegex, String(localized: "Tool Call"), "wrench.and.screwdriver"),
-            (toolResultRegex, String(localized: "Tool Result"), "tray.full"),
+            (toolCallRegex, localizedString("Tool Call"), "wrench.and.screwdriver"),
+            (toolResultRegex, localizedString("Tool Result"), "tray.full"),
         ]
         for entry in patterns {
             guard let regex = entry.regex else { continue }

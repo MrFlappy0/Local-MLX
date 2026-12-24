@@ -509,16 +509,16 @@ nonisolated enum LocalDocumentExtractionError: Error, LocalizedError, Equatable,
     var errorDescription: String? {
         switch self {
         case .notAFileURL:
-            return String(localized: "Choose a local file to attach.")
+            return localizedString("Choose a local file to attach.")
         case .unsupportedFileType(let fileName):
-            return String(localized: "\(fileName) is not a supported document or image type.")
+            return localizedString("\(fileName) is not a supported document or image type.")
         case .cannotReadFile(let fileName):
-            return String(localized: "\(fileName) could not be read.")
+            return localizedString("\(fileName) could not be read.")
         case .fileTooLarge(let fileName, let limitBytes):
             let limitDescription = limitBytes >= 1_024 * 1_024
-                ? String(localized: "\(limitBytes / 1_024 / 1_024) MB")
-                : String(localized: "\(limitBytes) bytes")
-            return String(localized: "\(fileName) is larger than the \(limitDescription) attachment limit.")
+                ? localizedString("\(limitBytes / 1_024 / 1_024) MB")
+                : localizedString("\(limitBytes) bytes")
+            return localizedString("\(fileName) is larger than the \(limitDescription) attachment limit.")
         case .imageTooLarge(let fileName, let maximumPixels):
             return String(
                 localized: "\(fileName) exceeds the \(maximumPixels / 1_000_000) MP pixel limit for local OCR."
@@ -528,11 +528,11 @@ nonisolated enum LocalDocumentExtractionError: Error, LocalizedError, Equatable,
                 localized: "\(fileName) could not be reduced below the \(maximumBytes / 1_024) KB local image limit."
             )
         case .lockedPDF(let fileName):
-            return String(localized: "\(fileName) is password-protected and cannot be read.")
+            return localizedString("\(fileName) is password-protected and cannot be read.")
         case .noTextFound(let fileName):
-            return String(localized: "No readable text was found in \(fileName).")
+            return localizedString("No readable text was found in \(fileName).")
         case .unsupportedTextEncoding(let fileName):
-            return String(localized: "\(fileName) does not use a supported text encoding.")
+            return localizedString("\(fileName) does not use a supported text encoding.")
         }
     }
 }

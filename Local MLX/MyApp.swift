@@ -85,11 +85,7 @@ struct MyApp: App {
     #endif
 
     private var selectedLocale: Locale {
-        switch interfaceLanguage {
-        case "fr": Locale(identifier: "fr")
-        case "en": Locale(identifier: "en")
-        default: Locale.current
-        }
+        AppLanguage.locale(for: interfaceLanguage)
     }
 
     private var preferredColorScheme: ColorScheme? {

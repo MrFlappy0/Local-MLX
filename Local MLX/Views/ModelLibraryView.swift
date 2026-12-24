@@ -71,7 +71,7 @@ struct ModelLibraryView: View {
                             Button {
                                 openCatalog()
                             } label: {
-                                Label("Browse Hugging Face", systemImage: "globe")
+                                Label("Discover Models", systemImage: "globe")
                             }
                             .buttonStyle(.borderedProminent)
                             .tint(LocalMLXTheme.accent)
@@ -333,7 +333,7 @@ struct ModelLibraryView: View {
 
     private var browseButton: some View {
         Button(action: openCatalog) {
-            Label("Browse Hugging Face", systemImage: "globe")
+            Label("Discover Models", systemImage: "globe")
         }
         .buttonStyle(.borderedProminent)
         .tint(LocalMLXTheme.accent)

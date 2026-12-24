@@ -255,6 +255,16 @@
         }
       }
     },
+    "%@ GB" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Go"
+          }
+        }
+      }
+    },
     "%@ is a text model and no text was found in the image. Choose a vision model to ask about the picture." : {
       "localizations" : {
         "fr" : {
@@ -500,9 +510,39 @@
     "%lld conversations" : {
       "localizations" : {
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld conversations"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld conversation"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld conversations"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld conversation"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld conversations"
+                }
+              }
+            }
           }
         }
       }
@@ -702,9 +742,39 @@
     "%lld tools" : {
       "localizations" : {
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld outils"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld outil"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld outils"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tool"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tools"
+                }
+              }
+            }
           }
         }
       }
@@ -1201,6 +1271,7 @@
       }
     },
     "A workspace for more than chat" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2922,7 +2993,6 @@
       }
     },
     "Browse Models" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3189,6 +3259,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Annulé"
+          }
+        }
+      }
+    },
+    "Cancelling after the current step…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annulation après l’étape en cours…"
           }
         }
       }
@@ -3587,6 +3667,16 @@
         }
       }
     },
+    "Choose a model to send your message." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez un modèle pour envoyer votre message."
+          }
+        }
+      }
+    },
     "Choose a model to start. Everything runs locally, and vision models can read images." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -3944,6 +4034,7 @@
       }
     },
     "Choose which features you use. Optional microphone, iCloud conversation sync, MCP integrations, and local API access remain under your control." : {
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -4409,6 +4500,26 @@
         }
       }
     },
+    "Configure" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurer"
+          }
+        }
+      }
+    },
+    "Configure MCP Servers" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurer les serveurs MCP"
+          }
+        }
+      }
+    },
     "Configured context: %@ tokens" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -4507,6 +4618,7 @@
       }
     },
     "Connect tools on this device when you choose to enable it." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -5777,7 +5889,6 @@
       }
     },
     "Discover Models" : {
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -5891,6 +6002,7 @@
       }
     },
     "Document collections" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -6010,6 +6122,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Télécharger"
+          }
+        }
+      }
+    },
+    "Download Anyway" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Télécharger quand même"
           }
         }
       }
@@ -6143,6 +6265,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Taille du téléchargement"
+          }
+        }
+      }
+    },
+    "Download This Model?" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Télécharger ce modèle ?"
           }
         }
       }
@@ -7144,6 +7276,7 @@
       }
     },
     "Explore" : {
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -9409,6 +9542,16 @@
         }
       }
     },
+    "Installed Models" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modèles installés"
+          }
+        }
+      }
+    },
     "Installing Model" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -9567,6 +9710,7 @@
       }
     },
     "Keep everyday work in one place, with clear control over each tool." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -9648,6 +9792,7 @@
       }
     },
     "Keep, search, export, and restore your local history." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -10695,6 +10840,7 @@
       }
     },
     "Local MLX can suggest a catalog search for your use case. You review the model and start its download yourself; nothing is installed automatically." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -10898,6 +11044,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Local MLX exécute des modèles de langage compatibles sur votre Mac, iPad ou iPhone."
+          }
+        }
+      }
+    },
+    "Local Model" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modèle local"
           }
         }
       }
@@ -11944,6 +12100,16 @@
         }
       }
     },
+    "Model Download" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Téléchargement de modèle"
+          }
+        }
+      }
+    },
     "Model Download Failed" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -12306,6 +12472,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les modèles peuvent gérer le texte ou la vision"
+          }
+        }
+      }
+    },
+    "Models run on this device. Your message stays in the composer." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les modèles s’exécutent sur cet appareil. Votre message reste dans la zone de saisie."
           }
         }
       }
@@ -13199,6 +13375,7 @@
       }
     },
     "On" : {
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -13556,6 +13733,16 @@
         }
       }
     },
+    "Opens the model catalog." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre le catalogue de modèles."
+          }
+        }
+      }
+    },
     "Opt-in local tools via stdio or localhost HTTP. Disabled by default; side-effect calls always require confirmation." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -13569,6 +13756,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Outils locaux optionnels via stdio ou HTTP localhost. Désactivés par défaut ; confirmation requise pour tout effet de bord."
+          }
+        }
+      }
+    },
+    "Optimizing for this device…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optimisation pour cet appareil…"
           }
         }
       }
@@ -13600,6 +13797,7 @@
       }
     },
     "Optional local API" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -14251,6 +14449,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Préparation des images…"
+          }
+        }
+      }
+    },
+    "Preparing…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Préparation…"
           }
         }
       }
@@ -14940,6 +15148,16 @@
         }
       }
     },
+    "Reading model files…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lecture des fichiers du modèle…"
+          }
+        }
+      }
+    },
     "Ready" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -15068,6 +15286,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Recommandé"
+          }
+        }
+      }
+    },
+    "Recommended for this device" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recommandés pour cet appareil"
           }
         }
       }
@@ -15780,6 +16008,16 @@
         }
       }
     },
+    "Restoring conversation…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restauration de la conversation…"
+          }
+        }
+      }
+    },
     "Resume (%@)" : {
       "localizations" : {
         "en" : {
@@ -16183,9 +16421,7 @@
         }
       }
     },
-    "Safetensors" : {
-
-    },
+    "Safetensors" : {},
     "Safety Check" : {
       "localizations" : {
         "fr" : {
@@ -16365,6 +16601,7 @@
       }
     },
     "Search local passages and open their source excerpts." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -19875,6 +20112,22 @@
         }
       }
     },
+    "This download needs about %@, but only %@ is free." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "This download needs about %1$@, but only %2$@ is free."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce téléchargement nécessite environ %1$@, mais seuls %2$@ sont libres."
+          }
+        }
+      }
+    },
     "This estimate uses model weight size and available memory headroom. Actual use also depends on context length, KV cache, model implementation, and other open apps." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -21446,6 +21699,16 @@
         }
       }
     },
+    "Use Apple Intelligence" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utiliser Apple Intelligence"
+          }
+        }
+      }
+    },
     "Use Default History Folder" : {
       "localizations" : {
         "en" : {
@@ -22095,6 +22358,7 @@
       }
     },
     "You can browse compatible models, import a model folder you already have, or continue and choose later." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -22122,6 +22386,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vous pouvez créer jusqu’à %lld espaces documentaires."
+          }
+        }
+      }
+    },
+    "You're on a cellular or other metered network. This download may use your data plan." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous êtes sur un réseau cellulaire ou limité. Ce téléchargement peut consommer votre forfait."
           }
         }
       }
@@ -22193,6 +22467,7 @@
       }
     },
     "Your first model is not included" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -22204,6 +22479,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucun modèle n’est fourni avec l’application"
+          }
+        }
+      }
+    },
+    "Your first model is not included. Pick a suggestion to find it in the catalog; you start the download yourself." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre premier modèle n’est pas inclus. Choisissez une suggestion pour la trouver dans le catalogue ; vous lancez vous-même le téléchargement."
           }
         }
       }

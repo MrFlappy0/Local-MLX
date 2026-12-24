@@ -10,8 +10,8 @@ enum SettingsDestination: Hashable, Identifiable {
     var title: LocalizedStringKey {
         switch self {
         case .category(let category): category.title
-        case .section(.discover): "Explore"
-        case .section(.models): "Library"
+        case .section(.discover): "Discover"
+        case .section(.models): "Models"
         case .section(.documents): "Documents"
         case .section: "Settings"
         }

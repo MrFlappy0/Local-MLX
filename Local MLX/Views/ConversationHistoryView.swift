@@ -107,19 +107,7 @@ struct ConversationHistoryView: View {
             .listRowInsets(EdgeInsets(top: 0, leading: horizontalInset, bottom: 8, trailing: horizontalInset))
 
             ForEach(visibleConversations) { conversation in
-                ConversationHistoryRow(
-                    conversation: conversation,
-                    onOpen: { onOpenConversation(conversation) },
-                    onRename: { conversationToRename = conversation },
-                    onDelete: { conversationToDelete = conversation },
-                    onExport: { Task { await prepareExport(for: conversation) } },
-                    onResolveConflictCopy: conversation.syncConflictOriginalID != nil
-                        ? { Task { await resolveConflictCopy(conversation) } }
-                        : nil
-                )
-                .listRowSeparator(.hidden)
-                .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets(top: 2, leading: horizontalInset, bottom: 2, trailing: horizontalInset))
+                historyRow(conversation)
             }
 
             if isLoading && conversations.isEmpty {
@@ -250,6 +238,38 @@ struct ConversationHistoryView: View {
             }
         }
         #endif
+    }
+
+    private func historyRow(_ conversation: LocalConversation) -> some View {
+        ConversationHistoryRow(
+            conversation: conversation,
+            onOpen: { onOpenConversation(conversation) },
+            onRename: { conversationToRename = conversation },
+            onDelete: { conversationToDelete = conversation },
+            onExport: { Task { await prepareExport(for: conversation) } },
+            onResolveConflictCopy: conversation.syncConflictOriginalID != nil
+                ? { Task { await resolveConflictCopy(conversation) } }
+                : nil
+        )
+        .listRowSeparator(.hidden)
+        .listRowBackground(Color.clear)
+        .listRowInsets(EdgeInsets(top: 2, leading: horizontalInset, bottom: 2, trailing: horizontalInset))
+        .swipeActions(edge: .leading) {
+            Button(
+                conversation.pinned ? "Unpin" : "Pin",
+                systemImage: conversation.pinned ? "pin.slash" : "pin"
+            ) {
+                Task { await togglePin(conversation) }
+            }
+            .tint(.orange)
+        }
+        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+            // No destructive role: the row must stay until the deletion is confirmed.
+            Button("Delete", systemImage: "trash") {
+                conversationToDelete = conversation
+            }
+            .tint(.red)
+        }
     }
 
     private var headerView: some View {
@@ -388,6 +408,16 @@ struct ConversationHistoryView: View {
     private func rename(_ conversation: LocalConversation, to title: String) async {
         do {
             let updated = try await store.rename(id: conversation.id, to: title)
+            await coordinator?.syncMutationFromHistory(updated)
+            await reloadHistory()
+        } catch {
+            presentNotice(error.localizedDescription, tone: .error)
+        }
+    }
+
+    private func togglePin(_ conversation: LocalConversation) async {
+        do {
+            let updated = try await store.setPinned(!conversation.pinned, id: conversation.id)
             await coordinator?.syncMutationFromHistory(updated)
             await reloadHistory()
         } catch {

@@ -361,11 +361,20 @@ extension ChatView {
         settings: GenerationSettings
     ) {
         guard let model else {
-            showFeedback(
-                icon: "cpu",
-                isWarning: true,
-                message: localizedString("Select or download a model before sending a message.", locale: locale)
-            )
+            // The draft stays in the composer. An empty chat points at the model card
+            // instead of a banner that disappears.
+            if needsModelChoice {
+                isModelChoiceHighlighted = true
+                AccessibilityNotification.Announcement(
+                    localizedString("Choose a model to send your message.", locale: locale)
+                ).post()
+            } else {
+                showFeedback(
+                    icon: "cpu",
+                    isWarning: true,
+                    message: localizedString("Select or download a model before sending a message.", locale: locale)
+                )
+            }
             return
         }
         let attachments = selectedAttachments

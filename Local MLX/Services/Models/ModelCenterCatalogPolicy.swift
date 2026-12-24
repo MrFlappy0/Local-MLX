@@ -140,15 +140,15 @@ nonisolated enum ModelCenterCatalogPolicy {
         var title: String {
             switch self {
             case .all:
-                return String(localized: "All Quants")
+                return localizedString("All Quants")
             case .bit4:
-                return String(localized: "4-bit")
+                return localizedString("4-bit")
             case .bit8:
-                return String(localized: "8-bit")
+                return localizedString("8-bit")
             case .compact:
-                return String(localized: "Compact (2–3 / 5–6 bit)")
+                return localizedString("Compact (2–3 / 5–6 bit)")
             case .float16:
-                return String(localized: "FP16 / BF16")
+                return localizedString("FP16 / BF16")
             }
         }
 
@@ -185,7 +185,7 @@ nonisolated enum ModelCenterCatalogPolicy {
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty }
         guard !trimmed.isEmpty else {
-            return String(localized: "Pending file list")
+            return localizedString("Pending file list")
         }
 
         let lowercased = trimmed.map { $0.lowercased() }
@@ -214,14 +214,14 @@ nonisolated enum ModelCenterCatalogPolicy {
             parts.append("GGUF")
         }
         if hasConfig {
-            parts.append(String(localized: "Config"))
+            parts.append(localizedString("Config"))
         }
         if hasTokenizer {
-            parts.append(String(localized: "Tokenizer"))
+            parts.append(localizedString("Tokenizer"))
         }
 
         if parts.isEmpty {
-            return String(localized: "\(trimmed.count) repo files")
+            return localizedString("\(trimmed.count) repo files")
         }
         return parts.joined(separator: " · ")
     }

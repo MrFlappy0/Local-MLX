@@ -10,19 +10,19 @@ nonisolated enum ModelSetupUseCase: String, CaseIterable, Identifiable, Sendable
 
     var title: String {
         switch self {
-        case .quickChat: String(localized: "Quick conversations")
-        case .coding: String(localized: "Coding help")
-        case .documents: String(localized: "Document analysis")
-        case .vision: String(localized: "Image understanding")
+        case .quickChat: localizedString("Quick conversations")
+        case .coding: localizedString("Coding help")
+        case .documents: localizedString("Document analysis")
+        case .vision: localizedString("Image understanding")
         }
     }
 
     var detail: String {
         switch self {
-        case .quickChat: String(localized: "Choose a smaller model for responsive everyday chats.")
-        case .coding: String(localized: "Look for an instruction model tuned for code.")
-        case .documents: String(localized: "Look for an instruction model that follows longer references well.")
-        case .vision: String(localized: "Choose a vision model to ask questions about images.")
+        case .quickChat: localizedString("Choose a smaller model for responsive everyday chats.")
+        case .coding: localizedString("Look for an instruction model tuned for code.")
+        case .documents: localizedString("Look for an instruction model that follows longer references well.")
+        case .vision: localizedString("Choose a vision model to ask questions about images.")
         }
     }
 

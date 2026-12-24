@@ -2,29 +2,27 @@ import SwiftUI
 
 /// Banners, empty state and transcript shown behind the composer.
 extension ChatView {
+    /// An empty conversation with no model selected cannot send anything yet.
+    var needsModelChoice: Bool {
+        viewModel.messages.isEmpty
+            && library.selectedModel == nil
+            && !library.isLoading
+            && !viewModel.isLoadingModel
+    }
+
     @ViewBuilder
     func conversationWorkspaceContent(selectedModel: LocalModel?) -> some View {
-        if viewModel.isLoadingModel {
-            HStack(spacing: 10) {
-                ProgressView()
-                    .controlSize(.small)
-                Text("Loading Model")
-                    .font(.caption.weight(.semibold))
-                if let name = selectedModel?.name {
-                    Text(name)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                        .truncationMode(.middle)
+        if viewModel.isLoadingModel, let progress = viewModel.modelLoadProgress {
+            ChatModelLoadingBanner(progress: progress) {
+                viewModel.cancelModelLoad()
+                // If the previous model is still in memory, show it as selected again.
+                let keptModels = library.models + [.appleIntelligence]
+                if let kept = keptModels.first(where: { $0.id == viewModel.loadedModelID }) {
+                    library.selectModel(kept)
                 }
-                Spacer()
             }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 8)
-            .localMLXSurface(cornerRadius: LocalMLXTheme.Radius.medium)
-            .frame(maxWidth: LocalMLXTheme.chatComposerWidth)
-            .padding(.horizontal, 16)
-            .padding(.top, 8)
+                .padding(.horizontal, 16)
+                .padding(.top, 8)
         }
 
         if let loadError = viewModel.modelLoadError ?? library.errorMessage,
@@ -64,7 +62,20 @@ extension ChatView {
                 .padding(.top, 8)
         }
 
-        if viewModel.messages.isEmpty {
+        if needsModelChoice {
+            ChatModelChoiceCard(
+                appleAvailability: .current,
+                installedModels: library.models,
+                recommendations: DeviceModelRecommendations.models(),
+                isHighlighted: isModelChoiceHighlighted,
+                onSelectModel: { model in
+                    library.selectModel(model)
+                    viewModel.clearModelLoadError()
+                    composerFocusTrigger += 1
+                },
+                onBrowseModels: onOpenDiscover ?? onOpenModels
+            )
+        } else if viewModel.messages.isEmpty {
             ChatHomeHero()
         } else {
             ChatTranscriptView(
@@ -73,7 +84,7 @@ extension ChatView {
                 isThinking: viewModel.isThinking,
                 isBusy: viewModel.isBusy,
                 editingMessageID: editingMessageID,
-                activeModelName: viewModel.loadedModelName ?? selectedModel?.name ?? viewModel.conversationModelName ?? "Local Model",
+                activeModelName: viewModel.loadedModelName ?? selectedModel?.name ?? viewModel.conversationModelName ?? localizedString("Local Model", locale: locale),
                 availableModels: library.models,
                 onEditMessage: beginEditing,
                 onRegenerateMessage: { assistantMessage in

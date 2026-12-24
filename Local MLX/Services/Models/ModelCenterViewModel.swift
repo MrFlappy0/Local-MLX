@@ -17,6 +17,10 @@ final class ModelCenterViewModel {
     private(set) var downloadMessage: String?
     private(set) var wasLastDownloadCancelled = false
     private(set) var downloadError: String?
+    /// Repository of the last successful download, until it is used or dismissed.
+    private(set) var completedModelID: String?
+    private(set) var isCheckingDownload = false
+    private(set) var pendingConfirmation: ModelDownloadConfirmation?
 
     var searchText = ""
     var kind: LocalModelKind = .text
@@ -206,8 +210,33 @@ final class ModelCenterViewModel {
         }
     }
 
+    /// Entry point for the interface: starts right away, or asks first when the
+    /// model may not fit or the network is metered.
+    func requestDownload(_ model: ModelCatalogEntry, into library: LocalModelLibrary) {
+        guard downloadTask == nil, !isCheckingDownload else { return }
+        isCheckingDownload = true
+        pendingConfirmation = nil
+        Task { @MainActor [weak self] in
+            let warnings = await ModelDownloadPreflight.warnings(for: model)
+            guard let self else { return }
+            self.isCheckingDownload = false
+            if warnings.isEmpty {
+                self.download(model, into: library)
+            } else {
+                self.pendingConfirmation = ModelDownloadConfirmation(model: model, warnings: warnings)
+            }
+        }
+    }
+
+    func cancelPendingDownload() {
+        pendingConfirmation = nil
+    }
+
+    /// Starts without checks; call `requestDownload` for a user action.
     func download(_ model: ModelCatalogEntry, into library: LocalModelLibrary) {
         guard downloadTask == nil else { return }
+        pendingConfirmation = nil
+        completedModelID = nil
         searchTask?.cancel()
         hydrationTask?.cancel()
         isHydratingSizes = false
@@ -249,18 +278,19 @@ final class ModelCenterViewModel {
                 )
                 try await library.registerDownloadedModel(from: snapshotURL, displayName: model.id)
                 self.downloadStage = .completed
+                self.completedModelID = model.id
                 self.downloadProgress = ModelCenterDownloadProgress(
                     completedBytes: previous?.totalBytes ?? (model.estimatedSizeBytes ?? 0),
                     totalBytes: previous?.totalBytes ?? (model.estimatedSizeBytes ?? 0),
                     stage: .completed,
                     totalFiles: model.downloadFiles.count
                 )
-                self.downloadMessage = String(localized: "Downloaded \(model.id). It is now available in your local library.")
+                self.downloadMessage = localizedString("Downloaded \(model.id). It is now available in your local library.")
             } catch {
                 if Task.isCancelled || error is CancellationError || (error as? URLError)?.code == .cancelled {
                     self.downloadStage = .cancelled
                     self.wasLastDownloadCancelled = true
-                    self.downloadMessage = String(localized: "Download cancelled. Completed files remain in the Hugging Face cache and can be reused on retry.")
+                    self.downloadMessage = localizedString("Download cancelled. Completed files remain in the Hugging Face cache and can be reused on retry.")
                 } else {
                     self.downloadStage = .failed
                     self.failedDownloadModel = model
@@ -295,7 +325,7 @@ final class ModelCenterViewModel {
 
     func retryDownload(into library: LocalModelLibrary) {
         guard let failedDownloadModel else { return }
-        download(failedDownloadModel, into: library)
+        requestDownload(failedDownloadModel, into: library)
     }
 
     func dismissDownloadError() {
@@ -306,5 +336,23 @@ final class ModelCenterViewModel {
     func dismissDownloadMessage() {
         downloadMessage = nil
         wasLastDownloadCancelled = false
+    }
+
+    func completedModel(in library: LocalModelLibrary) -> LocalModel? {
+        guard let completedModelID else { return nil }
+        return library.models.first { $0.name == completedModelID }
+    }
+
+    /// Selects the freshly downloaded model for chat.
+    func useCompletedDownload(in library: LocalModelLibrary) -> LocalModel? {
+        guard let model = completedModel(in: library) else { return nil }
+        library.selectModel(model)
+        dismissCompletedDownload()
+        return model
+    }
+
+    func dismissCompletedDownload() {
+        completedModelID = nil
+        dismissDownloadMessage()
     }
 }

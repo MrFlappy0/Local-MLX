@@ -36,7 +36,8 @@ extension ChatView {
                 .transition(.opacity.combined(with: .move(edge: .bottom)))
             }
 
-            if viewModel.messages.isEmpty && isCompactWidth {
+            // The model choice card needs the room, and no prompt can run without a model.
+            if viewModel.messages.isEmpty && isCompactWidth && !needsModelChoice {
                 suggestionChips
             }
 
@@ -81,7 +82,8 @@ extension ChatView {
                     onActivity: viewModel.recordModelActivity,
                     onPickImages: importImages,
                     isImportingImages: imageImportTask != nil,
-                    onCancelImageImport: cancelImageImport
+                    onCancelImageImport: cancelImageImport,
+                    onUseWorkspace: applyWorkspaceSelection
                 ) {
                     ChatMCPToolsButton(viewModel: viewModel)
                 } trailingAccessory: {

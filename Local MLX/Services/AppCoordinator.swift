@@ -337,7 +337,7 @@ final class AppCoordinator {
     }
 
     private static var unreadableConversationMessage: String {
-        String(localized: "The conversation could not be read. Its file may be damaged, so it was not opened.")
+        localizedString("The conversation could not be read. Its file may be damaged, so it was not opened.")
     }
 
     func handleUserActivity(_ userActivity: NSUserActivity) {
@@ -368,7 +368,7 @@ final class AppCoordinator {
 
             selectedSection = .history
             chatViewModel.reportError(
-                String(localized: "This conversation is not yet available on this device. Enable iCloud sync in Settings to continue conversations across devices.")
+                localizedString("This conversation is not yet available on this device. Enable iCloud sync in Settings to continue conversations across devices.")
             )
         }
     }

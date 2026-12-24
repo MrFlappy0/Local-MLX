@@ -322,26 +322,26 @@ private struct ThroughputChartDescriptor: AXChartDescriptorRepresentable {
         let lower = min(speeds.min() ?? 0, 0)
         let upper = max(speeds.max() ?? 0, lower + 1)
         let xAxis = AXNumericDataAxisDescriptor(
-            title: String(localized: "Tick"),
+            title: localizedString("Tick"),
             range: 0...Double(max(samples.count - 1, 1)),
             gridlinePositions: []
         ) { value in
             String(Int(value.rounded()))
         }
         let yAxis = AXNumericDataAxisDescriptor(
-            title: String(localized: "Tokens per second"),
+            title: localizedString("Tokens per second"),
             range: lower...upper,
             gridlinePositions: []
         ) { value in
             value.formatted(.number.precision(.fractionLength(1)))
         }
         let series = AXDataSeriesDescriptor(
-            name: String(localized: "Decode Speed"),
+            name: localizedString("Decode Speed"),
             isContinuous: true,
             dataPoints: samples.map { AXDataPoint(x: Double($0.index), y: $0.tokensPerSecond) }
         )
         return AXChartDescriptor(
-            title: String(localized: "Decode Speed"),
+            title: localizedString("Decode Speed"),
             summary: nil,
             xAxis: xAxis,
             yAxis: yAxis,

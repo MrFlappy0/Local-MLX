@@ -52,10 +52,22 @@ struct ContentView: View {
             #endif
         }
         .tint(LocalMLXTheme.accent)
+        .environment(\.openMCPSettings, OpenMCPSettingsAction {
+            coordinator.settingsCategory = .mcp
+            coordinator.selectedSection = .settings
+        })
+        .environment(\.isSettingsAreaPresented, coordinator.selectedSection?.isSettingsArea ?? false)
         .sheet(isPresented: $coordinator.isFirstLaunchPresentationPresented) {
             FirstLaunchPresentationView(
                 onChooseModel: {
                     hasCompletedFirstLaunchPresentation = true
+                    coordinator.selectedSection = .discover
+                    coordinator.isFirstLaunchPresentationPresented = false
+                },
+                onSelectRecommendation: { recommendation in
+                    hasCompletedFirstLaunchPresentation = true
+                    coordinator.modelCenter.kind = recommendation.useCase.modelKind
+                    coordinator.modelCenter.searchText = recommendation.name
                     coordinator.selectedSection = .discover
                     coordinator.isFirstLaunchPresentationPresented = false
                 },
@@ -209,7 +221,8 @@ struct ContentView: View {
                 externalFocusTrigger: coordinator.composerFocusRequestCount,
                 onOpenDiscover: { coordinator.selectedSection = .discover },
                 onOpenModels: { coordinator.selectedSection = .models },
-                onOpenSkills: { coordinator.selectedSection = .skills }
+                onOpenSkills: { coordinator.selectedSection = .skills },
+                modelCenter: coordinator.modelCenter
             )
             .modifier(MainScreenChrome(section: $coordinator.selectedSection))
         case .discover:

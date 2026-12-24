@@ -6,7 +6,7 @@ extension LocalChatViewModel {
         do {
             _ = try await benchmarkHistoryStore.append(BenchmarkHistoryEntry(result: result))
         } catch {
-            errorMessage = String(localized: "The benchmark result could not be saved to history.")
+            errorMessage = localizedString("The benchmark result could not be saved to history.")
         }
     }
 
@@ -17,12 +17,12 @@ extension LocalChatViewModel {
         else { return nil }
 
         guard let modelName = loadedModelName else {
-            errorMessage = String(localized: "Load a local model before running a benchmark.")
+            errorMessage = localizedString("Load a local model before running a benchmark.")
             return nil
         }
 
         guard operationState.begin(.benchmark) else { return nil }
-        benchmarkProgressText = String(localized: "Running benchmark…")
+        benchmarkProgressText = localizedString("Running benchmark…")
         errorMessage = nil
         autoUnloadTask?.cancel()
         autoUnloadTask = nil
@@ -55,7 +55,7 @@ extension LocalChatViewModel {
         else { return [] }
 
         guard let modelName = loadedModelName else {
-            errorMessage = String(localized: "Load a local model before running a benchmark.")
+            errorMessage = localizedString("Load a local model before running a benchmark.")
             return []
         }
 

@@ -5,12 +5,13 @@ import SwiftUI
 struct FirstLaunchPresentationView: View {
     @ScaledMetric(relativeTo: .largeTitle) private var heroIconSize: CGFloat = 26
     let onChooseModel: () -> Void
+    let onSelectRecommendation: (RecommendedModel) -> Void
     let onContinue: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var page = 0
 
-    private let pageCount = 3
+    private let pageCount = 2
 
     var body: some View {
         VStack(spacing: 0) {
@@ -25,7 +26,6 @@ struct FirstLaunchPresentationView: View {
             Group {
                 switch page {
                 case 0: privacyPage
-                case 1: workspacePage
                 default: modelPage
                 }
             }
@@ -73,23 +73,8 @@ struct FirstLaunchPresentationView: View {
             VStack(alignment: .leading, spacing: 0) {
                 capabilityRow("bubble.left.and.bubble.right", "Local generation", "Replies are produced by the model you choose.")
                 capabilityRow("doc.text.magnifyingglass", "Private documents", "Files and extracted passages stay on this device.")
-            }
-        }
-    }
-
-    private var workspacePage: some View {
-        presentationPage(
-            symbol: "square.grid.2x2.fill",
-            title: "A workspace for more than chat",
-            subtitle: "Keep everyday work in one place, with clear control over each tool.",
-            detail: "Choose which features you use. Optional microphone, iCloud conversation sync, MCP integrations, and local API access remain under your control."
-        ) {
-            VStack(alignment: .leading, spacing: 0) {
-                capabilityRow("bubble.left.and.bubble.right", "Conversations", "Keep, search, export, and restore your local history.")
-                capabilityRow("books.vertical", "Document collections", "Search local passages and open their source excerpts.")
                 capabilityRow("sparkles.rectangle.stack", "Skills & Integrations", "Attach Markdown skills or approve local MCP tools per call.")
                 capabilityRow("photo", "Images and voice", "Use a compatible vision model or on-device dictation when available.")
-                capabilityRow("network", "Optional local API", "Connect tools on this device when you choose to enable it.")
             }
         }
     }
@@ -99,19 +84,10 @@ struct FirstLaunchPresentationView: View {
             symbol: "square.stack.3d.up.fill",
             title: "Choose a model that fits your device",
             subtitle: "Model size, memory, and the task all affect speed and quality.",
-            detail: "Local MLX can suggest a catalog search for your use case. You review the model and start its download yourself; nothing is installed automatically."
+            detail: "Your first model is not included. Pick a suggestion to find it in the catalog; you start the download yourself."
         ) {
-            VStack(alignment: .leading, spacing: 10) {
-                Label("Your first model is not included", systemImage: "info.circle")
-                    .font(.subheadline.weight(.semibold))
-                Text("You can browse compatible models, import a model folder you already have, or continue and choose later.")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .padding(16)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .localMLXSurface(cornerRadius: LocalMLXTheme.mediumCornerRadius)
+            DeviceRecommendationsSection(onSelect: onSelectRecommendation)
+                .padding(.horizontal, -12)
         }
     }
 
@@ -265,5 +241,5 @@ struct FirstLaunchPresentationView: View {
 }
 
 #Preview("First Launch") {
-    FirstLaunchPresentationView(onChooseModel: {}, onContinue: {})
+    FirstLaunchPresentationView(onChooseModel: {}, onSelectRecommendation: { _ in }, onContinue: {})
 }

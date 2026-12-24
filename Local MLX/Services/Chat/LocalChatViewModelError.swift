@@ -6,7 +6,7 @@ enum LocalChatViewModelError: LocalizedError, Sendable {
     var errorDescription: String? {
         switch self {
         case .modelNotLoaded:
-            String(localized: "Load a local model before starting a conversation.")
+            localizedString("Load a local model before starting a conversation.")
         }
     }
 }

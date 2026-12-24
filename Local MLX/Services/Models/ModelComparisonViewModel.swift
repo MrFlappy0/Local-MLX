@@ -54,7 +54,7 @@ final class ModelComparisonViewModel {
             if chatViewModel.loadedModelID != nil {
                 let didUnload = await chatViewModel.unloadModel()
                 guard didUnload else {
-                    let busyMessage = String(localized: "Wait for the active chat or API request to finish before comparing models.")
+                    let busyMessage = localizedString("Wait for the active chat or API request to finish before comparing models.")
                     self.resultA = ComparisonSlotResult(errorMessage: busyMessage)
                     self.resultB = ComparisonSlotResult(statusText: cancelledStatus)
                     return

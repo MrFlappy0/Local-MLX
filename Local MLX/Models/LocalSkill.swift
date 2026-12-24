@@ -13,13 +13,13 @@ nonisolated enum LocalSkillCategory: String, Codable, CaseIterable, Identifiable
 
     var displayTitle: String {
         switch self {
-        case .development: String(localized: "Development")
-        case .writing: String(localized: "Writing")
-        case .research: String(localized: "Research")
-        case .analysis: String(localized: "Analysis")
-        case .planning: String(localized: "Planning")
-        case .productivity: String(localized: "Productivity")
-        case .custom: String(localized: "Custom")
+        case .development: localizedString("Development")
+        case .writing: localizedString("Writing")
+        case .research: localizedString("Research")
+        case .analysis: localizedString("Analysis")
+        case .planning: localizedString("Planning")
+        case .productivity: localizedString("Productivity")
+        case .custom: localizedString("Custom")
         }
     }
 
@@ -283,25 +283,25 @@ nonisolated enum LocalSkillError: LocalizedError, Equatable, Sendable {
     var errorDescription: String? {
         switch self {
         case .invalidSkillMarkdown:
-            String(localized: "The selected file does not contain valid SKILL.md metadata or Markdown instructions.")
+            localizedString("The selected file does not contain valid SKILL.md metadata or Markdown instructions.")
         case .emptyInstructions:
-            String(localized: "Skill instructions cannot be empty.")
+            localizedString("Skill instructions cannot be empty.")
         case .unsupportedArchive:
-            String(localized: "Unsupported skill archive. Import a SKILL.md file, folder, or valid ZIP package.")
+            localizedString("Unsupported skill archive. Import a SKILL.md file, folder, or valid ZIP package.")
         case .unsafeArchivePath(let path):
-            String(localized: "Import blocked: unsafe archive path \"\(path)\" was rejected.")
+            localizedString("Import blocked: unsafe archive path \"\(path)\" was rejected.")
         case .symbolicLinkRejected(let name):
-            String(localized: "Import blocked: symbolic link \"\(name)\" is not allowed inside a skill package.")
+            localizedString("Import blocked: symbolic link \"\(name)\" is not allowed inside a skill package.")
         case .packageTooLarge:
-            String(localized: "Skill package exceeds the 5 MB safety limit.")
+            localizedString("Skill package exceeds the 5 MB safety limit.")
         case .duplicateBuiltInDeletion:
-            String(localized: "Built-in skills can be disabled, not permanently deleted.")
+            localizedString("Built-in skills can be disabled, not permanently deleted.")
         case .securityScopeUnavailable:
-            String(localized: "Local MLX couldn't read the selected skill location. Choose it again.")
+            localizedString("Local MLX couldn't read the selected skill location. Choose it again.")
         case .skillNotFound:
-            String(localized: "The requested skill is no longer installed.")
+            localizedString("The requested skill is no longer installed.")
         case .invalidGitHubURL:
-            String(localized: "Enter a valid public https://github.com/... or raw.githubusercontent.com SKILL.md URL.")
+            localizedString("Enter a valid public https://github.com/... or raw.githubusercontent.com SKILL.md URL.")
         }
     }
 }

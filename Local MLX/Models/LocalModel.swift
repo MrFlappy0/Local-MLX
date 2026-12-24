@@ -13,8 +13,8 @@ nonisolated enum LocalModelKind: String, Codable, Hashable, Sendable {
 
     var title: String {
         switch self {
-        case .text: String(localized: "Text Model")
-        case .vision: String(localized: "Vision Model")
+        case .text: localizedString("Text Model")
+        case .vision: localizedString("Vision Model")
         }
     }
 }

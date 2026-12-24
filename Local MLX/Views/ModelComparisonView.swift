@@ -94,7 +94,7 @@ struct ModelComparisonView: View {
                 message: "Compare answers, latency, and throughput side by side across two local models or quantizations (e.g., 4-bit vs. 8-bit)."
             ) {
                 Button(action: onOpenDiscover) {
-                    Label("Browse Hugging Face", systemImage: "globe")
+                    Label("Discover Models", systemImage: "globe")
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(LocalMLXTheme.accent)

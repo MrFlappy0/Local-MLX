@@ -53,15 +53,15 @@ actor LocalConversationStore {
         var errorDescription: String? {
             switch self {
             case .storageUnavailable:
-                String(localized: "Local MLX couldn't find a location for conversation history.")
+                localizedString("Local MLX couldn't find a location for conversation history.")
             case .invalidStorageFolder:
-                String(localized: "Choose an accessible folder for conversation history.")
+                localizedString("Choose an accessible folder for conversation history.")
             case .conversationNotFound:
-                String(localized: "This conversation is no longer available in local history.")
+                localizedString("This conversation is no longer available in local history.")
             case .invalidTitle:
-                String(localized: "Enter a conversation title.")
+                localizedString("Enter a conversation title.")
             case .couldNotPreserveCorruptFile:
-                String(localized: "Local MLX couldn't preserve a damaged history file. The original file was left untouched.")
+                localizedString("Local MLX couldn't preserve a damaged history file. The original file was left untouched.")
             case .couldNotCommitImport:
                 LocalConversationBackupError.couldNotCommitImport.localizedDescription
             }
@@ -739,25 +739,25 @@ actor LocalConversationStore {
         var lines = [
             "# \(conversation.title)",
             "",
-            "- \(String(localized: "Created: \(conversation.createdAt.formatted(date: .long, time: .shortened))"))",
+            "- \(localizedString("Created: \(conversation.createdAt.formatted(date: .long, time: .shortened))"))",
         ]
         if let modelName = conversation.modelName, !modelName.isEmpty {
-            lines.append("- \(String(localized: "Model: \(modelName)"))")
+            lines.append("- \(localizedString("Model: \(modelName)"))")
         }
         lines.append("")
 
         for message in conversation.messages {
-            let speaker = message.role == .user ? String(localized: "You") : (conversation.modelName ?? "Local MLX")
+            let speaker = message.role == .user ? localizedString("You") : (conversation.modelName ?? "Local MLX")
             lines.append("## \(speaker)")
             lines.append("")
             lines.append(message.content)
             lines.append("")
 
             if let attachments = message.attachments, !attachments.isEmpty {
-                lines.append(String(localized: "Attachments:"))
+                lines.append(localizedString("Attachments:"))
                 for attachment in attachments {
                     let truncationNote = attachment.isTruncated
-                        ? String(localized: " (extracted excerpt was truncated)")
+                        ? localizedString(" (extracted excerpt was truncated)")
                         : ""
                     lines.append("- \(attachment.fileName)\(truncationNote)")
                 }
@@ -769,9 +769,9 @@ actor LocalConversationStore {
                     $0.formatted(.number.precision(.fractionLength(1))) + " tok/s"
                 }
                 if let speed {
-                    let localizedSpeed = String(localized: "Generation speed: \(speed)")
+                    let localizedSpeed = localizedString("Generation speed: \(speed)")
                     let sourceNote = metrics.usesEstimatedTokenCount
-                        ? " (\(String(localized: "estimated")))"
+                        ? " (\(localizedString("estimated")))"
                         : ""
                     lines.append("_\(localizedSpeed)\(sourceNote)_")
                     lines.append("")

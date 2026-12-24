@@ -28,11 +28,11 @@ struct SyncStatusButton: View {
     }
 
     private var status: String {
-        if coordinator.isSyncingICloud { return String(localized: "Syncing…") }
+        if coordinator.isSyncingICloud { return localizedString("Syncing…") }
         if let error = coordinator.iCloudSyncError { return error }
         if let date = coordinator.lastICloudSyncDate {
-            return String(localized: "Synced \(date.formatted(.relative(presentation: .named)))")
+            return localizedString("Synced \(date.formatted(.relative(presentation: .named).locale(AppLanguage.locale)))")
         }
-        return String(localized: "Not synced yet")
+        return localizedString("Not synced yet")
     }
 }

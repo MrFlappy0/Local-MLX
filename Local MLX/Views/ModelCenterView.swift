@@ -83,7 +83,7 @@ struct ModelCenterView: View {
             isWide = wide
         }
         .environment(\.loadsPublisherAvatars, !viewModel.isPreview)
-        .navigationTitle("Explore")
+        .navigationTitle("Discover")
         .toolbar { toolbarContent }
         .onAppear {
             // A shared view model keeps its last query; a requested one replaces it.
@@ -103,8 +103,10 @@ struct ModelCenterView: View {
         }
         .onChange(of: viewModel.kind) { viewModel.search() }
         .onChange(of: viewModel.selectedOrganization) { viewModel.search() }
+        .modelDownloadConfirmation(viewModel, library: library, isActive: presentedModel == nil)
         .sheet(item: $presentedModel) { entry in
             ModelCatalogDetailSheet(detail: detail(for: entry))
+                .modelDownloadConfirmation(viewModel, library: library)
         }
         .sheet(isPresented: $isSetupGuidePresented) {
             ModelSetupWizardView { kind, query in
@@ -336,10 +338,13 @@ struct ModelCenterView: View {
                 onDismiss: { viewModel.dismissDownloadError() }
             )
         } else if let message = viewModel.downloadMessage {
+            let canUse = viewModel.completedModel(in: library) != nil
             LocalMLXInlineNotice(
                 tone: viewModel.wasLastDownloadCancelled ? .info : .success,
                 title: viewModel.wasLastDownloadCancelled ? "Download Cancelled" : "Download Complete",
-                message: message
+                message: message,
+                actionTitle: canUse ? "Use in Chat" : nil,
+                onAction: canUse ? { useCompletedDownload() } : nil
             )
         }
 
@@ -380,16 +385,17 @@ struct ModelCenterView: View {
             model: model,
             installedModel: library.models.first { $0.name == model.id },
             isDownloading: viewModel.downloadingModelID == model.id,
-            isAnyDownloadInProgress: viewModel.downloadingModelID != nil,
+            isAnyDownloadInProgress: viewModel.downloadingModelID != nil || viewModel.isCheckingDownload,
             isFinalizingDownload: viewModel.isFinalizingDownload,
             progress: viewModel.downloadProgress,
             hasDownloadFailed: viewModel.failedDownloadModelID == model.id,
-            onDownload: { viewModel.download(model, into: library) },
+            onDownload: { viewModel.requestDownload(model, into: library) },
             onCancel: { viewModel.cancelDownload() },
             onRetry: { retryDownload() },
             onUseInstalled: { installed in
                 presentedModel = nil
                 library.selectModel(installed)
+                if installed.name == viewModel.completedModelID { viewModel.dismissCompletedDownload() }
                 onSelectInstalledModel?(installed)
             },
             loadsReadme: !viewModel.isPreview
@@ -417,18 +423,7 @@ struct ModelCenterView: View {
                     Label("Downloads", systemImage: "arrow.down.circle")
                 }
                 .popover(isPresented: $isDownloadsPresented) {
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text(verbatim: downloadingID)
-                            .font(.caption.monospaced())
-                        ModelDownloadProgressSection(
-                            progress: viewModel.downloadProgress,
-                            isFinalizingDownload: viewModel.isFinalizingDownload,
-                            locale: .current
-                        )
-                        if !viewModel.isFinalizingDownload {
-                            Button("Cancel") { viewModel.cancelDownload() }
-                        }
-                    }
+                    ModelDownloadDetailView(modelID: downloadingID, modelCenter: viewModel)
                     .padding(16)
                     .frame(width: 300)
                     .presentationCompactAdaptation(.popover)
@@ -447,8 +442,12 @@ struct ModelCenterView: View {
         )
     }
 
+    private func useCompletedDownload() {
+        guard let model = viewModel.useCompletedDownload(in: library) else { return }
+        onSelectInstalledModel?(model)
+    }
+
     private func retryDownload() {
-        viewModel.dismissDownloadError()
         viewModel.retryDownload(into: library)
     }
 

@@ -197,7 +197,7 @@ struct ChatMessageRow: View, Equatable {
                                 HStack(spacing: 8) {
                                     Image(systemName: "doc.text.magnifyingglass")
                                         .foregroundStyle(LocalMLXTheme.accent)
-                                    Text(citation.source.label)
+                                    Text(citation.source.displayLabel)
                                         .lineLimit(1)
                                         .truncationMode(.middle)
                                     Spacer(minLength: 4)
@@ -418,7 +418,7 @@ struct DocumentCitationDetailSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    Label(segment.source.label, systemImage: "doc.text.magnifyingglass")
+                    Label(segment.source.displayLabel, systemImage: "doc.text.magnifyingglass")
                         .font(.headline)
                         .textSelection(.enabled)
                     Text("This excerpt is stored locally. The original file is not copied into Local MLX.")

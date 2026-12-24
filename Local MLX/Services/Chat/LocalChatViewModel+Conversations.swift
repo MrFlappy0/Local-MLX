@@ -35,7 +35,7 @@ extension LocalChatViewModel {
         guard !isBusy else { return }
         let trimmed = instruction.trimmingCharacters(in: .whitespacesAndNewlines)
         guard trimmed.count <= 8_000 else {
-            errorMessage = String(localized: "Conversation instructions must be 8,000 characters or fewer.")
+            errorMessage = localizedString("Conversation instructions must be 8,000 characters or fewer.")
             return
         }
 
@@ -220,7 +220,7 @@ extension LocalChatViewModel {
         do {
             guard let conversation = try await conversationStore.readConversation(id: id) else {
                 guard conversationSwitchGeneration == switchToken else { return }
-                errorMessage = String(localized: "This conversation is no longer available in local history.")
+                errorMessage = localizedString("This conversation is no longer available in local history.")
                 return
             }
             await performOpenConversation(conversation, switchToken: switchToken)

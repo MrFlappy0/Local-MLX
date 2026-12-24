@@ -101,3 +101,69 @@ struct ChatErrorBanner: View {
         .frame(maxWidth: ChatStyle.columnWidth)
     }
 }
+
+/// Current step of a model load, with Cancel while stopping is still possible.
+struct ChatModelLoadingBanner: View {
+    let progress: LocalChatViewModel.ModelLoadProgress
+    let onCancel: () -> Void
+
+    var body: some View {
+        HStack(spacing: 10) {
+            ProgressView()
+                .controlSize(.small)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Loading Model")
+                    .font(.caption.weight(.semibold))
+                Text(progress.modelName)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                step
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .accessibilityElement(children: .combine)
+            Spacer(minLength: 8)
+            if progress.isCancellable {
+                Button("Cancel", role: .cancel, action: onCancel)
+                    .buttonStyle(.bordered)
+                    .keyboardShortcut(.cancelAction)
+                    .disabled(progress.isCancelling)
+            }
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 8)
+        .localMLXSurface(cornerRadius: LocalMLXTheme.Radius.medium)
+        .frame(maxWidth: ChatStyle.columnWidth)
+    }
+
+    private var step: Text {
+        if progress.isCancelling {
+            return Text("Cancelling after the current step…")
+        }
+        return switch progress.phase {
+        case .preparing: Text("Preparing…")
+        case .readingModel: Text("Reading model files…")
+        case .warmingUp: Text("Optimizing for this device…")
+        case .restoringConversation: Text("Restoring conversation…")
+        }
+    }
+}
+
+#Preview("Model Loading") {
+    VStack {
+        ChatModelLoadingBanner(
+            progress: .init(modelName: "mlx-community/Qwen3-8B-4bit", phase: .readingModel, isCancellable: true),
+            onCancel: {}
+        )
+        ChatModelLoadingBanner(
+            progress: .init(modelName: "mlx-community/Qwen3-8B-4bit", isCancellable: true, isCancelling: true),
+            onCancel: {}
+        )
+    }
+    .padding()
+    .frame(width: 520)
+}
