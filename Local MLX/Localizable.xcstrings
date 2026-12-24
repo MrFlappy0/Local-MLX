@@ -23257,6 +23257,26 @@
           }
         }
       }
+    },
+    "Find chats in Spotlight" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trouver les discussions dans Spotlight"
+          }
+        }
+      }
+    },
+    "Only chat titles are indexed, on this device. Messages are never indexed." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seuls les titres des discussions sont indexés, sur cet appareil. Les messages ne sont jamais indexés."
+          }
+        }
+      }
     }
   },
   "version" : "1.3"

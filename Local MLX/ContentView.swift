@@ -1,6 +1,9 @@
+import CoreSpotlight
 import SwiftUI
 
 struct ContentView: View {
+    @AppStorage(SpotlightIndexer.enabledKey) private var spotlightEnabled = false
+    @AppStorage("localMLX.spotlightWasUsed") private var spotlightWasUsed = false
     @Bindable var coordinator: AppCoordinator
 
     @Environment(\.horizontalSizeClass) var horizontalSizeClass
@@ -181,6 +184,18 @@ struct ContentView: View {
                 LocalMLXHandoff.conversationTitleKey: payload.title,
             ]
         }
+        .onContinueUserActivity(CSSearchableItemActionType) { userActivity in
+            coordinator.handleSpotlight(userActivity)
+        }
+        .task(id: SpotlightState(
+            enabled: spotlightEnabled,
+            titles: coordinator.chatViewModel.recentConversations.map { "\($0.id) \($0.title)" }
+        )) {
+            // Nothing to remove on a device where Spotlight was never turned on.
+            guard spotlightEnabled || spotlightWasUsed else { return }
+            spotlightWasUsed = spotlightEnabled
+            await SpotlightIndexer.update(coordinator.chatViewModel.recentConversations, enabled: spotlightEnabled)
+        }
         .onContinueUserActivity(LocalMLXHandoff.conversationActivityType) { userActivity in
             coordinator.handleUserActivity(userActivity)
         }
@@ -319,4 +334,9 @@ private struct MainScreenChrome: ViewModifier {
             .navigationBarTitleDisplayMode(.inline)
         #endif
     }
+}
+
+private struct SpotlightState: Equatable {
+    let enabled: Bool
+    let titles: [String]
 }

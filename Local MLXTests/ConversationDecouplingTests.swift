@@ -543,3 +543,21 @@ private actor RecordedSyncEvents {
         deletedIDs.append(id)
     }
 }
+
+@Suite("Spotlight")
+struct SpotlightIndexerTests {
+    @Test("indexes the title and never the messages")
+    func indexesTitlesOnly() {
+        let conversation = LocalConversation(
+            title: "Bread",
+            messages: [ChatMessage(id: UUID(), role: .user, content: "secret ingredient")]
+        )
+
+        let item = SpotlightIndexer.items(for: [conversation])[0]
+
+        #expect(item.uniqueIdentifier == conversation.id.uuidString)
+        #expect(item.attributeSet.title == "Bread")
+        #expect(item.attributeSet.contentDescription == nil)
+        #expect(item.attributeSet.textContent == nil)
+    }
+}

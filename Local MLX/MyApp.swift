@@ -12,12 +12,17 @@ struct MyApp: App {
     @AppStorage("localMLX.showMenuBarExtra") private var showMenuBarExtra = true
     #if os(macOS)
     @Environment(\.openWindow) private var openWindow
+    private let textService: MacTextService
     #endif
 
     init() {
         let coordinator = AppCoordinator()
         _coordinator = State(initialValue: coordinator)
         AppDependencyManager.shared.add(dependency: coordinator)
+        #if os(macOS)
+        textService = MacTextService(coordinator: coordinator)
+        NSApplication.shared.servicesProvider = textService
+        #endif
     }
 
     private var isRunningUnitTests: Bool {

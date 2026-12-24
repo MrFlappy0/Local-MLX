@@ -1,3 +1,4 @@
+import CoreSpotlight
 import Foundation
 import Observation
 import SwiftUI
@@ -66,9 +67,15 @@ final class AppCoordinator {
     @ObservationIgnored
     nonisolated(unsafe) private var stopNotificationObserver: NSObjectProtocol?
 
+    @ObservationIgnored
+    nonisolated(unsafe) private var newChatNotificationObserver: NSObjectProtocol?
+
     deinit {
         if let stopNotificationObserver {
             NotificationCenter.default.removeObserver(stopNotificationObserver)
+        }
+        if let newChatNotificationObserver {
+            NotificationCenter.default.removeObserver(newChatNotificationObserver)
         }
     }
 
@@ -145,6 +152,16 @@ final class AppCoordinator {
         chatViewModel.onConversationDeleted = { [weak self] id in
             guard UserDefaults.standard.bool(forKey: "localMLX.iCloudSyncEnabled") else { return }
             try await self?.sync.deleteRemoteConversation(id: id)
+        }
+
+        newChatNotificationObserver = NotificationCenter.default.addObserver(
+            forName: .localMLXNewChatRequested,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                await self?.startNewConversation()
+            }
         }
     }
 
@@ -269,6 +286,15 @@ final class AppCoordinator {
 
     private static var unreadableConversationMessage: String {
         localizedString("The conversation could not be read. Its file may be damaged, so it was not opened.")
+    }
+
+    /// A chat picked in Spotlight opens like its `localmlx://conversation` link.
+    func handleSpotlight(_ userActivity: NSUserActivity) {
+        guard let id = userActivity.userInfo?[CSSearchableItemActivityIdentifier] as? String,
+              UUID(uuidString: id) != nil,
+              let url = URL(string: "localmlx://conversation/\(id)")
+        else { return }
+        handleDeepLink(url)
     }
 
     func handleUserActivity(_ userActivity: NSUserActivity) {

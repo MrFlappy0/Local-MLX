@@ -10,6 +10,10 @@ enum LocalMLXWidgetStyle {
 struct LocalMLXWidgetsBundle: WidgetBundle {
     var body: some Widget {
         LocalMLXStatusWidget()
+        LocalMLXNewChatControl()
+        #if os(iOS)
+        LocalMLXLockScreenWidget()
+        #endif
         #if os(iOS) && canImport(ActivityKit)
         LocalMLXLiveActivityWidget()
         #endif

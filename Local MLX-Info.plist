@@ -15,6 +15,24 @@
 			</array>
 		</dict>
 	</array>
+	<key>NSServices</key>
+	<array>
+		<dict>
+			<key>NSMenuItem</key>
+			<dict>
+				<key>default</key>
+				<string>Ask Local MLX</string>
+			</dict>
+			<key>NSMessage</key>
+			<string>askLocalMLX</string>
+			<key>NSPortName</key>
+			<string>Local MLX</string>
+			<key>NSSendTypes</key>
+			<array>
+				<string>public.utf8-plain-text</string>
+			</array>
+		</dict>
+	</array>
 	<key>NSUbiquitousContainers</key>
 	<dict>
 		<key>iCloud.com.theonoel.LocalMLX</key>

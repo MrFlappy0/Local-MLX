@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct PrivacySettingsPage: View {
+    @AppStorage(SpotlightIndexer.enabledKey) private var spotlightEnabled = false
+
     var body: some View {
         let appVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
         let buildNumber = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"
@@ -14,6 +16,12 @@ struct PrivacySettingsPage: View {
                     Image(systemName: "lock.shield")
                 }
                 .labelStyle(.settingsRow)
+            }
+
+            Section {
+                Toggle("Find chats in Spotlight", isOn: $spotlightEnabled)
+            } footer: {
+                Text("Only chat titles are indexed, on this device. Messages are never indexed.")
             }
 
             #if os(macOS)

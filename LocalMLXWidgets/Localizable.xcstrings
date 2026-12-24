@@ -12,9 +12,7 @@
         }
       }
     },
-    "%@ t/s" : {
-
-    },
+    "%@ t/s" : {},
     "%@ tok/s" : {
       "localizations" : {
         "fr" : {
@@ -183,12 +181,8 @@
         }
       }
     },
-    "Stop Generation" : {
-
-    },
-    "Stop the active Local MLX response generation." : {
-
-    },
+    "Stop Generation" : {},
+    "Stop the active Local MLX response generation." : {},
     "Swift Architecture Review" : {
       "localizations" : {
         "fr" : {
@@ -209,8 +203,16 @@
         }
       }
     },
-    "tok/s" : {
-
+    "tok/s" : {},
+    "Start a private chat in Local MLX." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Démarrer une discussion privée dans Local MLX."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
