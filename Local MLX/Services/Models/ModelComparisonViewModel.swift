@@ -17,6 +17,8 @@ final class ModelComparisonViewModel {
     var modelAID: UUID?
     var modelBID: UUID?
     var prompt = ""
+    /// The prompt the shown results answer, which the field may no longer hold.
+    private(set) var answeredPrompt = ""
     var isRunningComparison = false
     var resultA = ComparisonSlotResult()
     var resultB = ComparisonSlotResult()
@@ -45,6 +47,7 @@ final class ModelComparisonViewModel {
 
         resultA = ComparisonSlotResult(statusText: queuedStatus)
         resultB = ComparisonSlotResult(statusText: queuedStatus)
+        answeredPrompt = trimmedPrompt
         isRunningComparison = true
 
         comparisonTask = Task { @MainActor [weak self] in

@@ -184,6 +184,7 @@ struct MarkdownMessageView: View {
             RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.control, style: .continuous)
                 .strokeBorder(LocalMLXTheme.outline, lineWidth: 1)
         }
+        .environment(\.layoutDirection, .leftToRight)
     }
 
     private func inlineMarkdownText(_ source: String) -> some View {
@@ -322,6 +323,8 @@ private struct MarkdownCodeBlockView: View {
             RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.medium, style: .continuous)
                 .strokeBorder(LocalMLXTheme.outline, lineWidth: 1)
         }
+        // Code, tables and formulas read left to right in every language.
+        .environment(\.layoutDirection, .leftToRight)
     }
 }
 
@@ -358,6 +361,8 @@ private struct MarkdownTableView: View {
             RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.medium, style: .continuous)
                 .strokeBorder(LocalMLXTheme.outline, lineWidth: 1)
         }
+        // Code, tables and formulas read left to right in every language.
+        .environment(\.layoutDirection, .leftToRight)
     }
 
     private func alignment(for columnIndex: Int) -> Alignment {

@@ -44,8 +44,17 @@ struct SettingsSidebar: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 List(selection: selection) {
-                    ForEach(categories, id: \.self) { category in
-                        Label(category.title, systemImage: category.symbol)
+                    // Same groups and order as the settings shell of the main window.
+                    ForEach(SettingsGroup.all) { group in
+                        let listed = group.categories.filter(categories.contains)
+                        if !listed.isEmpty {
+                            Section(group.title) {
+                                ForEach(listed, id: \.self) { category in
+                                    Label(category.title, systemImage: category.symbol)
+                                        .tag(category)
+                                }
+                            }
+                        }
                     }
                 }
                 .listStyle(.sidebar)

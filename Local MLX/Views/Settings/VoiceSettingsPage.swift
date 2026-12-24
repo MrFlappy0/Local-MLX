@@ -5,6 +5,7 @@ struct VoiceSettingsPage: View {
     private let store = VoiceModelStore.shared
     @AppStorage(VoicePreferenceKeys.voiceModel) private var voiceID = VoiceModelCatalog.systemID
     @AppStorage(VoicePreferenceKeys.dictationModel) private var dictationID = VoiceModelCatalog.systemID
+    @State private var modelToRemove: VoiceModel?
 
     var body: some View {
         Form {
@@ -26,6 +27,18 @@ struct VoiceSettingsPage: View {
         }
         .formStyle(.grouped)
         .task { store.refresh() }
+        .confirmationDialog(
+            "Remove this voice model?",
+            isPresented: Binding(get: { modelToRemove != nil }, set: { if !$0 { modelToRemove = nil } }),
+            titleVisibility: .visible,
+            presenting: modelToRemove
+        ) { model in
+            Button("Remove", role: .destructive) {
+                Task { await store.remove(model) }
+            }
+        } message: { model in
+            Text("\(model.name) will have to be downloaded again to use it.")
+        }
     }
 
     private func section(_ title: LocalizedStringKey, kind: VoiceModel.Kind, selection: Binding<String>) -> some View {
@@ -102,7 +115,7 @@ struct VoiceSettingsPage: View {
                 .buttonStyle(.borderless)
         } else if store.installedIDs.contains(model.id) {
             Button("Remove", systemImage: "trash", role: .destructive) {
-                Task { await store.remove(model) }
+                modelToRemove = model
             }
             .labelStyle(.iconOnly)
             .buttonStyle(.borderless)

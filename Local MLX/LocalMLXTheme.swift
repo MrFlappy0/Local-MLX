@@ -11,28 +11,28 @@ enum LocalMLXTheme {
         static let xxl: CGFloat = 32
     }
 
-    /// Corner radii shared by cards, notices, bubbles and the composer.
+    /// Three corner radii: controls, cards and the composer. The names say where each one is used.
     enum Radius {
-        static let small: CGFloat = 8
-        static let medium: CGFloat = 14
-        static let large: CGFloat = 18
-        static let bubble: CGFloat = 20
-        static let composer: CGFloat = 26
-        /// Small surfaces: chips, attachment thumbnails and composer controls.
-        static let inline: CGFloat = 6
-        /// Controls and compact cards between `small` and `medium`.
+        /// Controls, chips, thumbnails and compact cards.
         static let control: CGFloat = 10
-        /// Large panels (onboarding cards).
-        static let panel: CGFloat = 16
+        /// Cards, notices, bubbles and panels.
+        static let card: CGFloat = 16
+        static let composer: CGFloat = 26
+        static let inline = control
+        static let small = control
+        static let medium = card
+        static let large = card
+        static let bubble = card
+        static let panel = card
     }
 
-    /// Semantic type roles, so screens name what text does instead of choosing a size.
+    /// Four text styles (title, section, body, detail), so screens name what text does.
     enum Typography {
         static let screenTitle: Font = .title3.weight(.semibold)
         static let sectionTitle: Font = .headline
         static let body: Font = .body
         static let metadata: Font = .caption
-        static let sectionLabel: Font = .caption.weight(.semibold)
+        static let sectionLabel: Font = .footnote.weight(.semibold)
         static let code: Font = .system(.caption, design: .monospaced)
     }
 
@@ -48,7 +48,10 @@ enum LocalMLXTheme {
     }
 
     /// Builds a colour that adapts to light and dark appearance without asset catalog entries.
-    static func adaptive(light: (Double, Double, Double), dark: (Double, Double, Double)) -> Color {
+    ///
+    /// Nonisolated on purpose: the system resolves these colours from its rendering thread too, and a
+    /// main-actor closure stops the app there.
+    nonisolated static func adaptive(light: (Double, Double, Double), dark: (Double, Double, Double)) -> Color {
         #if os(macOS)
         Color(nsColor: NSColor(name: nil) { appearance in
             let isDark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
@@ -78,7 +81,7 @@ enum LocalMLXTheme {
     }
 
     /// Clear blue accent, used for selection and the primary action only.
-    static let accent = adaptive(light: (0.04, 0.42, 1.0), dark: (0.29, 0.58, 1.0))
+    static let accent = adaptive(light: (0.04, 0.42, 1.0), dark: (0.25, 0.53, 1.0))
     static let accentWash = accent.opacity(0.12)
     static let accentOutline = accent.opacity(0.30)
     static let successTint = Color.green
@@ -93,8 +96,8 @@ enum LocalMLXTheme {
     static let subtleFill = Color.primary.opacity(0.05)
     static let surface = Color.primary.opacity(0.04)
     static let raisedSurface = Color.primary.opacity(0.07)
-    static let outline = Color.primary.opacity(0.07)
-    static let hairline = Color.primary.opacity(0.06)
+    static let outline = Color.primary.opacity(0.10)
+    static let hairline = Color.primary.opacity(0.08)
     static let cardShadow = Color.black.opacity(0.05)
 
     static let compactCornerRadius: CGFloat = Radius.small
@@ -182,7 +185,6 @@ private struct LocalMLXSurfaceModifier: ViewModifier {
             .background {
                 RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
                     .fill(LocalMLXTheme.cardBackground)
-                    .shadow(color: LocalMLXTheme.cardShadow, radius: 12, y: 4)
             }
             .overlay {
                 RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)

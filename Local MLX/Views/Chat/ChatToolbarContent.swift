@@ -19,7 +19,7 @@ struct ChatToolbarContent: ToolbarContent {
     let onStop: () -> Void
     let onNewConversation: () -> Void
     let onToggleInspector: () -> Void
-    /// iPhone keeps only the inspector: new chats live in the drawer and stop lives in the composer.
+    /// iPhone keeps new chat and the inspector: stop lives in the composer.
     var isCompact = false
     /// Both are needed to follow a model download from the chat.
     var modelCenter: ModelCenterViewModel?
@@ -46,31 +46,31 @@ struct ChatToolbarContent: ToolbarContent {
                 .help("Search local document collections")
                 .accessibilityHint("Search local document collections")
             }
+        }
 
-            ToolbarItem(placement: .primaryAction) {
-                if isResettingConversation {
-                    ProgressView()
-                        .controlSize(.small)
-                        .accessibilityLabel("Starting a New Conversation")
-                } else if isStoppingGeneration {
-                    ProgressView("Stopping Generation")
-                        .controlSize(.small)
-                } else if isGenerating {
-                    Button(action: onStop) {
-                        Label("Stop Generation", systemImage: "stop.fill")
-                    }
-                    .help("Stop the current response")
-                    .accessibilityHint("Stop the current response")
-                } else if isServingExternalRequest {
-                    LocalMLXStatusPill(title: "Serving Local API", symbol: "network")
-                } else {
-                    Button(action: onNewConversation) {
-                        Label("New Conversation", systemImage: "square.and.pencil")
-                    }
-                    .disabled(!canStartNewConversation)
-                    .help("Start a new conversation")
-                    .accessibilityHint("Start a new conversation")
+        ToolbarItem(placement: .primaryAction) {
+            if isResettingConversation {
+                ProgressView()
+                    .controlSize(.small)
+                    .accessibilityLabel("Starting a New Conversation")
+            } else if !isCompact, isStoppingGeneration {
+                ProgressView("Stopping Generation")
+                    .controlSize(.small)
+            } else if !isCompact, isGenerating {
+                Button(action: onStop) {
+                    Label("Stop Generation", systemImage: "stop.fill")
                 }
+                .help("Stop the current response")
+                .accessibilityHint("Stop the current response")
+            } else if !isCompact, isServingExternalRequest {
+                LocalMLXStatusPill(title: "Serving Local API", symbol: "network")
+            } else {
+                Button(action: onNewConversation) {
+                    Label("New Conversation", systemImage: "square.and.pencil")
+                }
+                .disabled(!canStartNewConversation)
+                .help("Start a new conversation")
+                .accessibilityHint("Start a new conversation")
             }
         }
 

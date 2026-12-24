@@ -117,7 +117,7 @@ struct DocumentWorkspaceView: View {
                     Button {
                         selectedWorkspaceID = nil
                     } label: {
-                        Label("Document Workspaces", systemImage: "chevron.left")
+                        Label("Document Workspaces", systemImage: "chevron.backward")
                     }
                 }
             }

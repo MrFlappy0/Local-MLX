@@ -30,11 +30,22 @@ extension LocalChatViewModel {
         let usesModel = MemoryPreferenceKeys.isOn(MemoryPreferenceKeys.autoCapture)
         guard let fact = await MemoryExtractor.fact(from: message, usesModel: usesModel) else { return }
         do {
-            if try await memoryStore.add(fact) {
+            if let entry = try await memoryStore.remember(fact) {
                 await refreshMemories()
+                newlyRemembered = entry
             }
         } catch {
             StoreDiagnostics.recordFailure(error, during: "Saving a memory")
+            reportError(localizedString("This fact could not be saved to memory."))
+        }
+    }
+
+    func forgetMemory(id: UUID) async {
+        do {
+            try await memoryStore.delete(id: id)
+            await refreshMemories()
+        } catch {
+            reportError(error.localizedDescription)
         }
     }
 }

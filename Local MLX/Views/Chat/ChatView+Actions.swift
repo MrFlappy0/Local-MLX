@@ -51,19 +51,21 @@ extension ChatView {
         }
     }
 
-    func showFeedback(icon: String, isWarning: Bool = false, message: String) {
+    func showFeedback(icon: String, isWarning: Bool = false, message: String, undoMemoryID: UUID? = nil) {
         feedbackDismissTask?.cancel()
         let nextBanner = ChatFeedbackBannerState(
             id: UUID(),
             icon: icon,
             message: message,
-            isWarning: isWarning
+            isWarning: isWarning,
+            undoMemoryID: undoMemoryID
         )
         withAnimation(.easeOut(duration: 0.2)) {
             feedbackBanner = nextBanner
         }
         feedbackDismissTask = Task {
-            try? await Task.sleep(for: .seconds(3.5))
+            // Undo needs more time than a notice that is only read.
+            try? await Task.sleep(for: .seconds(undoMemoryID == nil ? 3.5 : 7))
             guard !Task.isCancelled else { return }
             withAnimation(.easeOut(duration: 0.2)) {
                 if feedbackBanner?.id == nextBanner.id {

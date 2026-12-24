@@ -119,10 +119,12 @@ struct ChatComposerCard<Leading: View, Trailing: View>: View {
 
     private var iconButtonSize: CGFloat {
         #if os(iOS)
-        return 40 * typeScale
+        let base: CGFloat = 40
         #else
-        return 34 * typeScale
+        let base: CGFloat = 34
         #endif
+        // Capped so large text sizes leave room for the message field.
+        return min(base * typeScale, 52)
     }
 
     /// Tighter on iPhone: the 44 pt targets already leave room around the circles.

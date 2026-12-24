@@ -113,6 +113,9 @@ actor NeuralVoiceEngine {
     }
 
     func unload() {
+        // Touching the MLX cache starts Metal, which is pointless (and fails in the simulator)
+        // when no speech model was ever loaded.
+        guard voice != nil || transcriber != nil else { return }
         voice = nil
         transcriber = nil
         Memory.clearCache()

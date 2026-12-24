@@ -81,21 +81,21 @@ nonisolated enum ChatPromptTemplate: String, CaseIterable, Identifiable, Sendabl
     var prompt: String {
         switch self {
         case .summarize:
-            String(localized: "Summarize the text below in five concise bullet points. Preserve the main ideas and flag any uncertainty:\n\n")
+            localizedString("Summarize the text below in five concise bullet points. Preserve the main ideas and flag any uncertainty:\n\n")
         case .extractKeyPoints:
-            String(localized: "Read the text below and return its key points, decisions, open questions, and action items. Do not invent missing details:\n\n")
+            localizedString("Read the text below and return its key points, decisions, open questions, and action items. Do not invent missing details:\n\n")
         case .explainCode:
-            String(localized: "Explain this code for a developer. Start with what it does, then walk through the important steps, edge cases, and assumptions:\n\n")
+            localizedString("Explain this code for a developer. Start with what it does, then walk through the important steps, edge cases, and assumptions:\n\n")
         case .reviewCode:
-            String(localized: "Review this code for likely bugs. For each issue, identify the relevant code, explain the impact, and suggest a minimal fix. If no issue is evident, say so:\n\n")
+            localizedString("Review this code for likely bugs. For each issue, identify the relevant code, explain the impact, and suggest a minimal fix. If no issue is evident, say so:\n\n")
         case .designTests:
-            String(localized: "Propose focused tests for this code or behavior. Group them into normal cases, edge cases, and failure cases. Do not rewrite the source code:\n\n")
+            localizedString("Propose focused tests for this code or behavior. Group them into normal cases, edge cases, and failure cases. Do not rewrite the source code:\n\n")
         case .improveWriting:
-            String(localized: "Revise the text below for clarity and flow while preserving its meaning, tone, and key details. Return the revised text, then brief notes:\n\n")
+            localizedString("Revise the text below for clarity and flow while preserving its meaning, tone, and key details. Return the revised text, then brief notes:\n\n")
         case .proofread:
-            String(localized: "Correct spelling, grammar, and punctuation in the text below. Preserve the wording wherever possible and return only the corrected text:\n\n")
+            localizedString("Correct spelling, grammar, and punctuation in the text below. Preserve the wording wherever possible and return only the corrected text:\n\n")
         case .makePlan:
-            String(localized: "Turn this goal into a practical plan. List the steps in order, identify prerequisites, and point out any important unknowns:\n\n")
+            localizedString("Turn this goal into a practical plan. List the steps in order, identify prerequisites, and point out any important unknowns:\n\n")
         }
     }
 }
@@ -118,11 +118,11 @@ nonisolated enum ConversationInstructionPreset: String, CaseIterable, Identifiab
     var instructions: String {
         switch self {
         case .concise:
-            String(localized: "Answer clearly and directly. Keep answers concise, and use headings or lists only when they improve readability.")
+            localizedString("Answer clearly and directly. Keep answers concise, and use headings or lists only when they improve readability.")
         case .coding:
-            String(localized: "Act as a careful Swift coding assistant. Explain important trade-offs and provide complete, compilable examples when useful. Preserve existing behavior unless asked to change it.")
+            localizedString("Act as a careful Swift coding assistant. Explain important trade-offs and provide complete, compilable examples when useful. Preserve existing behavior unless asked to change it.")
         case .tutor:
-            String(localized: "Teach step by step using simple examples. Check understanding with short questions when useful, and adapt explanations to the learner's level.")
+            localizedString("Teach step by step using simple examples. Check understanding with short questions when useful, and adapt explanations to the learner's level.")
         }
     }
 }

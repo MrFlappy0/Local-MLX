@@ -47,7 +47,7 @@ struct DeviceRecommendationsSection: View {
                         .foregroundStyle(.secondary)
                 }
                 Spacer(minLength: 8)
-                Image(systemName: installedNames.contains(recommendation.id) ? "checkmark.circle.fill" : "chevron.right")
+                Image(systemName: installedNames.contains(recommendation.id) ? "checkmark.circle.fill" : "chevron.forward")
                     .foregroundStyle(installedNames.contains(recommendation.id) ? Color.green : Color.secondary)
                     .accessibilityLabel(installedNames.contains(recommendation.id) ? Text("Installed") : Text(verbatim: ""))
             }

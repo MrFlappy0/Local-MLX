@@ -11,6 +11,8 @@ struct MemorySettingsPage: View {
     @State private var entries: [MemoryEntry] = []
     @State private var draft = ""
     @State private var confirmsDeletingAll = false
+    @State private var entryToForget: MemoryEntry?
+    @State private var failure: String?
     @State private var isChoosingFolder = false
     @State private var folderName: String?
     @State private var exportStatus: String?
@@ -42,7 +44,7 @@ struct MemorySettingsPage: View {
                 }
                 ForEach(entries) { entry in
                     LabeledContent {
-                        Button("Forget", systemImage: "trash", role: .destructive) { forget(entry) }
+                        Button("Forget", systemImage: "trash", role: .destructive) { entryToForget = entry }
                             .labelStyle(.iconOnly)
                             .buttonStyle(.borderless)
                     } label: {
@@ -55,6 +57,11 @@ struct MemorySettingsPage: View {
                 }
             } header: {
                 Text("Remembered")
+            } footer: {
+                if let failure {
+                    Label(failure, systemImage: "exclamationmark.triangle")
+                        .foregroundStyle(LocalMLXTheme.warningTint)
+                }
             }
 
             Section {
@@ -93,6 +100,16 @@ struct MemorySettingsPage: View {
                 exportStatus = error.localizedDescription
             }
         }
+        .confirmationDialog(
+            "Forget this fact?",
+            isPresented: Binding(get: { entryToForget != nil }, set: { if !$0 { entryToForget = nil } }),
+            titleVisibility: .visible,
+            presenting: entryToForget
+        ) { entry in
+            Button("Forget", role: .destructive) { forget(entry) }
+        } message: { entry in
+            Text(verbatim: entry.text)
+        }
         .confirmationDialog("Forget everything?", isPresented: $confirmsDeletingAll) {
             Button("Forget Everything", role: .destructive) {
                 change { try await store.deleteAll() }
@@ -101,7 +118,11 @@ struct MemorySettingsPage: View {
     }
 
     private func reload() async {
-        entries = (try? await store.entries()) ?? []
+        do {
+            entries = try await store.entries()
+        } catch {
+            failure = error.localizedDescription
+        }
     }
 
     private func add() {
@@ -116,10 +137,12 @@ struct MemorySettingsPage: View {
 
     private func change(_ operation: @escaping () async throws -> Void) {
         Task {
+            failure = nil
             do {
                 try await operation()
             } catch {
                 StoreDiagnostics.recordFailure(error, during: "Updating memory")
+                failure = error.localizedDescription
             }
             await reload()
             await coordinator?.chatViewModel.refreshMemories()

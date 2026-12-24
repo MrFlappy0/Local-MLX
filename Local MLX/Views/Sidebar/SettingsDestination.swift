@@ -47,6 +47,13 @@ struct SettingsGroup: Identifiable {
     let title: LocalizedStringKey
     let destinations: [SettingsDestination]
 
+    /// The settings pages of the group, without the workspaces listed beside them.
+    var categories: [SettingsCategory] {
+        destinations.compactMap { destination in
+            if case .category(let category) = destination { category } else { nil }
+        }
+    }
+
     static let all: [SettingsGroup] = [
         SettingsGroup(id: "app", title: "App", destinations: [
             .category(.general), .category(.appearance), .category(.performance),

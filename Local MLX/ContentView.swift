@@ -258,7 +258,8 @@ struct ContentView: View {
                 chatViewModel: chatViewModel,
                 generationSettings: generationSettings,
                 comparisonModel: coordinator.comparison,
-                onOpenDiscover: { coordinator.selectedSection = .discover }
+                onOpenDiscover: { coordinator.selectedSection = .discover },
+                onOpenChat: { coordinator.selectedSection = .chat }
             )
             .modifier(MainScreenChrome(section: $coordinator.selectedSection))
         case .documents:

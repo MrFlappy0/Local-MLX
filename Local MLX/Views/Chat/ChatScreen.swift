@@ -21,7 +21,9 @@ struct ChatScreen<Content: View, Composer: View>: View {
     }
 
     var body: some View {
-        content
+        // The content can be several views (a banner above the transcript). Without one container,
+        // each of them would get its own composer.
+        VStack(spacing: 0) { content }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 composer

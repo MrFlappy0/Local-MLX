@@ -273,7 +273,7 @@ struct SkillsCenterView: View {
                     Button {
                         showingCompactDetail = false
                     } label: {
-                        Label("All Skills", systemImage: "chevron.left")
+                        Label("All Skills", systemImage: "chevron.backward")
                             #if os(iOS)
                             .frame(minHeight: 44)
                             #endif

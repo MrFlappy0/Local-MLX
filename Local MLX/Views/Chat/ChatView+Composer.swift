@@ -30,6 +30,11 @@ extension ChatView {
                         self.feedbackBanner = nil
                     }
                     feedbackDismissTask?.cancel()
+                } onUndo: {
+                    guard let id = feedbackBanner.undoMemoryID else { return }
+                    feedbackDismissTask?.cancel()
+                    self.feedbackBanner = nil
+                    Task { await viewModel.forgetMemory(id: id) }
                 }
                 .padding(.horizontal, 16)
                 .frame(maxWidth: ChatStyle.columnWidth)

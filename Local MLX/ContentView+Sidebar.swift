@@ -53,23 +53,21 @@ extension ContentView {
 
     private var chatSidebar: some View {
         List {
-            Section {
-                if availableProjects.isEmpty {
-                    Text("No projects yet")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
+            // New projects are assigned from a chat's context menu until one exists.
+            if !availableProjects.isEmpty {
+                Section {
+                    ForEach(availableProjects, id: \.self) { project in
+                        projectRow(project)
+                    }
+                    sidebarAction("New Project", symbol: "plus") {
+                        guard let active = activeSavedConversation else { return }
+                        beginProjectAssignment(active)
+                    }
+                    .disabled(activeSavedConversation == nil)
+                    .help("Assign the current chat to a new project")
+                } header: {
+                    sidebarGroupHeader("Projects")
                 }
-                ForEach(availableProjects, id: \.self) { project in
-                    projectRow(project)
-                }
-                sidebarAction("New Project", symbol: "plus") {
-                    guard let active = activeSavedConversation else { return }
-                    beginProjectAssignment(active)
-                }
-                .disabled(activeSavedConversation == nil)
-                .help("Assign the current chat to a new project")
-            } header: {
-                sidebarGroupHeader("Projects")
             }
 
             if !pinnedConversations.isEmpty {
@@ -242,8 +240,8 @@ extension ContentView {
     /// One header style for every sidebar group.
     private func sidebarGroupHeader(_ title: LocalizedStringKey) -> some View {
         Text(title)
-            .font(.caption.weight(.semibold))
-            .foregroundStyle(.secondary)
+            .font(LocalMLXTheme.Typography.sectionLabel)
+            .foregroundStyle(.primary.opacity(0.75))
             .textCase(nil)
             .accessibilityAddTraits(.isHeader)
     }
@@ -300,6 +298,20 @@ extension ContentView {
                 ? LocalMLXTheme.accentWash
                 : Color.clear
         )
+        .swipeActions(edge: .leading) {
+            Button(
+                conversation.pinned ? "Unpin" : "Pin",
+                systemImage: conversation.pinned ? "pin.slash" : "pin"
+            ) {
+                Task { await chatViewModel.togglePin(for: conversation) }
+            }
+            .tint(.orange)
+        }
+        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+            Button("Delete", systemImage: "trash", role: .destructive) {
+                conversationToDelete = conversation
+            }
+        }
         .contextMenu {
             if conversation.syncConflictOriginalID != nil {
                 Button("Keep as Separate Chat", systemImage: "checkmark.circle") {

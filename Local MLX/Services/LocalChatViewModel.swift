@@ -97,6 +97,8 @@ final class LocalChatViewModel {
     var availableMCPTools: [LocalMCPToolDescriptor] = []
     /// What is remembered about the user, loaded before each reply.
     var memories: [MemoryEntry] = []
+    /// The fact just captured from a message, offered for undo.
+    var newlyRemembered: MemoryEntry?
     var pendingMCPApproval: PendingMCPToolApproval?
     var installedSkills: [LocalSkill] = []
     var activeSkillIDs: [UUID] = []

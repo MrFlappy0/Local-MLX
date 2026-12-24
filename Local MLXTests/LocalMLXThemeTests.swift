@@ -5,12 +5,14 @@ import Testing
 @Suite("Theme tokens")
 @MainActor
 struct LocalMLXThemeTests {
-    @Test("radii increase from small to composer")
-    func radiiAscend() {
-        #expect(LocalMLXTheme.Radius.small < LocalMLXTheme.Radius.medium)
-        #expect(LocalMLXTheme.Radius.medium < LocalMLXTheme.Radius.large)
-        #expect(LocalMLXTheme.Radius.large < LocalMLXTheme.Radius.bubble)
-        #expect(LocalMLXTheme.Radius.bubble < LocalMLXTheme.Radius.composer)
+    @Test("there are three radii: controls, cards and the composer")
+    func threeRadii() {
+        let radii: Set<CGFloat> = [
+            LocalMLXTheme.Radius.inline, LocalMLXTheme.Radius.small, LocalMLXTheme.Radius.control,
+            LocalMLXTheme.Radius.medium, LocalMLXTheme.Radius.large, LocalMLXTheme.Radius.bubble,
+            LocalMLXTheme.Radius.panel, LocalMLXTheme.Radius.composer
+        ]
+        #expect(radii == [10, 16, 26])
     }
 
     @Test("surface tokens reuse the existing theme colours")

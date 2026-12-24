@@ -263,6 +263,8 @@ struct ChatMessageRow: View, Equatable {
 
         return VStack(alignment: message.role == .user ? .trailing : .leading, spacing: 2) {
             bubble
+                .contextMenu { allActions }
+                .accessibilityActions { allActions }
             if message.role == .user, canEdit {
                 actionBar(editOnly: true)
                     .opacity(shouldShowActionBar ? 1 : 0)
@@ -291,7 +293,7 @@ struct ChatMessageRow: View, Equatable {
                         Button {
                             onSelectVersion(max(currentIdx - 1, 0))
                         } label: {
-                            Image(systemName: "chevron.left")
+                            Image(systemName: "chevron.backward")
                                 .font(.caption2.weight(.semibold))
                                 .localMLXTouchTarget()
                         }
@@ -306,7 +308,7 @@ struct ChatMessageRow: View, Equatable {
                         Button {
                             onSelectVersion(min(currentIdx + 1, message.versionCount - 1))
                         } label: {
-                            Image(systemName: "chevron.right")
+                            Image(systemName: "chevron.forward")
                                 .font(.caption2.weight(.semibold))
                                 .localMLXTouchTarget()
                         }
@@ -322,15 +324,8 @@ struct ChatMessageRow: View, Equatable {
                     .background(LocalMLXTheme.subtleFill, in: Capsule())
                 }
 
-                if message.role == .assistant, !message.content.isEmpty, !isGenerating {
-                    Button {
-                        LocalMLXClipboard.copy(message.content)
-                        copiedResponse = true
-                        Task { @MainActor in
-                            try? await Task.sleep(for: .seconds(1.5))
-                            copiedResponse = false
-                        }
-                    } label: {
+                if hasFinishedReply {
+                    Button(action: copyResponse) {
                         Label(
                             copiedResponse ? "Copied" : "Copy",
                             systemImage: copiedResponse ? "checkmark" : "doc.on.doc"
@@ -342,27 +337,6 @@ struct ChatMessageRow: View, Equatable {
                     .help(copiedResponse ? "Copied" : "Copy Response")
                     .accessibilityLabel(copiedResponse ? "Copied" : "Copy Response")
                     .foregroundStyle(copiedResponse ? LocalMLXTheme.accent : .secondary)
-                }
-
-                if message.role == .assistant, !message.content.isEmpty, !isGenerating {
-                    ShareLink(item: message.content) {
-                        Label("Share Response", systemImage: "square.and.arrow.up")
-                            .labelStyle(.iconOnly)
-                            .localMLXTouchTarget()
-                    }
-                    .buttonStyle(.borderless)
-                    .help("Share Response")
-                }
-
-                if canBranch, !message.content.isEmpty {
-                    Button(action: onBranch) {
-                        Label("Branch in New Chat", systemImage: "arrow.triangle.branch")
-                            .labelStyle(.iconOnly)
-                            .localMLXTouchTarget()
-                    }
-                    .buttonStyle(.borderless)
-                    .help("Continue from here in a new chat. This one stays unchanged.")
-                    .accessibilityHint("Continue from here in a new chat. This one stays unchanged.")
                 }
 
                 if canContinue {
@@ -394,31 +368,85 @@ struct ChatMessageRow: View, Equatable {
                     .buttonStyle(.borderless)
                     .help("Regenerate this response.")
                     .accessibilityHint("Regenerate this response.")
-
-                    if availableModels.count > 1 {
-                        Menu {
-                            ForEach(availableModels) { candidate in
-                                Button(candidate.name) {
-                                    onRegenerateWithModel(candidate)
-                                }
-                            }
-                        } label: {
-                            Label("Try with…", systemImage: "arrow.triangle.2.circlepath")
-                                .localMLXTouchTarget()
-                        }
-                        .menuStyle(.borderlessButton)
-                        .help("Regenerate this response using another local model.")
-                    }
                 }
 
-                if message.role == .assistant, !message.content.isEmpty, !isGenerating {
+                if hasFinishedReply {
                     ResponseSpeechPlaybackControls(text: message.content)
+                }
+
+                if hasMoreActions {
+                    Menu {
+                        moreActions
+                    } label: {
+                        Label("More Actions", systemImage: "ellipsis")
+                            .labelStyle(.iconOnly)
+                            .localMLXTouchTarget()
+                    }
+                    .menuStyle(.borderlessButton)
+                    .menuIndicator(.hidden)
+                    .fixedSize()
+                    .help("More Actions")
                 }
             }
             .font(.caption)
             .foregroundStyle(.secondary)
             .padding(.top, 2)
         }
+    }
+
+    private var hasFinishedReply: Bool {
+        message.role == .assistant && !message.content.isEmpty && !isGenerating
+    }
+
+    private var canRegenerateWithOtherModel: Bool {
+        !canEdit && canRegenerate && availableModels.count > 1
+    }
+
+    private var hasMoreActions: Bool {
+        hasFinishedReply || (canBranch && !message.content.isEmpty) || canRegenerateWithOtherModel
+    }
+
+    private func copyResponse() {
+        LocalMLXClipboard.copy(message.content)
+        copiedResponse = true
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(1.5))
+            copiedResponse = false
+        }
+    }
+
+    /// The less frequent actions, behind "…".
+    @ViewBuilder
+    private var moreActions: some View {
+        if hasFinishedReply {
+            ShareLink(item: message.content) {
+                Label("Share Response", systemImage: "square.and.arrow.up")
+            }
+        }
+        if canBranch, !message.content.isEmpty {
+            Button("Branch in New Chat", systemImage: "arrow.triangle.branch", action: onBranch)
+        }
+        if canRegenerateWithOtherModel {
+            Menu("Try with…", systemImage: "arrow.triangle.2.circlepath") {
+                ForEach(availableModels) { candidate in
+                    Button(candidate.name) { onRegenerateWithModel(candidate) }
+                }
+            }
+        }
+    }
+
+    /// Everything the message offers, for right-click, touch and hold, and VoiceOver.
+    @ViewBuilder
+    private var allActions: some View {
+        if !message.content.isEmpty, !isGenerating {
+            Button("Copy", systemImage: "doc.on.doc", action: copyResponse)
+        }
+        if canEdit {
+            Button("Edit Prompt", systemImage: "pencil", action: onEdit)
+        } else if canRegenerate {
+            Button("Regenerate Response", systemImage: "arrow.clockwise", action: onRegenerate)
+        }
+        moreActions
     }
 
     /// A quiet model attribution above the reply, in place of an avatar badge.

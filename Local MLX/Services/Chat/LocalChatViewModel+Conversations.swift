@@ -154,6 +154,20 @@ extension LocalChatViewModel {
     }
 
     /// Starts a fresh MLX chat session and clears the previous conversation.
+    /// Starts a chat from one exchange made elsewhere, such as a model comparison.
+    /// Returns false when the current chat could not be left.
+    func adoptExchange(prompt: String, reply: String, modelName: String) async -> Bool {
+        guard !isBusy else { return false }
+        await newConversation()
+        guard messages.isEmpty, !isBusy else { return false }
+        messages = [
+            ChatMessage(id: UUID(), role: .user, content: prompt),
+            ChatMessage(id: UUID(), role: .assistant, content: reply, modelName: modelName)
+        ]
+        needsEngineHistorySync = true
+        return await saveCurrentConversationIfNeeded()
+    }
+
     func newConversation(discardingCurrent: Bool = false) async {
         if discardingCurrent {
             messages = []

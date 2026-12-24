@@ -6,11 +6,14 @@ struct ChatFeedbackBannerState: Equatable {
     let icon: String
     let message: String
     let isWarning: Bool
+    /// Set when the banner offers to undo a saved memory.
+    var undoMemoryID: UUID?
 }
 
 struct ChatFeedbackBannerView: View {
     let state: ChatFeedbackBannerState
     let onDismiss: () -> Void
+    var onUndo: (() -> Void)?
 
     var body: some View {
         HStack(spacing: 8) {
@@ -22,6 +25,12 @@ struct ChatFeedbackBannerView: View {
                 .foregroundStyle(.primary)
                 .lineLimit(2)
             Spacer(minLength: 4)
+            if state.undoMemoryID != nil, let onUndo {
+                Button("Undo", action: onUndo)
+                    .font(.caption.weight(.semibold))
+                    .buttonStyle(.borderless)
+                    .localMLXTouchTarget()
+            }
             Button(action: onDismiss) {
                 Image(systemName: "xmark")
                     .font(.caption2.weight(.semibold))
@@ -42,7 +51,6 @@ struct ChatFeedbackBannerView: View {
                 lineWidth: 1
             )
         }
-        .shadow(color: .black.opacity(0.05), radius: 5, y: 2)
     }
 }
 
@@ -200,28 +208,41 @@ struct ChatHomeHero: View {
     }
 }
 
-/// Horizontally scrolling shortcuts shown next to the composer of an empty conversation.
+/// Shortcuts shown next to the composer of an empty conversation: one row, wrapped onto more when
+/// the screen is wide enough to show them all, scrolling on iPhone.
 struct ChatSuggestionChips: View {
     let onChoosePrompt: (String) -> Void
     let onShowSlashHelp: () -> Void
 
     private let templates: [ChatPromptTemplate] = [.summarize, .explainCode, .improveWriting, .makePlan]
 
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+
     var body: some View {
-        ScrollView(.horizontal) {
-            HStack(spacing: LocalMLXTheme.Spacing.sm) {
-                ForEach(templates) { template in
-                    chip(Text(template.title), symbol: template.symbol) {
-                        onChoosePrompt(template.prompt)
-                    }
+        Group {
+            if horizontalSizeClass == .compact {
+                ScrollView(.horizontal) {
+                    HStack(spacing: LocalMLXTheme.Spacing.sm) { chips }
+                        .padding(.horizontal, LocalMLXTheme.Spacing.lg)
                 }
-                chip(Text("Slash Commands"), symbol: "apple.terminal", action: onShowSlashHelp)
+                .scrollIndicators(.hidden)
+                .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+            } else {
+                LocalMLXFlowLayout(spacing: LocalMLXTheme.Spacing.sm, lineSpacing: LocalMLXTheme.Spacing.sm) { chips }
+                    .padding(.horizontal, LocalMLXTheme.Spacing.xl)
             }
-            .padding(.horizontal, LocalMLXTheme.Spacing.lg)
         }
-        .scrollIndicators(.hidden)
-        .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
         .frame(maxWidth: ChatStyle.columnWidth)
+    }
+
+    @ViewBuilder
+    private var chips: some View {
+        ForEach(templates) { template in
+            chip(Text(template.title), symbol: template.symbol) {
+                onChoosePrompt(template.prompt)
+            }
+        }
+        chip(Text("Slash Commands"), symbol: "apple.terminal", action: onShowSlashHelp)
     }
 
     private func chip(_ title: Text, symbol: String, action: @escaping () -> Void) -> some View {
@@ -232,7 +253,6 @@ struct ChatSuggestionChips: View {
                 .padding(.vertical, 9)
                 .background(LocalMLXTheme.cardBackground, in: Capsule())
                 .overlay { Capsule().strokeBorder(LocalMLXTheme.outline) }
-                .shadow(color: LocalMLXTheme.cardShadow, radius: 6, y: 2)
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)

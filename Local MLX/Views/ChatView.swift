@@ -238,7 +238,24 @@ struct ChatView: View {
             cancelImageImport()
         }
         .onChange(of: viewModel.isGenerating) { _, isGenerating in
-            if !isGenerating { isStoppingGeneration = false }
+            guard !isGenerating else { return }
+            isStoppingGeneration = false
+            // VoiceOver users hear the end of a reply without watching it.
+            if viewModel.errorMessage == nil, viewModel.hasMessages {
+                AccessibilityNotification.Announcement(localizedString("Response complete", locale: locale)).post()
+            }
+        }
+        .onChange(of: viewModel.errorMessage) { _, message in
+            if let message { AccessibilityNotification.Announcement(message).post() }
+        }
+        .onChange(of: viewModel.newlyRemembered) { _, entry in
+            guard let entry else { return }
+            viewModel.newlyRemembered = nil
+            showFeedback(
+                icon: "brain",
+                message: localizedString("Saved to memory: \(entry.text)", locale: locale),
+                undoMemoryID: entry.id
+            )
         }
         .onAppear {
             viewModel.recordModelActivity()

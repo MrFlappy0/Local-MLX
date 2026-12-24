@@ -6,6 +6,7 @@ struct ModelComparisonView: View {
     let generationSettings: GenerationSettingsStore
     @Bindable var comparisonModel: ModelComparisonViewModel
     let onOpenDiscover: () -> Void
+    let onOpenChat: () -> Void
 
     @Environment(\.locale) private var locale
 
@@ -228,7 +229,15 @@ struct ModelComparisonView: View {
             slot: slot,
             result: result,
             isFaster: isFaster,
-            onRetry: canRun ? { startComparison() } : nil
+            onRetry: canRun ? { startComparison() } : nil,
+            onContinueInChat: chatViewModel.isBusy || isRunningComparison ? nil : {
+                let prompt = comparisonModel.answeredPrompt
+                Task {
+                    if await chatViewModel.adoptExchange(prompt: prompt, reply: result.text, modelName: title) {
+                        onOpenChat()
+                    }
+                }
+            }
         )
     }
 

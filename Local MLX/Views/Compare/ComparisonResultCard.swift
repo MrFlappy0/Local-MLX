@@ -7,8 +7,10 @@ struct ComparisonResultCard: View {
     let result: ComparisonSlotResult
     let isFaster: Bool
     let onRetry: (() -> Void)?
+    let onContinueInChat: (() -> Void)?
 
     @Environment(\.locale) private var locale
+    @State private var copied = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -25,6 +27,10 @@ struct ComparisonResultCard: View {
             Divider()
 
             response
+
+            if !result.isRunning, !result.text.isEmpty {
+                answerActions
+            }
         }
         .padding(16)
         .frame(maxWidth: .infinity, minHeight: 120, alignment: .topLeading)
@@ -91,6 +97,30 @@ struct ComparisonResultCard: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+    }
+
+    private var answerActions: some View {
+        LocalMLXFlowLayout(spacing: LocalMLXTheme.Spacing.md, lineSpacing: LocalMLXTheme.Spacing.sm) {
+            Button {
+                LocalMLXClipboard.copy(result.text)
+                copied = true
+                Task { @MainActor in
+                    try? await Task.sleep(for: .seconds(1.5))
+                    copied = false
+                }
+            } label: {
+                Label(copied ? "Copied" : "Copy", systemImage: copied ? "checkmark" : "doc.on.doc")
+                    .localMLXTouchTarget()
+            }
+            if let onContinueInChat {
+                Button(action: onContinueInChat) {
+                    Label("Continue in Chat", systemImage: "bubble.left.and.text.bubble.right")
+                        .localMLXTouchTarget()
+                }
+            }
+        }
+        .buttonStyle(.borderless)
+        .font(.callout)
     }
 
     /// One headline number (speed) with the supporting figures in a quiet caption line.

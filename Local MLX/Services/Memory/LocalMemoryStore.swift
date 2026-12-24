@@ -69,18 +69,24 @@ actor LocalMemoryStore {
     /// Returns false when the text is empty, already known or looks like a secret.
     @discardableResult
     func add(_ text: String) throws -> Bool {
+        try remember(text) != nil
+    }
+
+    /// Like `add`, returning the new entry so it can be undone.
+    func remember(_ text: String) throws -> MemoryEntry? {
         let cleaned = String(text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(Self.textLimit))
-        guard !cleaned.isEmpty, !MemoryExtractor.looksSensitive(cleaned) else { return false }
+        guard !cleaned.isEmpty, !MemoryExtractor.looksSensitive(cleaned) else { return nil }
         var document = try document()
         guard !document.entries.contains(where: { $0.text.localizedCaseInsensitiveCompare(cleaned) == .orderedSame })
-        else { return false }
-        document.entries.insert(MemoryEntry(text: cleaned), at: 0)
+        else { return nil }
+        let entry = MemoryEntry(text: cleaned)
+        document.entries.insert(entry, at: 0)
         for dropped in document.entries.dropFirst(Self.entryLimit) {
             document.deleted[dropped.id.uuidString] = .now
         }
         document.entries = Array(document.entries.prefix(Self.entryLimit))
         try save(document)
-        return true
+        return entry
     }
 
     func delete(id: UUID) throws {

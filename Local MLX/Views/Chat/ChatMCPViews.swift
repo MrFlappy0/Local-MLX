@@ -90,6 +90,7 @@ struct ChatMCPToolsButton: View {
     @Environment(\.isSettingsAreaPresented) private var isSettingsPresented
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var hasEnabledServer: Bool?
+    @State private var explainsUnavailability = false
 
     private var needsConfiguration: Bool {
         hasEnabledServer == false && openSettings != nil
@@ -97,7 +98,11 @@ struct ChatMCPToolsButton: View {
 
     var body: some View {
         Button {
-            Task { await activate() }
+            if viewModel.isAppleModelLoaded {
+                explainsUnavailability = true
+            } else {
+                Task { await activate() }
+            }
         } label: {
             HStack(spacing: 4) {
                 Image(systemName: viewModel.isMCPToolsEnabled ? "wrench.and.screwdriver.fill" : "wrench.and.screwdriver")
@@ -113,6 +118,7 @@ struct ChatMCPToolsButton: View {
             .lineLimit(1)
             .fixedSize()
             .foregroundStyle(viewModel.isMCPToolsEnabled ? LocalMLXTheme.accent : .secondary)
+            .opacity(viewModel.isAppleModelLoaded ? 0.5 : 1)
             .padding(.horizontal, 8)
             .frame(minWidth: 34, minHeight: 34)
             .background(
@@ -123,7 +129,14 @@ struct ChatMCPToolsButton: View {
             .localMLXTouchTarget()
         }
         .buttonStyle(.plain)
-        .disabled(viewModel.isAppleModelLoaded)
+        .popover(isPresented: $explainsUnavailability) {
+            Text("Tools work with downloaded models. The built-in Apple model cannot call them.")
+                .font(.callout)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(width: 240)
+                .padding(LocalMLXTheme.Spacing.lg)
+                .presentationCompactAdaptation(.popover)
+        }
         .help("Local MCP tools. Every call asks for your approval.")
         .accessibilityLabel(needsConfiguration ? "Configure MCP Servers" : "Enable Local MCP Tools")
         .accessibilityValue(accessibilityValue)
