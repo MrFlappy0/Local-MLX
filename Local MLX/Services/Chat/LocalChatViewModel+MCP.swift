@@ -70,49 +70,41 @@ extension LocalChatViewModel {
               approval.conversationID == conversationID,
               !isBusy
         else { return }
+        // Check before running the tool: a tool that changes something must not run without an answer to follow.
+        guard loadedModelID != nil else {
+            errorMessage = localizedString("Load a local model before sending a message.")
+            return
+        }
         guard operationState.begin(.generation) else { return }
         pendingMCPApproval = nil
 
         pendingIsThinking = false
         prefillProgress = nil
         errorMessage = nil
-
-        defer {
-            finishGeneration()
-            publishWidgetSnapshot()
-        }
-
-        let toolResultText: String
-        do {
-            toolResultText = try await runTool(approval.request, on: approval.server)
-        } catch {
-            if approval.conversationID == conversationID {
-                errorMessage = error.localizedDescription
-            }
-            return
-        }
-
-        guard approval.conversationID == conversationID, !stopRequested else {
-            return
-        }
+        autoUnloadTask?.cancel()
+        autoUnloadTask = nil
 
         let assistantMessageID = approval.assistantMessageID
-        if let idx = messages.firstIndex(where: { $0.id == assistantMessageID }) {
-            messages[idx].content = "<tool_result>\n\(toolResultText)\n</tool_result>\n\n"
-            messages[idx].reasoningContent = nil
-            messages[idx].generationMetrics = nil
-        }
-
         do {
-            let followUpPrompt = LocalToolCallParser.mcpToolResultPrompt(
-                originalUserPrompt: approval.originalUserPrompt,
-                toolName: approval.request.toolName,
-                resultText: toolResultText
-            )
-            let stream = try await engine.streamResponse(to: followUpPrompt, settings: settings)
-            try await consumeEngineStream(stream, for: assistantMessageID, expectedConversationID: approval.conversationID)
-            if approval.conversationID == conversationID {
-                _ = await saveCurrentConversationIfNeeded()
+            let result = try await runTool(approval.request, on: approval.server)
+            if approval.conversationID == conversationID, !stopRequested {
+                let shown = try await answer(
+                    toolResult: result,
+                    of: approval.request,
+                    into: assistantMessageID,
+                    userPrompt: approval.originalUserPrompt,
+                    settings: settings,
+                    conversationID: approval.conversationID
+                )
+                try await runToolLoop(
+                    for: assistantMessageID,
+                    userMessageID: messages.last(where: { $0.role == .user })?.id,
+                    userPrompt: approval.originalUserPrompt,
+                    settings: settings,
+                    conversationID: approval.conversationID,
+                    parsedPrefix: shown,
+                    hops: Self.maximumToolHops - 1
+                )
             }
         } catch is CancellationError {
             if approval.conversationID == conversationID, !stopRequested {
@@ -123,5 +115,17 @@ extension LocalChatViewModel {
                 errorMessage = error.localizedDescription
             }
         }
+
+        operationState.setThinking(false)
+        pendingIsThinking = false
+        prefillProgress = nil
+        await finishPendingGenerationSave()
+        let reply = message(withID: assistantMessageID)
+        await finishTurn(
+            conversationID: approval.conversationID,
+            newPrompt: nil,
+            generatedCharacters: reply?.content.count ?? 0,
+            tokensPerSecond: reply?.generationMetrics?.tokensPerSecond
+        )
     }
 }

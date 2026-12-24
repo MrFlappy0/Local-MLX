@@ -14,6 +14,9 @@ struct ComparisonSlotResult: Equatable {
 @MainActor
 @Observable
 final class ModelComparisonViewModel {
+    var modelAID: UUID?
+    var modelBID: UUID?
+    var prompt = ""
     var isRunningComparison = false
     var resultA = ComparisonSlotResult()
     var resultB = ComparisonSlotResult()

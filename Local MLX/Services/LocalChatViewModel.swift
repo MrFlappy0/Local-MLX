@@ -116,6 +116,20 @@ final class LocalChatViewModel {
         operationState.isBusy || isServingExternalRequest
     }
 
+    /// The parts of the open chat that its stored copy holds.
+    struct PersistedConversationState: Equatable {
+        let id: UUID
+        let messages: [ChatMessage]
+        let systemInstruction: String
+        let activeSkillIDs: [UUID]
+    }
+
+    @ObservationIgnored
+    var persistedState: PersistedConversationState?
+    /// Date of the copy each save replaced, so sync can tell when another device wrote in between.
+    @ObservationIgnored
+    var saveBaselines: [UUID: Date] = [:]
+
     var onConversationSaved: (@Sendable (LocalConversation) async -> Void)?
     var onConversationDeleted: (@Sendable (UUID) async throws -> Void)?
 

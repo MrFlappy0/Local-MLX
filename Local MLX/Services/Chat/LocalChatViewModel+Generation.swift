@@ -280,81 +280,13 @@ extension LocalChatViewModel {
             }
             try Task.checkCancellation()
 
-            // Bounded multi-step agentic tool loop (up to 4 sequential Workspace RAG + MCP hops).
-            for _ in 0..<4 {
-                guard !stopRequested,
-                      activeConversationID == conversationID,
-                      let currentAssistant = message(withID: assistantMessageID)
-                else { break }
-
-                if let workspaceID = activeToolWorkspaceID,
-                   let workspaceName = activeToolWorkspaceName,
-                   let toolRequest = LocalToolCallParser.parse(currentAssistant.content) {
-                    let retrieved = (try? await documentStore.retrievedAttachments(
-                        in: workspaceID,
-                        query: toolRequest.query,
-                        maximumResults: 4
-                    )) ?? []
-                    guard !stopRequested, activeConversationID == conversationID else { break }
-                    if !retrieved.isEmpty {
-                        let built = DocumentPromptBuilder.buildResult(prompt: userMessage.content, attachments: retrieved)
-                        if let userIdx = messages.firstIndex(where: { $0.id == userMessage.id }) {
-                            let existingSegments = messages[userIdx].sourceSegments ?? []
-                            messages[userIdx].sourceSegments = existingSegments + built.sourceSegments
-                        }
-                    }
-
-                    if let idx = messages.firstIndex(where: { $0.id == assistantMessageID }) {
-                        messages[idx].content = ""
-                        messages[idx].reasoningContent = nil
-                        messages[idx].generationMetrics = nil
-                    }
-
-                    let followUpPrompt = LocalToolCallParser.toolResultPrompt(
-                        originalUserPrompt: userMessage.content,
-                        workspaceName: workspaceName,
-                        query: toolRequest.query,
-                        attachments: retrieved
-                    )
-                    let toolStream = try await engine.streamResponse(to: followUpPrompt, settings: settings)
-                    try await consumeEngineStream(toolStream, for: assistantMessageID, expectedConversationID: conversationID)
-                    try Task.checkCancellation()
-                } else if case let tools = callableTools,
-                          let mcpRequest = LocalToolCallParser.parseMCPCall(currentAssistant.content, availableTools: tools),
-                          let descriptor = tools.first(where: { $0.name == mcpRequest.toolName }),
-                          let server = toolServer(id: descriptor.serverID) {
-                    let approval = PendingMCPToolApproval(
-                        conversationID: activeConversationID,
-                        assistantMessageID: assistantMessageID,
-                        originalUserPrompt: userMessage.content,
-                        request: mcpRequest,
-                        server: server,
-                        descriptor: descriptor
-                    )
-                    if !descriptor.requiresExplicitConfirmation {
-                        let toolResultText = try await runTool(mcpRequest, on: server)
-                        guard !stopRequested, activeConversationID == conversationID else { break }
-                        if let idx = messages.firstIndex(where: { $0.id == assistantMessageID }) {
-                            messages[idx].content = "<tool_result>\n\(toolResultText)\n</tool_result>\n\n"
-                            messages[idx].reasoningContent = nil
-                            messages[idx].generationMetrics = nil
-                        }
-                        let followUpPrompt = LocalToolCallParser.mcpToolResultPrompt(
-                            originalUserPrompt: userMessage.content,
-                            toolName: mcpRequest.toolName,
-                            resultText: toolResultText
-                        )
-                        let mcpStream = try await engine.streamResponse(to: followUpPrompt, settings: settings)
-                        try await consumeEngineStream(mcpStream, for: assistantMessageID, expectedConversationID: activeConversationID)
-                        try Task.checkCancellation()
-                    } else {
-                        pendingMCPApproval = approval
-                        break
-                    }
-                } else {
-                    break
-                }
-            }
+            try await runToolLoop(
+                for: assistantMessageID,
+                userMessageID: userMessage.id,
+                userPrompt: userMessage.content,
+                settings: settings,
+                conversationID: activeConversationID
+            )
 
             if activeConversationID == conversationID,
                let assistantMessage = message(withID: assistantMessageID),
@@ -408,22 +340,38 @@ extension LocalChatViewModel {
         let finalChars = finalMessage?.content.count ?? liveGeneratedCharacters
         let finalTPS = finalMessage?.generationMetrics?.tokensPerSecond ?? liveTokensPerSecond
 
+        // Only a new prompt can name a chat.
+        await finishTurn(
+            conversationID: activeConversationID,
+            newPrompt: rollbackMessages == nil ? userMessage.content : nil,
+            generatedCharacters: finalChars,
+            tokensPerSecond: finalTPS
+        )
+    }
+
+    /// Saves the finished reply and brings every observer up to date.
+    func finishTurn(
+        conversationID activeConversationID: UUID,
+        newPrompt: String?,
+        generatedCharacters: Int,
+        tokensPerSecond: Double?
+    ) async {
         _ = await saveCurrentConversationIfNeeded(isFinalSave: true)
         finishGeneration()
-        // Only a new prompt can name a chat. The task runs on its own so generation is never held back.
-        if rollbackMessages == nil {
+        // The task runs on its own so generation is never held back.
+        if let newPrompt {
             Task { [weak self] in
                 await self?.applyAutomaticTitle(to: activeConversationID)
                 await self?.exportConversationIfRequested(id: activeConversationID)
-                await self?.captureMemory(from: userMessage.content)
+                await self?.captureMemory(from: newPrompt)
             }
         }
         await refreshMemorySnapshot()
 
         #if os(iOS) && canImport(ActivityKit)
         liveActivityManager.finish(
-            generatedCharacters: finalChars,
-            tokensPerSecond: finalTPS,
+            generatedCharacters: generatedCharacters,
+            tokensPerSecond: tokensPerSecond,
             conversationTitle: currentConversationTitle
         )
         #endif

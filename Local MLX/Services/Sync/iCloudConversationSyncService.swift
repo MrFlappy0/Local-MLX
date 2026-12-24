@@ -288,18 +288,39 @@ actor iCloudConversationSyncService {
         return resolved
     }
 
-    func pushConversation(_ conversation: LocalConversation) async throws {
+    /// Writes one conversation. Returns false, without writing, when iCloud holds a copy newer than
+    /// `baseline`: the caller must then run a full sync, which keeps both versions.
+    @discardableResult
+    func pushConversation(_ conversation: LocalConversation, replacing baseline: Date? = nil) async throws -> Bool {
         let remoteDir = try requireRemoteDirectory()
         try fileManager.createDirectory(at: remoteDir, withIntermediateDirectories: true)
+        if let baseline {
+            let url = remoteDir.appendingPathComponent("\(conversation.id.uuidString).json")
+            try checkPlaceholderIfPresent(for: url)
+            if let data = try coordinatedReadData(at: url),
+               let remote = try? Self.makeDecoder().decode(LocalConversation.self, from: data),
+               // The file keeps whole seconds only.
+               remote.updatedAt.timeIntervalSince(baseline) > 1 {
+                return false
+            }
+        }
         try await writeRemoteConversation(conversation, into: remoteDir)
+        return true
     }
 
-    func deleteRemoteConversation(id: UUID) async throws {
+    func deleteRemoteConversation(id: UUID, deletedAt: Date = .now) async throws {
         let remoteDir = try requireRemoteDirectory()
         try fileManager.createDirectory(at: remoteDir, withIntermediateDirectories: true)
 
+        // A deletion sent late must not remove a chat another device has edited since.
+        if let data = try coordinatedReadData(at: remoteDir.appendingPathComponent("\(id.uuidString).json")),
+           let remote = try? Self.makeDecoder().decode(LocalConversation.self, from: data),
+           remote.updatedAt.timeIntervalSince(deletedAt) > 1 {
+            return
+        }
+
         var tombstones = try readTombstones(in: remoteDir)
-        tombstones[id] = .now
+        tombstones[id] = deletedAt
         try await writeTombstones(tombstones, into: remoteDir)
 
         let targetURL = remoteDir.appendingPathComponent("\(id.uuidString).json")

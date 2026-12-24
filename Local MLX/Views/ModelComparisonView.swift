@@ -4,15 +4,16 @@ struct ModelComparisonView: View {
     let library: LocalModelLibrary
     let chatViewModel: LocalChatViewModel
     let generationSettings: GenerationSettingsStore
+    @Bindable var comparisonModel: ModelComparisonViewModel
     let onOpenDiscover: () -> Void
 
     @Environment(\.locale) private var locale
 
-    @State private var modelAID: UUID?
-    @State private var modelBID: UUID?
-    @State private var prompt = ""
     @State private var gridWidth: CGFloat = 0
-    @State private var comparisonModel = ModelComparisonViewModel()
+
+    private var modelAID: UUID? { comparisonModel.modelAID }
+    private var modelBID: UUID? { comparisonModel.modelBID }
+    private var prompt: String { comparisonModel.prompt }
 
     private var isRunningComparison: Bool { comparisonModel.isRunningComparison }
     private var resultA: ComparisonSlotResult { comparisonModel.resultA }
@@ -122,13 +123,13 @@ struct ModelComparisonView: View {
         VStack(alignment: .leading, spacing: 14) {
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 12) {
-                    modelPicker(title: "Model A", selection: $modelAID)
-                    modelPicker(title: "Model B", selection: $modelBID)
+                    modelPicker(title: "Model A", selection: $comparisonModel.modelAID)
+                    modelPicker(title: "Model B", selection: $comparisonModel.modelBID)
                 }
 
                 VStack(alignment: .leading, spacing: 10) {
-                    modelPicker(title: "Model A", selection: $modelAID)
-                    modelPicker(title: "Model B", selection: $modelBID)
+                    modelPicker(title: "Model A", selection: $comparisonModel.modelAID)
+                    modelPicker(title: "Model B", selection: $comparisonModel.modelBID)
                 }
             }
 
@@ -150,7 +151,7 @@ struct ModelComparisonView: View {
     }
 
     private var promptField: some View {
-        TextField("Enter a prompt to test on both models…", text: $prompt, axis: .vertical)
+        TextField("Enter a prompt to test on both models…", text: $comparisonModel.prompt, axis: .vertical)
             .lineLimit(1...4)
             .textFieldStyle(.plain)
             .padding(.horizontal, 14)
@@ -234,10 +235,10 @@ struct ModelComparisonView: View {
     private func seedDefaultSelections() {
         guard !library.models.isEmpty else { return }
         if modelAID == nil || !library.models.contains(where: { $0.id == modelAID }) {
-            modelAID = library.selectedModelID ?? library.models.first?.id
+            comparisonModel.modelAID = library.selectedModelID ?? library.models.first?.id
         }
         if modelBID == nil || !library.models.contains(where: { $0.id == modelBID }) {
-            modelBID = library.models.first(where: { $0.id != modelAID })?.id ?? library.models.first?.id
+            comparisonModel.modelBID = library.models.first(where: { $0.id != modelAID })?.id ?? library.models.first?.id
         }
     }
 

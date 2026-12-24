@@ -140,7 +140,9 @@ extension LocalChatViewModel {
     /// Runs a history mutation, then refreshes the list, widgets and sync observers.
     private func applyStoreUpdate(_ update: () async throws -> LocalConversation) async {
         do {
+            let previousDates = Dictionary(recentConversations.map { ($0.id, $0.updatedAt) }, uniquingKeysWith: max)
             let updated = try await update()
+            saveBaselines[updated.id] = previousDates[updated.id]
             upsertRecentConversation(updated)
             publishWidgetSnapshot()
             if let onConversationSaved {
@@ -278,6 +280,7 @@ extension LocalChatViewModel {
         errorMessage = nil
         modelLoadError = nil
         needsEngineHistorySync = true
+        persistedState = currentPersistedState
         publishWidgetSnapshot()
     }
 
@@ -311,11 +314,23 @@ extension LocalChatViewModel {
         conversationModelName = nil
         currentSystemInstruction = ""
         contextTokenCount = nil
+        persistedState = nil
+    }
+
+    private var currentPersistedState: PersistedConversationState {
+        PersistedConversationState(
+            id: conversationID,
+            messages: messages,
+            systemInstruction: currentSystemInstruction,
+            activeSkillIDs: activeSkillIDs
+        )
     }
 
     @discardableResult
     func saveCurrentConversationIfNeeded(isFinalSave: Bool = false) async -> Bool {
         guard messages.contains(where: { $0.role == .user }) else { return true }
+        // Saving an unchanged chat would date it now and overwrite a newer copy from another device.
+        guard persistedState != currentPersistedState else { return true }
 
         let savingConversationID = conversationID
         let savingCreatedAt = conversationCreatedAt
@@ -340,14 +355,23 @@ extension LocalChatViewModel {
                 isPinned: existing?.isPinned,
                 projectName: existing?.projectName,
                 activeSkillIDs: savingSkillIDs.isEmpty ? nil : savingSkillIDs,
+                syncConflictOriginalID: existing?.syncConflictOriginalID,
                 messages: savingMessages
             )
+            if let existing { saveBaselines[savingConversationID] = existing.updatedAt }
             let savedConversation = try await conversationStore.save(conversation)
             if conversationID == savingConversationID {
                 currentConversationTitle = savedConversation.title
             }
             upsertRecentConversation(savedConversation)
             if !isGenerating || isFinalSave {
+                // Only a state that reached the sync observers counts as persisted.
+                persistedState = PersistedConversationState(
+                    id: savingConversationID,
+                    messages: savingMessages,
+                    systemInstruction: savingInstruction,
+                    activeSkillIDs: savingSkillIDs
+                )
                 publishWidgetSnapshot()
                 if let onConversationSaved {
                     await onConversationSaved(savedConversation)

@@ -18,10 +18,10 @@ nonisolated enum ICloudSyncPreferenceKeys {
     /// Added data categories are opt-in: turning sync on never starts uploading them by itself.
     static let skills = "localMLX.iCloudSyncSkills"
     static let preferences = "localMLX.iCloudSyncPreferences"
-    /// On unless turned off: memory is meant to follow the user once sync is on.
     static let memory = "localMLX.iCloudSyncMemory"
     static let preferencesSnapshot = "localMLX.iCloudPreferencesSnapshot"
     static let history = "localMLX.iCloudSyncHistory"
+    static let pendingDeletions = "localMLX.iCloudPendingDeletions"
 }
 
 /// Owns everything about iCloud sync: what is being synced, its state and its history.
@@ -89,6 +89,14 @@ final class ICloudSyncController {
 
     func syncNow() async {
         guard !isSyncing else { return }
+        // A half-written reply would be taken for a diverging edit and copied.
+        guard !chatViewModel.isGenerating else {
+            Task { [weak self] in
+                try? await Task.sleep(for: .seconds(5))
+                await self?.syncIfEnabled()
+            }
+            return
+        }
         isSyncing = true
         error = nil
         availability = await service.availability()
@@ -97,6 +105,7 @@ final class ICloudSyncController {
         }
 
         do {
+            try await sendPendingDeletions()
             let summary = try await service.sync(with: conversationStore)
             _ = try await service.syncCustomPrompts()
             if defaults.bool(forKey: ICloudSyncPreferenceKeys.skills) {
@@ -104,7 +113,7 @@ final class ICloudSyncController {
                     await chatViewModel.refreshSkills()
                 }
             }
-            if MemoryPreferenceKeys.isOn(ICloudSyncPreferenceKeys.memory, in: defaults) {
+            if defaults.bool(forKey: ICloudSyncPreferenceKeys.memory) {
                 try await service.syncMemories()
                 await chatViewModel.refreshMemories()
             }
@@ -130,20 +139,47 @@ final class ICloudSyncController {
         }
     }
 
-    func push(_ conversation: LocalConversation) async {
+    func push(_ conversation: LocalConversation, replacing baseline: Date? = nil) async {
         do {
-            try await service.pushConversation(conversation)
+            if try await !service.pushConversation(conversation, replacing: baseline) {
+                await syncIfEnabled()
+            }
         } catch {
             self.error = error.localizedDescription
         }
     }
 
+    /// Deletes in iCloud now when sync is on; otherwise, or on failure, keeps the deletion for later.
     func deleteRemoteConversation(id: UUID) async throws {
+        var pending = pendingDeletions
+        pending[id.uuidString] = .now
+        defaults.set(pending, forKey: ICloudSyncPreferenceKeys.pendingDeletions)
+        guard isEnabled else { return }
         do {
             try await service.deleteRemoteConversation(id: id)
+            forgetPendingDeletion(id.uuidString)
         } catch {
             self.error = error.localizedDescription
             throw error
+        }
+    }
+
+    private var pendingDeletions: [String: Date] {
+        defaults.dictionary(forKey: ICloudSyncPreferenceKeys.pendingDeletions) as? [String: Date] ?? [:]
+    }
+
+    private func forgetPendingDeletion(_ key: String) {
+        var pending = pendingDeletions
+        pending[key] = nil
+        defaults.set(pending, forKey: ICloudSyncPreferenceKeys.pendingDeletions)
+    }
+
+    private func sendPendingDeletions() async throws {
+        for (key, date) in pendingDeletions {
+            if let id = UUID(uuidString: key) {
+                try await service.deleteRemoteConversation(id: id, deletedAt: date)
+            }
+            forgetPendingDeletion(key)
         }
     }
 

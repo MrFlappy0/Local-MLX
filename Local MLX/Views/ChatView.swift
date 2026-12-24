@@ -35,6 +35,7 @@ struct ChatView: View {
         library: LocalModelLibrary,
         viewModel: LocalChatViewModel,
         generationSettings: GenerationSettingsStore,
+        composer: ComposerModel? = nil,
         onVoiceInput: ((Binding<String>) -> Void)? = nil,
         isVoiceInputActive: Bool = false,
         workspaceHandoff: Binding<ChatWorkspaceHandoff?> = .constant(nil),
@@ -50,6 +51,7 @@ struct ChatView: View {
         self.library = library
         self.viewModel = viewModel
         self.generationSettings = generationSettings
+        self.sharedComposer = composer
         self.onVoiceInput = onVoiceInput
         self.isVoiceInputActive = isVoiceInputActive
         self.externalFocusTrigger = externalFocusTrigger
@@ -73,19 +75,44 @@ struct ChatView: View {
     }
     @Environment(\.horizontalSizeClass) var horizontalSizeClass
 
-    @State var draftMessage = ""
-    @State var selectedAttachments: [DocumentAttachment] = []
-    @State var isExtractingAttachments = false
-    @State var imageImportTask: Task<Void, Never>?
-    @State var imageImportID: UUID?
+    /// Previews have no coordinator to own the draft.
+    @State private var localComposer = ComposerModel()
+    private let sharedComposer: ComposerModel?
+    var composer: ComposerModel { sharedComposer ?? localComposer }
+
+    var draftMessage: String {
+        get { composer.text }
+        nonmutating set { composer.text = newValue }
+    }
+    var selectedAttachments: [DocumentAttachment] {
+        get { composer.attachments }
+        nonmutating set { composer.attachments = newValue }
+    }
+    var isExtractingAttachments: Bool {
+        get { composer.isExtractingAttachments }
+        nonmutating set { composer.isExtractingAttachments = newValue }
+    }
+    var imageImportTask: Task<Void, Never>? {
+        get { composer.imageImportTask }
+        nonmutating set { composer.imageImportTask = newValue }
+    }
+    var imageImportID: UUID? {
+        get { composer.imageImportID }
+        nonmutating set { composer.imageImportID = newValue }
+    }
     @State var imageSupportNotice: String?
     @State var isInstructionsPresented = false
     @State private var isWorkspacePresented = false
     @State var isSlashHelpPresented = false
     @State var draftSystemInstruction = ""
-    @State var editingMessageID: UUID?
-    /// What was in the composer before editing started.
-    @State var draftBeforeEditing: (text: String, attachments: [DocumentAttachment])?
+    var editingMessageID: UUID? {
+        get { composer.editingMessageID }
+        nonmutating set { composer.editingMessageID = newValue }
+    }
+    var draftBeforeEditing: (text: String, attachments: [DocumentAttachment])? {
+        get { composer.textBeforeEditing }
+        nonmutating set { composer.textBeforeEditing = newValue }
+    }
     @State var isStoppingGeneration = false
     /// Set when a send was attempted before any model was chosen.
     @State var isModelChoiceHighlighted = false
@@ -193,14 +220,19 @@ struct ChatView: View {
         }
         .onChange(of: pendingPromptDraft, initial: true) { _, draft in
             guard let draft, !draft.isEmpty else { return }
-            draftMessage = draft
+            draftMessage = ComposerModel.appending(draft, to: draftMessage)
             pendingPromptDraft = nil
             composerFocusTrigger += 1
         }
         .onChange(of: externalFocusTrigger) { _, _ in
             composerFocusTrigger += 1
         }
-        .onChange(of: viewModel.activeConversationID) { _, _ in
+        // Also runs when the screen comes back, for a chat opened from another section.
+        .onChange(of: viewModel.activeConversationID, initial: true) { _, conversationID in
+            guard composer.conversationID != conversationID else { return }
+            let isFirstAppearance = composer.conversationID == nil
+            composer.conversationID = conversationID
+            guard !isFirstAppearance else { return }
             editingMessageID = nil
             draftBeforeEditing = nil
             cancelImageImport()

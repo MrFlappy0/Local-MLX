@@ -81,6 +81,15 @@ nonisolated enum LocalToolCallParser {
         return stripped.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
+    /// Makes tool tags inside untrusted text harmless while keeping them readable.
+    static func neutralizingToolMarkup(_ text: String) -> String {
+        text.replacingOccurrences(
+            of: #"<(?=/?tool_(call|result))"#,
+            with: "‹",
+            options: [.regularExpression, .caseInsensitive]
+        )
+    }
+
     static func toolSystemPrompt(workspaceName: String) -> String {
         """
         You have access to a local document workspace named "\(workspaceName)".

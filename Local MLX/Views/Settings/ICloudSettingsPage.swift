@@ -8,7 +8,7 @@ struct ICloudSettingsPage: View {
     @AppStorage(ICloudSyncPreferenceKeys.skills) private var syncsSkills = false
     @AppStorage(ICloudSyncPreferenceKeys.preferences) private var syncsPreferences = false
 
-    @AppStorage(ICloudSyncPreferenceKeys.memory) private var syncsMemory = true
+    @AppStorage(ICloudSyncPreferenceKeys.memory) private var syncsMemory = false
 
     private var sync: ICloudSyncController? { coordinator?.sync }
 

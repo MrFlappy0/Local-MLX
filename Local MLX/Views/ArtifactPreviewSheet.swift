@@ -260,34 +260,22 @@ struct ArtifactPreviewSheet: View {
             options: [.regularExpression, .caseInsensitive]
         )
 
-        if let headRange = stripped.range(of: #"<head(\s[^>]*)?>"#, options: [.regularExpression, .caseInsensitive]) {
-            var result = stripped
-            result.insert(contentsOf: "\n\(cspMeta)", at: headRange.upperBound)
-            return result
-        }
-
-        if let htmlRange = stripped.range(of: #"<html(\s[^>]*)?>"#, options: [.regularExpression, .caseInsensitive]) {
-            var result = stripped
-            result.insert(contentsOf: "\n<head>\n\(cspMeta)\n</head>", at: htmlRange.upperBound)
-            return result
-        }
-
-        return """
-        <!doctype html>
-        <html>
-        <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        \(cspMeta)
+        // The policy goes before anything the model wrote. Looking for its <head> instead would let
+        // a commented-out tag, or markup placed ahead of it, run without the policy.
+        let isDocument = stripped.range(of: #"<(html|head|body)[\s>]"#, options: [.regularExpression, .caseInsensitive]) != nil
+        let defaultStyle = """
         <style>
         :root { color-scheme: light dark; }
         body { margin: 0; padding: 20px; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
         </style>
-        </head>
-        <body>
+        """
+        return """
+        <!doctype html>
+        <meta charset="utf-8">
+        \(cspMeta)
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        \(isDocument ? "" : defaultStyle)
         \(stripped)
-        </body>
-        </html>
         """
     }
 
@@ -327,97 +315,3 @@ final class ArtifactTextExportDocument: WritableDocument {
         text
     }
 }
-
-#if os(macOS)
-private struct OfflineArtifactWebView: NSViewRepresentable {
-    let htmlContent: String
-    let allowsJavaScript: Bool
-
-    func makeCoordinator() -> Coordinator { Coordinator() }
-
-    func makeNSView(context: Context) -> WKWebView {
-        let config = WKWebViewConfiguration()
-        config.websiteDataStore = .nonPersistent()
-        config.defaultWebpagePreferences.allowsContentJavaScript = allowsJavaScript
-        let webView = WKWebView(frame: .zero, configuration: config)
-        webView.navigationDelegate = context.coordinator
-        webView.loadHTMLString(htmlContent, baseURL: nil)
-        context.coordinator.lastHTML = htmlContent
-        context.coordinator.lastAllowsJavaScript = allowsJavaScript
-        return webView
-    }
-
-    func updateNSView(_ webView: WKWebView, context: Context) {
-        if context.coordinator.lastAllowsJavaScript != allowsJavaScript {
-            context.coordinator.lastAllowsJavaScript = allowsJavaScript
-            webView.configuration.defaultWebpagePreferences.allowsContentJavaScript = allowsJavaScript
-        }
-        guard context.coordinator.lastHTML != htmlContent else { return }
-        context.coordinator.lastHTML = htmlContent
-        webView.loadHTMLString(htmlContent, baseURL: nil)
-    }
-
-    final class Coordinator: NSObject, WKNavigationDelegate {
-        var lastHTML = ""
-        var lastAllowsJavaScript = true
-
-        func webView(
-            _ webView: WKWebView,
-            decidePolicyFor navigationAction: WKNavigationAction
-        ) async -> WKNavigationActionPolicy {
-            let urlString = navigationAction.request.url?.absoluteString
-            if navigationAction.navigationType == .other,
-               urlString == nil || urlString == "about:blank" {
-                return .allow
-            }
-            return .cancel
-        }
-    }
-}
-#else
-private struct OfflineArtifactWebView: UIViewRepresentable {
-    let htmlContent: String
-    let allowsJavaScript: Bool
-
-    func makeCoordinator() -> Coordinator { Coordinator() }
-
-    func makeUIView(context: Context) -> WKWebView {
-        let config = WKWebViewConfiguration()
-        config.websiteDataStore = .nonPersistent()
-        config.defaultWebpagePreferences.allowsContentJavaScript = allowsJavaScript
-        let webView = WKWebView(frame: .zero, configuration: config)
-        webView.navigationDelegate = context.coordinator
-        webView.loadHTMLString(htmlContent, baseURL: nil)
-        context.coordinator.lastHTML = htmlContent
-        context.coordinator.lastAllowsJavaScript = allowsJavaScript
-        return webView
-    }
-
-    func updateUIView(_ webView: WKWebView, context: Context) {
-        if context.coordinator.lastAllowsJavaScript != allowsJavaScript {
-            context.coordinator.lastAllowsJavaScript = allowsJavaScript
-            webView.configuration.defaultWebpagePreferences.allowsContentJavaScript = allowsJavaScript
-        }
-        guard context.coordinator.lastHTML != htmlContent else { return }
-        context.coordinator.lastHTML = htmlContent
-        webView.loadHTMLString(htmlContent, baseURL: nil)
-    }
-
-    final class Coordinator: NSObject, WKNavigationDelegate {
-        var lastHTML = ""
-        var lastAllowsJavaScript = true
-
-        func webView(
-            _ webView: WKWebView,
-            decidePolicyFor navigationAction: WKNavigationAction
-        ) async -> WKNavigationActionPolicy {
-            let urlString = navigationAction.request.url?.absoluteString
-            if navigationAction.navigationType == .other,
-               urlString == nil || urlString == "about:blank" {
-                return .allow
-            }
-            return .cancel
-        }
-    }
-}
-#endif

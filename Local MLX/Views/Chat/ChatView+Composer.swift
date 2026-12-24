@@ -57,7 +57,7 @@ extension ChatView {
                 )
 
                 ChatComposerCard(
-                    text: $draftMessage,
+                    text: Binding(get: { composer.text }, set: { composer.text = $0 }),
                     attachments: selectedAttachments,
                     isEnabled: !viewModel.isLoadingModel
                         && !viewModel.isBenchmarking

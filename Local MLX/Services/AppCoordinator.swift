@@ -51,6 +51,8 @@ final class AppCoordinator {
 
     var documentHandoff: ChatWorkspaceHandoff?
     var pendingPromptDraft: String?
+    let composer = ComposerModel()
+    let comparison = ModelComparisonViewModel()
     var isCommandPalettePresented = false
     var isShortcutsHelpPresented = false
     var isInspectorPresented = false
@@ -146,11 +148,10 @@ final class AppCoordinator {
         )
 
         chatViewModel.onConversationSaved = { [weak self] conversation in
-            guard UserDefaults.standard.bool(forKey: "localMLX.iCloudSyncEnabled") else { return }
-            await self?.sync.push(conversation)
+            guard UserDefaults.standard.bool(forKey: ICloudSyncPreferenceKeys.enabled), let self else { return }
+            await self.sync.push(conversation, replacing: self.chatViewModel.saveBaselines[conversation.id])
         }
         chatViewModel.onConversationDeleted = { [weak self] id in
-            guard UserDefaults.standard.bool(forKey: "localMLX.iCloudSyncEnabled") else { return }
             try await self?.sync.deleteRemoteConversation(id: id)
         }
 
@@ -187,7 +188,6 @@ final class AppCoordinator {
         if chatViewModel.activeConversationID == id {
             await chatViewModel.newConversation(discardingCurrent: true)
         }
-        guard sync.isEnabled else { return nil }
         do {
             try await sync.deleteRemoteConversation(id: id)
             return nil
@@ -259,7 +259,7 @@ final class AppCoordinator {
     /// Puts text left by the share extension into the composer, without sending it.
     func takeSharedText() {
         guard let text = LocalMLXShareInbox.take() else { return }
-        pendingPromptDraft = text
+        pendingPromptDraft = ComposerModel.appending(text, to: pendingPromptDraft ?? "")
         selectedSection = .chat
     }
 

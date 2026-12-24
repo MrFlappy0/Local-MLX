@@ -139,7 +139,7 @@ actor LocalConversationStore {
 
         // Keep this migration synchronous within the actor so a conversation cannot
         // be saved between the export and the storage switch.
-        _ = try importBackup(data: backup.data, into: destinationRoot)
+        _ = try importBackup(data: backup.data, into: destinationRoot, mergingVersions: true)
 
         if let selectedFolder {
             let bookmark = try selectedFolder.bookmarkData(
@@ -440,7 +440,13 @@ actor LocalConversationStore {
         return try importBackup(data: data, into: historyRootURL())
     }
 
-    private func importBackup(data: Data, into rootURL: URL) throws -> LocalConversationBackupImport {
+    /// - Parameter mergingVersions: true when moving history between folders: a chat found on both
+    ///   sides keeps its most recent version under its identity, and a copy only if the two diverged.
+    private func importBackup(
+        data: Data,
+        into rootURL: URL,
+        mergingVersions: Bool = false
+    ) throws -> LocalConversationBackupImport {
         guard data.count <= Self.maximumBackupSizeBytes else {
             throw LocalConversationBackupError.fileTooLarge
         }
@@ -466,14 +472,24 @@ actor LocalConversationStore {
         var existingByID = Dictionary(uniqueKeysWithValues: snapshot.conversations.map { ($0.id, $0) })
         var existingTitles = Set(snapshot.conversations.map { $0.title.folding(options: [.caseInsensitive], locale: .current) })
         var candidates: [LocalConversation] = []
+        var replacements: [LocalConversation] = []
         var skippedDuplicateCount = 0
         var reassignedIdentityCount = 0
 
-        for source in archive.conversations {
+        for var source in archive.conversations {
             if let existing = existingByID[source.id] {
                 if existing == source {
                     skippedDuplicateCount += 1
                     continue
+                }
+                if mergingVersions {
+                    let resolved = Self.reconcileVersions(existing, source)
+                    if resolved.keep != existing {
+                        replacements.append(resolved.keep)
+                        existingByID[source.id] = resolved.keep
+                    }
+                    guard let aside = resolved.aside else { continue }
+                    source = aside
                 }
 
                 let newTitle = Self.importedTitle(basedOn: source.title, existingTitles: existingTitles)
@@ -502,7 +518,17 @@ actor LocalConversationStore {
             }
         }
 
+        let encoder = JSONEncoder()
+        // Each file is swapped atomically, and the older version is kept below as a copy when it diverged.
+        func writeReplacements() throws {
+            for conversation in replacements {
+                try encoder.encode(ConversationDocument(schemaVersion: Self.schemaVersion, conversation: conversation))
+                    .write(to: conversationURL(for: conversation.id, in: rootURL), options: .atomic)
+            }
+        }
+
         guard !candidates.isEmpty else {
+            try writeReplacements()
             return LocalConversationBackupImport(
                 importedCount: 0,
                 skippedDuplicateCount: skippedDuplicateCount,
@@ -523,7 +549,6 @@ actor LocalConversationStore {
         }
 
         var stagedFiles: [(source: URL, destination: URL)] = []
-        let encoder = JSONEncoder()
         let journal = BackupImportJournal(
             schemaVersion: 1,
             stagingDirectory: stagingURL.lastPathComponent,
@@ -588,12 +613,28 @@ actor LocalConversationStore {
             }
             throw error
         }
+        try writeReplacements()
 
         return LocalConversationBackupImport(
             importedCount: candidates.count,
             skippedDuplicateCount: skippedDuplicateCount,
             reassignedIdentityCount: reassignedIdentityCount
         )
+    }
+
+    /// When two history folders hold the same chat: the most recent version keeps its identity, and
+    /// the other is set aside only if it holds something the recent one lacks.
+    static func reconcileVersions(
+        _ existing: LocalConversation,
+        _ incoming: LocalConversation
+    ) -> (keep: LocalConversation, aside: LocalConversation?) {
+        let isIncomingNewer = incoming.updatedAt > existing.updatedAt
+        let newer = isIncomingNewer ? incoming : existing
+        let older = isIncomingNewer ? existing : incoming
+        let isContinuation = newer.messages.starts(with: older.messages) {
+            $0.id == $1.id && $0.content == $1.content
+        }
+        return (newer, isContinuation ? nil : older)
     }
 
     private static func validateBackupConversations(_ conversations: [LocalConversation]) throws {

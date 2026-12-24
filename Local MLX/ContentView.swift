@@ -230,6 +230,7 @@ struct ContentView: View {
                 library: modelLibrary,
                 viewModel: chatViewModel,
                 generationSettings: generationSettings,
+                composer: coordinator.composer,
                 onVoiceInput: toggleDictation,
                 isVoiceInputActive: speechInput.isListening,
                 workspaceHandoff: $coordinator.documentHandoff,
@@ -256,6 +257,7 @@ struct ContentView: View {
                 library: modelLibrary,
                 chatViewModel: chatViewModel,
                 generationSettings: generationSettings,
+                comparisonModel: coordinator.comparison,
                 onOpenDiscover: { coordinator.selectedSection = .discover }
             )
             .modifier(MainScreenChrome(section: $coordinator.selectedSection))
