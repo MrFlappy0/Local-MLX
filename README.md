@@ -78,6 +78,8 @@ Saved conversations, message branches (`< 1 / 2 >`), attachments, pinned flags, 
 
 - **Adaptive Multi-Platform Shell**: Resizable `NavigationSplitView` sidebar and toggleable `ChatInspectorView` on macOS and iPadOS; compact `TabView`, drawer sheet, and touch-sized controls on iPhone.
 - **16 Interactive Slash Commands**: `/offthink`, `/onthink`, `/new`, `/clear`, `/model`, `/discover`, `/bench`, `/unload`, `/system`, `/skill`, `/temp`, `/profile` (`auto`, `energy`, `balanced`, `max`, `low`), `/keepalive`, `/export`, `/inspector`, and `/help`.
+- **Reusable Prompts & Exports**: Saved prompts fill in `{selection}` (the message field), `{clipboard}` and `{date}`. A reply or a whole chat exports to PDF, Word or Markdown.
+- **Text From Other Apps**: Summarize, rewrite or translate a selection from the macOS Services menu or the iOS share sheet.
 - **On-Device Speech & Apple Ecosystem**: Dictate prompts offline (`OnDeviceSpeechInput`), listen to responses (`ResponseSpeechPlaybackControls`), resume active chats via **Handoff**, search history via **CoreSpotlight**, and monitor active runs from **WidgetKit** widgets and **Live Activities** (`LocalMLXWidgets`).
 
 ---

@@ -317,13 +317,16 @@ extension ChatView {
                 )
                 return
             }
-            let markdown = LocalConversationStore.markdown(for: snapshot)
-            exportDocument = ConversationMarkdownExportDocument(text: markdown)
-            let sanitizedTitle = snapshot.title
-                .replacingOccurrences(of: "/", with: "-")
-                .replacingOccurrences(of: ":", with: "-")
-                .trimmingCharacters(in: .whitespacesAndNewlines)
-            exportFilename = "\(sanitizedTitle.isEmpty ? "Conversation" : sanitizedTitle).md"
+            let format: ExportFormat = switch invocation.argument?.lowercased() {
+            case "pdf": .pdf
+            case "word", "docx": .word
+            default: .markdown
+            }
+            let data = format == .markdown
+                ? Data(LocalConversationStore.markdown(for: snapshot).utf8)
+                : ConversationExport.data(for: ConversationExport.elements(for: snapshot), as: format)
+            exportDocument = ConversationExportDocument(data: data, contentType: format.contentType)
+            exportFilename = ConversationExport.filename(snapshot.title, format: format)
             isExportSheetPresented = true
 
         case .inspector:
@@ -353,6 +356,19 @@ extension ChatView {
         }
         let minutes = max(1, seconds / 60)
         return localizedString("\(minutes) min", locale: locale)
+    }
+
+    /// Keeps the message field as a reusable prompt, named after its first line.
+    func savePrompt(_ content: String) {
+        let title = content.split(whereSeparator: \.isNewline).first.map { String($0.prefix(40)) } ?? ""
+        Task {
+            do {
+                savedPrompts = try await CustomPromptLibraryStore.shared.add(title: title, content: content)
+                showFeedback(icon: "bookmark", message: localizedString("Prompt saved.", locale: locale))
+            } catch {
+                viewModel.reportError(error.localizedDescription)
+            }
+        }
     }
 
     func dispatchPrompt(

@@ -76,6 +76,8 @@ extension ChatView {
                     onStop: stopGenerationAction,
                     isEditing: editingMessageID != nil,
                     onChoosePrompt: { draftMessage = $0 },
+                    savedPrompts: savedPrompts,
+                    onSavePrompt: savePrompt,
                     onCancelEdit: cancelEditing,
                     onPickDocuments: importDocuments,
                     onRemoveAttachment: { attachmentID in

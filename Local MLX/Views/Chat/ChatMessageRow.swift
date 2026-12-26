@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct ChatMessageRow: View, Equatable {
     let message: ChatMessage
@@ -32,6 +33,8 @@ struct ChatMessageRow: View, Equatable {
     @State private var hasUserToggledReasoning = false
     @State private var isHovered = false
     @State private var copiedResponse = false
+    @State private var exportedReply: ConversationExportDocument?
+    @State private var isExportingReply = false
 
     /// Compares what the row draws. Closures are left out: the transcript keeps them current.
     nonisolated static func == (lhs: Self, rhs: Self) -> Bool {
@@ -64,6 +67,17 @@ struct ChatMessageRow: View, Equatable {
             }
         }
         .frame(maxWidth: .infinity, alignment: message.role == .assistant ? .leading : .trailing)
+        .fileExporter(
+            isPresented: $isExportingReply,
+            document: exportedReply,
+            contentType: exportedReply?.contentType ?? .pdf,
+            defaultFilename: ConversationExport.filename(
+                String(message.content.prefix(40)),
+                format: exportedReply?.contentType == .pdf ? .pdf : .word
+            )
+        ) { _ in
+            exportedReply = nil
+        }
         #if os(macOS)
         .onHover { hovering in
             isHovered = hovering
@@ -422,6 +436,12 @@ struct ChatMessageRow: View, Equatable {
         hasFinishedReply || (canBranch && !message.content.isEmpty) || canRegenerateWithOtherModel
     }
 
+    private func exportReply(as format: ExportFormat) {
+        let data = ConversationExport.data(for: ConversationExport.elements(forReply: message), as: format)
+        exportedReply = ConversationExportDocument(data: data, contentType: format.contentType)
+        isExportingReply = true
+    }
+
     private func copyResponse() {
         LocalMLXClipboard.copy(message.content)
         copiedResponse = true
@@ -438,6 +458,8 @@ struct ChatMessageRow: View, Equatable {
             ShareLink(item: message.content) {
                 Label("Share Response", systemImage: "square.and.arrow.up")
             }
+            Button("Export as PDF", systemImage: "doc.richtext") { exportReply(as: .pdf) }
+            Button("Export as Word", systemImage: "doc.text") { exportReply(as: .word) }
         }
         if canBranch, !message.content.isEmpty {
             Button("Branch in New Chat", systemImage: "arrow.triangle.branch", action: onBranch)

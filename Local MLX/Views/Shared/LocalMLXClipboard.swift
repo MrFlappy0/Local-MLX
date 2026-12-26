@@ -6,6 +6,14 @@ import UIKit
 #endif
 
 enum LocalMLXClipboard {
+    static func paste() -> String? {
+        #if os(macOS)
+        NSPasteboard.general.string(forType: .string)
+        #else
+        UIPasteboard.general.string
+        #endif
+    }
+
     static func copy(_ string: String) {
         #if os(macOS)
         NSPasteboard.general.clearContents()

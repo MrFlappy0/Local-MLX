@@ -14,13 +14,7 @@
     },
     "%@ t/s" : {
       "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ t/s"
-          }
-        },
-        "zh-Hans" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ t/s"
@@ -32,13 +26,13 @@
             "value" : "%@ t/s"
           }
         },
-        "hi" : {
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ t/s"
           }
         },
-        "ar" : {
+        "hi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ t/s"
@@ -51,6 +45,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ t/s"
+          }
+        },
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ t/s"
@@ -60,13 +60,7 @@
     },
     "%@ tok/s" : {
       "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ tok/s"
-          }
-        },
-        "zh-Hans" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ tok/s"
@@ -78,13 +72,13 @@
             "value" : "%@ tok/s"
           }
         },
-        "hi" : {
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ tok/s"
           }
         },
-        "ar" : {
+        "hi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ tok/s"
@@ -97,6 +91,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ tok/s"
+          }
+        },
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ tok/s"
@@ -117,22 +117,16 @@
     },
     "characters" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حرف"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "characters"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "caractères"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "字符"
           }
         },
         "es" : {
@@ -141,16 +135,16 @@
             "value" : "caracteres"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "caractères"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "अक्षर"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "حرف"
           }
         },
         "pt-BR" : {
@@ -164,21 +158,21 @@
             "state" : "translated",
             "value" : "символов"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "字符"
+          }
         }
       }
     },
     "Done" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Terminé"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "完成"
+            "value" : "تم"
           }
         },
         "es" : {
@@ -187,16 +181,16 @@
             "value" : "Listo"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminé"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "हो गया"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تم"
           }
         },
         "pt-BR" : {
@@ -210,21 +204,21 @@
             "state" : "translated",
             "value" : "Готово"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成"
+          }
         }
       }
     },
     "Elapsed" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Écoulé"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已用时间"
+            "value" : "المدة المنقضية"
           }
         },
         "es" : {
@@ -233,16 +227,16 @@
             "value" : "Transcurrido"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écoulé"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "बीता समय"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "المدة المنقضية"
           }
         },
         "pt-BR" : {
@@ -256,21 +250,21 @@
             "state" : "translated",
             "value" : "Прошло времени"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已用时间"
+          }
         }
       }
     },
     "Generating" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Génération"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "正在生成"
+            "value" : "جارٍ التوليد"
           }
         },
         "es" : {
@@ -279,16 +273,16 @@
             "value" : "Generando"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Génération"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "उत्पन्न हो रहा है"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "جارٍ التوليد"
           }
         },
         "pt-BR" : {
@@ -302,21 +296,21 @@
             "state" : "translated",
             "value" : "Генерация"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在生成"
+          }
         }
       }
     },
     "Loading" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chargement"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "正在加载"
+            "value" : "جارٍ التحميل"
           }
         },
         "es" : {
@@ -325,16 +319,16 @@
             "value" : "Cargando"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chargement"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "लोड हो रहा है"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "جارٍ التحميل"
           }
         },
         "pt-BR" : {
@@ -348,18 +342,18 @@
             "state" : "translated",
             "value" : "Загрузка"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在加载"
+          }
         }
       }
     },
     "Local MLX" : {
       "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Local MLX"
-          }
-        },
-        "zh-Hans" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Local MLX"
@@ -371,13 +365,13 @@
             "value" : "Local MLX"
           }
         },
-        "hi" : {
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Local MLX"
           }
         },
-        "ar" : {
+        "hi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Local MLX"
@@ -394,21 +388,21 @@
             "state" : "translated",
             "value" : "Local MLX"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local MLX"
+          }
         }
       }
     },
     "Models" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modèles"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "模型"
+            "value" : "النماذج"
           }
         },
         "es" : {
@@ -417,16 +411,16 @@
             "value" : "Modelos"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modèles"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "मॉडल"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "النماذج"
           }
         },
         "pt-BR" : {
@@ -440,21 +434,21 @@
             "state" : "translated",
             "value" : "Модели"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型"
+          }
         }
       }
     },
     "Monitor your active on-device model, throughput, and recent chats." : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Surveillez le modèle actif sur l’appareil, le débit et les conversations récentes."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "监控当前设备端模型、吞吐量和最近的聊天。"
+            "value" : "راقب النموذج النشط على الجهاز والإنتاجية والدردشات الأخيرة."
           }
         },
         "es" : {
@@ -463,16 +457,16 @@
             "value" : "Supervisa el modelo activo en el dispositivo, el rendimiento y los chats recientes."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Surveillez le modèle actif sur l’appareil, le débit et les conversations récentes."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "अपने सक्रिय ऑन-डिवाइस मॉडल, थ्रूपुट और हाल की चैट पर नज़र रखें।"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "راقب النموذج النشط على الجهاز والإنتاجية والدردشات الأخيرة."
           }
         },
         "pt-BR" : {
@@ -486,21 +480,21 @@
             "state" : "translated",
             "value" : "Следите за активной моделью на устройстве, производительностью и недавними чатами."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "监控当前设备端模型、吞吐量和最近的聊天。"
+          }
         }
       }
     },
     "New Chat" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nouvelle"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "新建聊天"
+            "value" : "دردشة جديدة"
           }
         },
         "es" : {
@@ -509,16 +503,16 @@
             "value" : "Nuevo chat"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouvelle"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "नई चैट"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "دردشة جديدة"
           }
         },
         "pt-BR" : {
@@ -532,21 +526,21 @@
             "state" : "translated",
             "value" : "Новый чат"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新建聊天"
+          }
         }
       }
     },
     "On Device" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sur l’appareil"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "设备端"
+            "value" : "على الجهاز"
           }
         },
         "es" : {
@@ -555,16 +549,16 @@
             "value" : "En el dispositivo"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur l’appareil"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "डिवाइस पर"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "على الجهاز"
           }
         },
         "pt-BR" : {
@@ -578,21 +572,21 @@
             "state" : "translated",
             "value" : "На устройстве"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设备端"
+          }
         }
       }
     },
     "Ready" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prêt"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "就绪"
+            "value" : "جاهز"
           }
         },
         "es" : {
@@ -601,16 +595,16 @@
             "value" : "Listo"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prêt"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "तैयार"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "جاهز"
           }
         },
         "pt-BR" : {
@@ -624,21 +618,113 @@
             "state" : "translated",
             "value" : "Готово"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "就绪"
+          }
         }
       }
     },
-    "Select a local model" : {
+    "Rewrite" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إعادة صياغة"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reescribir"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sélectionner un modèle local"
+            "value" : "Réécrire"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दोबारा लिखें"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reescrever"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переписать"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "选择本地模型"
+            "value" : "改写"
+          }
+        }
+      }
+    },
+    "Rewrite the text below so it is clearer and more fluent, in the same language. Return only the new text." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أعد صياغة النص أدناه ليصبح أوضح وأكثر سلاسة، وباللغة نفسها. أعد النص الجديد فقط."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reescribe el texto siguiente para que sea más claro y fluido, en el mismo idioma. Devuelve solo el texto nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réécris le texte ci-dessous pour qu’il soit plus clair et plus fluide, dans la même langue. Réponds uniquement avec le nouveau texte."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नीचे दिए गए टेक्स्ट को उसी भाषा में अधिक स्पष्ट और सहज बनाकर दोबारा लिखें। केवल नया टेक्स्ट लौटाएँ।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reescreva o texto abaixo para que fique mais claro e fluente, no mesmo idioma. Retorne apenas o novo texto."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перепиши приведённый ниже текст, чтобы он стал понятнее и плавнее, на том же языке. Верни только новый текст."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在保持原语言的前提下改写下面的文字，使其更清晰流畅。只返回改写后的文字。"
+          }
+        }
+      }
+    },
+    "Select a local model" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختر نموذجًا محليًا"
           }
         },
         "es" : {
@@ -647,16 +733,16 @@
             "value" : "Selecciona un modelo local"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sélectionner un modèle local"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "स्थानीय मॉडल चुनें"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "اختر نموذجًا محليًا"
           }
         },
         "pt-BR" : {
@@ -670,21 +756,67 @@
             "state" : "translated",
             "value" : "Выберите локальную модель"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择本地模型"
+          }
         }
       }
     },
-    "Stop" : {
+    "Start a private chat in Local MLX." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ابدأ دردشة خاصة في Local MLX."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicia un chat privado en Local MLX."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Arrêter"
+            "value" : "Démarrer une discussion privée dans Local MLX."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local MLX में निजी चैट शुरू करें।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicie um chat privado no Local MLX."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Начните приватный чат в Local MLX."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "停止"
+            "value" : "在 Local MLX 中开始私密聊天。"
+          }
+        }
+      }
+    },
+    "Stop" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إيقاف"
           }
         },
         "es" : {
@@ -693,16 +825,16 @@
             "value" : "Detener"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrêter"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "रोकें"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "إيقاف"
           }
         },
         "pt-BR" : {
@@ -716,21 +848,21 @@
             "state" : "translated",
             "value" : "Остановить"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停止"
+          }
         }
       }
     },
     "Stop Generation" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Arrêter la génération"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "停止生成"
+            "value" : "إيقاف التوليد"
           }
         },
         "es" : {
@@ -739,16 +871,16 @@
             "value" : "Detener generación"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrêter la génération"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "जनरेशन रोकें"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "إيقاف التوليد"
           }
         },
         "pt-BR" : {
@@ -762,21 +894,21 @@
             "state" : "translated",
             "value" : "Остановить генерацию"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停止生成"
+          }
         }
       }
     },
     "Stop the active Local MLX response generation." : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Arrête la réponse en cours de Local MLX."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "停止当前正在进行的 Local MLX 回复生成。"
+            "value" : "يوقف توليد الرد النشط في Local MLX."
           }
         },
         "es" : {
@@ -785,16 +917,16 @@
             "value" : "Detiene la generación de respuesta activa de Local MLX."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrête la réponse en cours de Local MLX."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Local MLX का सक्रिय उत्तर जनरेट होना बंद करता है।"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "يوقف توليد الرد النشط في Local MLX."
           }
         },
         "pt-BR" : {
@@ -808,21 +940,113 @@
             "state" : "translated",
             "value" : "Останавливает текущую генерацию ответа в Local MLX."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停止当前正在进行的 Local MLX 回复生成。"
+          }
         }
       }
     },
-    "Swift Architecture Review" : {
+    "Summarize" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تلخيص"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resumir"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Revue d’architecture Swift"
+            "value" : "Résumer"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सारांश बनाएँ"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resumir"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кратко изложить"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Swift 架构审查"
+            "value" : "总结"
+          }
+        }
+      }
+    },
+    "Summarize the text below in a few sentences. Keep the facts and do not add any." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لخّص النص أدناه في بضع جمل. حافظ على الحقائق ولا تضف أي شيء."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resume el texto siguiente en pocas frases. Conserva los hechos y no añadas ninguno."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Résume le texte ci-dessous en quelques phrases. Garde les faits sans en ajouter."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नीचे दिए गए टेक्स्ट का कुछ वाक्यों में सारांश दें। तथ्य बनाए रखें और कुछ न जोड़ें।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resuma o texto abaixo em poucas frases. Mantenha os fatos e não acrescente nenhum."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кратко перескажи приведённый ниже текст в нескольких предложениях. Сохрани факты и не добавляй новых."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用几句话总结下面的文字。保留事实，不要添加内容。"
+          }
+        }
+      }
+    },
+    "Swift Architecture Review" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مراجعة بنية Swift"
           }
         },
         "es" : {
@@ -831,16 +1055,16 @@
             "value" : "Revisión de arquitectura Swift"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revue d’architecture Swift"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Swift आर्किटेक्चर समीक्षा"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "مراجعة بنية Swift"
           }
         },
         "pt-BR" : {
@@ -854,21 +1078,21 @@
             "state" : "translated",
             "value" : "Обзор архитектуры Swift"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swift 架构审查"
+          }
         }
       }
     },
     "Thinking" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Réflexion"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "思考中"
+            "value" : "جارٍ التفكير"
           }
         },
         "es" : {
@@ -877,16 +1101,16 @@
             "value" : "Pensando"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réflexion"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "सोच रहा है"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "جارٍ التفكير"
           }
         },
         "pt-BR" : {
@@ -900,18 +1124,18 @@
             "state" : "translated",
             "value" : "Размышляю"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "思考中"
+          }
         }
       }
     },
     "tok/s" : {
       "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "tok/s"
-          }
-        },
-        "zh-Hans" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "tok/s"
@@ -923,13 +1147,13 @@
             "value" : "tok/s"
           }
         },
-        "hi" : {
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "tok/s"
           }
         },
-        "ar" : {
+        "hi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "tok/s"
@@ -942,6 +1166,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tok/s"
+          }
+        },
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "tok/s"
@@ -949,48 +1179,94 @@
         }
       }
     },
-    "Start a private chat in Local MLX." : {
+    "Translate" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Démarrer une discussion privée dans Local MLX."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在 Local MLX 中开始私密聊天。"
+            "value" : "ترجمة"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inicia un chat privado en Local MLX."
+            "value" : "Traducir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traduire"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Local MLX में निजी चैट शुरू करें।"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ابدأ دردشة خاصة في Local MLX."
+            "value" : "अनुवाद करें"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inicie um chat privado no Local MLX."
+            "value" : "Traduzir"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Начните приватный чат в Local MLX."
+            "value" : "Перевести"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "翻译"
+          }
+        }
+      }
+    },
+    "Translate the text below into %@. If it is already in %@, translate it into %@. Return only the translation." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ترجم النص أدناه إلى %@. وإذا كان مكتوبًا بالفعل بـ%@ فترجمه إلى %@. أعد الترجمة فقط."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traduce el texto siguiente al %@. Si ya está en %@, tradúcelo al %@. Devuelve solo la traducción."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traduis le texte ci-dessous en %@. S’il est déjà en %@, traduis-le en %@. Réponds uniquement avec la traduction."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नीचे दिए गए टेक्स्ट का %@ में अनुवाद करें। यदि वह पहले से %@ में है, तो %@ में अनुवाद करें। केवल अनुवाद लौटाएँ।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traduza o texto abaixo para %@. Se já estiver em %@, traduza para %@. Retorne apenas a tradução."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переведи приведённый ниже текст на этот язык: %@. Если он уже на этом языке (%@), переведи его на другой: %@. Верни только перевод."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将下面的文字翻译成%@。如果它已经是%@，则翻译成%@。只返回译文。"
           }
         }
       }

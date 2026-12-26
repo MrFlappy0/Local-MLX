@@ -32,6 +32,51 @@
 				<string>public.utf8-plain-text</string>
 			</array>
 		</dict>
+		<dict>
+			<key>NSMenuItem</key>
+			<dict>
+				<key>default</key>
+				<string>Summarize with Local MLX</string>
+			</dict>
+			<key>NSMessage</key>
+			<string>summarizeSelection</string>
+			<key>NSPortName</key>
+			<string>Local MLX</string>
+			<key>NSSendTypes</key>
+			<array>
+				<string>public.utf8-plain-text</string>
+			</array>
+		</dict>
+		<dict>
+			<key>NSMenuItem</key>
+			<dict>
+				<key>default</key>
+				<string>Rewrite with Local MLX</string>
+			</dict>
+			<key>NSMessage</key>
+			<string>rewriteSelection</string>
+			<key>NSPortName</key>
+			<string>Local MLX</string>
+			<key>NSSendTypes</key>
+			<array>
+				<string>public.utf8-plain-text</string>
+			</array>
+		</dict>
+		<dict>
+			<key>NSMenuItem</key>
+			<dict>
+				<key>default</key>
+				<string>Translate with Local MLX</string>
+			</dict>
+			<key>NSMessage</key>
+			<string>translateSelection</string>
+			<key>NSPortName</key>
+			<string>Local MLX</string>
+			<key>NSSendTypes</key>
+			<array>
+				<string>public.utf8-plain-text</string>
+			</array>
+		</dict>
 	</array>
 	<key>NSUbiquitousContainers</key>
 	<dict>

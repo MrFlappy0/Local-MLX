@@ -21,7 +21,7 @@ final class ShareViewController: PlatformViewController {
         super.viewDidLoad()
         Task {
             let text = await sharedText()
-            show(saved: save(text))
+            show(text)
         }
     }
 
@@ -56,10 +56,17 @@ final class ShareViewController: PlatformViewController {
         }
     }
 
-    private func show(saved: Bool) {
-        let host = PlatformHostingController(rootView: ShareConfirmationView(saved: saved) { [weak self] in
-            self?.extensionContext?.completeRequest(returningItems: nil)
-        })
+    private func show(_ text: String) {
+        let view = ShareChoiceView(
+            hasText: !text.isEmpty,
+            save: { [weak self] action in
+                self?.save(action?.prompt(for: text) ?? text) ?? false
+            },
+            done: { [weak self] in
+                self?.extensionContext?.completeRequest(returningItems: nil)
+            }
+        )
+        let host = PlatformHostingController(rootView: view)
         addChild(host)
         host.view.frame = view.bounds
         #if os(macOS)
@@ -71,26 +78,47 @@ final class ShareViewController: PlatformViewController {
     }
 }
 
-private struct ShareConfirmationView: View {
-    let saved: Bool
+/// Asks what to do with the shared text, then says where to find it.
+private struct ShareChoiceView: View {
+    let hasText: Bool
+    let save: (QuickTextAction?) -> Bool
     let done: () -> Void
 
+    @State private var saved: Bool?
+
     var body: some View {
-        VStack(spacing: 14) {
-            Image(systemName: saved ? "checkmark.circle.fill" : "exclamationmark.circle")
-                .font(.system(size: 44))
-                .foregroundStyle(saved ? Color.green : Color.orange)
-                .accessibilityHidden(true)
-            Text(saved ? "Saved to Local MLX" : "Nothing to share")
-                .font(.headline)
-            Text(saved ? "Open Local MLX to ask about it." : "Share some text or a link.")
-                .font(.callout)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-            Button("Done", action: done)
-                .buttonStyle(.borderedProminent)
-                .buttonBorderShape(.capsule)
+        VStack(spacing: 12) {
+            if hasText, saved == nil {
+                Text("What should Local MLX do?")
+                    .font(.headline)
+                ForEach(QuickTextAction.allCases) { action in
+                    Button { saved = save(action) } label: {
+                        Label(action.title, systemImage: action.symbol).frame(maxWidth: .infinity)
+                    }
+                }
+                Button { saved = save(nil) } label: {
+                    Label("Ask a Question", systemImage: "questionmark.bubble").frame(maxWidth: .infinity)
+                }
+                Button("Cancel", role: .cancel, action: done)
+                    .buttonStyle(.borderless)
+            } else {
+                Image(systemName: saved == true ? "checkmark.circle.fill" : "exclamationmark.circle")
+                    .font(.system(size: 44))
+                    .foregroundStyle(saved == true ? Color.green : Color.orange)
+                    .accessibilityHidden(true)
+                Text(saved == true ? "Saved to Local MLX" : "Nothing to share")
+                    .font(.headline)
+                Text(saved == true ? "Open Local MLX to send it." : "Share some text or a link.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                Button("Done", action: done)
+                    .buttonStyle(.borderedProminent)
+                    .buttonBorderShape(.capsule)
+            }
         }
+        .buttonStyle(.bordered)
+        .controlSize(.large)
         .padding(24)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }

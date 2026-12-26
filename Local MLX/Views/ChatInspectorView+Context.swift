@@ -84,8 +84,13 @@ extension ChatInspectorView {
                         Section("Custom Library") {
                             ForEach(customPrompts) { item in
                                 Button(item.title) {
-                                    draftInstructions = item.content
-                                    Task { await viewModel.updateSystemInstruction(item.content) }
+                                    let content = PromptVariables.expand(
+                                        item.content,
+                                        selection: "",
+                                        clipboard: LocalMLXClipboard.paste
+                                    )
+                                    draftInstructions = content
+                                    Task { await viewModel.updateSystemInstruction(content) }
                                 }
                             }
                         }

@@ -119,7 +119,8 @@ struct ChatView: View {
     @State var composerFocusTrigger = 0
     @State var feedbackBanner: ChatFeedbackBannerState?
     @State var feedbackDismissTask: Task<Void, Never>?
-    @State var exportDocument: ConversationMarkdownExportDocument?
+    @State var exportDocument: ConversationExportDocument?
+    @State var savedPrompts: [CustomSystemPrompt] = []
     @State var exportFilename = "Conversation.md"
     @State var isExportSheetPresented = false
 
@@ -324,17 +325,21 @@ struct ChatView: View {
             .frame(minWidth: 720, minHeight: 520)
             #endif
         }
+        // Also after the inspector, where prompts are saved and deleted.
+        .task(id: isInspectorPresented) {
+            savedPrompts = (try? await CustomPromptLibraryStore.shared.prompts()) ?? []
+        }
         .fileExporter(
             isPresented: $isExportSheetPresented,
             document: exportDocument,
-            contentType: .markdown,
+            contentType: exportDocument?.contentType ?? .markdown,
             defaultFilename: exportFilename
         ) { result in
             switch result {
             case .success:
                 showFeedback(
                     icon: "checkmark.circle",
-                    message: localizedString("Conversation exported as Markdown.", locale: locale)
+                    message: localizedString("Conversation exported.", locale: locale)
                 )
             case .failure(let error):
                 viewModel.reportError(error.localizedDescription)

@@ -30,7 +30,8 @@ nonisolated enum SlashCommandKind: String, CaseIterable, Identifiable, Sendable 
         case .temp: "0.0–2.0"
         case .profile: "auto | energy | balanced | max | low"
         case .keepalive: "5m | 30m | never"
-        case .new, .clear, .discover, .bench, .unload, .export, .inspector, .help: nil
+        case .export: "pdf | word"
+        case .new, .clear, .discover, .bench, .unload, .inspector, .help: nil
         }
     }
 
@@ -76,7 +77,7 @@ nonisolated enum SlashCommandKind: String, CaseIterable, Identifiable, Sendable 
         case .temp: "Inspect or change sampling temperature (0.0–2.0)."
         case .profile: "Switch MLX performance profile (auto, energy, balanced, max, low)."
         case .keepalive: "Set or inspect model keep-alive duration in memory."
-        case .export: "Export this conversation as Markdown."
+        case .export: "Export this conversation as Markdown, PDF or Word."
         case .inspector: "Show or hide the generation inspector panel."
         case .help: "List all available slash commands."
         }

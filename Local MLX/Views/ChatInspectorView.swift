@@ -172,6 +172,9 @@ struct ChatInspectorView: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .lineLimit(5)
+                    Text("Placeholders: {selection} is the message field, {clipboard}, {date}")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
                 }
                 .formStyle(.grouped)
                 .localizedNavigationTitle("Save System Prompt")

@@ -427,6 +427,14 @@ actor LocalConversationStore {
         return Self.markdown(for: conversation)
     }
 
+    func export(id: UUID, as format: ExportFormat) throws -> Data {
+        guard format != .markdown else { return Data(try exportMarkdown(id: id).utf8) }
+        guard let conversation = try load().conversations.first(where: { $0.id == id }) else {
+            throw StoreError.conversationNotFound
+        }
+        return ConversationExport.data(for: ConversationExport.elements(for: conversation), as: format)
+    }
+
     func historyRootURL() throws -> URL {
         if let injectedRootURL {
             try fileManager.createDirectory(at: injectedRootURL, withIntermediateDirectories: true)

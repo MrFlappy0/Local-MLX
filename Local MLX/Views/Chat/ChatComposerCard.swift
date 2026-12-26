@@ -34,6 +34,9 @@ struct ChatComposerCard<Leading: View, Trailing: View>: View {
     let onAddTranscript: ((DocumentAttachment) -> Void)?
     /// Takes the place of Send while there is nothing to send.
     let onVoiceConversation: (() -> Void)?
+    /// The person's own prompts, with placeholders filled in when one is chosen.
+    var savedPrompts: [CustomSystemPrompt] = []
+    var onSavePrompt: ((String) -> Void)?
     /// Called for Up Arrow in an empty field, to edit the previous prompt.
     let onEditPrevious: () -> Void
     private let leadingAccessory: Leading
@@ -68,6 +71,8 @@ struct ChatComposerCard<Leading: View, Trailing: View>: View {
         onStop: @escaping () -> Void = {},
         isEditing: Bool = false,
         onChoosePrompt: @escaping (String) -> Void = { _ in },
+        savedPrompts: [CustomSystemPrompt] = [],
+        onSavePrompt: ((String) -> Void)? = nil,
         onCancelEdit: @escaping () -> Void = {},
         onPickDocuments: @escaping ([URL]) -> Void = { _ in },
         onRemoveAttachment: @escaping (UUID) -> Void = { _ in },
@@ -95,6 +100,8 @@ struct ChatComposerCard<Leading: View, Trailing: View>: View {
         self.onStop = onStop
         self.isEditing = isEditing
         self.onChoosePrompt = onChoosePrompt
+        self.savedPrompts = savedPrompts
+        self.onSavePrompt = onSavePrompt
         self.onCancelEdit = onCancelEdit
         self.onPickDocuments = onPickDocuments
         self.onRemoveAttachment = onRemoveAttachment
@@ -318,6 +325,26 @@ struct ChatComposerCard<Leading: View, Trailing: View>: View {
                             }
                             isCommandPopupDismissed = false
                             isMessageFieldFocused = true
+                        }
+
+                        if let onSavePrompt {
+                            Menu("Saved Prompts", systemImage: "bookmark") {
+                                ForEach(savedPrompts) { prompt in
+                                    Button(prompt.title) {
+                                        onChoosePrompt(PromptVariables.draft(
+                                            applying: prompt.content,
+                                            to: text,
+                                            clipboard: LocalMLXClipboard.paste,
+                                            locale: locale
+                                        ))
+                                        isMessageFieldFocused = true
+                                    }
+                                }
+                                Section("Placeholders: {selection} is the message field, {clipboard}, {date}") {
+                                    Button("Save Message as Prompt", systemImage: "plus") { onSavePrompt(text) }
+                                        .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                                }
+                            }
                         }
 
                         Menu("Prompt Templates", systemImage: "text.quote") {

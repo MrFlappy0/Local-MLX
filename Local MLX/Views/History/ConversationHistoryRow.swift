@@ -7,7 +7,7 @@ struct ConversationHistoryRow: View {
     let onTogglePin: () -> Void
     let onRename: () -> Void
     let onDelete: () -> Void
-    let onExport: () -> Void
+    let onExport: (ExportFormat) -> Void
     let onResolveConflictCopy: (() -> Void)?
 
     var body: some View {
@@ -75,7 +75,7 @@ struct ConversationHistoryRow: View {
                     }
                     Button(conversation.pinned ? "Unpin" : "Pin", systemImage: conversation.pinned ? "pin.slash" : "pin", action: onTogglePin)
                     Button("Rename", systemImage: "pencil", action: onRename)
-                    Button("Export as Markdown", systemImage: "square.and.arrow.up", action: onExport)
+                    ExportMenuButtons(onExport: onExport)
                     Divider()
                     Button("Delete", systemImage: "trash", role: .destructive, action: onDelete)
                 } label: {
@@ -113,8 +113,19 @@ struct ConversationHistoryRow: View {
             }
             Button(conversation.pinned ? "Unpin" : "Pin", systemImage: conversation.pinned ? "pin.slash" : "pin", action: onTogglePin)
             Button("Rename", systemImage: "pencil", action: onRename)
-            Button("Export as Markdown", systemImage: "square.and.arrow.up", action: onExport)
+            ExportMenuButtons(onExport: onExport)
             Button("Delete", systemImage: "trash", role: .destructive, action: onDelete)
         }
+    }
+}
+
+/// The three formats a chat can leave the app in.
+private struct ExportMenuButtons: View {
+    let onExport: (ExportFormat) -> Void
+
+    var body: some View {
+        Button("Export as Markdown", systemImage: "square.and.arrow.up") { onExport(.markdown) }
+        Button("Export as PDF", systemImage: "doc.richtext") { onExport(.pdf) }
+        Button("Export as Word", systemImage: "doc.text") { onExport(.word) }
     }
 }

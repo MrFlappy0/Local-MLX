@@ -4,8 +4,8 @@ Next integrations and changes, ordered by what they bring for the effort they ta
 Effort: **S** about a day, **M** a few days, **L** more than a week.
 
 Already in the app, so not listed here: App Intents and Shortcuts, Spotlight indexing, the quick-ask
-panel, widgets, the share extension, the local API server, Markdown export, iCloud sync, voice and
-transcription.
+panel, widgets, the share extension, the local API server, export to Markdown, PDF and Word, prompt
+variables, summarize, rewrite and translate from other apps, iCloud sync, voice and transcription.
 
 ## 1. Do first
 
@@ -23,9 +23,6 @@ transcription.
 | --- | --- | --- |
 | Projects with their own instructions, documents and skills (a project is only a name today) | One click sets up the context for a recurring job | L |
 | Semantic document search with on-device embeddings, combined with the current word search | Finds passages that use other words than the question | M |
-| macOS Services menu and iOS share sheet actions: summarize, rewrite, translate the selection | Use the model without opening the app | M |
-| Variables in saved prompts (`{selection}`, `{clipboard}`, `{date}`) | Turns a prompt into a reusable tool | S |
-| Export a reply or a chat to PDF and DOCX | Results leave the app ready to send | M |
 
 ## 3. Web
 

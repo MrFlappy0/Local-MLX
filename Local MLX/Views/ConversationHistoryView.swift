@@ -17,7 +17,7 @@ struct ConversationHistoryView: View {
     @State private var isLoading = true
     @State private var conversationToRename: LocalConversation?
     @State private var conversationToDelete: LocalConversation?
-    @State private var exportDocument: ConversationMarkdownExportDocument?
+    @State private var exportDocument: ConversationExportDocument?
     @State private var exportFilename = "Conversation.md"
     @State private var isFileExporterPresented = false
     @State private var backupExportDocument: ConversationBackupExportDocument?
@@ -173,7 +173,7 @@ struct ConversationHistoryView: View {
                 .fileExporter(
                     isPresented: $isFileExporterPresented,
                     document: exportDocument,
-                    contentType: .markdown,
+                    contentType: exportDocument?.contentType ?? .markdown,
                     defaultFilename: exportFilename
                 ) { result in
                     if case .failure(let error) = result {
@@ -254,7 +254,7 @@ struct ConversationHistoryView: View {
             onTogglePin: { Task { await togglePin(conversation) } },
             onRename: { conversationToRename = conversation },
             onDelete: { conversationToDelete = conversation },
-            onExport: { Task { await prepareExport(for: conversation) } },
+            onExport: { format in Task { await prepareExport(for: conversation, as: format) } },
             onResolveConflictCopy: conversation.syncConflictOriginalID != nil
                 ? { Task { await resolveConflictCopy(conversation) } }
                 : nil
@@ -449,11 +449,11 @@ struct ConversationHistoryView: View {
         return false
     }
 
-    private func prepareExport(for conversation: LocalConversation) async {
+    private func prepareExport(for conversation: LocalConversation, as format: ExportFormat) async {
         do {
-            let markdown = try await store.exportMarkdown(id: conversation.id)
-            exportDocument = ConversationMarkdownExportDocument(text: markdown)
-            exportFilename = Self.exportFilename(for: conversation.title)
+            let data = try await store.export(id: conversation.id, as: format)
+            exportDocument = ConversationExportDocument(data: data, contentType: format.contentType)
+            exportFilename = ConversationExport.filename(conversation.title, format: format)
             isFileExporterPresented = true
         } catch {
             presentNotice(error.localizedDescription, tone: .error)
@@ -504,14 +504,6 @@ struct ConversationHistoryView: View {
     private func presentNotice(_ message: String, tone: LocalMLXNoticeTone = .info) {
         noticeTone = tone
         noticeMessage = message
-    }
-
-    private static func exportFilename(for title: String) -> String {
-        let allowedCharacters = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: " -_"))
-        let safeTitle = String(title.unicodeScalars.map { allowedCharacters.contains($0) ? Character($0) : "-" })
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-        let stem = safeTitle.isEmpty ? "Conversation" : safeTitle
-        return "\(stem).md"
     }
 
     private static func backupFilename(for date: Date) -> String {
