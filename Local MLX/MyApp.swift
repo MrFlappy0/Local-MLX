@@ -13,6 +13,7 @@ struct MyApp: App {
     #if os(macOS)
     @Environment(\.openWindow) private var openWindow
     private let textService: MacTextService
+    private let quickAsk: QuickAskController
     #endif
 
     init() {
@@ -22,6 +23,11 @@ struct MyApp: App {
         #if os(macOS)
         textService = MacTextService(coordinator: coordinator)
         NSApplication.shared.servicesProvider = textService
+        quickAsk = QuickAskController(coordinator: coordinator)
+        // Unit tests host the app; they must not take over a system-wide shortcut.
+        if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil {
+            quickAsk.start()
+        }
         #endif
     }
 

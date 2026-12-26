@@ -136,6 +136,14 @@ struct LocalMLXAppShortcuts: AppShortcutsProvider {
             systemImageName: "text.bubble"
         )
         AppShortcut(
+            intent: SummarizeFileIntent(),
+            phrases: [
+                "Summarize a file with \(.applicationName)",
+            ],
+            shortTitle: "Summarize File",
+            systemImageName: "doc.text.magnifyingglass"
+        )
+        AppShortcut(
             intent: OpenModelsIntent(),
             phrases: [
                 "Open models in \(.applicationName)",

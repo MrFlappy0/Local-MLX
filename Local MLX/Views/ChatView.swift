@@ -25,6 +25,7 @@ struct ChatView: View {
     var modelCenter: ModelCenterViewModel? = nil
     let onVoiceInput: ((Binding<String>) -> Void)?
     let isVoiceInputActive: Bool
+    let onVoiceConversation: (() -> Void)?
     let externalFocusTrigger: Int
     let autoLoadsSelectedModel: Bool
     @Binding private var workspaceHandoff: ChatWorkspaceHandoff?
@@ -38,6 +39,7 @@ struct ChatView: View {
         composer: ComposerModel? = nil,
         onVoiceInput: ((Binding<String>) -> Void)? = nil,
         isVoiceInputActive: Bool = false,
+        onVoiceConversation: (() -> Void)? = nil,
         workspaceHandoff: Binding<ChatWorkspaceHandoff?> = .constant(nil),
         pendingPromptDraft: Binding<String?> = .constant(nil),
         isInspectorPresented: Binding<Bool> = .constant(false),
@@ -54,6 +56,7 @@ struct ChatView: View {
         self.sharedComposer = composer
         self.onVoiceInput = onVoiceInput
         self.isVoiceInputActive = isVoiceInputActive
+        self.onVoiceConversation = onVoiceConversation
         self.externalFocusTrigger = externalFocusTrigger
         self.autoLoadsSelectedModel = autoLoadsSelectedModel
         self._workspaceHandoff = workspaceHandoff

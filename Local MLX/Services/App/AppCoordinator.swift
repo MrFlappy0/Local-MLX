@@ -56,6 +56,7 @@ final class AppCoordinator {
     var isCommandPalettePresented = false
     var isShortcutsHelpPresented = false
     var isInspectorPresented = false
+    var isVoiceConversationPresented = false
     var isFirstLaunchPresentationPresented = false
     var composerFocusRequestCount = 0
 
@@ -220,11 +221,23 @@ final class AppCoordinator {
         guard !trimmed.isEmpty else { return }
         selectedSection = .chat
 
-        if let model = modelLibrary.selectedModel, chatViewModel.loadedModelID != model.id {
-            guard await load(model) else { return }
+        if !chatViewModel.isBusy, let model = modelLibrary.selectedModel, chatViewModel.loadedModelID != model.id {
+            guard await load(model) else {
+                keepAsDraft(trimmed)
+                return
+            }
         }
 
+        // A question typed outside the chat is never dropped: it waits in the composer.
+        guard !chatViewModel.isBusy, chatViewModel.loadedModelID != nil else {
+            keepAsDraft(trimmed)
+            return
+        }
         await chatViewModel.send(trimmed, settings: generationSettings.settings)
+    }
+
+    private func keepAsDraft(_ text: String) {
+        pendingPromptDraft = ComposerModel.appending(text, to: pendingPromptDraft ?? "")
     }
 
     /// Writes every chat to the chosen Markdown folder and returns how many were written.

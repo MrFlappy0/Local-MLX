@@ -84,6 +84,11 @@ struct LocalMLXCommands: Commands {
             }
             .keyboardShortcut("l", modifiers: .command)
 
+            Button(title("Start a voice conversation")) {
+                coordinator.selectedSection = .chat
+                coordinator.isVoiceConversationPresented = true
+            }
+
             Button(title("Regenerate Response")) {
                 Task { await coordinator.chatViewModel.regenerateLatestResponse(settings: coordinator.generationSettings.settings) }
             }
@@ -157,6 +162,13 @@ struct LocalMLXCommands: Commands {
 
 /// Shared lookup for the main window, used by the app scene and the menu bar popover.
 enum MainWindowPresenter {
+    /// Brings the main window forward, opening a new one when it was closed.
+    static func show() {
+        if !bringToFront(), let url = URL(string: "localmlx://chat") {
+            NSWorkspace.shared.open(url)
+        }
+    }
+
     /// Activates the app and brings the main window forward. Returns false when the window was closed.
     static func bringToFront() -> Bool {
         NSApplication.shared.activate(ignoringOtherApps: true)

@@ -30,6 +30,10 @@ struct ChatComposerCard<Leading: View, Trailing: View>: View {
     let onCancelImageImport: () -> Void
     /// Offers Document Workspaces in the add menu when set.
     let onUseWorkspace: (([DocumentAttachment], String) -> Void)?
+    /// Offers audio transcription in the add menu when set.
+    let onAddTranscript: ((DocumentAttachment) -> Void)?
+    /// Takes the place of Send while there is nothing to send.
+    let onVoiceConversation: (() -> Void)?
     private let leadingAccessory: Leading
     private let trailingAccessory: Trailing
 
@@ -42,6 +46,7 @@ struct ChatComposerCard<Leading: View, Trailing: View>: View {
     @State private var isPhotosPickerPresented = false
     @State private var photoSelection: [PhotosPickerItem] = []
     @State private var isWorkspacePresented = false
+    @State private var isTranscriptionPresented = false
     #if os(iOS)
     @State private var isCameraPresented = false
     @State private var isCameraAccessAlertPresented = false
@@ -70,6 +75,8 @@ struct ChatComposerCard<Leading: View, Trailing: View>: View {
         isImportingImages: Bool = false,
         onCancelImageImport: @escaping () -> Void = {},
         onUseWorkspace: (([DocumentAttachment], String) -> Void)? = nil,
+        onAddTranscript: ((DocumentAttachment) -> Void)? = nil,
+        onVoiceConversation: (() -> Void)? = nil,
         @ViewBuilder leadingAccessory: () -> Leading = { EmptyView() },
         @ViewBuilder trailingAccessory: () -> Trailing = { EmptyView() }
     ) {
@@ -94,12 +101,19 @@ struct ChatComposerCard<Leading: View, Trailing: View>: View {
         self.isImportingImages = isImportingImages
         self.onCancelImageImport = onCancelImageImport
         self.onUseWorkspace = onUseWorkspace
+        self.onAddTranscript = onAddTranscript
+        self.onVoiceConversation = onVoiceConversation
         self.leadingAccessory = leadingAccessory()
         self.trailingAccessory = trailingAccessory()
     }
 
     private var canSend: Bool {
         isEnabled && !isGenerating && !isVoiceInputActive && !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    private var offersVoiceConversation: Bool {
+        onVoiceConversation != nil && isEnabled && !isEditing && !isVoiceInputActive
+            && attachments.isEmpty && text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
     private var remainingAttachmentSlots: Int {
@@ -265,6 +279,11 @@ struct ChatComposerCard<Leading: View, Trailing: View>: View {
                         Button("Paste Image", systemImage: "photo.on.rectangle") {
                             pasteImageFromClipboard()
                         }
+                        if onAddTranscript != nil {
+                            Button("Transcribe Audio…", systemImage: "waveform.badge.magnifyingglass") {
+                                isTranscriptionPresented = true
+                            }
+                        }
                         if onUseWorkspace != nil {
                             Button("Document Workspaces", systemImage: "folder") {
                                 isWorkspacePresented = true
@@ -349,6 +368,17 @@ struct ChatComposerCard<Leading: View, Trailing: View>: View {
                         .tint(.red)
                         .help("Stop Generation")
                         .accessibilityLabel("Stop Generation")
+                    } else if offersVoiceConversation, let onVoiceConversation {
+                        Button(action: onVoiceConversation) {
+                            Image(systemName: "waveform")
+                                .font(.subheadline.weight(.semibold))
+                                .frame(width: iconButtonSize, height: iconButtonSize)
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .buttonBorderShape(.circle)
+                        .tint(LocalMLXTheme.accent)
+                        .help("Start a voice conversation")
+                        .accessibilityLabel("Start a voice conversation")
                     } else {
                         Button(action: handleSubmit) {
                             Image(systemName: "arrow.up")
@@ -426,6 +456,9 @@ struct ChatComposerCard<Leading: View, Trailing: View>: View {
             #if os(macOS)
             .frame(minWidth: 720, minHeight: 520)
             #endif
+        }
+        .sheet(isPresented: $isTranscriptionPresented) {
+            AudioTranscriptionSheet { onAddTranscript?($0) }
         }
         .fileImporter(
             isPresented: $isAttachmentImporterPresented,

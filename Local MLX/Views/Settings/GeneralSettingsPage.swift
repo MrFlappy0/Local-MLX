@@ -8,6 +8,9 @@ struct GeneralSettingsPage: View {
     let onOpenLocalAPI: () -> Void
 
     @AppStorage(LocalMLXPreferenceKeys.showMenuBarExtra) private var showMenuBarExtra = true
+    #if os(macOS)
+    @AppStorage(QuickAskShortcut.preferenceKey) private var quickAskShortcut = QuickAskShortcut.optionShiftSpace
+    #endif
 
     var body: some View {
         Form {
@@ -27,6 +30,23 @@ struct GeneralSettingsPage: View {
                 Text("Menu Bar")
             } footer: {
                 Text("Displays GPU memory, decode speed, and quick prompt entry from the macOS menu bar.")
+            }
+
+            Section {
+                Picker(selection: $quickAskShortcut) {
+                    ForEach(QuickAskShortcut.allCases) { shortcut in
+                        if let symbols = shortcut.symbols {
+                            Text(verbatim: symbols).tag(shortcut)
+                        } else {
+                            Text("Off").tag(shortcut)
+                        }
+                    }
+                } label: {
+                    Label("Ask from any app", systemImage: "keyboard")
+                        .labelStyle(.settingsRow)
+                }
+            } footer: {
+                Text("Press the shortcut in any app to type a question for Local MLX. The app must be running.")
             }
             #endif
 

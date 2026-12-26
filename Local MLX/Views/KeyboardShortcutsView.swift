@@ -16,13 +16,21 @@ struct KeyboardShortcutsView: View {
         var id: String { "\(title)" }
     }
 
+    private static var quickAskEntries: [Entry] {
+        #if os(macOS)
+        QuickAskShortcut.stored().symbols.map { [Entry(title: "Ask from any app", keys: $0)] } ?? []
+        #else
+        []
+        #endif
+    }
+
     private let groups: [Group] = [
         Group(title: "General", entries: [
             Entry(title: "New Conversation", keys: "⌘N"),
             Entry(title: "Command Palette", keys: "⌘K"),
             Entry(title: "Keyboard Shortcuts", keys: "⌘/"),
             Entry(title: "Toggle Inspector", keys: "⌥⌘I"),
-        ]),
+        ] + KeyboardShortcutsView.quickAskEntries),
         Group(title: "Navigation", entries: [
             Entry(title: "Chat", keys: "⌘1"),
             Entry(title: "Models", keys: "⌘2"),

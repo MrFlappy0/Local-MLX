@@ -10,6 +10,7 @@ struct ContentView: View {
     @AppStorage("localMLX.hasCompletedFirstLaunchPresentation") private var hasCompletedFirstLaunchPresentation = false
     @AppStorage(ICloudSyncPreferenceKeys.enabled) var isICloudSyncEnabled = false
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.locale) private var locale
 
     @State var sidebarSearch = ""
     @State var selectedProjectFilter: String?
@@ -175,6 +176,12 @@ struct ContentView: View {
         .sheet(isPresented: $coordinator.isShortcutsHelpPresented) {
             KeyboardShortcutsView()
         }
+        .sheet(isPresented: $coordinator.isVoiceConversationPresented) {
+            VoiceConversationView(
+                io: .live(coordinator: coordinator, locale: locale),
+                liveWords: { coordinator.speechInput.transcript }
+            )
+        }
         .userActivity(LocalMLXHandoff.conversationActivityType, element: activeHandoffConversation) { payload, activity in
             activity.title = payload.title
             activity.isEligibleForHandoff = true
@@ -233,6 +240,7 @@ struct ContentView: View {
                 composer: coordinator.composer,
                 onVoiceInput: toggleDictation,
                 isVoiceInputActive: speechInput.isActive,
+                onVoiceConversation: { coordinator.isVoiceConversationPresented = true },
                 workspaceHandoff: $coordinator.documentHandoff,
                 pendingPromptDraft: $coordinator.pendingPromptDraft,
                 isInspectorPresented: $coordinator.isInspectorPresented,

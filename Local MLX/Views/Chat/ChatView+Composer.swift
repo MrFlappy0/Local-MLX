@@ -88,7 +88,9 @@ extension ChatView {
                     onPickImages: importImages,
                     isImportingImages: imageImportTask != nil,
                     onCancelImageImport: cancelImageImport,
-                    onUseWorkspace: applyWorkspaceSelection
+                    onUseWorkspace: applyWorkspaceSelection,
+                    onAddTranscript: { applyWorkspaceSelection(attachments: [$0], query: draftMessage) },
+                    onVoiceConversation: onVoiceConversation
                 ) {
                     ChatMCPToolsButton(viewModel: viewModel)
                 } trailingAccessory: {

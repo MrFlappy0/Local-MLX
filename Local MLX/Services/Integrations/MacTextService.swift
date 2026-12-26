@@ -20,9 +20,7 @@ final class MacTextService: NSObject {
         guard !text.isEmpty else { return }
         coordinator.selectedSection = .chat
         coordinator.pendingPromptDraft = String(text.prefix(Self.maxLength))
-        if !MainWindowPresenter.bringToFront(), let url = URL(string: "localmlx://chat") {
-            NSWorkspace.shared.open(url)
-        }
+        MainWindowPresenter.show()
     }
 }
 #endif
