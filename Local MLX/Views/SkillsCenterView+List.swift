@@ -243,11 +243,6 @@ struct SkillIcon: View {
     }
 
     var body: some View {
-        Image(systemName: category.symbolName)
-            .font(.system(size: size * 0.46, weight: .semibold))
-            .foregroundStyle(.white)
-            .frame(width: size, height: size)
-            .background(tint.gradient, in: RoundedRectangle(cornerRadius: size * 0.26, style: .continuous))
-            .accessibilityHidden(true)
+        LocalMLXIconTile(symbol: category.symbolName, tint: tint, size: size)
     }
 }

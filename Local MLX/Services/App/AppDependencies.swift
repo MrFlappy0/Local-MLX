@@ -9,6 +9,7 @@ struct AppDependencies {
     var benchmarkHistoryStore: BenchmarkHistoryStore
     var memoryStore: LocalMemoryStore
     var mcpClient: any LocalMCPServing
+    var webSearch: any WebSearching
 
     /// The copies holding the user's data.
     static var live: AppDependencies {
@@ -18,7 +19,8 @@ struct AppDependencies {
             promptStore: .shared,
             benchmarkHistoryStore: .shared,
             memoryStore: .shared,
-            mcpClient: LocalMCPClientService.shared
+            mcpClient: LocalMCPClientService.shared,
+            webSearch: WebSearchClient()
         )
     }
 
@@ -31,7 +33,8 @@ struct AppDependencies {
             promptStore: CustomPromptLibraryStore(fileURL: root.appending(path: "prompts.json")),
             benchmarkHistoryStore: BenchmarkHistoryStore(customFileURL: root.appending(path: "benchmarks.json")),
             memoryStore: LocalMemoryStore(fileURL: root.appending(path: "memory.json")),
-            mcpClient: LocalMCPClientService.shared
+            mcpClient: LocalMCPClientService.shared,
+            webSearch: WebSearchClient()
         )
     }
 }

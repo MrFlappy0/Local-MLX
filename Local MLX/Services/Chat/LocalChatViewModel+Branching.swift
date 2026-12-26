@@ -3,7 +3,7 @@ import Foundation
 extension LocalChatViewModel {
     /// Copies the conversation up to a reply into a new chat and opens it. The original is left as it is.
     func branchConversation(through messageID: UUID) async {
-        guard !isBusy, let index = messages.firstIndex(where: { $0.id == messageID }) else { return }
+        guard !isBusy, !isPrivateChat, let index = messages.firstIndex(where: { $0.id == messageID }) else { return }
         let branchMessages = Array(messages[...index])
         guard await saveCurrentConversationIfNeeded(isFinalSave: true) else { return }
 

@@ -75,6 +75,8 @@ actor ModelCenterService {
         let parameterCount: Int64?
         let license: String?
         let selectedFileSizes: [String: Int64]
+        let maximumContextTokens: Int?
+        let kvCacheBytesPerToken: Int64?
     }
 
     private let client = HubClient()
@@ -114,7 +116,9 @@ actor ModelCenterService {
                         parameterCount: cached.parameterCount,
                         license: cached.license,
                         cachedPartialBytes: entry.cachedPartialBytes,
-                        selectedFileSizes: cached.selectedFileSizes
+                        selectedFileSizes: cached.selectedFileSizes,
+                        maximumContextTokens: cached.maximumContextTokens,
+                        estimatedKVCacheBytesPerToken: cached.kvCacheBytesPerToken
                     ))
                 } else {
                     entries.append(entry)
@@ -137,7 +141,9 @@ actor ModelCenterService {
                 parameterCount: cached.parameterCount,
                 license: cached.license,
                 cachedPartialBytes: partialBytes,
-                selectedFileSizes: cached.selectedFileSizes
+                selectedFileSizes: cached.selectedFileSizes,
+                maximumContextTokens: cached.maximumContextTokens,
+                estimatedKVCacheBytesPerToken: cached.kvCacheBytesPerToken
             )
         }
 
@@ -163,12 +169,19 @@ actor ModelCenterService {
             let parameterCount = ModelCenterCatalogPolicy.extractParameterCount(from: model.safetensors)
             let license = ModelCenterCatalogPolicy.license(fromCardData: model.cardData, tags: model.tags)
 
+            // The list only carries a few configuration fields; the file has the context sizes.
+            let configuration = await contextConfiguration(repositoryID: entry.id, revision: entry.revision)
+            let maximumContext = configuration.flatMap(ModelCenterCatalogPolicy.maximumContextTokens)
+            let kvBytes = configuration.flatMap(ModelCenterCatalogPolicy.kvCacheBytesPerToken)
+
             metadataCache[cacheKey] = CachedModelMetadata(
                 estimatedSizeBytes: totalBytes,
                 estimatedWeightBytes: weightBytes,
                 parameterCount: parameterCount,
                 license: license,
-                selectedFileSizes: sizeEstimate.fileSizes
+                selectedFileSizes: sizeEstimate.fileSizes,
+                maximumContextTokens: maximumContext,
+                kvCacheBytesPerToken: kvBytes
             )
             return entry.withHydratedMetadata(
                 estimatedSizeBytes: totalBytes,
@@ -176,7 +189,9 @@ actor ModelCenterService {
                 parameterCount: parameterCount,
                 license: license,
                 cachedPartialBytes: partialBytes,
-                selectedFileSizes: sizeEstimate.fileSizes
+                selectedFileSizes: sizeEstimate.fileSizes,
+                maximumContextTokens: maximumContext,
+                estimatedKVCacheBytesPerToken: kvBytes
             )
         } catch {
             return entry.withHydratedMetadata(
@@ -186,6 +201,20 @@ actor ModelCenterService {
                 cachedPartialBytes: partialBytes
             )
         }
+    }
+
+    private func contextConfiguration(repositoryID: String, revision: String) async -> [String: Any]? {
+        guard ModelCenterCatalogPolicy.isSafeRepositoryID(repositoryID),
+              !revision.contains("/"), !revision.contains(".."),
+              let url = URL(string: "https://huggingface.co/\(repositoryID)/resolve/")?
+                .appending(path: revision)
+                .appending(path: "config.json"),
+              let (data, response) = try? await URLSession.shared.data(from: url),
+              (response as? HTTPURLResponse)?.statusCode == 200,
+              data.count <= 200_000,
+              let configuration = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
+        else { return nil }
+        return ModelCenterCatalogPolicy.contextConfiguration(from: configuration)
     }
 
     func partialCacheBytes(forRepositoryID repositoryID: String) -> Int64 {
@@ -367,7 +396,13 @@ actor ModelCenterService {
         case .vision:
             isRegistered = await VLMTypeRegistry.shared.contains(modelType, configuration: configurationData)
         }
-        guard isRegistered else { return nil }
+        guard isRegistered,
+              !ModelCenterCatalogPolicy.isAuxiliaryModel(repositoryID: repositoryID, tags: model.tags ?? [])
+        else { return nil }
+        let tokenizerConfiguration = configuration["tokenizer_config"] as? [String: Any]
+        // Unknown counts as present: only a tokenizer block without a template marks a base model.
+        let hasChatTemplate = tokenizerConfiguration.map { $0["chat_template"] != nil } ?? true
+            || fileNames.contains { $0.hasPrefix("chat_template.") }
 
         let sizeEstimate = ModelCenterCatalogPolicy.estimateSizes(
             from: siblings.map { sibling in
@@ -405,7 +440,9 @@ actor ModelCenterService {
             languages: ModelCenterCatalogPolicy.languages(fromCardData: model.cardData, tags: model.tags),
             baseModels: ModelCenterCatalogPolicy.baseModels(fromCardData: model.cardData, tags: model.tags),
             tags: ModelCenterCatalogPolicy.catalogTags(from: model.tags),
-            lastModified: model.lastModified
+            lastModified: model.lastModified,
+            quantizationBits: ModelCenterCatalogPolicy.quantizationBits(from: configuration),
+            hasChatTemplate: hasChatTemplate
         )
     }
 }

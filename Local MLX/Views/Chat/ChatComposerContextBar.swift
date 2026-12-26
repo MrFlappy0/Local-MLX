@@ -14,9 +14,18 @@ struct ChatComposerContextBar: View {
         let activeSkills = viewModel.activeSkillsForCurrentConversation()
         let enabledSkills = viewModel.installedSkills.filter(\.isEnabled)
         let skillBudget = viewModel.skillContextBudget()
-        if viewModel.contextTokenCount != nil || !viewModel.currentSystemInstruction.isEmpty || !activeSkills.isEmpty || (!viewModel.installedSkills.isEmpty && !viewModel.messages.isEmpty) || viewModel.activeToolWorkspaceName != nil || (!selectedAttachments.isEmpty && modelKind == .text) || isExtracting {
+        if viewModel.isPrivateChat || viewModel.isWebSearchEnabled || !viewModel.memoriesUsed.isEmpty || viewModel.contextTokenCount != nil || !viewModel.currentSystemInstruction.isEmpty || !activeSkills.isEmpty || (!viewModel.installedSkills.isEmpty && !viewModel.messages.isEmpty) || viewModel.activeToolWorkspaceName != nil || (!selectedAttachments.isEmpty && modelKind == .text) || isExtracting {
             ScrollView(.horizontal) {
                 HStack(spacing: 10) {
+                    if viewModel.isPrivateChat {
+                        Label("Private Chat", systemImage: "eye.slash")
+                            .foregroundStyle(LocalMLXTheme.accent)
+                            .help("This chat is not saved, synced or remembered.")
+                    }
+                    if viewModel.isWebSearchEnabled {
+                        Label("Your message is sent to the web", systemImage: "globe")
+                            .help("Search the web before answering. Your message is sent to DuckDuckGo or Wikipedia.")
+                    }
                     if !viewModel.installedSkills.isEmpty && (!viewModel.messages.isEmpty || !activeSkills.isEmpty) {
                         Menu {
                             if enabledSkills.isEmpty {
@@ -56,6 +65,9 @@ struct ChatComposerContextBar: View {
                         }
                         .menuStyle(.borderlessButton)
                         .help("Attach reusable skills to this conversation without loading a model.")
+                    }
+                    if !viewModel.memoriesUsed.isEmpty, !viewModel.messages.isEmpty {
+                        ChatMemoryUsedButton(entries: viewModel.memoriesUsed)
                     }
                     if let contextTokenCount = viewModel.contextTokenCount {
                         Label(
@@ -100,6 +112,41 @@ struct ChatComposerContextBar: View {
             .font(.caption)
             .foregroundStyle(.secondary)
             .padding(.horizontal, 6)
+        }
+    }
+}
+
+/// Says how many remembered facts the latest reply was given, and lists them.
+private struct ChatMemoryUsedButton: View {
+    let entries: [MemoryEntry]
+
+    @State private var isPresented = false
+
+    var body: some View {
+        Button {
+            isPresented = true
+        } label: {
+            Label("Memory: \(entries.count)", systemImage: "brain")
+        }
+        .buttonStyle(.plain)
+        .help("Remembered facts given to the model for the latest reply")
+        .popover(isPresented: $isPresented) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Used for the latest reply")
+                        .font(.headline)
+                    ForEach(entries) { entry in
+                        Label(entry.text, systemImage: entry.pinned ? "pin.fill" : entry.category.symbolName)
+                            .font(.callout)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .padding(LocalMLXTheme.Spacing.lg)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .frame(width: 300)
+            .frame(maxHeight: 320)
+            .presentationCompactAdaptation(.popover)
         }
     }
 }

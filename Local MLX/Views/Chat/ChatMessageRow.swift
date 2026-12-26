@@ -5,6 +5,7 @@ struct ChatMessageRow: View, Equatable {
     let displayModelName: String
     let isGenerating: Bool
     let isThinking: Bool
+    var isSearchingWeb = false
     let isLatestAssistant: Bool
     let isBeingEdited: Bool
     let canEdit: Bool
@@ -14,6 +15,7 @@ struct ChatMessageRow: View, Equatable {
     let canBranch: Bool
     let availableModels: [LocalModel]
     let citations: [DocumentTextSegment]
+    var webSources: [WebSource] = []
     let onEdit: () -> Void
     let onRegenerate: () -> Void
     let onRegenerateWithModel: (LocalModel) -> Void
@@ -21,6 +23,9 @@ struct ChatMessageRow: View, Equatable {
     let onContinue: () -> Void
     let onBranch: () -> Void
     let onPreviewArtifact: (MarkdownArtifactPreviewRequest) -> Void
+    var onQuote: () -> Void = {}
+    var canRemember = false
+    var onRemember: () -> Void = {}
 
     @State private var selectedCitation: DocumentTextSegment?
     @State private var isReasoningExpanded = false
@@ -43,6 +48,9 @@ struct ChatMessageRow: View, Equatable {
             && lhs.canBranch == rhs.canBranch
             && lhs.availableModels == rhs.availableModels
             && lhs.citations == rhs.citations
+            && lhs.webSources == rhs.webSources
+            && lhs.isSearchingWeb == rhs.isSearchingWeb
+            && lhs.canRemember == rhs.canRemember
     }
 
     var body: some View {
@@ -162,12 +170,11 @@ struct ChatMessageRow: View, Equatable {
                 HStack(spacing: 10) {
                     ProgressView()
                         .controlSize(.small)
-                    Text("Generating response")
+                    Text(isSearchingWeb ? "Searching the web…" : "Generating response")
                         .font(.callout)
                         .foregroundStyle(.secondary)
                 }
                 .accessibilityElement(children: .combine)
-                .accessibilityLabel("Generating response")
             }
 
             if let attachments = message.attachments, !attachments.isEmpty {
@@ -187,6 +194,10 @@ struct ChatMessageRow: View, Equatable {
                 }
                 .scrollIndicators(.hidden)
                 .foregroundStyle(.secondary)
+            }
+
+            if message.role == .assistant, !webSources.isEmpty {
+                ChatWebSourcesView(sources: webSources)
             }
 
             if let metrics = message.generationMetrics, !isGenerating {
@@ -263,6 +274,11 @@ struct ChatMessageRow: View, Equatable {
 
         return VStack(alignment: message.role == .user ? .trailing : .leading, spacing: 2) {
             bubble
+                #if os(macOS)
+                .onTapGesture(count: 2) {
+                    if message.role == .user, canEdit { onEdit() }
+                }
+                #endif
                 .contextMenu { allActions }
                 .accessibilityActions { allActions }
             if message.role == .user, canEdit {
@@ -440,6 +456,12 @@ struct ChatMessageRow: View, Equatable {
     private var allActions: some View {
         if !message.content.isEmpty, !isGenerating {
             Button("Copy", systemImage: "doc.on.doc", action: copyResponse)
+        }
+        if !message.content.isEmpty, !isGenerating {
+            Button("Quote in Reply", systemImage: "text.quote", action: onQuote)
+        }
+        if canRemember {
+            Button("Remember This", systemImage: "brain", action: onRemember)
         }
         if canEdit {
             Button("Edit Prompt", systemImage: "pencil", action: onEdit)

@@ -708,7 +708,7 @@ struct PerformanceAndFeaturesTests {
 
     @Test("Curated MCP presets are disabled by default with explicit scopes and loopback URLs")
     func curatedMCPPresetSafetyMetadata() {
-        #expect(LocalMCPServerPreset.allCases.count == 16)
+        #expect(LocalMCPServerPreset.allCases.count == 17)
         for preset in LocalMCPServerPreset.allCases {
             let config = preset.defaultConfiguration
             #expect(config.isEnabled == false)

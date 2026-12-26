@@ -90,8 +90,13 @@ extension ChatView {
                     onCancelImageImport: cancelImageImport,
                     onUseWorkspace: applyWorkspaceSelection,
                     onAddTranscript: { applyWorkspaceSelection(attachments: [$0], query: draftMessage) },
-                    onVoiceConversation: onVoiceConversation
+                    onVoiceConversation: onVoiceConversation,
+                    onEditPrevious: {
+                        guard !viewModel.isBusy, let last = viewModel.messages.last(where: { $0.role == .user }) else { return }
+                        beginEditing(last)
+                    }
                 ) {
+                    ChatWebSearchButton(viewModel: viewModel)
                     ChatMCPToolsButton(viewModel: viewModel)
                 } trailingAccessory: {
                     modelMenu

@@ -10,6 +10,10 @@ struct MemorySettingsPage: View {
 
     @State private var entries: [MemoryEntry] = []
     @State private var draft = ""
+    @State private var searchText = ""
+    @State private var selectedCategory: MemoryCategory?
+    @State private var editedEntry: MemoryEntry?
+    @State private var editedText = ""
     @State private var confirmsDeletingAll = false
     @State private var entryToForget: MemoryEntry?
     @State private var failure: String?
@@ -38,30 +42,37 @@ struct MemorySettingsPage: View {
                         .buttonStyle(.borderless)
                         .disabled(draft.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
-                if entries.isEmpty {
-                    Text("Nothing remembered yet.")
-                        .foregroundStyle(.secondary)
-                }
-                ForEach(entries) { entry in
-                    LabeledContent {
-                        Button("Forget", systemImage: "trash", role: .destructive) { entryToForget = entry }
-                            .labelStyle(.iconOnly)
-                            .buttonStyle(.borderless)
-                    } label: {
-                        Text(verbatim: entry.text)
-                        Text(entry.updatedAt, format: .dateTime.day().month(.abbreviated).year())
-                    }
-                }
-                if !entries.isEmpty {
-                    Button("Forget Everything", role: .destructive) { confirmsDeletingAll = true }
-                }
-            } header: {
-                Text("Remembered")
             } footer: {
                 if let failure {
                     Label(failure, systemImage: "exclamationmark.triangle")
                         .foregroundStyle(LocalMLXTheme.warningTint)
                 }
+            }
+
+            Section {
+                if entries.count > 5 {
+                    TextField("Search memories", text: $searchText)
+                }
+                if entries.count > 1 {
+                    categoryBar
+                }
+                if entries.isEmpty {
+                    Text("Nothing remembered yet.")
+                        .foregroundStyle(.secondary)
+                } else if visibleEntries.isEmpty {
+                    Text("No matching memory.")
+                        .foregroundStyle(.secondary)
+                }
+                ForEach(visibleEntries) { entry in
+                    row(for: entry)
+                }
+                if !entries.isEmpty {
+                    Button("Forget Everything", role: .destructive) { confirmsDeletingAll = true }
+                }
+            } header: {
+                Text("Remembered (\(entries.count))")
+            } footer: {
+                Text("Pinned facts and reply instructions go with every message. The others are chosen by how close they are to what you ask.")
             }
 
             Section {
@@ -110,11 +121,118 @@ struct MemorySettingsPage: View {
         } message: { entry in
             Text(verbatim: entry.text)
         }
+        .alert(
+            "Edit Memory",
+            isPresented: Binding(get: { editedEntry != nil }, set: { if !$0 { editedEntry = nil } }),
+            presenting: editedEntry
+        ) { entry in
+            TextField("Memory", text: $editedText)
+            Button("Save") {
+                let text = editedText
+                change { try await store.update(id: entry.id, text: text) }
+            }
+            Button("Cancel", role: .cancel) {}
+        }
         .confirmationDialog("Forget everything?", isPresented: $confirmsDeletingAll) {
             Button("Forget Everything", role: .destructive) {
                 change { try await store.deleteAll() }
             }
         }
+    }
+
+    private var visibleEntries: [MemoryEntry] {
+        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        return entries
+            .filter { entry in
+                (selectedCategory == nil || entry.category == selectedCategory)
+                    && (query.isEmpty || entry.text.localizedStandardContains(query))
+            }
+            .sorted { $0.pinned && !$1.pinned }
+    }
+
+    private var categoryBar: some View {
+        ScrollView(.horizontal) {
+            HStack(spacing: 6) {
+                LocalMLXFilterChip(title: "All", isSelected: selectedCategory == nil) {
+                    selectedCategory = nil
+                }
+                ForEach(MemoryCategory.allCases) { category in
+                    LocalMLXFilterChip(verbatim: category.title, isSelected: selectedCategory == category) {
+                        selectedCategory = category
+                    }
+                }
+            }
+            .padding(.vertical, 2)
+        }
+        .scrollIndicators(.hidden)
+    }
+
+    private func row(for entry: MemoryEntry) -> some View {
+        HStack(spacing: 12) {
+            LocalMLXIconTile(symbol: entry.category.symbolName, tint: tint(of: entry.category), size: 30)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: entry.text)
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: 4) {
+                    Text(verbatim: entry.category.title)
+                    Text(verbatim: "·")
+                    Text(entry.updatedAt, format: .dateTime.day().month(.abbreviated).year())
+                }
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 4)
+            Button(entry.pinned ? "Unpin" : "Pin", systemImage: entry.pinned ? "pin.fill" : "pin") {
+                togglePin(entry)
+            }
+            .labelStyle(.iconOnly)
+            .buttonStyle(.borderless)
+            .foregroundStyle(entry.pinned ? AnyShapeStyle(LocalMLXTheme.accent) : AnyShapeStyle(.secondary))
+            .localMLXTouchTarget()
+            Menu {
+                actions(for: entry)
+            } label: {
+                Label("Actions", systemImage: "ellipsis.circle")
+                    .labelStyle(.iconOnly)
+                    .localMLXTouchTarget()
+            }
+            .menuStyle(.borderlessButton)
+            .menuIndicator(.hidden)
+            .fixedSize()
+        }
+        .contextMenu { actions(for: entry) }
+    }
+
+    @ViewBuilder
+    private func actions(for entry: MemoryEntry) -> some View {
+        Button("Edit…", systemImage: "pencil") {
+            editedText = entry.text
+            editedEntry = entry
+        }
+        Button(entry.pinned ? "Unpin" : "Pin", systemImage: "pin") { togglePin(entry) }
+        Menu("Category", systemImage: "tag") {
+            ForEach(MemoryCategory.allCases) { category in
+                Button(category.title, systemImage: category.symbolName) {
+                    change { try await store.update(id: entry.id, category: category) }
+                }
+            }
+        }
+        Divider()
+        Button("Forget", systemImage: "trash", role: .destructive) { entryToForget = entry }
+    }
+
+    private func tint(of category: MemoryCategory) -> Color {
+        switch category {
+        case .about: .blue
+        case .preference: .pink
+        case .work: .indigo
+        case .instruction: .orange
+        case .other: .gray
+        }
+    }
+
+    private func togglePin(_ entry: MemoryEntry) {
+        change { try await store.update(id: entry.id, isPinned: !entry.pinned) }
     }
 
     private func reload() async {

@@ -41,6 +41,13 @@ final class LocalChatViewModel {
         }
     }
     private(set) var hasMessages = false
+    /// The open chat is never written to history, synced, exported or remembered.
+    var isPrivateChat = false
+    /// Searches the web with each message before answering. Off by default, per chat.
+    var isWebSearchEnabled = false
+    var isSearchingWeb = false
+    @ObservationIgnored
+    var webSearchTask: Task<[WebSearchResult], Error>?
     var operationState = ChatOperationState.idle
     var isLoadingModel: Bool { operationState.isLoadingModel }
     var isGenerating: Bool { operationState.isGenerating }
@@ -97,6 +104,8 @@ final class LocalChatViewModel {
     var availableMCPTools: [LocalMCPToolDescriptor] = []
     /// What is remembered about the user, loaded before each reply.
     var memories: [MemoryEntry] = []
+    /// The facts given to the model for the latest reply.
+    var memoriesUsed: [MemoryEntry] = []
     /// The fact just captured from a message, offered for undo.
     var newlyRemembered: MemoryEntry?
     var pendingMCPApproval: PendingMCPToolApproval?
@@ -141,6 +150,7 @@ final class LocalChatViewModel {
     let documentStore: LocalDocumentWorkspaceStore
     let benchmarkHistoryStore: BenchmarkHistoryStore
     let mcpClient: any LocalMCPServing
+    let webSearch: any WebSearching
     let memoryStore: LocalMemoryStore
     @ObservationIgnored
     var pendingModelLoad: ModelLoadRequest?
@@ -165,7 +175,11 @@ final class LocalChatViewModel {
     var conversationID = UUID()
     var conversationCreatedAt = Date.now
     var generationSaveTask: Task<Void, Never>?
-    var stopRequested = false
+    var stopRequested = false {
+        didSet {
+            if stopRequested { webSearchTask?.cancel() }
+        }
+    }
     var generationCompletionWaiters: [CheckedContinuation<Void, Never>] = []
 
     // Streaming coalescing state (~33ms batching via ChatStreamCoalescer)
@@ -200,6 +214,7 @@ final class LocalChatViewModel {
         self.documentStore = dependencies.documentStore
         self.benchmarkHistoryStore = dependencies.benchmarkHistoryStore
         self.mcpClient = dependencies.mcpClient
+        self.webSearch = dependencies.webSearch
         self.memoryStore = dependencies.memoryStore
         self.conversationID = initialID
         self.activeConversationID = initialID

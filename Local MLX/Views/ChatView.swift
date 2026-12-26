@@ -173,7 +173,20 @@ struct ChatView: View {
                 onToggleInspector: { isInspectorPresented.toggle() },
                 isCompact: isCompactWidth,
                 modelCenter: modelCenter,
-                library: library
+                library: library,
+                isPrivateChat: viewModel.isPrivateChat,
+                canTogglePrivateChat: !viewModel.isBusy,
+                onTogglePrivateChat: {
+                    Task {
+                        if viewModel.isPrivateChat {
+                            await viewModel.endPrivateChat()
+                        } else {
+                            await viewModel.startPrivateChat()
+                        }
+                        draftMessage = ""
+                        composerFocusTrigger += 1
+                    }
+                }
             )
         }
         #if os(iOS)

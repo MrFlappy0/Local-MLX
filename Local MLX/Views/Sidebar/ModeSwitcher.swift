@@ -11,7 +11,8 @@ struct ModeSwitcher: View {
         }
         .pickerStyle(.segmented)
         .labelsHidden()
-        .frame(width: 200)
+        // Sized to its two words: a wider frame left an uneven capsule around them in the toolbar.
+        .fixedSize()
     }
 }
 

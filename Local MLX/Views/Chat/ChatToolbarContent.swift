@@ -24,6 +24,14 @@ struct ChatToolbarContent: ToolbarContent {
     /// Both are needed to follow a model download from the chat.
     var modelCenter: ModelCenterViewModel?
     var library: LocalModelLibrary?
+    var isPrivateChat = false
+    var canTogglePrivateChat = false
+    var onTogglePrivateChat: () -> Void = {}
+
+    /// iPhone has room for one of the two: private chat while the chat is empty, new chat once it isn't.
+    private var showsPrivateChatButton: Bool {
+        !isCompact || isPrivateChat || !canStartNewConversation
+    }
 
     var body: some ToolbarContent {
         if let modelCenter, let library,
@@ -48,29 +56,48 @@ struct ChatToolbarContent: ToolbarContent {
             }
         }
 
-        ToolbarItem(placement: .primaryAction) {
-            if isResettingConversation {
-                ProgressView()
-                    .controlSize(.small)
-                    .accessibilityLabel("Starting a New Conversation")
-            } else if !isCompact, isStoppingGeneration {
-                ProgressView("Stopping Generation")
-                    .controlSize(.small)
-            } else if !isCompact, isGenerating {
-                Button(action: onStop) {
-                    Label("Stop Generation", systemImage: "stop.fill")
+        if showsPrivateChatButton {
+            ToolbarItem(placement: .automatic) {
+                Button(action: onTogglePrivateChat) {
+                    Label(
+                        isPrivateChat ? "Leave Private Chat" : "New Private Chat",
+                        systemImage: isPrivateChat ? "eye.slash.fill" : "eye.slash"
+                    )
                 }
-                .help("Stop the current response")
-                .accessibilityHint("Stop the current response")
-            } else if !isCompact, isServingExternalRequest {
-                LocalMLXStatusPill(title: "Serving Local API", symbol: "network")
-            } else {
-                Button(action: onNewConversation) {
-                    Label("New Conversation", systemImage: "square.and.pencil")
+                .tint(isPrivateChat ? LocalMLXTheme.accent : .primary)
+                .disabled(!canTogglePrivateChat)
+                .keyboardShortcut("n", modifiers: [.command, .shift])
+                .help(isPrivateChat
+                    ? "Leave and erase the private chat"
+                    : "Start a chat that is not saved, synced or remembered")
+            }
+        }
+
+        if !isCompact || !showsPrivateChatButton {
+            ToolbarItem(placement: .primaryAction) {
+                if isResettingConversation {
+                    ProgressView()
+                        .controlSize(.small)
+                        .accessibilityLabel("Starting a New Conversation")
+                } else if !isCompact, isStoppingGeneration {
+                    ProgressView("Stopping Generation")
+                        .controlSize(.small)
+                } else if !isCompact, isGenerating {
+                    Button(action: onStop) {
+                        Label("Stop Generation", systemImage: "stop.fill")
+                    }
+                    .help("Stop the current response")
+                    .accessibilityHint("Stop the current response")
+                } else if !isCompact, isServingExternalRequest {
+                    LocalMLXStatusPill(title: "Serving Local API", symbol: "network")
+                } else {
+                    Button(action: onNewConversation) {
+                        Label("New Conversation", systemImage: "square.and.pencil")
+                    }
+                    .disabled(!canStartNewConversation)
+                    .help("Start a new conversation")
+                    .accessibilityHint("Start a new conversation")
                 }
-                .disabled(!canStartNewConversation)
-                .help("Start a new conversation")
-                .accessibilityHint("Start a new conversation")
             }
         }
 

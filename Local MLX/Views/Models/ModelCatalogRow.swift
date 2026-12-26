@@ -68,11 +68,14 @@ struct ModelCatalogRow: View {
         if let parameters = model.parameterCount {
             parts.append(ModelCenterCatalogPolicy.formattedParameterCount(parameters))
         }
-        if let quantization = ModelCenterCatalogPolicy.quantizationLabel(for: model.id) {
+        if let quantization = model.quantizationLabel {
             parts.append(quantization)
         }
         if let size = model.estimatedSizeBytes, size > 0 {
             parts.append(formattedBytes(size, style: .file))
+        }
+        if !model.hasChatTemplate {
+            parts.append(localizedString("Base model"))
         }
         return parts.filter { !$0.isEmpty }.joined(separator: " · ")
     }

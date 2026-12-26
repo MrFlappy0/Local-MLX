@@ -8,8 +8,6 @@ struct ChatScreen<Content: View, Composer: View>: View {
     private let content: Content
     private let composer: Composer
 
-    @State private var height: CGFloat = 0
-
     init(
         centersComposer: Bool = false,
         @ViewBuilder content: () -> Content,
@@ -23,12 +21,15 @@ struct ChatScreen<Content: View, Composer: View>: View {
     var body: some View {
         // The content can be several views (a banner above the transcript). Without one container,
         // each of them would get its own composer.
-        VStack(spacing: 0) { content }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                composer
-                    .padding(.bottom, centersComposer ? height * 0.3 : 0)
-            }
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
+        // The height is read during layout: measuring it afterwards would draw one frame with the
+        // composer at the bottom and then make the whole screen jump.
+        GeometryReader { proxy in
+            VStack(spacing: 0) { content }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .safeAreaInset(edge: .bottom, spacing: 0) {
+                    composer
+                        .padding(.bottom, centersComposer ? proxy.size.height * 0.3 : 0)
+                }
+        }
     }
 }

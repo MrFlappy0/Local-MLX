@@ -4,6 +4,7 @@ struct ChatTranscriptView: View {
     let messages: [ChatMessage]
     let isGenerating: Bool
     let isThinking: Bool
+    let isSearchingWeb: Bool
     let isBusy: Bool
     let editingMessageID: UUID?
     let activeModelName: String?
@@ -14,6 +15,9 @@ struct ChatTranscriptView: View {
     let onSelectMessageVersion: (UUID, Int) -> Void
     let onContinueReply: (() -> Void)?
     let onBranch: ((ChatMessage) -> Void)?
+    let onQuote: ((ChatMessage) -> Void)?
+    let onRemember: ((ChatMessage) -> Void)?
+    let onFollowUp: ((ChatFollowUp) -> Void)?
     let speechCoordinator: ResponseSpeechCoordinator
 
     @ScaledMetric(relativeTo: .body) private var typeScale: CGFloat = 1
@@ -27,6 +31,7 @@ struct ChatTranscriptView: View {
         messages: [ChatMessage],
         isGenerating: Bool,
         isThinking: Bool = false,
+        isSearchingWeb: Bool = false,
         isBusy: Bool = false,
         editingMessageID: UUID? = nil,
         activeModelName: String? = nil,
@@ -37,11 +42,15 @@ struct ChatTranscriptView: View {
         onSelectMessageVersion: @escaping (UUID, Int) -> Void = { _, _ in },
         onContinueReply: (() -> Void)? = nil,
         onBranch: ((ChatMessage) -> Void)? = nil,
+        onQuote: ((ChatMessage) -> Void)? = nil,
+        onRemember: ((ChatMessage) -> Void)? = nil,
+        onFollowUp: ((ChatFollowUp) -> Void)? = nil,
         speechCoordinator: ResponseSpeechCoordinator = .shared
     ) {
         self.messages = messages
         self.isGenerating = isGenerating
         self.isThinking = isThinking
+        self.isSearchingWeb = isSearchingWeb
         self.isBusy = isBusy
         self.editingMessageID = editingMessageID
         self.activeModelName = activeModelName
@@ -52,21 +61,26 @@ struct ChatTranscriptView: View {
         self.onSelectMessageVersion = onSelectMessageVersion
         self.onContinueReply = onContinueReply
         self.onBranch = onBranch
+        self.onQuote = onQuote
+        self.onRemember = onRemember
+        self.onFollowUp = onFollowUp
         self.speechCoordinator = speechCoordinator
     }
 
     /// One pass: replies that directly follow a prompt, and the sources of that prompt.
     private static func promptReplies(
         in messages: [ChatMessage]
-    ) -> (ids: Set<UUID>, citations: [UUID: [DocumentTextSegment]]) {
+    ) -> (ids: Set<UUID>, citations: [UUID: [DocumentTextSegment]], webSources: [UUID: [WebSource]]) {
         var ids: Set<UUID> = []
         var citations: [UUID: [DocumentTextSegment]] = [:]
+        var webSources: [UUID: [WebSource]] = [:]
         for (prompt, reply) in zip(messages, messages.dropFirst())
         where prompt.role == .user && reply.role == .assistant {
             ids.insert(reply.id)
             citations[reply.id] = prompt.sourceSegments
+            webSources[reply.id] = prompt.webSources
         }
-        return (ids, citations)
+        return (ids, citations, webSources)
     }
 
     private func refreshedRowActions() -> TranscriptRowActions {
@@ -76,6 +90,8 @@ struct ChatTranscriptView: View {
         rowActions.selectVersion = onSelectMessageVersion
         rowActions.continueReply = onContinueReply ?? {}
         rowActions.branch = onBranch ?? { _ in }
+        rowActions.quote = onQuote ?? { _ in }
+        rowActions.remember = onRemember ?? { _ in }
         return rowActions
     }
 
@@ -84,7 +100,7 @@ struct ChatTranscriptView: View {
         let latestStreamingID = isGenerating ? lastAssistantID : nil
         // Rows are compared without their closures, so those reach the latest callbacks through `actions`.
         let actions = refreshedRowActions()
-        let (repliesToPrompt, citationsByMessageID) = Self.promptReplies(in: messages)
+        let (repliesToPrompt, citationsByMessageID, webSourcesByMessageID) = Self.promptReplies(in: messages)
 
         ScrollViewReader { proxy in
             ScrollView {
@@ -95,6 +111,7 @@ struct ChatTranscriptView: View {
                             displayModelName: message.modelName ?? activeModelName ?? "Local MLX",
                             isGenerating: isGenerating && message.id == latestStreamingID,
                             isThinking: isThinking && message.id == latestStreamingID,
+                            isSearchingWeb: isSearchingWeb && message.id == latestStreamingID,
                             isLatestAssistant: message.id == lastAssistantID,
                             isBeingEdited: message.id == editingMessageID,
                             canEdit: !isGenerating && !isBusy && message.role == .user,
@@ -106,16 +123,26 @@ struct ChatTranscriptView: View {
                             canBranch: onBranch != nil && !isGenerating && !isBusy && message.role == .assistant,
                             availableModels: availableModels,
                             citations: citationsByMessageID[message.id] ?? [],
+                            webSources: webSourcesByMessageID[message.id] ?? [],
                             onEdit: { actions.edit(message) },
                             onRegenerate: { actions.regenerate(message) },
                             onRegenerateWithModel: { target in actions.regenerateWithModel(message, target) },
                             onSelectVersion: { index in actions.selectVersion(message.id, index) },
                             onContinue: { actions.continueReply() },
                             onBranch: { actions.branch(message) },
-                            onPreviewArtifact: { previewArtifactRequest = $0 }
+                            onPreviewArtifact: { previewArtifactRequest = $0 },
+                            onQuote: { actions.quote(message) },
+                            canRemember: onRemember != nil && message.role == .user,
+                            onRemember: { actions.remember(message) }
                         )
                         .equatable()
                         .id(message.id)
+                    }
+
+                    if let onFollowUp, !isGenerating, !isBusy,
+                       messages.last?.role == .assistant, messages.last?.content.isEmpty == false {
+                        ChatFollowUpBar(onChoose: onFollowUp)
+                            .padding(.top, -16)
                     }
 
                     Color.clear
@@ -160,7 +187,6 @@ struct ChatTranscriptView: View {
                     .padding(.bottom, 10)
                     .help("Scroll to bottom")
                     .accessibilityLabel("Scroll to bottom")
-                    .accessibilityLabel("Scroll to bottom")
                 }
             }
             .sheet(item: $previewArtifactRequest) { request in
@@ -193,4 +219,6 @@ private final class TranscriptRowActions {
     var selectVersion: (UUID, Int) -> Void = { _, _ in }
     var continueReply: () -> Void = {}
     var branch: (ChatMessage) -> Void = { _ in }
+    var quote: (ChatMessage) -> Void = { _ in }
+    var remember: (ChatMessage) -> Void = { _ in }
 }

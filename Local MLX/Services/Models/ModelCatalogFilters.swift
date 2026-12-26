@@ -55,12 +55,13 @@ struct ModelCatalogFilters: Equatable {
     private func matches(_ model: ModelCatalogEntry, physicalMemoryBytes: UInt64) -> Bool {
         let fit = ModelCenterCatalogPolicy.memoryFit(
             weightBytes: model.estimatedWeightBytes,
+            kvCacheBytesPerToken: model.estimatedKVCacheBytesPerToken,
             physicalMemoryBytes: physicalMemoryBytes
         )
         let size = downloadSize(model)
         let fitsMemory = fit == .likelyFits || fit == .tight
 
-        guard quantization.matches(repositoryID: model.id) else { return false }
+        guard quantization.matches(label: model.quantizationLabel) else { return false }
         if onlyFitsMemory && !fitsMemory { return false }
         if maxSizeGB > 0 {
             guard let size, size <= Int64(maxSizeGB * 1_000_000_000) else { return false }

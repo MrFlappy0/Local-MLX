@@ -11,8 +11,8 @@ struct MCPIntegrationsView: View {
     @State private var servers: [LocalMCPServerConfiguration] = []
     @State private var discoveredTools: [UUID: [LocalMCPToolDescriptor]] = [:]
     @State private var statusByServer: [UUID: MCPConnectionStatus] = [:]
-    @State private var catalogSearch = ""
-    @State private var selectedCategory: LocalMCPIntegrationCategory?
+    @State private var searchText = ""
+    @State private var selectedFilter = MCPFilter.all
     @State private var noticeMessage: String?
     @State private var errorMessage: String?
 
@@ -24,6 +24,12 @@ struct MCPIntegrationsView: View {
     @State private var isImporterPresented = false
     @State private var exportDocument: MCPConfigExportDocument?
     @State private var isExporterPresented = false
+
+    private enum MCPFilter: Hashable {
+        case all
+        case enabled
+        case category(LocalMCPIntegrationCategory)
+    }
 
     init(
         selectedModelName: String? = nil,
@@ -41,37 +47,60 @@ struct MCPIntegrationsView: View {
         }
     }
 
-    private var addServerButton: some View {
-        Button {
-            isAddSheetPresented = true
-        } label: {
-            Label("Add Custom Server…", systemImage: "plus")
+    private func matchesSearch(_ texts: [String]) -> Bool {
+        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        return query.isEmpty || texts.contains { $0.localizedStandardContains(query) }
+    }
+
+    private var visibleServers: [LocalMCPServerConfiguration] {
+        servers.filter { server in
+            switch selectedFilter {
+            case .all: break
+            case .enabled: guard server.isEnabled else { return false }
+            case .category(let category):
+                guard LocalMCPServerPreset.matching(server)?.category == category else { return false }
+            }
+            return matchesSearch([server.name])
         }
-        .buttonStyle(.bordered)
-        .controlSize(.small)
+    }
+
+    private var visiblePresets: [LocalMCPServerPreset] {
+        LocalMCPServerPreset.allCases.filter { preset in
+            switch selectedFilter {
+            case .all: break
+            case .enabled: return false
+            case .category(let category): guard preset.category == category else { return false }
+            }
+            return matchesSearch([preset.displayTitle, preset.summaryDescription, preset.category.displayTitle])
+        }
+    }
+
+    private var showsBuiltIns: Bool {
+        selectedFilter == .all && searchText.isEmpty
     }
 
     var body: some View {
         let formContent = Form {
             Section {
-                Group {
-                    #if os(macOS)
-                    LocalMLXPageHeader(
-                        "MCP & Integrations",
-                        subtitle: "Connect optional Model Context Protocol tools with explicit per-call confirmation."
-                    ) {
-                        addServerButton
+                #if os(macOS)
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 10) {
+                        searchField
+                            .frame(minWidth: 260)
+                        actionButtons
                     }
-                    #else
-                    // The navigation bar already shows the title.
                     VStack(alignment: .leading, spacing: 10) {
-                        Text("Connect optional Model Context Protocol tools with explicit per-call confirmation.")
-                            .foregroundStyle(.secondary)
-                        addServerButton
+                        searchField
+                        HStack(spacing: 10) { actionButtons }
                     }
-                    #endif
                 }
-                .listRowBackground(Color.clear)
+                #else
+                VStack(alignment: .leading, spacing: 10) {
+                    searchField
+                    HStack(spacing: 10) { actionButtons }
+                }
+                #endif
+                filterBar
             }
 
             if let errorMessage {
@@ -93,17 +122,31 @@ struct MCPIntegrationsView: View {
                 }
             }
 
-            modelCompatibilitySection
-            builtInCapabilitiesSection
-            AgendaToolsSection()
-            installedIntegrationsSection
-            MCPCatalogSection(
-                servers: servers,
-                searchText: $catalogSearch,
-                selectedCategory: $selectedCategory,
-                onAdd: { preset in Task { await addPreset(preset) } }
-            )
-            securityPolicyFooterSection
+            if !visibleServers.isEmpty {
+                serversSection
+            }
+            if showsBuiltIns {
+                builtInSection
+            }
+            if !visiblePresets.isEmpty {
+                MCPCatalogSection(
+                    presets: visiblePresets,
+                    servers: servers,
+                    onAdd: { preset in Task { await addPreset(preset) } }
+                )
+            }
+            if visibleServers.isEmpty && visiblePresets.isEmpty && !showsBuiltIns {
+                Section {
+                    LocalMLXEmptyState(title: "No Matching Integrations", message: "Try another search or filter.") {
+                        Button("Reset Filters") {
+                            searchText = ""
+                            selectedFilter = .all
+                        }
+                        .buttonStyle(.bordered)
+                    }
+                }
+            }
+            securitySection
         }
         .formStyle(.grouped)
 
@@ -195,108 +238,128 @@ struct MCPIntegrationsView: View {
         }
     }
 
-    private var modelCompatibilitySection: some View {
-        Section("Active Model Compatibility") {
-            if let selectedModelName {
-                let support = LocalModelToolCallingSupport.classify(modelName: selectedModelName)
-                LabeledContent(selectedModelName) {
-                    Text(support.displayTitle)
-                        .font(.caption.weight(.medium))
-                        .foregroundStyle(supportColor(support))
-                }
-            } else {
-                LabeledContent("Selected Model") {
-                    Text("None selected")
-                        .foregroundStyle(.secondary)
-                }
-            }
-            Text("Local tool-calling reliability depends on the active model's training and chat template. Unverified or small models may emit malformed tool calls.")
-                .font(.caption)
+    private var searchField: some View {
+        HStack(spacing: LocalMLXTheme.Spacing.sm) {
+            Image(systemName: "magnifyingglass")
                 .foregroundStyle(.secondary)
+                .accessibilityHidden(true)
+            TextField("Filter integrations…", text: $searchText, prompt: Text("Filter integrations…"))
+                .textFieldStyle(.plain)
+                .labelsHidden()
+                .accessibilityLabel("Filter integrations…")
         }
     }
 
-    private var builtInCapabilitiesSection: some View {
-        Section("Built-In Native Capabilities") {
-            LabeledContent("Document Extraction") {
-                Text("PDFKit & Vision OCR (On-Device)")
-                    .foregroundStyle(.secondary)
+    @ViewBuilder
+    private var actionButtons: some View {
+        Menu {
+            Button("Import JSON Config…", systemImage: "square.and.arrow.down") {
+                isImporterPresented = true
             }
-            LabeledContent("Document Workspaces") {
-                Text("Local BM25 & On-Device Semantic Search")
-                    .foregroundStyle(.secondary)
+            Button("Export Redacted Config…", systemImage: "square.and.arrow.up") {
+                exportConfig()
             }
-            LabeledContent("Speech Input") {
-                Text("On-Device Recognition Only")
-                    .foregroundStyle(.secondary)
+            .disabled(servers.isEmpty)
+        } label: {
+            Label("Configuration", systemImage: "square.and.arrow.down")
+        }
+        .fixedSize()
+
+        Button {
+            isAddSheetPresented = true
+        } label: {
+            Label("Add Server", systemImage: "plus")
+        }
+        .buttonStyle(.borderedProminent)
+        .tint(LocalMLXTheme.accent)
+    }
+
+    private var filterBar: some View {
+        ScrollView(.horizontal) {
+            HStack(spacing: 6) {
+                LocalMLXFilterChip(title: "All", isSelected: selectedFilter == .all) {
+                    selectedFilter = .all
+                }
+                LocalMLXFilterChip(title: "Enabled", isSelected: selectedFilter == .enabled) {
+                    selectedFilter = .enabled
+                }
+                ForEach(LocalMCPIntegrationCategory.allCases) { category in
+                    LocalMLXFilterChip(
+                        verbatim: category.displayTitle,
+                        isSelected: selectedFilter == .category(category)
+                    ) {
+                        selectedFilter = .category(category)
+                    }
+                }
+            }
+            .padding(.vertical, 2)
+        }
+        .scrollIndicators(.hidden)
+    }
+
+    private var serversSection: some View {
+        Section("Your Servers") {
+            ForEach(visibleServers) { server in
+                MCPServerRow(
+                    server: server,
+                    status: statusByServer[server.id],
+                    tools: discoveredTools[server.id] ?? [],
+                    onTest: { Task { await testServer(server) } },
+                    onSetEnabled: { enabled in
+                        var updated = server
+                        updated.isEnabled = enabled
+                        Task { await saveServer(updated) }
+                    },
+                    onEdit: { editingServer = server },
+                    onRemove: {
+                        serverPendingDeletion = server
+                        isServerDeletionPresented = true
+                    }
+                )
             }
         }
     }
 
-    private var installedIntegrationsSection: some View {
+    private var builtInSection: some View {
         Section {
-            if servers.isEmpty {
-                HStack(spacing: LocalMLXTheme.Spacing.md) {
-                    LocalMLXAvatar(size: 44, mood: .sleeping)
-                    Text("No external MCP servers configured. Add a preset from the catalog below or configure a custom loopback/stdio server.")
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .padding(.vertical, LocalMLXTheme.Spacing.sm)
-            } else {
-                ForEach(servers) { server in
-                    MCPServerRow(
-                        server: server,
-                        status: statusByServer[server.id],
-                        tools: discoveredTools[server.id] ?? [],
-                        onTest: { Task { await testServer(server) } },
-                        onSetEnabled: { enabled in
-                            var updated = server
-                            updated.isEnabled = enabled
-                            Task { await saveServer(updated) }
-                        },
-                        onEdit: { editingServer = server },
-                        onRemove: {
-                            serverPendingDeletion = server
-                            isServerDeletionPresented = true
-                        }
-                    )
-                }
-            }
+            MCPBuiltInRow(
+                symbol: "globe",
+                tint: .teal,
+                title: "Web Search",
+                summary: "Turn it on with the globe button next to the message field. Works on every platform, with no server to install."
+            ) { EmptyView() }
+            AgendaToolsRow()
+            MCPBuiltInRow(
+                symbol: "doc.text.viewfinder",
+                tint: .blue,
+                title: "Documents",
+                summary: "PDF, Office and image text is read on this device, then searched in document workspaces."
+            ) { EmptyView() }
         } header: {
-            HStack {
-                Text("Installed MCP Servers (\(servers.count))")
-                Spacer()
-                Menu("Actions") {
-                    Button("Add Custom Server…", systemImage: "plus") {
-                        isAddSheetPresented = true
-                    }
-                    Button("Import JSON Config…", systemImage: "square.and.arrow.down") {
-                        isImporterPresented = true
-                    }
-                    Button("Export Redacted Config…", systemImage: "square.and.arrow.up") {
-                        exportConfig()
-                    }
-                    .disabled(servers.isEmpty)
-                }
-                .menuStyle(.borderlessButton)
-                .font(.caption)
-            }
+            Text("Built-In")
+        } footer: {
+            compatibilityText
         }
     }
 
-    private var securityPolicyFooterSection: some View {
-        Section("Permissions & Platform Limits") {
+    @ViewBuilder
+    private var compatibilityText: some View {
+        if let selectedModelName {
+            let support = LocalModelToolCallingSupport.classify(modelName: selectedModelName)
+            Text("\(selectedModelName): \(support.displayTitle)")
+                .foregroundStyle(supportColor(support))
+        } else {
+            Text("Local tool-calling reliability depends on the active model's training and chat template. Unverified or small models may emit malformed tool calls.")
+        }
+    }
+
+    private var securitySection: some View {
+        Section {
             Label {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Explicit Approval Required")
-                        .font(.subheadline.weight(.semibold))
-                    Text("All integrations start disabled. On macOS, stdio subprocesses are limited to whitelisted npx/uvx tools. Across macOS and iOS, HTTP bridges are restricted to 127.0.0.1/localhost with redirects blocked. Tool outputs are treated as untrusted data and every tool call requires explicit user approval.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+                Text("All integrations start disabled. On macOS, stdio subprocesses are limited to whitelisted npx/uvx tools. Across macOS and iOS, HTTP bridges are restricted to 127.0.0.1/localhost with redirects blocked. Tool outputs are treated as untrusted data and every tool call requires explicit user approval.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             } icon: {
                 Image(systemName: "lock.shield")
                     .foregroundStyle(LocalMLXTheme.accent)

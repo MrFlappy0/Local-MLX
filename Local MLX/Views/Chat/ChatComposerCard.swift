@@ -34,6 +34,8 @@ struct ChatComposerCard<Leading: View, Trailing: View>: View {
     let onAddTranscript: ((DocumentAttachment) -> Void)?
     /// Takes the place of Send while there is nothing to send.
     let onVoiceConversation: (() -> Void)?
+    /// Called for Up Arrow in an empty field, to edit the previous prompt.
+    let onEditPrevious: () -> Void
     private let leadingAccessory: Leading
     private let trailingAccessory: Trailing
 
@@ -77,6 +79,7 @@ struct ChatComposerCard<Leading: View, Trailing: View>: View {
         onUseWorkspace: (([DocumentAttachment], String) -> Void)? = nil,
         onAddTranscript: ((DocumentAttachment) -> Void)? = nil,
         onVoiceConversation: (() -> Void)? = nil,
+        onEditPrevious: @escaping () -> Void = {},
         @ViewBuilder leadingAccessory: () -> Leading = { EmptyView() },
         @ViewBuilder trailingAccessory: () -> Trailing = { EmptyView() }
     ) {
@@ -103,6 +106,7 @@ struct ChatComposerCard<Leading: View, Trailing: View>: View {
         self.onUseWorkspace = onUseWorkspace
         self.onAddTranscript = onAddTranscript
         self.onVoiceConversation = onVoiceConversation
+        self.onEditPrevious = onEditPrevious
         self.leadingAccessory = leadingAccessory()
         self.trailingAccessory = trailingAccessory()
     }
@@ -229,6 +233,10 @@ struct ChatComposerCard<Leading: View, Trailing: View>: View {
                         return .handled
                     }
                     .onKeyPress(.upArrow) {
+                        if text.isEmpty, !isGenerating, !isEditing {
+                            onEditPrevious()
+                            return .handled
+                        }
                         guard isCommandPopupVisible, !slashSuggestions.isEmpty else { return .ignored }
                         selectedSuggestionIndex = (activeSuggestionIndex - 1 + slashSuggestions.count) % slashSuggestions.count
                         return .handled
@@ -240,6 +248,14 @@ struct ChatComposerCard<Leading: View, Trailing: View>: View {
                         return .handled
                     }
                     .onKeyPress(.escape) {
+                        if !isCommandPopupVisible, isGenerating {
+                            onStop()
+                            return .handled
+                        }
+                        if !isCommandPopupVisible, isEditing {
+                            onCancelEdit()
+                            return .handled
+                        }
                         guard isCommandPopupVisible else { return .ignored }
                         isCommandPopupDismissed = true
                         return .handled

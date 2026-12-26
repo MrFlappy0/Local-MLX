@@ -49,13 +49,17 @@ struct LocalMLXAvatar: View {
             .offset(y: size * 0.04)
             head.offset(y: size * 0.05)
             visor(openness: openness, sway: sway, mouthOpening: mouthOpening)
-                .offset(x: gaze.width * size * 0.03, y: size * 0.07 + gaze.height * size * 0.02)
+                .animation(.smooth(duration: 0.25)) {
+                    $0.offset(x: gaze.width * size * 0.03, y: size * 0.07 + gaze.height * size * 0.02)
+                }
         }
         .frame(width: size, height: size)
         // The head leans a little toward what it watches; the face moves more than the head.
-        .rotationEffect(.degrees(gaze.width * 7), anchor: .bottom)
-        .offset(x: gaze.width * size * 0.03, y: lift + gaze.height * size * 0.025)
-        .animation(.smooth(duration: 0.25), value: gaze)
+        .animation(.smooth(duration: 0.25)) {
+            $0.rotationEffect(.degrees(gaze.width * 7), anchor: .bottom)
+                .offset(x: gaze.width * size * 0.03, y: gaze.height * size * 0.025)
+        }
+        .offset(y: lift)
     }
 
     private var bodyGradient: LinearGradient {

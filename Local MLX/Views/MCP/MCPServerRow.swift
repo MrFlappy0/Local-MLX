@@ -20,34 +20,31 @@ struct MCPServerRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 10) {
-                    identity
-                    Spacer()
-                    controls
-                }
-                VStack(alignment: .leading, spacing: 8) {
-                    identity
-                    HStack {
-                        Spacer()
-                        controls
-                    }
-                }
-            }
+            HStack(spacing: 12) {
+                MCPIcon(preset: LocalMCPServerPreset.matching(server))
+                    .saturation(server.isEnabled ? 1 : 0)
 
-            HStack(spacing: LocalMLXTheme.Spacing.lg) {
-                Button(action: onEdit) {
-                    textActionLabel("Edit")
-                }
-                .foregroundStyle(LocalMLXTheme.accent)
+                identity
 
-                Button(role: .destructive, action: onRemove) {
-                    textActionLabel("Remove")
+                Spacer(minLength: 4)
+
+                Menu {
+                    actions
+                } label: {
+                    Label("Actions", systemImage: "ellipsis.circle")
+                        .labelStyle(.iconOnly)
+                        .localMLXTouchTarget()
                 }
-                .foregroundStyle(LocalMLXTheme.dangerTint)
+                .menuStyle(.borderlessButton)
+                .menuIndicator(.hidden)
+                .fixedSize()
+
+                Toggle("", isOn: Binding(get: { server.isEnabled }, set: { onSetEnabled($0) }))
+                    .labelsHidden()
+                    .toggleStyle(.switch)
+                    .controlSize(.small)
+                    .accessibilityLabel(localizedString("Enable \(server.name)", locale: locale))
             }
-            .font(.caption)
-            .buttonStyle(.plain)
 
             if case .failed(let message) = status {
                 LocalMLXInlineNotice(
@@ -62,53 +59,31 @@ struct MCPServerRow: View {
                 discoveredTools
             }
         }
-        .padding(.vertical, 4)
+        .contextMenu { actions }
     }
 
-    private func textActionLabel(_ title: LocalizedStringKey) -> some View {
-        Text(title)
-            #if os(iOS)
-            .frame(minWidth: 44, minHeight: 44)
-            #endif
-            .contentShape(Rectangle())
+    @ViewBuilder
+    private var actions: some View {
+        Button("Test Connection", systemImage: "bolt.horizontal", action: onTest)
+            .disabled(status == .testing)
+        Button("Edit…", systemImage: "pencil", action: onEdit)
+        Divider()
+        Button("Remove", systemImage: "trash", role: .destructive, action: onRemove)
     }
 
     private var identity: some View {
-        VStack(alignment: .leading, spacing: 3) {
-            LocalMLXFlowLayout(spacing: 6, lineSpacing: 4) {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 6) {
                 Text(server.name)
                     .font(.subheadline.weight(.medium))
-                Text(server.transport == .stdio ? "stdio" : "HTTP")
-                    .font(.caption2.monospaced())
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 2)
-                    .background(LocalMLXTheme.subtleFill, in: Capsule())
+                    .lineLimit(1)
                 statusBadge
             }
             Text(LocalMCPClientService.displayTarget(for: server))
-                .font(.caption2.monospaced())
+                .font(.caption.monospaced())
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
                 .truncationMode(.middle)
-        }
-    }
-
-    private var controls: some View {
-        HStack(spacing: 10) {
-            Button("Test", action: onTest)
-                .buttonStyle(.bordered)
-                #if os(macOS)
-                .controlSize(.small)
-                #endif
-                .disabled(status == .testing)
-
-            Toggle("", isOn: Binding(get: { server.isEnabled }, set: { onSetEnabled($0) }))
-                .labelsHidden()
-                .toggleStyle(.switch)
-                #if os(macOS)
-                .controlSize(.small)
-                #endif
-                .accessibilityLabel(localizedString("Enable \(server.name)", locale: locale))
         }
     }
 

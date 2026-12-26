@@ -96,7 +96,21 @@ struct ChatMCPToolsButton: View {
         hasEnabledServer == false && openSettings != nil
     }
 
+    /// With no server to use, iPhone leaves the room to the model name; setup stays in Settings.
+    private var isHidden: Bool {
+        horizontalSizeClass == .compact && hasEnabledServer != true && !viewModel.isMCPToolsEnabled
+    }
+
     var body: some View {
+        Group {
+            if !isHidden {
+                button
+            }
+        }
+        .task(id: isSettingsPresented) { await reloadServers() }
+    }
+
+    private var button: some View {
         Button {
             if viewModel.isAppleModelLoaded {
                 explainsUnavailability = true
@@ -140,7 +154,6 @@ struct ChatMCPToolsButton: View {
         .help("Local MCP tools. Every call asks for your approval.")
         .accessibilityLabel(needsConfiguration ? "Configure MCP Servers" : "Enable Local MCP Tools")
         .accessibilityValue(accessibilityValue)
-        .task(id: isSettingsPresented) { await reloadServers() }
     }
 
     private var accessibilityValue: Text {

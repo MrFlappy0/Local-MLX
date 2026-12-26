@@ -8,9 +8,18 @@ nonisolated enum MemoryExtractor {
         if let explicit = explicitFact(in: message) {
             return looksSensitive(explicit) ? nil : explicit
         }
-        guard usesModel, let found = await modelFact(from: message), !looksSensitive(found) else { return nil }
+        guard usesModel, speaksAboutItsAuthor(message),
+              let found = await modelFact(from: message), !looksSensitive(found) else { return nil }
         return found
     }
+
+    /// Only a message in the first person can hold a fact about its author. Without this check
+    /// the on-device model records general knowledge from plain questions.
+    static func speaksAboutItsAuthor(_ message: String) -> Bool {
+        message.range(of: firstPersonPattern, options: .regularExpression) != nil
+    }
+
+    private static let firstPersonPattern = #"(?i)\b(i|my|mine|we|our|je|j['’]\w+|mon|ma|mes|nous|notre|nos|yo|mi|mis|soy|tengo|vivo|eu|meu|minha|sou|tenho|moro|ich|mein|meine|io|mio|mia|sono|я|мой|моя|моё|мои|меня|мне|мы|наш|أنا|انا|اسمي|لدي|أعمل|أعيش|मैं|मेरा|मेरी|मेरे|हम|हमारा)\b|我|私|僕|저는|나는"#
 
     static func explicitFact(in message: String) -> String? {
         explicitFact(in: message, pattern: latinPattern)

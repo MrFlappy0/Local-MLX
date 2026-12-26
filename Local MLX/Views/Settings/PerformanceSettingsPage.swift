@@ -23,6 +23,10 @@ struct PerformanceSettingsPage: View {
                 }
             }
 
+            if let coordinator {
+                RuntimeStatusSections(viewModel: coordinator.chatViewModel)
+            }
+
             Section {
                 LabeledContent {
                     Text(verbatim: "MLX Swift · Metal")
@@ -102,6 +106,25 @@ struct PerformanceSettingsPage: View {
                     Text("15 minutes").tag(900)
                     Text("30 minutes").tag(1_800)
                     Text("60 minutes").tag(3_600)
+                }
+
+                if let coordinator {
+                    DisclosureGroup("Advanced") {
+                        Picker("Context Cache Precision", selection: setting(\.kvCacheBits, in: coordinator)) {
+                            Text("Automatic").tag(Int?.none)
+                            Text("8-bit").tag(Int?.some(8))
+                            Text("4-bit, least memory").tag(Int?.some(4))
+                        }
+                        Picker("Prompt Batch Size", selection: setting(\.prefillStepSize, in: coordinator)) {
+                            Text("Automatic").tag(Int?.none)
+                            ForEach([256, 512, 1_024, 2_048], id: \.self) { size in
+                                Text(verbatim: size.formatted()).tag(Int?.some(size))
+                            }
+                        }
+                        Text("Lower precision keeps long chats in less memory. A larger batch reads long prompts faster but uses more memory.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                 }
             } header: {
                 Text("MLX Execution Policy")
@@ -183,6 +206,20 @@ struct PerformanceSettingsPage: View {
             }
         }
         .formStyle(.grouped)
+    }
+
+    private func setting(
+        _ keyPath: WritableKeyPath<GenerationSettings, Int?>,
+        in coordinator: AppCoordinator
+    ) -> Binding<Int?> {
+        Binding(
+            get: { coordinator.generationSettings.settings[keyPath: keyPath] },
+            set: { value in
+                var updated = coordinator.generationSettings.settings
+                updated[keyPath: keyPath] = value
+                coordinator.generationSettings.update(updated)
+            }
+        )
     }
 }
 

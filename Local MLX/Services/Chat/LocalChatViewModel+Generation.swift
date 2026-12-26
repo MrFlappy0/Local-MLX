@@ -260,8 +260,9 @@ extension LocalChatViewModel {
         publishWidgetSnapshot()
 
         do {
+            let userMessage = try await addingWebResults(to: userMessage)
             await refreshMemories()
-            let effectiveInstruction = effectiveInstruction(for: settings)
+            let effectiveInstruction = effectiveInstruction(for: settings, message: userMessage.content)
             try await engine.setInstructions(effectiveInstruction.isEmpty ? nil : effectiveInstruction)
             let stream = try await engine.streamResponse(
                 to: userMessage.modelPrompt ?? userMessage.content,
@@ -346,6 +347,47 @@ extension LocalChatViewModel {
         )
     }
 
+    /// Searches the web for a prompt that has no results yet, and keeps them with it.
+    /// A failed search is reported and the reply goes on without the web.
+    private func addingWebResults(to userMessage: ChatMessage) async throws -> ChatMessage {
+        guard isWebSearchEnabled, !stopRequested, userMessage.webSources == nil,
+              let index = messages.firstIndex(where: { $0.id == userMessage.id })
+        else { return userMessage }
+
+        let query = WebSearchPrompt.query(
+            for: userMessage.content,
+            previousMessage: messages[..<index].last(where: { $0.role == .user })?.content
+        )
+        let languageCode = Locale.current.language.languageCode?.identifier ?? "en"
+        let task = Task { [webSearch] in
+            try await webSearch.search(query, languageCode: languageCode)
+        }
+        webSearchTask = task
+        isSearchingWeb = true
+        defer {
+            isSearchingWeb = false
+            webSearchTask = nil
+        }
+
+        let results: [WebSearchResult]
+        do {
+            results = try await task.value
+        } catch {
+            if stopRequested || task.isCancelled { throw CancellationError() }
+            errorMessage = localizedString("Web search failed, so this reply was written without it: \(error.localizedDescription)")
+            return userMessage
+        }
+        if stopRequested { throw CancellationError() }
+        guard let current = messages.firstIndex(where: { $0.id == userMessage.id }) else { return userMessage }
+        messages[current].modelPrompt = WebSearchPrompt.prompt(
+            basePrompt: userMessage.modelPrompt ?? userMessage.content,
+            results: results
+        )
+        messages[current].webSources = results.map(\.source)
+        _ = await saveCurrentConversationIfNeeded()
+        return messages.first(where: { $0.id == userMessage.id }) ?? userMessage
+    }
+
     /// Saves the finished reply and brings every observer up to date.
     func finishTurn(
         conversationID activeConversationID: UUID,
@@ -353,10 +395,12 @@ extension LocalChatViewModel {
         generatedCharacters: Int,
         tokensPerSecond: Double?
     ) async {
+        // Read before suspending: the chat may have been left by the time this turn ends.
+        let isPrivate = isPrivateChat
         _ = await saveCurrentConversationIfNeeded(isFinalSave: true)
         finishGeneration()
         // The task runs on its own so generation is never held back.
-        if let newPrompt {
+        if let newPrompt, !isPrivate {
             Task { [weak self] in
                 await self?.applyAutomaticTitle(to: activeConversationID)
                 await self?.exportConversationIfRequested(id: activeConversationID)
@@ -385,9 +429,10 @@ extension LocalChatViewModel {
     }
 
     /// Conversation instructions followed by the addenda of the active skills and tools.
-    private func effectiveInstruction(for settings: GenerationSettings) -> String {
+    private func effectiveInstruction(for settings: GenerationSettings, message: String) -> String {
+        memoriesUsed = isPrivateChat ? [] : MemoryRanker.select(memories, for: message)
         var sections = [currentSystemInstruction, skillContextBudget().addendumText]
-        sections.append(MemoryExtractor.addendum(for: memories))
+        sections.append(MemoryExtractor.addendum(for: memoriesUsed))
         if let workspaceName = activeToolWorkspaceName, activeToolWorkspaceID != nil {
             sections.append(LocalToolCallParser.toolSystemPrompt(workspaceName: workspaceName))
         }

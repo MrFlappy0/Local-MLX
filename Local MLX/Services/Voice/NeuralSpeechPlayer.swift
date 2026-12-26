@@ -16,24 +16,27 @@ final class NeuralSpeechPlayer {
     }
 
     func speak(
-        _ text: String,
+        _ segments: [SpeechSegment],
         with model: VoiceModel,
         directory: URL,
-        language: String?,
         completion: @escaping @MainActor (String?) -> Void
     ) {
         stop()
         task = Task {
             var lastBuffer: Task<Void, Never>?
             do {
-                for sentence in Self.sentences(in: text) {
+                let sentences = segments.flatMap { segment in
+                    let language = Locale(identifier: "en").localizedString(forLanguageCode: segment.languageCode)
+                    return Self.sentences(in: segment.text).map { (text: $0, language: language) }
+                }
+                for sentence in sentences {
                     try Task.checkCancellation()
                     #if os(iOS)
                     // iOS does not allow GPU work from a background app.
                     guard UIApplication.shared.applicationState != .background else { break }
                     #endif
                     let audio = try await NeuralVoiceEngine.shared.synthesize(
-                        sentence, with: model, directory: directory, language: language
+                        sentence.text, with: model, directory: directory, language: sentence.language
                     )
                     try Task.checkCancellation()
                     lastBuffer = try schedule(audio.samples, sampleRate: audio.sampleRate) ?? lastBuffer

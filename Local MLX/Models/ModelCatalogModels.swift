@@ -22,6 +22,10 @@ nonisolated struct ModelCatalogEntry: Identifiable, Hashable, Sendable {
     let baseModels: [String]
     let tags: [String]
     let lastModified: Date?
+    /// Bits per weight declared by the repository's configuration, when it is quantized.
+    let quantizationBits: Int?
+    /// False for base models, which answer poorly in a chat.
+    let hasChatTemplate: Bool
 
     init(
         id: String,
@@ -44,7 +48,9 @@ nonisolated struct ModelCatalogEntry: Identifiable, Hashable, Sendable {
         languages: [String] = [],
         baseModels: [String] = [],
         tags: [String] = [],
-        lastModified: Date? = nil
+        lastModified: Date? = nil,
+        quantizationBits: Int? = nil,
+        hasChatTemplate: Bool = true
     ) {
         self.id = id
         self.kind = kind
@@ -67,6 +73,8 @@ nonisolated struct ModelCatalogEntry: Identifiable, Hashable, Sendable {
         self.baseModels = baseModels
         self.tags = tags
         self.lastModified = lastModified
+        self.quantizationBits = quantizationBits
+        self.hasChatTemplate = hasChatTemplate
     }
 
     func withHydratedMetadata(
@@ -75,7 +83,9 @@ nonisolated struct ModelCatalogEntry: Identifiable, Hashable, Sendable {
         parameterCount: Int64?,
         license: String? = nil,
         cachedPartialBytes: Int64? = nil,
-        selectedFileSizes: [String: Int64]? = nil
+        selectedFileSizes: [String: Int64]? = nil,
+        maximumContextTokens: Int? = nil,
+        estimatedKVCacheBytesPerToken: Int64? = nil
     ) -> ModelCatalogEntry {
         ModelCatalogEntry(
             id: id,
@@ -89,8 +99,8 @@ nonisolated struct ModelCatalogEntry: Identifiable, Hashable, Sendable {
             parameterCount: parameterCount ?? self.parameterCount,
             license: license ?? self.license,
             cachedPartialBytes: cachedPartialBytes ?? self.cachedPartialBytes,
-            maximumContextTokens: maximumContextTokens,
-            estimatedKVCacheBytesPerToken: estimatedKVCacheBytesPerToken,
+            maximumContextTokens: maximumContextTokens ?? self.maximumContextTokens,
+            estimatedKVCacheBytesPerToken: estimatedKVCacheBytesPerToken ?? self.estimatedKVCacheBytesPerToken,
             downloads: downloads,
             likes: likes,
             pipelineTag: pipelineTag,
@@ -98,8 +108,15 @@ nonisolated struct ModelCatalogEntry: Identifiable, Hashable, Sendable {
             languages: languages,
             baseModels: baseModels,
             tags: tags,
-            lastModified: lastModified
+            lastModified: lastModified,
+            quantizationBits: quantizationBits,
+            hasChatTemplate: hasChatTemplate
         )
+    }
+
+    /// The declared precision when known, otherwise what the repository name says.
+    var quantizationLabel: String? {
+        quantizationBits.map { "\($0)-bit" } ?? ModelCenterCatalogPolicy.quantizationLabel(for: id)
     }
 
     var title: String {

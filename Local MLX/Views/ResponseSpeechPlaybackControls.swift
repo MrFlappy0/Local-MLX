@@ -1,5 +1,4 @@
 @preconcurrency import AVFoundation
-import NaturalLanguage
 import Observation
 import SwiftUI
 
@@ -37,8 +36,11 @@ final class ResponseSpeechCoordinator {
     }
 
     func startSpeaking(id: String, markdownText: String, locale: Locale) {
-        let plainText = Self.plainSpeechText(from: markdownText)
-        guard !plainText.isEmpty else { return }
+        let segments = SpeechSegmenter.segments(
+            markdown: markdownText,
+            fallbackLanguageCode: SpokenLanguage.current.language.languageCode?.identifier ?? "en"
+        )
+        guard !segments.isEmpty else { return }
         onWillSpeak?()
 
         #if os(iOS)
@@ -59,17 +61,15 @@ final class ResponseSpeechCoordinator {
         synthesizer.stopSpeaking(at: .immediate)
         player.stop()
 
-        // An installed voice reads the languages it knows; Apple's voices cover the rest.
-        // A few words are too little to guess a language from: they keep the spoken one.
-        let language = plainText.count >= 24 ? NLLanguageRecognizer.dominantLanguage(for: plainText) : nil
-        let languageCode = language.map { String($0.rawValue.prefix(2)) } ?? SpokenLanguage.current.language.languageCode?.identifier ?? "en"
-        if let model = VoiceModelStore.shared.selectedModel(of: .voice), model.supports(languageCode: languageCode) {
+        // An installed voice reads a reply only when it knows all its languages;
+        // Apple's voices cover the rest.
+        if let model = VoiceModelStore.shared.selectedModel(of: .voice),
+           segments.allSatisfy({ model.supports(languageCode: $0.languageCode) }) {
             activeMessageID = id
             player.speak(
-                plainText,
+                segments,
                 with: model,
-                directory: VoiceModelStore.shared.directory(for: model),
-                language: Locale(identifier: "en").localizedString(forLanguageCode: languageCode)
+                directory: VoiceModelStore.shared.directory(for: model)
             ) { [weak self] failure in
                 if let failure {
                     self?.errorMessage = localizedString("Speech playback could not be started: \(failure)", locale: locale)
@@ -79,11 +79,14 @@ final class ResponseSpeechCoordinator {
             return
         }
 
-        let utterance = AVSpeechUtterance(string: plainText)
-        utterance.voice = SystemVoice.voice(languageCode: languageCode, preferred: SpokenLanguage.current)
         activeMessageID = id
-        currentUtterance = ObjectIdentifier(utterance)
-        synthesizer.speak(utterance)
+        // Queued in order; the message is done when the last one is.
+        for segment in segments {
+            let utterance = AVSpeechUtterance(string: segment.text)
+            utterance.voice = SystemVoice.voice(languageCode: segment.languageCode, preferred: SpokenLanguage.current)
+            currentUtterance = ObjectIdentifier(utterance)
+            synthesizer.speak(utterance)
+        }
     }
 
     func stop(id: String? = nil) {

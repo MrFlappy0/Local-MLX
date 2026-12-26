@@ -14,6 +14,7 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
     case timeZones
     case protocolTestServer
     case documentConverter
+    case webSearch
     case webFetch
     case libraryDocs
     case browserAutomation
@@ -25,9 +26,36 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
         case .filesystemReadOnly, .markdownKnowledgeBase, .documentConverter: .filesAndDocuments
         case .gitReadOnly, .appleDocsLocal, .protocolTestServer, .libraryDocs: .development
         case .sqliteLocal, .csvDataLocal: .data
-        case .wikipediaLocal, .fetchLocal, .webFetch, .browserAutomation: .research
+        case .wikipediaLocal, .fetchLocal, .webSearch, .webFetch, .browserAutomation: .research
         case .knowledgeMemory, .sequentialThinking, .timeZones: .productivity
         }
+    }
+
+    var symbolName: String {
+        switch self {
+        case .filesystemReadOnly: "folder"
+        case .markdownKnowledgeBase: "note.text"
+        case .gitReadOnly: "arrow.triangle.branch"
+        case .sqliteLocal: "cylinder.split.1x2"
+        case .csvDataLocal: "tablecells"
+        case .appleDocsLocal: "apple.logo"
+        case .wikipediaLocal: "book"
+        case .fetchLocal: "network"
+        case .knowledgeMemory: "brain"
+        case .sequentialThinking: "list.number"
+        case .timeZones: "clock"
+        case .protocolTestServer: "checkmark.seal"
+        case .documentConverter: "doc.text"
+        case .webSearch: "globe"
+        case .webFetch: "safari"
+        case .libraryDocs: "books.vertical"
+        case .browserAutomation: "macwindow"
+        }
+    }
+
+    /// The preset a saved server came from, recognized by its name.
+    static func matching(_ server: LocalMCPServerConfiguration) -> LocalMCPServerPreset? {
+        allCases.first { $0.defaultConfiguration.name.caseInsensitiveCompare(server.name) == .orderedSame }
     }
 
     var isTemplateOnly: Bool {
@@ -40,7 +68,7 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
     /// The server itself reaches the internet once it runs; shown before the user adds it.
     var usesInternet: Bool {
         switch self {
-        case .documentConverter, .webFetch, .libraryDocs, .browserAutomation: true
+        case .documentConverter, .webSearch, .webFetch, .libraryDocs, .browserAutomation: true
         default: false
         }
     }
@@ -60,6 +88,7 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
         case .timeZones: "Time & Time Zones"
         case .protocolTestServer: "MCP Test Server"
         case .documentConverter: "Document to Markdown"
+        case .webSearch: "Web Search (DuckDuckGo)"
         case .webFetch: "Web Page Reader"
         case .libraryDocs: "Library Documentation (Context7)"
         case .browserAutomation: "Browser Automation (Playwright)"
@@ -94,6 +123,8 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
             localizedString("Official sample tools for checking that MCP works on this Mac.")
         case .documentConverter:
             localizedString("Converts PDF, Office and web documents to Markdown.")
+        case .webSearch:
+            localizedString("Lets the model search the web and read the results, without an API key.")
         case .webFetch:
             localizedString("Downloads a web page and turns it into readable text.")
         case .libraryDocs:
@@ -119,7 +150,7 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
             localizedString("Loopback 127.0.0.1 / localhost only; redirects blocked")
         case .knowledgeMemory, .sequentialThinking, .timeZones, .protocolTestServer:
             localizedString("Runs locally; changes require explicit approval")
-        case .documentConverter, .webFetch, .libraryDocs, .browserAutomation:
+        case .documentConverter, .webSearch, .webFetch, .libraryDocs, .browserAutomation:
             localizedString("Can send requests to the internet")
         }
     }
@@ -267,6 +298,14 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
                 transport: .stdio,
                 commandOrURL: "uvx",
                 arguments: ["markitdown-mcp"],
+                isEnabled: false
+            )
+        case .webSearch:
+            return LocalMCPServerConfiguration(
+                name: "Web Search",
+                transport: .stdio,
+                commandOrURL: "uvx",
+                arguments: ["duckduckgo-mcp-server"],
                 isEnabled: false
             )
         case .webFetch:

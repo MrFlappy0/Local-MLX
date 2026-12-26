@@ -88,9 +88,35 @@ nonisolated enum ModelCenterCatalogPolicy {
         )
     }
 
-    static func estimatedRequiredRAMBytes(weightBytes: Int64?) -> Int64? {
+    static let estimateContextTokens: Int64 = 4_096
+    private static let runtimeOverheadBytes = 300_000_000.0
+
+    /// With the model's cache size known: weights, a 4K-token context and the runtime.
+    /// Otherwise a flat margin over the weights.
+    static func estimatedRequiredRAMBytes(weightBytes: Int64?, kvCacheBytesPerToken: Int64? = nil) -> Int64? {
         guard let weightBytes, weightBytes > 0 else { return nil }
-        return Int64(Double(weightBytes) * 1.5)
+        guard let kvCacheBytesPerToken, kvCacheBytesPerToken > 0 else {
+            return Int64(Double(weightBytes) * 1.5)
+        }
+        let cache = Double(kvCacheBytesPerToken) * Double(estimateContextTokens)
+        return Int64(Double(weightBytes) * 1.15 + cache + runtimeOverheadBytes)
+    }
+
+    /// Repositories that ship weights but cannot hold a conversation.
+    static func isAuxiliaryModel(repositoryID: String, tags: [String]) -> Bool {
+        hasAnyToken(["embedding", "embeddings", "embed", "reranker", "rerank", "dflash", "eagle3"], in: [repositoryID] + tags)
+    }
+
+    /// The bits per weight declared in `quantization_config` or `quantization`.
+    static func quantizationBits(from configuration: [String: Any]) -> Int? {
+        for key in ["quantization_config", "quantization"] {
+            if let block = configuration[key] as? [String: Any],
+               let bits = (block["bits"] as? NSNumber)?.intValue,
+               (1...16).contains(bits) {
+                return bits
+            }
+        }
+        return nil
     }
 
     static func nextSearchLimit(after currentLimit: Int) -> Int? {
@@ -153,28 +179,20 @@ nonisolated enum ModelCenterCatalogPolicy {
         }
 
         func matches(repositoryID: String) -> Bool {
+            matches(label: ModelCenterCatalogPolicy.quantizationLabel(for: repositoryID))
+        }
+
+        func matches(label: String?) -> Bool {
             switch self {
             case .all:
                 return true
             case .bit4:
-                guard let label = ModelCenterCatalogPolicy.quantizationLabel(for: repositoryID) else {
-                    return false
-                }
                 return label == "4-bit" || label == "INT4" || label == "MXFP4"
             case .bit8:
-                guard let label = ModelCenterCatalogPolicy.quantizationLabel(for: repositoryID) else {
-                    return false
-                }
                 return label == "8-bit" || label == "INT8" || label == "FP8"
             case .compact:
-                guard let label = ModelCenterCatalogPolicy.quantizationLabel(for: repositoryID) else {
-                    return false
-                }
                 return label == "2-bit" || label == "3-bit" || label == "5-bit" || label == "6-bit"
             case .float16:
-                guard let label = ModelCenterCatalogPolicy.quantizationLabel(for: repositoryID) else {
-                    return false
-                }
                 return label == "FP16" || label == "BF16"
             }
         }
@@ -284,14 +302,15 @@ nonisolated enum ModelCenterCatalogPolicy {
 
     static func memoryFit(
         weightBytes: Int64?,
+        kvCacheBytesPerToken: Int64? = nil,
         physicalMemoryBytes: UInt64,
         platform: ModelExecutionPlatform = .current
     ) -> ModelMemoryFit {
-        guard let weightBytes, weightBytes > 0, physicalMemoryBytes > 0 else { return .unknown }
+        guard let estimate = estimatedRequiredRAMBytes(weightBytes: weightBytes, kvCacheBytesPerToken: kvCacheBytesPerToken),
+              physicalMemoryBytes > 0 else { return .unknown }
 
-        // The rough working-set multiplier leaves headroom for converted tensors and
-        // some KV cache; actual use changes with the model, context, and other apps.
-        let estimatedWorkingSet = Double(weightBytes) * 1.5
+        // Actual use changes with the model, context, and other apps.
+        let estimatedWorkingSet = Double(estimate)
         let conservativeBudget = Double(physicalMemoryBytes) * platform.workingMemoryFraction
         if estimatedWorkingSet <= conservativeBudget * 0.70 { return .likelyFits }
         if estimatedWorkingSet <= conservativeBudget { return .tight }

@@ -164,7 +164,8 @@ final class ModelCenterViewModel {
 
     private func startMetadataHydration(for entries: [ModelCatalogEntry], requestID: UUID) {
         let entriesNeedingHydration = entries.enumerated().filter { _, entry in
-            entry.estimatedSizeBytes == nil || entry.estimatedWeightBytes == nil || entry.parameterCount == nil || entry.license == nil
+            entry.estimatedSizeBytes == nil || entry.estimatedWeightBytes == nil || entry.parameterCount == nil
+                || entry.license == nil || entry.maximumContextTokens == nil
         }
         guard !entriesNeedingHydration.isEmpty else { return }
 

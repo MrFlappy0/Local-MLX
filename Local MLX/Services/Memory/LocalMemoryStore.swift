@@ -5,12 +5,30 @@ nonisolated struct MemoryEntry: Codable, Equatable, Identifiable, Sendable {
     let id: UUID
     var text: String
     var updatedAt: Date
+    /// Stored as text so a category added by a newer version never makes the file unreadable.
+    var categoryName: String?
+    /// Pinned facts are given to the model with every message.
+    var isPinned: Bool?
 
-    init(id: UUID = UUID(), text: String, updatedAt: Date = .now) {
+    init(
+        id: UUID = UUID(),
+        text: String,
+        updatedAt: Date = .now,
+        category: MemoryCategory? = nil,
+        isPinned: Bool = false
+    ) {
         self.id = id
         self.text = text
         self.updatedAt = updatedAt
+        self.categoryName = category?.rawValue
+        self.isPinned = isPinned ? true : nil
     }
+
+    var category: MemoryCategory {
+        categoryName.flatMap(MemoryCategory.init(rawValue:)) ?? MemoryCategory.suggested(for: text)
+    }
+
+    var pinned: Bool { isPinned == true }
 }
 
 nonisolated struct MemoryDocument: Codable, Equatable, Sendable {
@@ -77,16 +95,49 @@ actor LocalMemoryStore {
         let cleaned = String(text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(Self.textLimit))
         guard !cleaned.isEmpty, !MemoryExtractor.looksSensitive(cleaned) else { return nil }
         var document = try document()
-        guard !document.entries.contains(where: { $0.text.localizedCaseInsensitiveCompare(cleaned) == .orderedSame })
-        else { return nil }
-        let entry = MemoryEntry(text: cleaned)
-        document.entries.insert(entry, at: 0)
-        for dropped in document.entries.dropFirst(Self.entryLimit) {
-            document.deleted[dropped.id.uuidString] = .now
+        let words = MemoryRanker.words(in: cleaned)
+        guard !document.entries.contains(where: {
+            $0.text.localizedCaseInsensitiveCompare(cleaned) == .orderedSame
+                || (!words.isEmpty && MemoryRanker.words(in: $0.text) == words)
+        }) else { return nil }
+
+        // A fuller version of a known fact replaces it, without a new entry to undo.
+        if let index = document.entries.firstIndex(where: { entry in
+            let known = MemoryRanker.words(in: entry.text)
+            return known.count >= 3 && known.isStrictSubset(of: words)
+        }) {
+            document.entries[index].text = cleaned
+            document.entries[index].updatedAt = .now
+            try save(document)
+            return nil
         }
-        document.entries = Array(document.entries.prefix(Self.entryLimit))
+
+        let entry = MemoryEntry(text: cleaned, category: MemoryCategory.suggested(for: cleaned))
+        document.entries.insert(entry, at: 0)
+        // Over the limit, the oldest facts that are not pinned go first.
+        while document.entries.count > Self.entryLimit,
+              let oldest = document.entries.lastIndex(where: { !$0.pinned && $0.id != entry.id }) {
+            document.deleted[document.entries.remove(at: oldest).id.uuidString] = .now
+        }
         try save(document)
         return entry
+    }
+
+    /// Rewrites one fact. Returns false when the new text is empty or looks like a secret.
+    @discardableResult
+    func update(id: UUID, text: String? = nil, category: MemoryCategory? = nil, isPinned: Bool? = nil) throws -> Bool {
+        var document = try document()
+        guard let index = document.entries.firstIndex(where: { $0.id == id }) else { return false }
+        if let text {
+            let cleaned = String(text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(Self.textLimit))
+            guard !cleaned.isEmpty, !MemoryExtractor.looksSensitive(cleaned) else { return false }
+            document.entries[index].text = cleaned
+        }
+        if let category { document.entries[index].categoryName = category.rawValue }
+        if let isPinned { document.entries[index].isPinned = isPinned ? true : nil }
+        document.entries[index].updatedAt = .now
+        try save(document)
+        return true
     }
 
     func delete(id: UUID) throws {

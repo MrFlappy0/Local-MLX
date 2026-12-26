@@ -104,11 +104,13 @@ extension ModelCatalogEntry {
 
 struct ModelMemoryFitLabel: View {
     let weightBytes: Int64?
+    var kvCacheBytesPerToken: Int64?
     @Environment(\.locale) private var locale
 
     var body: some View {
         let fit = ModelCenterCatalogPolicy.memoryFit(
             weightBytes: weightBytes,
+            kvCacheBytesPerToken: kvCacheBytesPerToken,
             physicalMemoryBytes: ProcessInfo.processInfo.physicalMemory
         )
         Label(localizedString(String.LocalizationValue(fit.titleKey), locale: locale), systemImage: symbol(fit))

@@ -1,107 +1,96 @@
 import SwiftUI
 
-/// The searchable list of presets that can be added as disabled servers.
+/// The presets that can be added as disabled servers.
 struct MCPCatalogSection: View {
+    let presets: [LocalMCPServerPreset]
     let servers: [LocalMCPServerConfiguration]
-    @Binding var searchText: String
-    @Binding var selectedCategory: LocalMCPIntegrationCategory?
     let onAdd: (LocalMCPServerPreset) -> Void
 
-    private var filteredPresets: [LocalMCPServerPreset] {
-        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
-        return LocalMCPServerPreset.allCases.filter { preset in
-            if let selectedCategory, preset.category != selectedCategory {
-                return false
+    var body: some View {
+        Section("Catalog") {
+            ForEach(presets) { preset in
+                MCPCatalogRow(
+                    preset: preset,
+                    isAdded: servers.contains { LocalMCPServerPreset.matching($0) == preset },
+                    onAdd: { onAdd(preset) }
+                )
             }
-            guard !query.isEmpty else { return true }
-            return preset.displayTitle.localizedStandardContains(query)
-                || preset.summaryDescription.localizedStandardContains(query)
-                || preset.category.displayTitle.localizedStandardContains(query)
         }
     }
+}
+
+private struct MCPCatalogRow: View {
+    let preset: LocalMCPServerPreset
+    let isAdded: Bool
+    let onAdd: () -> Void
+
+    @State private var showsDetails = false
 
     var body: some View {
-        Section("Integration Catalog (\(LocalMCPServerPreset.allCases.count))") {
-            HStack(spacing: LocalMLXTheme.Spacing.sm) {
-                Image(systemName: "magnifyingglass")
-                    .foregroundStyle(.secondary)
-                    .accessibilityHidden(true)
-                TextField("Filter integrations…", text: $searchText, prompt: Text("Filter integrations…"))
-                    .textFieldStyle(.plain)
-                    .labelsHidden()
-                    .accessibilityLabel("Filter integrations…")
-            }
+        HStack(spacing: 12) {
+            MCPIcon(preset: preset)
 
-            LocalMLXFlowLayout(spacing: 6, lineSpacing: 6) {
-                LocalMLXFilterChip(title: "All", isSelected: selectedCategory == nil) {
-                    selectedCategory = nil
-                }
-                ForEach(LocalMCPIntegrationCategory.allCases) { category in
-                    LocalMLXFilterChip(
-                        verbatim: category.displayTitle,
-                        isSelected: selectedCategory == category
-                    ) {
-                        selectedCategory = category
-                    }
-                }
-            }
-
-            ForEach(filteredPresets) { preset in
-                presetRow(preset)
-            }
-        }
-    }
-
-    private func presetRow(_ preset: LocalMCPServerPreset) -> some View {
-        let isAdded = servers.contains { $0.name.caseInsensitiveCompare(preset.defaultConfiguration.name) == .orderedSame }
-        return HStack(alignment: .top, spacing: 10) {
-            Image(systemName: preset.category.symbolName)
-                .foregroundStyle(LocalMLXTheme.accent)
-                .frame(width: 22)
-                .padding(.top, 2)
-                .accessibilityHidden(true)
-
-            VStack(alignment: .leading, spacing: 4) {
-                LocalMLXFlowLayout(spacing: 6, lineSpacing: 4) {
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 4) {
                     Text(preset.displayTitle)
                         .font(.subheadline.weight(.medium))
-                    Text(preset.platformBadge)
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 2)
-                        .background(LocalMLXTheme.subtleFill, in: Capsule())
+                        .lineLimit(1)
+                    if preset.usesInternet {
+                        Image(systemName: "globe")
+                            .font(.caption2)
+                            .foregroundStyle(LocalMLXTheme.warningTint)
+                            .help("Uses the internet")
+                            .accessibilityLabel("Uses the internet")
+                    }
                 }
                 Text(preset.summaryDescription)
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                if preset.usesInternet {
-                    Label("Uses the internet", systemImage: "globe")
-                        .font(.caption2.weight(.medium))
-                        .foregroundStyle(LocalMLXTheme.warningTint)
-                }
-                Text("\(preset.requirementsSummary) · \(preset.permissionScope)")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-                Text(verbatim: preset.launchSummary)
-                    .font(.caption2.monospaced())
-                    .foregroundStyle(.tertiary)
                     .lineLimit(2)
-                    .truncationMode(.middle)
-                    .textSelection(.enabled)
             }
 
-            Spacer()
+            Spacer(minLength: 4)
 
-            Button(isAdded ? "Added" : "Add") {
-                onAdd(preset)
+            Button("Details", systemImage: "info.circle") { showsDetails = true }
+                .labelStyle(.iconOnly)
+                .buttonStyle(.borderless)
+                .foregroundStyle(.secondary)
+                .localMLXTouchTarget()
+                .popover(isPresented: $showsDetails) { details }
+
+            if isAdded {
+                Image(systemName: "checkmark.circle.fill")
+                    .foregroundStyle(LocalMLXTheme.successTint)
+                    .accessibilityLabel("Added")
+            } else {
+                Button("Add", action: onAdd)
+                    .buttonStyle(.bordered)
+                    #if os(macOS)
+                    .controlSize(.small)
+                    #endif
+                    .disabled(!preset.isSupportedOnCurrentPlatform)
             }
-            .buttonStyle(.bordered)
-            #if os(macOS)
-            .controlSize(.small)
-            #endif
-            .disabled(!preset.isSupportedOnCurrentPlatform || isAdded)
         }
-        .padding(.vertical, 3)
+    }
+
+    /// Exactly what adding the preset will run or contact.
+    private var details: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(preset.displayTitle)
+                .font(.headline)
+            Text(preset.summaryDescription)
+            Label(preset.platformBadge, systemImage: "desktopcomputer")
+            Label(preset.requirementsSummary, systemImage: "shippingbox")
+            Label(preset.permissionScope, systemImage: "lock.shield")
+            Text(verbatim: preset.launchSummary)
+                .font(.caption.monospaced())
+                .foregroundStyle(.secondary)
+                .textSelection(.enabled)
+        }
+        .font(.callout)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(width: 280, alignment: .leading)
+        .padding(LocalMLXTheme.Spacing.lg)
+        .presentationCompactAdaptation(.popover)
     }
 }

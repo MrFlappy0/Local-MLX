@@ -222,7 +222,8 @@ struct ContentView: View {
 
     private var activeHandoffConversation: HandoffConversationPayload? {
         guard coordinator.selectedSection == .chat,
-              chatViewModel.hasMessages
+              chatViewModel.hasMessages,
+              !chatViewModel.isPrivateChat
         else { return nil }
         return HandoffConversationPayload(
             id: chatViewModel.activeConversationID,

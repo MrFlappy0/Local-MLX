@@ -278,6 +278,9 @@ extension LocalChatViewModel {
         }
         guard conversationSwitchGeneration == switchToken else { return }
 
+        isPrivateChat = false
+        isWebSearchEnabled = false
+        memoriesUsed = []
         conversationID = resolvedConversation.id
         activeConversationID = resolvedConversation.id
         conversationCreatedAt = resolvedConversation.createdAt
@@ -300,7 +303,7 @@ extension LocalChatViewModel {
 
     /// Brings the open chat up to date after a sync changed the store underneath it.
     func reconcileOpenConversation(afterDeletions hasDeletions: Bool) async {
-        guard !isBusy, messages.contains(where: { $0.role == .user }) else { return }
+        guard !isBusy, !isPrivateChat, messages.contains(where: { $0.role == .user }) else { return }
         let openID = conversationID
         guard let result = try? await conversationStore.readConversation(id: openID),
               !isBusy, conversationID == openID
@@ -320,6 +323,9 @@ extension LocalChatViewModel {
     /// Gives the chat a fresh identity, without touching the transcript or active skills.
     func resetConversationIdentity() {
         let nextID = UUID()
+        isPrivateChat = false
+        isWebSearchEnabled = false
+        memoriesUsed = []
         conversationID = nextID
         activeConversationID = nextID
         conversationCreatedAt = .now
@@ -342,6 +348,7 @@ extension LocalChatViewModel {
 
     @discardableResult
     func saveCurrentConversationIfNeeded(isFinalSave: Bool = false) async -> Bool {
+        guard !isPrivateChat else { return true }
         guard messages.contains(where: { $0.role == .user }) else { return true }
         // Saving an unchanged chat would date it now and overwrite a newer copy from another device.
         guard persistedState != currentPersistedState else { return true }

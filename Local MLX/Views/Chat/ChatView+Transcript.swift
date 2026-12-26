@@ -86,12 +86,13 @@ extension ChatView {
                 onBrowseModels: onOpenDiscover ?? onOpenModels
             )
         } else if viewModel.messages.isEmpty {
-            ChatHomeHero()
+            ChatHomeHero(isPrivate: viewModel.isPrivateChat)
         } else {
             ChatTranscriptView(
                 messages: viewModel.messages,
                 isGenerating: viewModel.isGenerating,
                 isThinking: viewModel.isThinking,
+                isSearchingWeb: viewModel.isSearchingWeb,
                 isBusy: viewModel.isBusy,
                 editingMessageID: editingMessageID,
                 activeModelName: viewModel.loadedModelName ?? selectedModel?.name ?? viewModel.conversationModelName ?? localizedString("Local Model", locale: locale),
@@ -154,8 +155,19 @@ extension ChatView {
                         )
                     }
                 },
-                onBranch: { message in
+                onBranch: viewModel.isPrivateChat ? nil : { message in
                     Task { await viewModel.branchConversation(through: message.id) }
+                },
+                onQuote: { message in
+                    draftMessage = ChatQuote.block(for: message.content) + draftMessage
+                    composerFocusTrigger += 1
+                },
+                onRemember: viewModel.isPrivateChat ? nil : { message in
+                    Task { await viewModel.remember(message.content) }
+                },
+                onFollowUp: viewModel.loadedModelID == nil ? nil : { followUp in
+                    // Sent directly so the draft and pending attachments stay in the composer.
+                    Task { await viewModel.send(followUp.prompt, settings: generationSettings.settings) }
                 },
                 speechCoordinator: .shared
             )

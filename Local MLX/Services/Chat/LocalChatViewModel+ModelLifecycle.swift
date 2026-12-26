@@ -33,6 +33,13 @@ extension LocalChatViewModel {
         publishWidgetSnapshot()
     }
 
+    /// Returns cached GPU buffers to the system. The model stays loaded.
+    func freeGPUCache() async {
+        guard !isBusy else { return }
+        await engine.trimCacheForBackground()
+        await refreshMemorySnapshot()
+    }
+
     func refreshMemorySnapshot() async {
         let snapshot = await engine.memorySnapshot()
         gpuMemorySnapshot = snapshot
@@ -110,9 +117,12 @@ extension LocalChatViewModel {
                 await loadPendingModelIfPossible()
                 return
             }
-            if !hasActiveTranscript {
+            // Loading a model must not leave a private chat or turn web search off.
+            if !hasActiveTranscript, !isPrivateChat {
+                let searchesWeb = isWebSearchEnabled
                 resetConversationIdentity()
                 messages = []
+                isWebSearchEnabled = searchesWeb
             }
         }
 

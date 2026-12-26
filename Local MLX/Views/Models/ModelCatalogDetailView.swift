@@ -113,16 +113,26 @@ struct ModelCatalogDetailView: View {
             LocalMLXFlowLayout(spacing: 12, lineSpacing: 6) {
                 Text(verbatim: "MLX")
                     .fontWeight(.semibold)
-                if let quantization = ModelCenterCatalogPolicy.quantizationLabel(for: model.id) {
+                if let quantization = model.quantizationLabel {
                     Text(verbatim: quantization)
                 }
                 if let size = model.estimatedSizeBytes, size > 0 {
                     Text(verbatim: formattedBytes(size, style: .file))
                 }
-                ModelMemoryFitLabel(weightBytes: model.estimatedWeightBytes)
+                ModelMemoryFitLabel(
+                    weightBytes: model.estimatedWeightBytes,
+                    kvCacheBytesPerToken: model.estimatedKVCacheBytesPerToken
+                )
             }
             .font(.subheadline)
             .monospacedDigit()
+
+            if !model.hasChatTemplate {
+                LocalMLXInlineNotice(
+                    tone: .warning,
+                    message: localizedString("This repository has no chat template: it is a base model and answers poorly in a conversation.", locale: locale)
+                )
+            }
 
             if hasDownloadFailed && !isDownloading {
                 LocalMLXInlineNotice(
@@ -214,7 +224,10 @@ struct ModelCatalogDetailView: View {
                     detailRow("Architecture", architecture)
                 }
                 detailRow("Formats", ModelCenterCatalogPolicy.fileFormatSummary(for: model.downloadFiles))
-                if let requiredRAM = ModelCenterCatalogPolicy.estimatedRequiredRAMBytes(weightBytes: model.estimatedWeightBytes) {
+                if let requiredRAM = ModelCenterCatalogPolicy.estimatedRequiredRAMBytes(
+                    weightBytes: model.estimatedWeightBytes,
+                    kvCacheBytesPerToken: model.estimatedKVCacheBytesPerToken
+                ) {
                     detailRow("Estimated RAM", "~\(formattedBytes(requiredRAM, style: .memory))")
                 }
                 if let tokensPerSecond = AppleSiliconHardwareProfile.estimatedDecodeTokensPerSecond(weightBytes: model.estimatedWeightBytes) {

@@ -175,6 +175,8 @@ struct ConversationInstructionsSheet: View {
 
 /// Home of an empty conversation: the mascot and a greeting sit just above the composer.
 struct ChatHomeHero: View {
+    var isPrivate = false
+
     var body: some View {
         VStack(spacing: LocalMLXTheme.Spacing.md) {
             Spacer(minLength: 0)
@@ -187,9 +189,11 @@ struct ChatHomeHero: View {
                         .accessibilityHidden(true)
                 }
             VStack(spacing: LocalMLXTheme.Spacing.xs) {
-                greeting
+                (isPrivate ? Text("Private Chat") : greeting)
                     .font(.title.weight(.semibold))
-                Text("Private and on your device.")
+                Text(isPrivate
+                    ? "This chat is not saved, synced or remembered. It disappears when you leave it."
+                    : "Private and on your device.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }

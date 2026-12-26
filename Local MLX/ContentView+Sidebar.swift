@@ -187,6 +187,7 @@ extension ContentView {
                 SettingsIconTile(destination: destination)
             }
                 .foregroundStyle(isSelected ? Color.white : Color.primary)
+                .padding(.leading, 4)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(Rectangle())
         }

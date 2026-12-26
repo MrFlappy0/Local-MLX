@@ -1,3 +1,4 @@
+import AVFAudio
 import SwiftUI
 
 /// Chooses the voice that reads replies and the transcriber used for dictation.
@@ -41,6 +42,8 @@ struct VoiceSettingsPage: View {
             } footer: {
                 Text("Apple reads with the best voice installed for the language. Enhanced and premium voices can be added in the system's Accessibility settings.")
             }
+
+            SystemVoicesByLanguageSection()
 
             section("Dictation", kind: .dictation, selection: $dictationID)
 
@@ -179,6 +182,57 @@ struct VoiceSettingsPage: View {
         } else {
             Button("Install") { store.install(model) }
                 .buttonStyle(.bordered)
+        }
+    }
+}
+
+/// Which Apple voice reads each language.
+private struct SystemVoicesByLanguageSection: View {
+    private struct Language: Identifiable {
+        let code: String
+        let voices: [(identifier: String, name: String)]
+        var id: String { code }
+    }
+
+    @Environment(\.locale) private var locale
+    @State private var languages: [Language] = []
+    @State private var choices: [String: String] = [:]
+    @State private var isExpanded = false
+
+    var body: some View {
+        Section {
+            DisclosureGroup("Voice for Each Language", isExpanded: $isExpanded) {
+                ForEach(languages) { language in
+                    Picker(
+                        locale.localizedString(forLanguageCode: language.code) ?? language.code,
+                        selection: Binding(
+                            get: { choices[language.code] ?? "" },
+                            set: { identifier in
+                                SystemVoice.choose(identifier, languageCode: language.code)
+                                choices = SystemVoice.choices()
+                            }
+                        )
+                    ) {
+                        Text("Best Available").tag("")
+                        ForEach(language.voices, id: \.identifier) { voice in
+                            Text(verbatim: voice.name).tag(voice.identifier)
+                        }
+                    }
+                }
+            }
+        } footer: {
+            Text("A reply mixing several languages is read with each language's own voice.")
+        }
+        .onChange(of: isExpanded) {
+            guard isExpanded, languages.isEmpty else { return }
+            choices = SystemVoice.choices()
+            let codes = SpokenLanguage.identifiers.compactMap { Locale(identifier: $0).language.languageCode?.identifier }
+            languages = codes.compactMap { code in
+                let voices = SystemVoice.installedVoices(languageCode: code).map {
+                    (identifier: $0.identifier, name: "\($0.name) · \($0.language)")
+                }
+                return voices.isEmpty ? nil : Language(code: code, voices: voices)
+            }
         }
     }
 }

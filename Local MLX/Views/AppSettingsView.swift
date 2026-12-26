@@ -66,8 +66,7 @@ struct AppSettingsView: View {
             if let externalCategory {
                 settingsDetailView
                     .id(externalCategory)
-                    .frame(maxWidth: LocalMLXTheme.contentWidth)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .readableScrollWidth()
                     .navigationTitle(externalCategory.localizedTitle(locale: locale))
             } else {
                 standaloneLayout
@@ -137,8 +136,7 @@ struct AppSettingsView: View {
 
             settingsDetailView
                 .id(selectedCategory)
-                .frame(maxWidth: LocalMLXTheme.contentWidth)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .readableScrollWidth()
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }

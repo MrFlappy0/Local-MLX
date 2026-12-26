@@ -40,6 +40,8 @@ nonisolated struct ChatMessage: Codable, Equatable, Identifiable, Sendable {
     var attachments: [DocumentAttachment]?
     /// Exact excerpts passed to MLX, retained for source links in the generated response.
     var sourceSegments: [DocumentTextSegment]?
+    /// Web pages given to the model with this prompt. Absent when the web was not searched.
+    var webSources: [WebSource]?
     var generationMetrics: GenerationMetrics?
     var modelName: String?
     var versions: [ChatMessageVersion]?
