@@ -2,7 +2,7 @@ import SwiftUI
 
 /// What the avatar is doing. It changes the eyes and the pace of the idle motion.
 enum AvatarMood: Equatable {
-    case idle, thinking, sleeping
+    case idle, thinking, sleeping, speaking
 }
 
 /// Local MLX's avatar: a small on-device companion with a glass visor.
@@ -14,6 +14,8 @@ struct LocalMLXAvatar: View {
     var size: CGFloat = 96
     var mood: AvatarMood = .idle
     var isAnimated = false
+    /// Where it looks, from -1 to 1 on both axes; zero is straight ahead.
+    var gaze = CGSize.zero
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -25,18 +27,19 @@ struct LocalMLXAvatar: View {
                     figure(
                         lift: sin(time * (mood == .thinking ? 4 : 1.6)) * size * 0.022,
                         openness: time.truncatingRemainder(dividingBy: 4.2) < 0.14 ? 0.12 : 1,
-                        gaze: mood == .thinking ? sin(time * 2.4) * size * 0.05 : 0
+                        sway: mood == .thinking ? sin(time * 2.4) * size * 0.05 : 0,
+                        mouthOpening: mood == .speaking ? abs(sin(time * 9) * sin(time * 3.7)) : 0
                     )
                 }
             } else {
-                figure(lift: 0, openness: 1, gaze: 0)
+                figure(lift: 0, openness: 1, sway: 0, mouthOpening: 0)
             }
         }
         .frame(width: size, height: size)
         .accessibilityHidden(true)
     }
 
-    private func figure(lift: CGFloat, openness: CGFloat, gaze: CGFloat) -> some View {
+    private func figure(lift: CGFloat, openness: CGFloat, sway: CGFloat, mouthOpening: CGFloat) -> some View {
         ZStack {
             antenna.offset(y: -size * 0.40)
             HStack(spacing: size * 0.70) {
@@ -45,10 +48,14 @@ struct LocalMLXAvatar: View {
             }
             .offset(y: size * 0.04)
             head.offset(y: size * 0.05)
-            visor(openness: openness, gaze: gaze).offset(y: size * 0.07)
+            visor(openness: openness, sway: sway, mouthOpening: mouthOpening)
+                .offset(x: gaze.width * size * 0.03, y: size * 0.07 + gaze.height * size * 0.02)
         }
         .frame(width: size, height: size)
-        .offset(y: lift)
+        // The head leans a little toward what it watches; the face moves more than the head.
+        .rotationEffect(.degrees(gaze.width * 7), anchor: .bottom)
+        .offset(x: gaze.width * size * 0.03, y: lift + gaze.height * size * 0.025)
+        .animation(.smooth(duration: 0.25), value: gaze)
     }
 
     private var bodyGradient: LinearGradient {
@@ -90,7 +97,7 @@ struct LocalMLXAvatar: View {
         }
     }
 
-    private func visor(openness: CGFloat, gaze: CGFloat) -> some View {
+    private func visor(openness: CGFloat, sway: CGFloat, mouthOpening: CGFloat) -> some View {
         RoundedRectangle(cornerRadius: size * 0.17, style: .continuous)
             .fill(Color(red: 0.07, green: 0.08, blue: 0.17))
             .frame(width: size * 0.60, height: size * 0.38)
@@ -100,9 +107,9 @@ struct LocalMLXAvatar: View {
                         eye(openness: openness)
                         eye(openness: openness)
                     }
-                    mouth
+                    mouth(opening: mouthOpening)
                 }
-                .offset(x: gaze)
+                .offset(x: sway + gaze.width * size * 0.07, y: gaze.height * size * 0.05)
             }
     }
 
@@ -117,9 +124,11 @@ struct LocalMLXAvatar: View {
             .shadow(color: Color(red: 0.3, green: 0.95, blue: 0.8).opacity(0.7), radius: size * 0.03)
     }
 
-    private var mouth: some View {
+    private func mouth(opening: CGFloat) -> some View {
         Capsule()
             .fill(Color(red: 0.55, green: 1.0, blue: 0.86).opacity(0.85))
-            .frame(width: size * (mood == .thinking ? 0.06 : 0.14), height: size * 0.032)
+            .frame(width: size * (mood == .thinking ? 0.06 : 0.14), height: size * (0.032 + opening * 0.045))
+            // The face keeps its layout while the mouth moves.
+            .frame(height: size * 0.032)
     }
 }

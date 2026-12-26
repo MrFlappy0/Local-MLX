@@ -150,6 +150,7 @@ struct ChatView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(LocalMLXTheme.canvasBackground)
+        .tracksPointer()
         .navigationTitle(displayedConversationTitle)
         .toolbar {
             ChatToolbarContent(

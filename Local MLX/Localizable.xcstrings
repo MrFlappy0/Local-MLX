@@ -3097,6 +3097,52 @@
         }
       }
     },
+    "%lld words" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld mots"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld palabras"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld palavras"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Слов: %lld"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld كلمة"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld शब्द"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 个词"
+          }
+        }
+      }
+    },
     "%lld-bit weights" : {
       "localizations" : {
         "ar" : {
@@ -4334,6 +4380,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "无法读取 iCloud 中的一个对话。为保护您的数据，同步已停止。"
+          }
+        }
+      }
+    },
+    "A little more accurate than Tiny." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un peu plus précis que Tiny."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Algo más preciso que Tiny."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um pouco mais preciso que o Tiny."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Немного точнее, чем Tiny."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أدق قليلًا من Tiny."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiny से थोड़ा ज़्यादा सटीक।"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "比 Tiny 略准确。"
           }
         }
       }
@@ -7835,6 +7927,52 @@
         }
       }
     },
+    "Apple reads with the best voice installed for the language. Enhanced and premium voices can be added in the system's Accessibility settings." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple lit avec la meilleure voix installée pour la langue. Des voix améliorées et premium s’ajoutent dans les réglages d’accessibilité du système."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple lee con la mejor voz instalada para el idioma. Puedes añadir voces mejoradas y premium en los ajustes de accesibilidad del sistema."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Apple lê com a melhor voz instalada para o idioma. Vozes aprimoradas e premium podem ser adicionadas nos ajustes de Acessibilidade do sistema."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple читает лучшим установленным голосом для этого языка. Улучшенные и премиальные голоса можно добавить в настройках универсального доступа системы."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تقرأ Apple بأفضل صوت مثبّت للغة. يمكن إضافة أصوات محسّنة ومميزة من إعدادات تسهيلات الاستخدام في النظام."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple उस भाषा के लिए इंस्टॉल की गई सबसे अच्छी आवाज़ में पढ़ता है। सिस्टम की ऐक्सेसिबिलिटी सेटिंग में बेहतर और प्रीमियम आवाज़ें जोड़ी जा सकती हैं।"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple 使用该语言已安装的最佳语音朗读。可在系统的辅助功能设置中添加增强版和高级语音。"
+          }
+        }
+      }
+    },
     "Apple Silicon Hardware" : {
       "localizations" : {
         "ar" : {
@@ -7930,112 +8068,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apple 将先下载该语言的语音模型。"
-          }
-        }
-      }
-    },
-    "Apple's transcriber doesn't support this language. Install a Whisper model in Voice settings." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "أداة النسخ من Apple لا تدعم هذه اللغة. ثبّت نموذج Whisper من إعدادات الصوت."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple's transcriber doesn't support this language. Install a Whisper model in Voice settings."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El transcriptor de Apple no admite este idioma. Instala un modelo Whisper en los ajustes de Voz."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La transcription d’Apple ne prend pas en charge cette langue. Installez un modèle Whisper dans les réglages Voix."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple का ट्रांसक्राइबर इस भाषा को सपोर्ट नहीं करता। वॉइस सेटिंग में Whisper मॉडल इंस्टॉल करें।"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O transcritor da Apple não é compatível com este idioma. Instale um modelo Whisper nos ajustes de Voz."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Транскрипция Apple не поддерживает этот язык. Установите модель Whisper в настройках голоса."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple 转写功能不支持此语言。请在语音设置中安装 Whisper 模型。"
-          }
-        }
-      }
-    },
-    "Apple's transcriber isn't available on this device. Install a Whisper model in Voice settings." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "أداة النسخ من Apple غير متوفرة على هذا الجهاز. ثبّت نموذج Whisper من إعدادات الصوت."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple's transcriber isn't available on this device. Install a Whisper model in Voice settings."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El transcriptor de Apple no está disponible en este dispositivo. Instala un modelo Whisper en los ajustes de Voz."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La transcription d’Apple n’est pas disponible sur cet appareil. Installez un modèle Whisper dans les réglages Voix."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "इस डिवाइस पर Apple का ट्रांसक्राइबर उपलब्ध नहीं है। वॉइस सेटिंग में Whisper मॉडल इंस्टॉल करें।"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O transcritor da Apple não está disponível neste dispositivo. Instale um modelo Whisper nos ajustes de Voz."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Транскрипция Apple недоступна на этом устройстве. Установите модель Whisper в настройках голоса."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "此设备不支持 Apple 转写功能。请在语音设置中安装 Whisper 模型。"
           }
         }
       }
@@ -9512,6 +9544,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "自动"
+          }
+        }
+      }
+    },
+    "Automatic (%@)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatique (%@)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automático (%@)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automático (%@)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Автоматически (%@)"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تلقائي (%@)"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "स्वचालित (%@)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自动（%@）"
           }
         }
       }
@@ -17027,6 +17105,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "对话标题"
+          }
+        }
+      }
+    },
+    "Conversational voice for English, French and German." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voix de conversation en anglais, français et allemand."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voz conversacional en inglés, francés y alemán."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voz de conversação em inglês, francês e alemão."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разговорный голос на английском, французском и немецком."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "صوت محادثة للإنجليزية والفرنسية والألمانية."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अंग्रेज़ी, फ़्रेंच और जर्मन के लिए बातचीत वाली आवाज़।"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "适用于英语、法语和德语的对话语音。"
           }
         }
       }
@@ -26202,6 +26326,52 @@
         }
       }
     },
+    "Fastest and very accurate for European languages." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le plus rapide et très précis pour les langues européennes."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El más rápido y muy preciso en idiomas europeos."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O mais rápido e muito preciso em idiomas europeus."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Самый быстрый и очень точный для европейских языков."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الأسرع ودقيق جدًا في اللغات الأوروبية."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यूरोपीय भाषाओं में सबसे तेज़ और बहुत सटीक।"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "速度最快，欧洲语言非常准确。"
+          }
+        }
+      }
+    },
     "Favorite" : {
       "localizations" : {
         "ar" : {
@@ -29252,6 +29422,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "提供当前时间，并在不同时区之间进行换算。"
+          }
+        }
+      }
+    },
+    "Good accuracy in most languages." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bonne précision dans la plupart des langues."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buena precisión en la mayoría de los idiomas."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boa precisão na maioria dos idiomas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Хорошая точность на большинстве языков."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دقة جيدة في معظم اللغات."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ज़्यादातर भाषाओं में अच्छी सटीकता।"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "对大多数语言有较好的准确度。"
           }
         }
       }
@@ -35072,6 +35288,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "浅色"
+          }
+        }
+      }
+    },
+    "Light and fast, English only." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Légère et rapide, anglais uniquement."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ligera y rápida, solo en inglés."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leve e rápida, somente em inglês."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лёгкая и быстрая, только английский."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خفيف وسريع، بالإنجليزية فقط."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हल्की और तेज़, केवल अंग्रेज़ी।"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轻巧快速，仅支持英语。"
           }
         }
       }
@@ -43571,6 +43833,52 @@
         }
       }
     },
+    "Natural English voice in a small download." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voix anglaise naturelle, petit téléchargement."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voz inglesa natural con una descarga pequeña."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voz natural em inglês em um download pequeno."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Естественный английский голос при небольшой загрузке."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "صوت إنجليزي طبيعي بتنزيل صغير."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "छोटे डाउनलोड में स्वाभाविक अंग्रेज़ी आवाज़।"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下载体积小，英语语音自然。"
+          }
+        }
+      }
+    },
     "Navigation" : {
       "localizations" : {
         "ar" : {
@@ -49384,6 +49692,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "仅为规划估算"
+          }
+        }
+      }
+    },
+    "Play Sample" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écouter un extrait"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escuchar muestra"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvir amostra"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прослушать пример"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تشغيل عينة"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नमूना सुनें"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "试听"
           }
         }
       }
@@ -60834,6 +61188,52 @@
         }
       }
     },
+    "Shown Text" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Texte affiché"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Texto mostrado"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Texto exibido"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показываемый текст"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "النص المعروض"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दिखाया गया टेक्स्ट"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示内容"
+          }
+        }
+      }
+    },
     "Side-by-side A/B evaluation" : {
       "localizations" : {
         "ar" : {
@@ -61700,6 +62100,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "最小下载"
+          }
+        }
+      }
+    },
+    "Smallest download, for short notes." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le plus petit téléchargement, pour les notes courtes."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La descarga más pequeña, para notas breves."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O menor download, para notas curtas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Самая маленькая загрузка, для коротких заметок."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أصغر تنزيل، للملاحظات القصيرة."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सबसे छोटा डाउनलोड, छोटे नोट के लिए।"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "体积最小，适合简短笔记。"
           }
         }
       }
@@ -63787,6 +64233,52 @@
         }
       }
     },
+    "Stop Sample" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrêter l’extrait"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detener muestra"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parar amostra"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Остановить пример"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إيقاف العينة"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नमूना रोकें"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停止试听"
+          }
+        }
+      }
+    },
     "Stop sequences" : {
       "localizations" : {
         "ar" : {
@@ -64275,6 +64767,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "严格"
+          }
+        }
+      }
+    },
+    "Strong in Chinese, Japanese, Korean and Arabic." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Performant en chinois, japonais, coréen et arabe."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muy bueno en chino, japonés, coreano y árabe."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ótimo em chinês, japonês, coreano e árabe."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Силён в китайском, японском, корейском и арабском."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قوي في الصينية واليابانية والكورية والعربية."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "चीनी, जापानी, कोरियाई और अरबी में बेहतरीन।"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "擅长中文、日语、韩语和阿拉伯语。"
           }
         }
       }
@@ -64959,6 +65497,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "使用 Local MLX，在此设备上私密地总结、翻译或分析文本。"
+          }
+        }
+      }
+    },
+    "Summarizing" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Résumé en cours"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resumiendo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resumindo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Составление краткого изложения"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جارٍ التلخيص"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सार बनाया जा रहा है"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在总结"
           }
         }
       }
@@ -68045,6 +68629,52 @@
         }
       }
     },
+    "The most expressive voice, in ten languages. Needs more memory." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La voix la plus expressive, en dix langues. Demande plus de mémoire."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La voz más expresiva, en diez idiomas. Necesita más memoria."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A voz mais expressiva, em dez idiomas. Exige mais memória."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Самый выразительный голос на десяти языках. Требует больше памяти."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الصوت الأكثر تعبيرًا، بعشر لغات. يحتاج إلى ذاكرة أكبر."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दस भाषाओं में सबसे भावपूर्ण आवाज़। ज़्यादा मेमोरी चाहिए।"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "表现力最强，支持十种语言，需要更多内存。"
+          }
+        }
+      }
+    },
     "The previous download attempt did not complete. Cached files remain reusable when you retry." : {
       "localizations" : {
         "ar" : {
@@ -70077,6 +70707,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cette estimation indicative s’appuie sur la configuration du modèle et la mémoire de l’appareil. Le contexte réellement utilisable peut varier."
+          }
+        }
+      }
+    },
+    "This is how your replies will sound." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voici comment vos réponses seront lues."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Así sonarán tus respuestas."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "É assim que suas respostas vão soar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Так будут звучать ваши ответы."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هكذا ستبدو ردودك عند قراءتها."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके जवाब ऐसे सुनाई देंगे।"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您的回复听起来就是这样。"
           }
         }
       }
@@ -72206,6 +72882,52 @@
         }
       }
     },
+    "Transcriber" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transcripteur"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transcriptor"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transcritor"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Транскрибатор"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أداة النسخ"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ट्रांसक्राइबर"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "转写引擎"
+          }
+        }
+      }
+    },
     "Transcriber: %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -72308,6 +73030,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在转写"
+          }
+        }
+      }
+    },
+    "Transcript" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transcription"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transcripción"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transcrição"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Расшифровка"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "النص المنسوخ"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ट्रांसक्रिप्ट"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "转写文本"
           }
         }
       }
@@ -75463,6 +76231,52 @@
         }
       }
     },
+    "Used for dictation, voice conversations and recordings, whatever the interface language is." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilisée pour la dictée, les conversations vocales et les enregistrements, quelle que soit la langue de l’interface."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se usa para el dictado, las conversaciones de voz y las grabaciones, sea cual sea el idioma de la interfaz."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usado no ditado, nas conversas por voz e nas gravações, seja qual for o idioma da interface."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Используется для диктовки, голосовых разговоров и записей независимо от языка интерфейса."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تُستخدم للإملاء والمحادثات الصوتية والتسجيلات، مهما كانت لغة الواجهة."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इंटरफ़ेस की भाषा चाहे जो हो, डिक्टेशन, वॉइस बातचीत और रिकॉर्डिंग में इसी का उपयोग होता है।"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用于听写、语音对话和录音，与界面语言无关。"
+          }
+        }
+      }
+    },
     "User created" : {
       "localizations" : {
         "ar" : {
@@ -75794,6 +76608,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "版本"
+          }
+        }
+      }
+    },
+    "Very accurate in any language." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Très précis dans toutes les langues."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muy preciso en cualquier idioma."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muito preciso em qualquer idioma."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Очень точен на любом языке."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دقيق جدًا في أي لغة."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर भाषा में बहुत सटीक।"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任何语言都非常准确。"
           }
         }
       }
@@ -77878,6 +78738,98 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "您保存的本地对话将显示在此处。"
+          }
+        }
+      }
+    },
+    "Apple's transcriber isn't available on this device. Install a transcription model in Voice settings." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La transcription d’Apple n’est pas disponible sur cet appareil. Installez un modèle de transcription dans les réglages Voix."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El transcriptor de Apple no está disponible en este dispositivo. Instala un modelo de transcripción en los ajustes de Voz."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O transcritor da Apple não está disponível neste dispositivo. Instale um modelo de transcrição nos ajustes de Voz."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Транскрипция Apple недоступна на этом устройстве. Установите модель транскрипции в настройках голоса."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أداة النسخ من Apple غير متوفرة على هذا الجهاز. ثبّت نموذج نسخ من إعدادات الصوت."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस डिवाइस पर Apple का ट्रांसक्राइबर उपलब्ध नहीं है। वॉइस सेटिंग में ट्रांसक्रिप्शन मॉडल इंस्टॉल करें।"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此设备不支持 Apple 转写功能。请在语音设置中安装转写模型。"
+          }
+        }
+      }
+    },
+    "Apple's transcriber doesn't support this language. Install a transcription model in Voice settings." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La transcription d’Apple ne prend pas en charge cette langue. Installez un modèle de transcription dans les réglages Voix."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El transcriptor de Apple no admite este idioma. Instala un modelo de transcripción en los ajustes de Voz."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O transcritor da Apple não é compatível com este idioma. Instale um modelo de transcrição nos ajustes de Voz."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Транскрипция Apple не поддерживает этот язык. Установите модель транскрипции в настройках голоса."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أداة النسخ من Apple لا تدعم هذه اللغة. ثبّت نموذج نسخ من إعدادات الصوت."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple का ट्रांसक्राइबर इस भाषा को सपोर्ट नहीं करता। वॉइस सेटिंग में ट्रांसक्रिप्शन मॉडल इंस्टॉल करें।"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple 转写功能不支持此语言。请在语音设置中安装转写模型。"
           }
         }
       }

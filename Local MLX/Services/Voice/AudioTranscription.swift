@@ -1,5 +1,7 @@
+@preconcurrency import AVFoundation
 import Foundation
 import Observation
+import UniformTypeIdentifiers
 
 /// The state of one "transcribe a file" sheet.
 @MainActor
@@ -13,41 +15,71 @@ final class AudioTranscription {
         case failed(String)
     }
 
-    /// Languages offered for a recording, which need not match the interface language.
-    static let languages = [
-        "en-US", "fr-FR", "de-DE", "es-ES", "it-IT", "pt-BR",
-        "zh-CN", "ja-JP", "ko-KR", "ru-RU", "ar-SA", "hi-IN",
-    ]
-
-    static func defaultLanguage(for locale: Locale) -> String {
-        let code = locale.language.languageCode?.identifier ?? "en"
-        return languages.first { $0.hasPrefix(code + "-") } ?? "en-US"
-    }
-
     private(set) var phase = Phase.choosing
     private(set) var fileName = ""
+    /// Length in seconds and size of the chosen recording, when the file tells.
+    private(set) var duration: Double?
+    private(set) var byteCount: Int64?
     private(set) var text = ""
+    private(set) var summary = ""
+    private(set) var isSummarizing = false
+    private(set) var summaryError: String?
     private(set) var progress = 0.0
     private(set) var needsDownload = false
+    var showsSummary = false
     var language: String
 
     @ObservationIgnored private var fileURL: URL?
     @ObservationIgnored private var task: Task<Void, Never>?
 
-    init(language: String = AudioTranscription.defaultLanguage(for: .current)) {
+    init(language: String = SpokenLanguage.closest(to: SpokenLanguage.current)) {
         self.language = language
     }
 
     var modelName: String {
-        AudioFileTranscriber.installedModel?.name ?? "Apple"
+        AudioFileTranscriber.installedModel(for: Locale(identifier: language))?.name ?? "Apple"
     }
 
-    func choose(_ url: URL) {
+    var canSummarize: Bool {
+        AppleModelAvailability.current == .available
+    }
+
+    /// What is on screen, and what "Copy" and "Add to Chat" take.
+    var shownText: String {
+        showsSummary && !summary.isEmpty ? summary : text
+    }
+
+    var wordCount: Int {
+        var count = 0
+        text.enumerateSubstrings(in: text.startIndex..., options: [.byWords, .substringNotRequired]) { _, _, _, _ in
+            count += 1
+        }
+        return count
+    }
+
+    /// False when the file is not a recording.
+    @discardableResult
+    func choose(_ url: URL) -> Bool {
+        guard UTType(filenameExtension: url.pathExtension)?.conforms(to: .audio) == true else { return false }
         cancel()
         fileURL = url
         fileName = url.lastPathComponent
         text = ""
+        summary = ""
+        summaryError = nil
+        showsSummary = false
         phase = .ready
+        readDetails(of: url)
+        return true
+    }
+
+    private func readDetails(of url: URL) {
+        let hasAccess = url.startAccessingSecurityScopedResource()
+        defer { if hasAccess { url.stopAccessingSecurityScopedResource() } }
+        byteCount = (try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize.map(Int64.init)
+        duration = (try? AVAudioFile(forReading: url)).map {
+            Double($0.length) / $0.processingFormat.sampleRate
+        }
     }
 
     func checkDownload() async {
@@ -57,6 +89,8 @@ final class AudioTranscription {
     func start() {
         guard let fileURL, phase != .working else { return }
         text = ""
+        summary = ""
+        showsSummary = false
         progress = 0
         phase = .working
         task = Task {
@@ -73,6 +107,28 @@ final class AudioTranscription {
         }
     }
 
+    /// Main points, decisions and next steps, written by Apple's on-device model.
+    func summarize() {
+        guard phase == .done, !isSummarizing else { return }
+        isSummarizing = true
+        summaryError = nil
+        let transcript = text
+        task = Task {
+            defer { isSummarizing = false }
+            do {
+                let result = try await TextSummarizer.onDevice.summarize(
+                    transcript,
+                    instruction: "Summarize this recording: the main points, the decisions and the next steps. Write in the language of the transcript."
+                )
+                guard !Task.isCancelled, transcript == text else { return }
+                summary = result
+                showsSummary = true
+            } catch {
+                if !Task.isCancelled { summaryError = error.localizedDescription }
+            }
+        }
+    }
+
     func cancel() {
         task?.cancel()
         task = nil
@@ -83,11 +139,11 @@ final class AudioTranscription {
         phase = .failed(error.localizedDescription)
     }
 
-    /// The transcript as a document the next message can carry.
+    /// The shown text as a document the next message can carry.
     func attachment() throws -> DocumentAttachment {
         let base = (fileName as NSString).deletingPathExtension
         return try LocalDocumentExtractor.parseTextDocument(
-            data: Data(text.utf8),
+            data: Data(shownText.utf8),
             fileName: "\(base.isEmpty ? "Transcript" : base).txt",
             format: .plainText
         )

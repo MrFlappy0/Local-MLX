@@ -60,8 +60,9 @@ final class ResponseSpeechCoordinator {
         player.stop()
 
         // An installed voice reads the languages it knows; Apple's voices cover the rest.
-        let language = NLLanguageRecognizer.dominantLanguage(for: plainText)
-        let languageCode = language.map { String($0.rawValue.prefix(2)) } ?? locale.language.languageCode?.identifier ?? "en"
+        // A few words are too little to guess a language from: they keep the spoken one.
+        let language = plainText.count >= 24 ? NLLanguageRecognizer.dominantLanguage(for: plainText) : nil
+        let languageCode = language.map { String($0.rawValue.prefix(2)) } ?? SpokenLanguage.current.language.languageCode?.identifier ?? "en"
         if let model = VoiceModelStore.shared.selectedModel(of: .voice), model.supports(languageCode: languageCode) {
             activeMessageID = id
             player.speak(
@@ -79,7 +80,7 @@ final class ResponseSpeechCoordinator {
         }
 
         let utterance = AVSpeechUtterance(string: plainText)
-        utterance.voice = AVSpeechSynthesisVoice(language: locale.identifier)
+        utterance.voice = SystemVoice.voice(languageCode: languageCode, preferred: SpokenLanguage.current)
         activeMessageID = id
         currentUtterance = ObjectIdentifier(utterance)
         synthesizer.speak(utterance)

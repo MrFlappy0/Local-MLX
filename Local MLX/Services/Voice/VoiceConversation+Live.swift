@@ -20,6 +20,11 @@ nonisolated enum VoiceConversationError: LocalizedError, Equatable, Sendable {
     }
 }
 
+/// Whether the message sent for a spoken turn has been answered.
+private final class SendingState {
+    var isDone = false
+}
+
 extension VoiceConversationIO {
     private static let speechID = "voice-conversation"
 
@@ -43,15 +48,23 @@ extension VoiceConversationIO {
                 if input.transcript.isEmpty, let error = input.lastError { throw error }
                 return input.transcript
             },
-            reply: { words in
+            reply: { words, onText in
                 let chat = coordinator.chatViewModel
                 guard chat.loadedModelID != nil else { throw VoiceConversationError.noModel }
                 guard !chat.isBusy else { throw VoiceConversationError.busy }
                 let previous = chat.messages.last?.id
                 // Ending the voice conversation must not cancel a reply that is being written.
-                await Task {
+                let sending = SendingState()
+                Task {
                     await chat.send(words, settings: coordinator.generationSettings.settings)
-                }.value
+                    sending.isDone = true
+                }
+                while !sending.isDone {
+                    try await Task.sleep(for: .milliseconds(200))
+                    if let last = chat.messages.last, last.id != previous, last.role == .assistant {
+                        onText(last.content)
+                    }
+                }
                 guard chat.pendingMCPApproval == nil else { throw VoiceConversationError.needsApproval }
                 guard let reply = chat.messages.last, reply.id != previous,
                       reply.role == .assistant, !reply.content.isEmpty else {
@@ -69,7 +82,9 @@ extension VoiceConversationIO {
             silence: {
                 coordinator.speechInput.cancelListening()
                 ResponseSpeechCoordinator.shared.stop()
-            }
+            },
+            // Installed voices share the GPU with the model, so they wait for the whole reply.
+            speaksWhileWriting: { VoiceModelStore.shared.selectedModel(of: .voice) == nil }
         )
     }
 }

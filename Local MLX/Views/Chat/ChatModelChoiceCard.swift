@@ -29,7 +29,7 @@ struct ChatModelChoiceCard: View {
     private var card: some View {
         VStack(spacing: LocalMLXTheme.Spacing.xl) {
             VStack(spacing: LocalMLXTheme.Spacing.sm) {
-                LocalMLXAvatar(size: 72, isAnimated: true)
+                PointerFollowingAvatar(size: 72)
                     .padding(.bottom, LocalMLXTheme.Spacing.sm)
                 Text("Choose a model")
                     .font(.title2.weight(.semibold))

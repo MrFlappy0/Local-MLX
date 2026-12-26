@@ -5,11 +5,43 @@ struct VoiceSettingsPage: View {
     private let store = VoiceModelStore.shared
     @AppStorage(VoicePreferenceKeys.voiceModel) private var voiceID = VoiceModelCatalog.systemID
     @AppStorage(VoicePreferenceKeys.dictationModel) private var dictationID = VoiceModelCatalog.systemID
+    @AppStorage(SpokenLanguage.preferenceKey) private var spokenLanguage = ""
+    @Environment(\.locale) private var locale
     @State private var modelToRemove: VoiceModel?
+    private let speech = ResponseSpeechCoordinator.shared
+    private static let sampleID = "voice-sample"
 
     var body: some View {
         Form {
+            Section {
+                Picker("Spoken Language", selection: $spokenLanguage) {
+                    Text("Automatic (\(languageName(SpokenLanguage.automatic())))").tag("")
+                    ForEach(SpokenLanguage.identifiers, id: \.self) { identifier in
+                        Text(verbatim: languageName(identifier)).tag(identifier)
+                    }
+                }
+            } footer: {
+                Text("Used for dictation, voice conversations and recordings, whatever the interface language is.")
+            }
+
             section("Reading Voice", kind: .voice, selection: $voiceID)
+
+            Section {
+                Button(
+                    speech.activeMessageID == Self.sampleID ? "Stop Sample" : "Play Sample",
+                    systemImage: speech.activeMessageID == Self.sampleID ? "stop.fill" : "play.fill"
+                ) {
+                    let spoken = SpokenLanguage.locale(stored: spokenLanguage)
+                    speech.toggleSpeaking(
+                        id: Self.sampleID,
+                        markdownText: localizedString("This is how your replies will sound.", locale: spoken),
+                        locale: locale
+                    )
+                }
+            } footer: {
+                Text("Apple reads with the best voice installed for the language. Enhanced and premium voices can be added in the system's Accessibility settings.")
+            }
+
             section("Dictation", kind: .dictation, selection: $dictationID)
 
             if let error = store.errorMessage {
@@ -27,6 +59,7 @@ struct VoiceSettingsPage: View {
         }
         .formStyle(.grouped)
         .task { store.refresh() }
+        .onDisappear { speech.stop(id: Self.sampleID) }
         .confirmationDialog(
             "Remove this voice model?",
             isPresented: Binding(get: { modelToRemove != nil }, set: { if !$0 { modelToRemove = nil } }),
@@ -38,6 +71,26 @@ struct VoiceSettingsPage: View {
             }
         } message: { model in
             Text("\(model.name) will have to be downloaded again to use it.")
+        }
+    }
+
+    private func languageName(_ identifier: String) -> String {
+        locale.localizedString(forIdentifier: identifier) ?? identifier
+    }
+
+    private func purpose(of model: VoiceModel) -> Text? {
+        switch model.id {
+        case "soprano": Text("Light and fast, English only.")
+        case "pocket": Text("Natural English voice in a small download.")
+        case "marvis": Text("Conversational voice for English, French and German.")
+        case "qwen3": Text("The most expressive voice, in ten languages. Needs more memory.")
+        case "whisper-tiny": Text("Smallest download, for short notes.")
+        case "whisper-base": Text("A little more accurate than Tiny.")
+        case "whisper-small": Text("Good accuracy in most languages.")
+        case "qwen3-asr": Text("Strong in Chinese, Japanese, Korean and Arabic.")
+        case "whisper-turbo": Text("Very accurate in any language.")
+        case "parakeet-v3": Text("Fastest and very accurate for European languages.")
+        default: nil
         }
     }
 
@@ -53,6 +106,7 @@ struct VoiceSettingsPage: View {
             ForEach(VoiceModelCatalog.models(of: kind)) { model in
                 row(
                     name: model.name,
+                    purpose: purpose(of: model),
                     detail: detail(for: model),
                     isSelected: selection.wrappedValue == model.id && store.installedIDs.contains(model.id),
                     select: store.installedIDs.contains(model.id) ? { selection.wrappedValue = model.id } : nil
@@ -65,6 +119,7 @@ struct VoiceSettingsPage: View {
 
     private func row(
         name: String,
+        purpose: Text? = nil,
         detail: Text,
         isSelected: Bool,
         select: (() -> Void)?,
@@ -80,6 +135,8 @@ struct VoiceSettingsPage: View {
                         .imageScale(.large)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: name)
+                        purpose?
+                            .font(.caption)
                         detail
                             .font(.caption)
                             .foregroundStyle(.secondary)

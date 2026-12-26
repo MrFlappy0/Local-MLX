@@ -179,7 +179,8 @@ struct ContentView: View {
         .sheet(isPresented: $coordinator.isVoiceConversationPresented) {
             VoiceConversationView(
                 io: .live(coordinator: coordinator, locale: locale),
-                liveWords: { coordinator.speechInput.transcript }
+                liveWords: { coordinator.speechInput.transcript },
+                level: { coordinator.speechInput.level }
             )
         }
         .userActivity(LocalMLXHandoff.conversationActivityType, element: activeHandoffConversation) { payload, activity in

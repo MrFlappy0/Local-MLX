@@ -7,11 +7,14 @@ struct VoiceConversationIO {
     var prepare: () async throws -> Void
     /// Records one turn and returns its words, empty when nothing was said.
     var listen: () async throws -> String
-    var reply: (String) async throws -> String
+    /// Answers one turn; the closure receives the reply as it is being written.
+    var reply: (String, (String) -> Void) async throws -> String
     /// Returns when the text has been read, or when reading was stopped.
     var speak: (String) async -> Void
     /// Stops the microphone and any reading.
     var silence: () -> Void
+    /// Whether sentences can be read while the reply is still being written.
+    var speaksWhileWriting: () -> Bool = { false }
 }
 
 /// Listens, answers, reads the answer and listens again until stopped.
@@ -33,6 +36,8 @@ final class VoiceConversation {
 
     @ObservationIgnored private let io: VoiceConversationIO
     @ObservationIgnored private var task: Task<Void, Never>?
+    @ObservationIgnored private var isWriting = false
+    @ObservationIgnored private var isInterrupted = false
 
     init(io: VoiceConversationIO) {
         self.io = io
@@ -55,7 +60,9 @@ final class VoiceConversation {
     /// Cuts the reading short; the loop then listens again.
     func interrupt() {
         guard phase == .speaking else { return }
+        isInterrupted = true
         io.silence()
+        if isWriting { phase = .thinking }
     }
 
     /// Waits for the current run, so tests can follow it.
@@ -86,15 +93,49 @@ final class VoiceConversation {
                 heard = words
                 answer = ""
                 phase = .thinking
-                answer = try await io.reply(words)
-                try Task.checkCancellation()
-                phase = .speaking
-                await io.speak(answer)
+                try await answerAloud(words)
             }
         } catch {
             guard !Task.isCancelled else { return }
             io.silence()
             phase = .paused(error.localizedDescription)
         }
+    }
+
+    private func answerAloud(_ words: String) async throws {
+        isInterrupted = false
+        let streams = io.speaksWhileWriting()
+        let (sentences, feed) = AsyncStream.makeStream(of: String.self)
+        // Reads the sentences one after the other while the model keeps writing.
+        let reader = Task {
+            for await sentence in sentences {
+                guard !Task.isCancelled, !isInterrupted, phase != .ended else { continue }
+                phase = .speaking
+                await io.speak(sentence)
+            }
+        }
+        defer { feed.finish() }
+        var pending = SpokenSentences()
+        do {
+            isWriting = true
+            defer { isWriting = false }
+            answer = try await io.reply(words) { text in
+                answer = text
+                guard streams else { return }
+                for sentence in pending.new(in: text, isFinal: false) { feed.yield(sentence) }
+            }
+            try Task.checkCancellation()
+        } catch {
+            reader.cancel()
+            throw error
+        }
+        if streams {
+            for sentence in pending.new(in: answer, isFinal: true) { feed.yield(sentence) }
+        } else {
+            phase = .speaking
+            await io.speak(answer)
+        }
+        feed.finish()
+        await withTaskCancellationHandler { await reader.value } onCancel: { reader.cancel() }
     }
 }

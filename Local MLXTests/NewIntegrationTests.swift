@@ -145,7 +145,7 @@ struct VoiceConversationTests {
             VoiceConversationIO(
                 prepare: {},
                 listen: { self.turns.isEmpty ? "" : self.turns.removeFirst() },
-                reply: { try reply($0) },
+                reply: { words, _ in try reply(words) },
                 speak: { self.spoken.append($0) },
                 silence: { self.silenced += 1 }
             )

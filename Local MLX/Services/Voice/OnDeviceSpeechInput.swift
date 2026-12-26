@@ -78,15 +78,27 @@ private nonisolated final class RecordedSamples: Sendable {
     var samples: [Float] { storage.withLock { $0 } }
 }
 
-/// Watches the microphone level from the audio thread and answers once when the turn is over.
+/// Watches the microphone level from the audio thread and says once when the turn is over.
 private nonisolated final class EndOfSpeechWatcher: Sendable {
-    private let detector = Mutex(EndOfSpeechDetector())
+    struct Reading: Sendable {
+        let level: Float
+        let verdict: EndOfSpeechDetector.Verdict?
+    }
 
-    func process(_ buffer: AVAudioPCMBuffer) -> EndOfSpeechDetector.Verdict? {
+    private let state = Mutex((detector: EndOfSpeechDetector(), unreported: 0.0))
+
+    /// A reading about ten times a second, and at once when the turn ends.
+    func process(_ buffer: AVAudioPCMBuffer) -> Reading? {
         guard let channel = buffer.floatChannelData?[0] else { return nil }
         let level = AudioChunking.level(of: UnsafeBufferPointer(start: channel, count: Int(buffer.frameLength)))
         let duration = Double(buffer.frameLength) / buffer.format.sampleRate
-        return detector.withLock { $0.process(level: level, duration: duration) }
+        return state.withLock { state in
+            let verdict = state.detector.process(level: level, duration: duration)
+            state.unreported += duration
+            guard verdict != nil || state.unreported >= 0.09 else { return nil }
+            state.unreported = 0
+            return Reading(level: level, verdict: verdict)
+        }
     }
 }
 
@@ -130,6 +142,8 @@ final class OnDeviceSpeechInput {
 
     private(set) var state: State = .idle
     private(set) var transcript = ""
+    /// Loudness of the voice from 0 to 1, while listening for the end of a turn.
+    private(set) var level = 0.0
     private(set) var lastError: OnDeviceSpeechInputError?
     private(set) var authorization = LocalSpeechAuthorization(
         speech: .notDetermined,
@@ -216,14 +230,14 @@ final class OnDeviceSpeechInput {
     /// Begins live dictation and sends the words recognized so far back to the caller.
     /// With `endsOnSilence`, listening stops by itself once the speaker pauses.
     func startListening(
-        locale: Locale = .current,
+        locale: Locale = SpokenLanguage.current,
         endsOnSilence: Bool = false,
         onTextChange: @escaping @MainActor @Sendable (String, Bool) -> Void
     ) async throws {
         guard state == .idle else { return }
         if recognitionTask != nil { cancelListening() }
 
-        if let model = VoiceModelStore.shared.selectedModel(of: .dictation) {
+        if let model = VoiceModelStore.shared.dictationModel(for: locale) {
             try await startRecording(with: model, locale: locale, endsOnSilence: endsOnSilence, onTextChange: onTextChange)
             return
         }
@@ -296,8 +310,8 @@ final class OnDeviceSpeechInput {
             try inputNode.installAudioTap(onBus: 0, bufferSize: 1_024, format: inputFormat) { [weak self] buffer, _ in
                 if let pcmBuffer = Self.makePCMBuffer(from: buffer) {
                     requestBox.append(pcmBuffer)
-                    if let verdict = watcher?.process(pcmBuffer) {
-                        Task { @MainActor [weak self] in self?.endTurn(verdict, sessionID: sessionID) }
+                    if let reading = watcher?.process(pcmBuffer) {
+                        Task { @MainActor [weak self] in self?.receive(reading, sessionID: sessionID) }
                     }
                 }
             }
@@ -388,8 +402,8 @@ final class OnDeviceSpeechInput {
             try inputNode.installAudioTap(onBus: 0, bufferSize: 1_024, format: inputFormat) { [weak self] buffer, _ in
                 if let pcmBuffer = Self.makePCMBuffer(from: buffer) {
                     audio.append(pcmBuffer)
-                    if let verdict = watcher?.process(pcmBuffer) {
-                        Task { @MainActor [weak self] in self?.endTurn(verdict, sessionID: sessionID) }
+                    if let reading = watcher?.process(pcmBuffer) {
+                        Task { @MainActor [weak self] in self?.receive(reading, sessionID: sessionID) }
                     }
                 }
             }
@@ -408,9 +422,11 @@ final class OnDeviceSpeechInput {
         state = .listening
     }
 
-    private func endTurn(_ verdict: EndOfSpeechDetector.Verdict, sessionID: UUID) {
+    private func receive(_ reading: EndOfSpeechWatcher.Reading, sessionID: UUID) {
         guard activeSessionID == sessionID, state == .listening else { return }
-        switch verdict {
+        level = min(Double(reading.level) * 12, 1)
+        switch reading.verdict {
+        case nil: break
         case .finished: stopListening()
         // Transcribing silence would make up words.
         case .nothingHeard: cancelListening()
@@ -555,6 +571,7 @@ final class OnDeviceSpeechInput {
     }
 
     private func stopAudioCapture(endRequest: Bool) {
+        level = 0
         if audioEngine.isRunning { audioEngine.stop() }
         if inputTapInstalled {
             audioEngine.inputNode.removeTap(onBus: 0)

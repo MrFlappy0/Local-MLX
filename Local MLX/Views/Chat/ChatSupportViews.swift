@@ -178,7 +178,7 @@ struct ChatHomeHero: View {
     var body: some View {
         VStack(spacing: LocalMLXTheme.Spacing.md) {
             Spacer(minLength: 0)
-            LocalMLXAvatar(size: 104, isAnimated: true)
+            PointerFollowingAvatar(size: 104)
                 .background {
                     Circle()
                         .fill(LocalMLXTheme.accent.opacity(0.18))

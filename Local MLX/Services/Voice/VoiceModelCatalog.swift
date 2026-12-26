@@ -4,6 +4,9 @@ import Foundation
 nonisolated struct VoiceModel: Identifiable, Hashable, Sendable {
     enum Kind: Sendable { case voice, dictation }
 
+    /// The architecture that turns speech into text, which decides how the model is loaded.
+    enum Transcriber: Sendable { case whisper, parakeet, qwen }
+
     let id: String
     let kind: Kind
     let name: String
@@ -12,10 +15,18 @@ nonisolated struct VoiceModel: Identifiable, Hashable, Sendable {
     /// Primary language codes. Empty means multilingual.
     let languages: [String]
     var speaker: String?
+    var transcriber = Transcriber.whisper
     let license: String
 
     func supports(languageCode: String) -> Bool {
         languages.isEmpty || languages.contains(languageCode)
+    }
+
+    /// The language hint the model understands: Qwen wants a name, the others a code.
+    func languageHint(for code: String) -> String {
+        transcriber == .qwen
+            ? Locale(identifier: "en").localizedString(forLanguageCode: code) ?? "English"
+            : code
     }
 }
 
@@ -44,9 +55,24 @@ nonisolated enum VoiceModelCatalog {
         VoiceModel(id: "whisper-base", kind: .dictation, name: "Whisper Base",
                    repository: "openai/whisper-base",
                    approximateBytes: 295_000_000, languages: [], license: "Apache 2.0"),
+        VoiceModel(id: "whisper-small", kind: .dictation, name: "Whisper Small",
+                   repository: "openai/whisper-small",
+                   approximateBytes: 970_000_000, languages: [], license: "Apache 2.0"),
+        VoiceModel(id: "qwen3-asr", kind: .dictation, name: "Qwen3-ASR 0.6B",
+                   repository: "mlx-community/Qwen3-ASR-0.6B-8bit",
+                   approximateBytes: 1_011_000_000,
+                   languages: ["zh", "en", "ar", "de", "fr", "es", "pt", "id", "it", "ko", "ru", "th", "vi", "ja",
+                               "tr", "hi", "ms", "nl", "sv", "da", "fi", "pl", "cs", "fa", "el", "hu", "ro"],
+                   transcriber: .qwen, license: "Apache 2.0"),
         VoiceModel(id: "whisper-turbo", kind: .dictation, name: "Whisper Large v3 Turbo",
                    repository: "mlx-community/whisper-large-v3-turbo",
                    approximateBytes: 1_614_000_000, languages: [], license: "MIT"),
+        VoiceModel(id: "parakeet-v3", kind: .dictation, name: "Parakeet TDT 0.6B v3",
+                   repository: "mlx-community/parakeet-tdt-0.6b-v3",
+                   approximateBytes: 2_509_000_000,
+                   languages: ["en", "fr", "de", "es", "it", "pt", "nl", "pl", "ru", "uk", "cs", "sk", "hu",
+                               "ro", "bg", "hr", "sl", "el", "da", "sv", "fi", "et", "lv", "lt", "mt"],
+                   transcriber: .parakeet, license: "CC BY 4.0"),
     ]
 
     static func models(of kind: VoiceModel.Kind) -> [VoiceModel] {

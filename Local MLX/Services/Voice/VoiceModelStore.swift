@@ -45,6 +45,12 @@ final class VoiceModelStore {
         return model
     }
 
+    /// The installed transcriber, when it knows this language; otherwise Apple's takes over.
+    func dictationModel(for locale: Locale) -> VoiceModel? {
+        let code = locale.language.languageCode?.identifier ?? "en"
+        return selectedModel(of: .dictation).flatMap { $0.supports(languageCode: code) ? $0 : nil }
+    }
+
     /// Downloads a model. Nothing is fetched until the user asks for it here.
     func install(_ model: VoiceModel) {
         guard installs[model.id] == nil else { return }

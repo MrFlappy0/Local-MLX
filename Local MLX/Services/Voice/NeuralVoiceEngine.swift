@@ -35,7 +35,7 @@ actor NeuralVoiceEngine {
     static let installedMarkerName = ".installed"
 
     private var voice: (id: String, model: any SpeechGenerationModel)?
-    private var transcriber: (id: String, model: WhisperModel)?
+    private var transcriber: (id: String, model: any STTGenerationModel)?
     private var queue: Task<Void, Never>?
 
     /// Downloads (when missing) and loads a model from its own folder.
@@ -97,17 +97,23 @@ actor NeuralVoiceEngine {
     func transcribe(_ samples: [Float], with model: VoiceModel, directory: URL, languageCode: String?) async throws -> String {
         try requireInstalled(in: directory)
         let loaded = try await loadTranscriber(model, directory: directory)
-        let output = loaded.generate(
-            audio: MLXArray(samples),
-            generationParameters: STTGenerateParameters(language: languageCode)
-        )
+        var parameters = loaded.defaultGenerationParameters
+        if let languageCode {
+            parameters = STTGenerateParameters(language: model.languageHint(for: languageCode))
+        }
+        let output = loaded.generate(audio: MLXArray(samples), generationParameters: parameters)
         return output.text.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    private func loadTranscriber(_ model: VoiceModel, directory: URL) async throws -> WhisperModel {
+    private func loadTranscriber(_ model: VoiceModel, directory: URL) async throws -> any STTGenerationModel {
         if let transcriber, transcriber.id == model.id { return transcriber.model }
         transcriber = nil
-        let loaded = try await WhisperModel.fromPretrained(model.repository, cache: HubCache(cacheDirectory: directory))
+        let cache = HubCache(cacheDirectory: directory)
+        let loaded: any STTGenerationModel = switch model.transcriber {
+        case .whisper: try await WhisperModel.fromPretrained(model.repository, cache: cache)
+        case .parakeet: try await ParakeetModel.fromPretrained(model.repository, cache: cache)
+        case .qwen: try await Qwen3ASRModel.fromPretrained(model.repository, cache: cache)
+        }
         transcriber = (model.id, loaded)
         return loaded
     }
