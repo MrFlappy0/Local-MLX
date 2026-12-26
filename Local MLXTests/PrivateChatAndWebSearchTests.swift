@@ -142,9 +142,25 @@ struct WebSearchRulesTests {
 
     @Test("a short follow-up is searched with the question before it")
     func followUpQuery() {
-        let query = WebSearchPrompt.query(for: "and in Lyon?", previousMessage: "What is the weather in Paris?")
+        let query = WebSearchPrompt.query(for: "and in Lyon?", previousMessages: ["What is the weather in Paris?"])
 
         #expect(query == "What is the weather in Paris? and in Lyon?")
+    }
+
+    @Test("a follow-up with no subject of its own searches the subject, not its words", arguments: [
+        "Il n'y a que ca ?", "C'est tout ?", "Plus de détails", "Is that all?", "Tell me more",
+    ])
+    func emptyFollowUpQuery(message: String) {
+        let query = WebSearchPrompt.query(for: message, previousMessages: ["Les actualités du soir", "Encore ?"])
+
+        #expect(query == "Les actualités du soir")
+    }
+
+    @Test("a new subject is searched on its own")
+    func newSubjectQuery() {
+        let query = WebSearchPrompt.query(for: "Météo à Lyon demain", previousMessages: ["Les actualités du soir"])
+
+        #expect(query == "Météo à Lyon demain")
     }
 }
 

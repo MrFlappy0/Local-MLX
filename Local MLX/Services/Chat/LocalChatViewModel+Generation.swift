@@ -376,7 +376,7 @@ extension LocalChatViewModel {
 
         let query = WebSearchPrompt.query(
             for: userMessage.content,
-            previousMessage: messages[..<index].last(where: { $0.role == .user })?.content
+            previousMessages: messages[..<index].filter { $0.role == .user }.map(\.content)
         )
         return try await searchWeb(for: query, of: userMessage.id) ?? userMessage
     }

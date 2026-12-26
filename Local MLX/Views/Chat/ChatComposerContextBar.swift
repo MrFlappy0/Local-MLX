@@ -117,7 +117,10 @@ struct ChatComposerContextBar: View {
             .scrollIndicators(.hidden)
             .font(.caption)
             .foregroundStyle(.secondary)
-            .padding(.horizontal, 6)
+            // The transcript scrolls under this line, which would otherwise be read through it.
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+            .background(.regularMaterial, in: .capsule)
         }
     }
 }
