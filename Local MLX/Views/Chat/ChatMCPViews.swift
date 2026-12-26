@@ -182,6 +182,12 @@ struct ChatMCPToolsButton: View {
         viewModel.isMCPToolsEnabled.toggle()
         if viewModel.isMCPToolsEnabled {
             await viewModel.refreshMCPTools()
+            // Said where the tools were turned on: the details are otherwise out of sight.
+            if viewModel.isMCPToolsEnabled, !viewModel.unansweredMCPServers.isEmpty {
+                viewModel.errorMessage = localizedString(
+                    "Not answering: \(viewModel.unansweredMCPServers.joined(separator: "\n"))"
+                )
+            }
         }
     }
 }

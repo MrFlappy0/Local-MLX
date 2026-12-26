@@ -18,27 +18,30 @@ extension LocalChatViewModel {
         availableMCPServers = servers
         // All at once: a server that is slow to start must not delay the others.
         let logger = Self.logger
-        let found = await withTaskGroup(of: (Int, [LocalMCPToolDescriptor]?).self) { [mcpClient] group in
+        let found = await withTaskGroup(of: (Int, Result<[LocalMCPToolDescriptor], Error>).self) { [mcpClient] group in
             for (index, server) in servers.enumerated() {
                 group.addTask {
                     do {
-                        return (index, try await mcpClient.discoverTools(for: server))
+                        return (index, .success(try await mcpClient.discoverTools(for: server)))
                     } catch {
                         logger.error("MCP tool discovery failed: \(error.localizedDescription, privacy: .private)")
-                        return (index, nil)
+                        return (index, .failure(error))
                     }
                 }
             }
-            var byServer: [Int: [LocalMCPToolDescriptor]] = [:]
-            for await (index, tools) in group {
-                byServer[index] = tools
+            var byServer: [Int: Result<[LocalMCPToolDescriptor], Error>] = [:]
+            for await (index, result) in group {
+                byServer[index] = result
             }
             return byServer
         }
         availableMCPTools = LocalMCPToolDescriptor.distinguished(
-            servers.indices.flatMap { found[$0] ?? [] }
+            servers.indices.flatMap { (try? found[$0]?.get()) ?? [] }
         )
-        unansweredMCPServerNames = servers.indices.filter { found[$0] == nil }.map { servers[$0].name }
+        unansweredMCPServers = servers.indices.compactMap { index in
+            guard case .failure(let error)? = found[index] else { return nil }
+            return "\(servers[index].name): \(error.localizedDescription)"
+        }
     }
 
     /// Tools the model may call now: the MCP ones when turned on, plus Calendar and Reminders.

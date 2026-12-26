@@ -12,10 +12,8 @@ voice and transcription.
 
 | Change | Why | Effort |
 | --- | --- | --- |
-| Let the user choose the folder that file, Git and Excel servers work in (security-scoped bookmark) | Today they only see the app's own Documents folder, which limits them a lot | M |
 | Environment variables and tokens for MCP servers, secrets kept in the Keychain | Needed for GitHub, Brave Search, Notion and most servers with an account | M |
 | Run every catalog server once on a real Mac and remove or fix those that fail | Start commands were checked against package documentation only; browser automation may not run inside the sandbox | S |
-| Show a server's error output when its test fails | "Not answering" does not say why | S |
 
 ## 2. Productivity
 

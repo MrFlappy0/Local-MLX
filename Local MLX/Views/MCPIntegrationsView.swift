@@ -317,7 +317,8 @@ struct MCPIntegrationsView: View {
                     onRemove: {
                         serverPendingDeletion = server
                         isServerDeletionPresented = true
-                    }
+                    },
+                    onChooseFolder: { folder in Task { await useFolder(folder, for: server) } }
                 )
             }
         }
@@ -389,6 +390,18 @@ struct MCPIntegrationsView: View {
         do {
             servers = try await service.saveServer(config)
             await onRefreshChatTools?()
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    private func useFolder(_ folder: URL, for server: LocalMCPServerConfiguration) async {
+        let isScoped = folder.startAccessingSecurityScopedResource()
+        defer { if isScoped { folder.stopAccessingSecurityScopedResource() } }
+        do {
+            await saveServer(try server.usingFolder(folder))
+            statusByServer[server.id] = nil
+            discoveredTools[server.id] = nil
         } catch {
             errorMessage = error.localizedDescription
         }

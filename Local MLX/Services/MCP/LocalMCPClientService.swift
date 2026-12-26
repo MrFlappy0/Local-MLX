@@ -86,6 +86,7 @@ actor LocalMCPClientService: LocalMCPServing {
                 copy.arguments = redactSensitiveArguments(server.arguments)
             }
             copy.isEnabled = false
+            copy.folderBookmark = nil
             return copy
         }
         let encoder = JSONEncoder()
@@ -305,6 +306,7 @@ actor LocalMCPClientService: LocalMCPServing {
                 session = PersistentStdioMCPSession(
                     command: server.commandOrURL,
                     arguments: server.arguments,
+                    folderBookmark: server.folderBookmark,
                     signature: signature
                 )
                 stdioSessions[server.id] = session

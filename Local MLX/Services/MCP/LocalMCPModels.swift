@@ -14,6 +14,8 @@ nonisolated struct LocalMCPServerConfiguration: Codable, Equatable, Identifiable
     var commandOrURL: String
     var arguments: [String]
     var isEnabled: Bool
+    /// Keeps access to the chosen folder between launches. Never exported.
+    var folderBookmark: Data?
 
     init(
         id: UUID = UUID(),
@@ -21,7 +23,8 @@ nonisolated struct LocalMCPServerConfiguration: Codable, Equatable, Identifiable
         transport: LocalMCPTransport,
         commandOrURL: String,
         arguments: [String] = [],
-        isEnabled: Bool = false
+        isEnabled: Bool = false,
+        folderBookmark: Data? = nil
     ) {
         self.id = id
         self.name = name.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -29,6 +32,7 @@ nonisolated struct LocalMCPServerConfiguration: Codable, Equatable, Identifiable
         self.commandOrURL = commandOrURL.trimmingCharacters(in: .whitespacesAndNewlines)
         self.arguments = arguments.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
         self.isEnabled = isEnabled
+        self.folderBookmark = folderBookmark
     }
 }
 

@@ -108,7 +108,7 @@ final class LocalChatViewModel {
     var availableMCPServers: [LocalMCPServerConfiguration] = []
     var availableMCPTools: [LocalMCPToolDescriptor] = []
     /// Enabled servers that did not list their tools at the last refresh.
-    var unansweredMCPServerNames: [String] = []
+    var unansweredMCPServers: [String] = []
     /// What is remembered about the user, loaded before each reply.
     var memories: [MemoryEntry] = []
     /// The facts given to the model for the latest reply.

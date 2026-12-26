@@ -26,7 +26,7 @@ struct MCPServerEditorSheet: View {
         _transport = State(initialValue: .httpLocalhost)
         #endif
         _commandOrURL = State(initialValue: initialServer?.commandOrURL ?? "")
-        _argumentsText = State(initialValue: initialServer?.arguments.joined(separator: " ") ?? "")
+        _argumentsText = State(initialValue: LocalMCPArgumentText.join(initialServer?.arguments ?? []))
         _isEnabled = State(initialValue: initialServer?.isEnabled ?? false)
     }
 
@@ -75,10 +75,8 @@ struct MCPServerEditorSheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
-                        let args = argumentsText
-                            .split(whereSeparator: \.isWhitespace)
-                            .map(String.init)
-                        let server = LocalMCPServerConfiguration(
+                        let args = LocalMCPArgumentText.split(argumentsText)
+                        var server = LocalMCPServerConfiguration(
                             id: initialServer?.id ?? UUID(),
                             name: name,
                             transport: transport,
@@ -86,6 +84,10 @@ struct MCPServerEditorSheet: View {
                             arguments: args,
                             isEnabled: isEnabled
                         )
+                        // The permission only stands for the folder it was given for.
+                        if server.folderPath == initialServer?.folderPath {
+                            server.folderBookmark = initialServer?.folderBookmark
+                        }
                         onSave(server)
                     }
                     .disabled(

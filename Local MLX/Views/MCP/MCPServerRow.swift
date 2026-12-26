@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 enum MCPConnectionStatus: Equatable {
     case testing
@@ -15,8 +16,10 @@ struct MCPServerRow: View {
     let onSetEnabled: (Bool) -> Void
     let onEdit: () -> Void
     let onRemove: () -> Void
+    let onChooseFolder: (URL) -> Void
 
     @Environment(\.locale) private var locale
+    @State private var isChoosingFolder = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -46,6 +49,12 @@ struct MCPServerRow: View {
                     .accessibilityLabel(localizedString("Enable \(server.name)", locale: locale))
             }
 
+            #if os(macOS)
+            if let folderPath = server.folderPath {
+                folder(folderPath)
+            }
+            #endif
+
             if case .failed(let message) = status {
                 LocalMLXInlineNotice(
                     tone: .warning,
@@ -60,6 +69,32 @@ struct MCPServerRow: View {
             }
         }
         .contextMenu { actions }
+        .fileImporter(isPresented: $isChoosingFolder, allowedContentTypes: [.folder]) { result in
+            if case .success(let url) = result { onChooseFolder(url) }
+        }
+    }
+
+    private func folder(_ path: String) -> some View {
+        HStack(spacing: 8) {
+            Label {
+                if path == URL.documentsDirectory.path {
+                    Text("App Documents")
+                } else {
+                    Text(verbatim: URL(filePath: path).lastPathComponent)
+                }
+            } icon: {
+                Image(systemName: "folder")
+            }
+            .font(.caption)
+            .lineLimit(1)
+            .help(Text(verbatim: path))
+
+            Spacer(minLength: 4)
+
+            Button("Choose Folder…") { isChoosingFolder = true }
+                .controlSize(.small)
+                .buttonStyle(.bordered)
+        }
     }
 
     @ViewBuilder

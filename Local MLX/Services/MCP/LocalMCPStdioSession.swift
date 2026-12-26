@@ -5,9 +5,12 @@ import os
 actor PersistentStdioMCPSession {
     private static let maxLineBufferBytes = 2_097_152
     private static let maxStderrBytes = 16_384
+    private static let shownStderrLines = 6
 
     private let command: String
     private let arguments: [String]
+    private let folderBookmark: Data?
+    private var accessedFolder: URL?
     let signature: String
 
     private var process: Process?
@@ -23,9 +26,10 @@ actor PersistentStdioMCPSession {
     private var isInitialized = false
     private var pending: [Int: CheckedContinuation<Data, Error>] = [:]
 
-    init(command: String, arguments: [String], signature: String) {
+    init(command: String, arguments: [String], folderBookmark: Data? = nil, signature: String) {
         self.command = command
         self.arguments = arguments
+        self.folderBookmark = folderBookmark
         self.signature = signature
     }
 
@@ -51,11 +55,13 @@ actor PersistentStdioMCPSession {
             }
         }
         process = nil
+        accessedFolder?.stopAccessingSecurityScopedResource()
+        accessedFolder = nil
         stdinHandle = nil
         stdoutHandle = nil
         stderrHandle = nil
         isInitialized = false
-        let finalError = error ?? LocalMCPError.serverError(stderrContextMessage(fallback: "MCP session closed"))
+        let finalError = error ?? failure(localizedString("The server connection was closed."))
         let waiters = pending
         pending.removeAll()
         for (_, cont) in waiters {
@@ -71,7 +77,11 @@ actor PersistentStdioMCPSession {
         let payload = try LocalMCPJSONRPCCodec.makeRequestData(id: requestID, method: method, params: paramsObj)
         // A tool may work for a while; killing its server mid-way could leave its job half done.
         let timeout: Duration = method == "tools/call" ? .seconds(120) : .seconds(30)
-        return try await writeAndWait(id: requestID, payload: payload, timeout: timeout)
+        do {
+            return try await writeAndWait(id: requestID, payload: payload, timeout: timeout)
+        } catch let error where !(error is CancellationError) && !(error is LocalMCPError) {
+            throw await failureAfterExit(error)
+        }
     }
 
     private func ensureInitialized() async throws {
@@ -95,7 +105,12 @@ actor PersistentStdioMCPSession {
                     "clientInfo": ["name": "Local MLX", "version": "1.0"]
                 ]
             )
-            _ = try await writeAndWait(id: initID, payload: initReq, timeout: .seconds(90))
+            do {
+                _ = try await writeAndWait(id: initID, payload: initReq, timeout: .seconds(90))
+            } catch let error where !(error is CancellationError) && !(error is LocalMCPError) {
+                // Writing to a server that already stopped only says "broken pipe".
+                throw await failureAfterExit(error)
+            }
             let initializedNote = try JSONSerialization.data(
                 withJSONObject: ["jsonrpc": "2.0", "method": "notifications/initialized"],
                 options: []
@@ -116,9 +131,12 @@ actor PersistentStdioMCPSession {
         }
         // `npx` starts `node` through `env`, so the server needs the same folders.
         environment["PATH"] = "\(executableURL.deletingLastPathComponent().path):\(searchPath)"
+        if environment["GIT_PYTHON_GIT_EXECUTABLE"] == nil {
+            environment["GIT_PYTHON_GIT_EXECUTABLE"] = LocalMCPCommandPolicy.gitExecutable()
+        }
         let proc = Process()
         proc.executableURL = executableURL
-        proc.arguments = arguments
+        proc.arguments = try argumentsWithFolderAccess()
         proc.environment = environment
 
         let inPipe = Pipe()
@@ -129,8 +147,13 @@ actor PersistentStdioMCPSession {
         proc.standardError = errPipe
 
         let procID = ObjectIdentifier(proc)
-        proc.terminationHandler = { [weak self] _ in
-            Task { await self?.handleTermination(processID: procID) }
+        proc.terminationHandler = { [weak self] finished in
+            let status = finished.terminationStatus
+            Task {
+                // What the server printed last may still be on its way.
+                try? await Task.sleep(for: .milliseconds(200))
+                await self?.handleTermination(processID: procID, status: status)
+            }
         }
         try proc.run()
 
@@ -169,6 +192,34 @@ actor PersistentStdioMCPSession {
         isInitialized = false
         lineBuffer.removeAll(keepingCapacity: true)
         stderrBuffer.removeAll(keepingCapacity: true)
+    }
+
+    /// Opens the chosen folder for the server, which keeps the access the app has when it starts.
+    private func argumentsWithFolderAccess() throws -> [String] {
+        guard let folderBookmark,
+              let index = LocalMCPServerConfiguration.folderIndex(in: arguments)
+        else { return arguments }
+        var isStale = false
+        #if os(macOS)
+        let folder = try? URL(
+            resolvingBookmarkData: folderBookmark,
+            options: .withSecurityScope,
+            bookmarkDataIsStale: &isStale
+        )
+        #else
+        let folder = try? URL(resolvingBookmarkData: folderBookmark, bookmarkDataIsStale: &isStale)
+        #endif
+        guard let folder else {
+            throw LocalMCPError.serverError(
+                localizedString("The folder chosen for this server is no longer available. Choose it again.")
+            )
+        }
+        accessedFolder?.stopAccessingSecurityScopedResource()
+        accessedFolder = folder.startAccessingSecurityScopedResource() ? folder : nil
+        var updated = arguments
+        // A folder that was renamed or moved is followed.
+        updated[index] = folder.path
+        return updated
     }
 
     private func writeLine(_ data: Data) throws {
@@ -231,19 +282,27 @@ actor PersistentStdioMCPSession {
 
     private func timeoutRequest(id: Int) {
         guard pending[id] != nil else { return }
-        invalidate(with: LocalMCPError.serverError(stderrContextMessage(fallback: "MCP request timed out")))
+        invalidate(with: failure(localizedString("The server did not answer in time.")))
     }
 
-    private func stderrContextMessage(fallback: String) -> String {
-        let stderrText = String(decoding: stderrBuffer, as: UTF8.self)
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !stderrText.isEmpty else { return fallback }
-        return "\(fallback): \(stderrText)"
+    private func failureAfterExit(_ error: Error) async -> LocalMCPError {
+        try? await Task.sleep(for: .milliseconds(400))
+        return failure(error.localizedDescription)
     }
 
-    private func handleTermination(processID: ObjectIdentifier) {
+    /// The reason, followed by the last lines the server printed: they usually say what is wrong.
+    private func failure(_ reason: String) -> LocalMCPError {
+        let lines = String(decoding: stderrBuffer, as: UTF8.self)
+            .split(whereSeparator: \.isNewline)
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty }
+            .suffix(Self.shownStderrLines)
+        return .serverError(([reason] + lines).joined(separator: "\n"))
+    }
+
+    private func handleTermination(processID: ObjectIdentifier, status: Int32) {
         guard let process, ObjectIdentifier(process) == processID else { return }
-        invalidate()
+        invalidate(with: failure(localizedString("The server stopped (exit code \(Int(status))).")))
     }
 }
 #endif

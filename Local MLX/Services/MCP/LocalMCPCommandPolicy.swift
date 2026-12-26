@@ -23,6 +23,18 @@ nonisolated enum LocalMCPCommandPolicy {
         return String(cString: directory)
     }
 
+    /// macOS's `/usr/bin/git` refuses to run in the sandbox: servers are pointed at a real one.
+    static func gitExecutable(
+        isExecutable: (String) -> Bool = { FileManager.default.isExecutableFile(atPath: $0) }
+    ) -> String? {
+        [
+            "/opt/homebrew/bin/git",
+            "/usr/local/bin/git",
+            "/Library/Developer/CommandLineTools/usr/bin/git",
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/git",
+        ].first(where: isExecutable)
+    }
+
     static func accepts(command: String) -> Bool {
         guard !command.isEmpty else { return false }
         if command.hasPrefix("/") {

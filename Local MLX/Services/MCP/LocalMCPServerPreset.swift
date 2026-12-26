@@ -64,7 +64,9 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
 
     /// The preset a saved server came from, recognized by its name.
     static func matching(_ server: LocalMCPServerConfiguration) -> LocalMCPServerPreset? {
-        allCases.first { $0.defaultConfiguration.name.caseInsensitiveCompare(server.name) == .orderedSame }
+        // Servers added before the folder could be chosen kept their first name.
+        if server.name == "Filesystem (Documents)" { return .filesystemReadOnly }
+        return allCases.first { $0.defaultConfiguration.name.caseInsensitiveCompare(server.name) == .orderedSame }
     }
 
     var isTemplateOnly: Bool {
@@ -85,7 +87,7 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
 
     var displayTitle: String {
         switch self {
-        case .filesystemReadOnly: "Filesystem (Documents)"
+        case .filesystemReadOnly: "Filesystem"
         case .markdownKnowledgeBase: "Markdown Knowledge Base"
         case .gitReadOnly: "Git Repository (Local)"
         case .sqliteLocal: "SQLite Database (Local)"
@@ -112,9 +114,9 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
     var summaryDescription: String {
         switch self {
         case .filesystemReadOnly:
-            localizedString("Inspects files inside the app's Documents folder without external network access.")
+            localizedString("Inspects files in a folder you choose, without external network access.")
         case .markdownKnowledgeBase:
-            localizedString("Reads Markdown notes placed in the app's Documents folder.")
+            localizedString("Reads Markdown notes in a folder you choose.")
         case .gitReadOnly:
             localizedString("Reads Git status, diffs, commits, and branches for a local repository.")
         case .sqliteLocal:
@@ -152,14 +154,14 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
         case .calculator:
             localizedString("Computes exact results, so the model does not guess arithmetic.")
         case .spreadsheets:
-            localizedString("Reads, creates and edits Excel workbooks in the app's Documents folder.")
+            localizedString("Reads, creates and edits Excel workbooks in a folder you choose.")
         }
     }
 
     var permissionScope: String {
         switch self {
         case .filesystemReadOnly, .markdownKnowledgeBase:
-            localizedString("Scoped to the app's own Documents folder; write tools require explicit approval")
+            localizedString("Limited to the chosen folder; write tools require explicit approval")
         case .gitReadOnly:
             localizedString("Local repository read/inspection via uvx subprocess (macOS)")
         case .sqliteLocal, .csvDataLocal:
@@ -221,7 +223,7 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
         switch self {
         case .filesystemReadOnly:
             return LocalMCPServerConfiguration(
-                name: "Filesystem (Documents)",
+                name: "Filesystem",
                 transport: .stdio,
                 commandOrURL: "npx",
                 arguments: ["-y", "@modelcontextprotocol/server-filesystem", documentsPath],

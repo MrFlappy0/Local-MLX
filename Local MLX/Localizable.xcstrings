@@ -32449,48 +32449,48 @@
         }
       }
     },
-    "Inspects files inside the app's Documents folder without external network access." : {
+    "Inspects files in a folder you choose, without external network access." : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يفحص الملفات داخل مجلد مستندات التطبيق دون وصول إلى شبكة خارجية."
+            "value" : "يفحص الملفات في مجلد تختاره، دون الوصول إلى شبكة خارجية."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Consulta los archivos de la carpeta Documentos de la app, sin acceso a redes externas."
+            "value" : "Inspecciona los archivos de una carpeta que elijas, sin acceso a redes externas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Consulte les fichiers du dossier Documents de l’app, sans accès au réseau externe."
+            "value" : "Consulte les fichiers d’un dossier que vous choisissez, sans accès au réseau externe."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "बाहरी नेटवर्क के बिना ऐप के Documents फ़ोल्डर की फ़ाइलें देखता है।"
+            "value" : "आपके चुने फ़ोल्डर की फ़ाइलें देखता है, बाहरी नेटवर्क का उपयोग किए बिना।"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Consulta os arquivos da pasta Documentos do app, sem acesso à rede externa."
+            "value" : "Inspeciona os arquivos de uma pasta escolhida por você, sem acesso à rede externa."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Просматривает файлы в папке «Документы» приложения без доступа к внешней сети."
+            "value" : "Просматривает файлы в выбранной вами папке без доступа к внешней сети."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "查看应用“文稿”文件夹中的文件，不访问外部网络。"
+            "value" : "查看你所选文件夹中的文件，不访问外部网络。"
           }
         }
       }
@@ -34885,6 +34885,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "点赞数"
+          }
+        }
+      }
+    },
+    "Limited to the chosen folder; write tools require explicit approval" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مقتصر على المجلد المختار؛ أدوات الكتابة تتطلب موافقة صريحة"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limitado a la carpeta elegida; las herramientas de escritura requieren tu aprobación"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limité au dossier choisi ; les outils d’écriture demandent votre accord explicite"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "केवल चुने हुए फ़ोल्डर तक; लिखने वाले टूल को आपकी स्पष्ट मंज़ूरी चाहिए"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limitado à pasta escolhida; ferramentas de escrita exigem sua aprovação"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Только выбранная папка; инструменты записи требуют вашего подтверждения"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅限所选文件夹；写入类工具需要你明确批准"
           }
         }
       }
@@ -52438,94 +52484,94 @@
         }
       }
     },
-    "Reads Markdown notes placed in the app's Documents folder." : {
+    "Reads Markdown notes in a folder you choose." : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يقرأ ملاحظات Markdown الموضوعة في مجلد مستندات التطبيق."
+            "value" : "يقرأ ملاحظات Markdown في مجلد تختاره."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lee las notas Markdown colocadas en la carpeta Documentos de la app."
+            "value" : "Lee las notas Markdown de una carpeta que elijas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lit les notes Markdown placées dans le dossier Documents de l’app."
+            "value" : "Lit les notes Markdown d’un dossier que vous choisissez."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ऐप के Documents फ़ोल्डर में रखे Markdown नोट पढ़ता है।"
+            "value" : "आपके चुने फ़ोल्डर के Markdown नोट पढ़ता है।"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lê as notas Markdown colocadas na pasta Documentos do app."
+            "value" : "Lê notas Markdown de uma pasta escolhida por você."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Читает заметки Markdown из папки «Документы» приложения."
+            "value" : "Читает заметки Markdown из выбранной вами папки."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "读取放在应用“文稿”文件夹中的 Markdown 笔记。"
+            "value" : "读取你所选文件夹中的 Markdown 笔记。"
           }
         }
       }
     },
-    "Reads, creates and edits Excel workbooks in the app's Documents folder." : {
+    "Reads, creates and edits Excel workbooks in a folder you choose." : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يقرأ مصنفات Excel وينشئها ويعدّلها في مجلد مستندات التطبيق."
+            "value" : "يقرأ مصنفات Excel وينشئها ويحررها في مجلد تختاره."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lee, crea y edita libros de Excel en la carpeta Documentos de la app."
+            "value" : "Lee, crea y edita libros de Excel en una carpeta que elijas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lit, crée et modifie des classeurs Excel dans le dossier Documents de l’app."
+            "value" : "Lit, crée et modifie des classeurs Excel dans un dossier que vous choisissez."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ऐप के Documents फ़ोल्डर में Excel वर्कबुक पढ़ता, बनाता और संपादित करता है।"
+            "value" : "आपके चुने फ़ोल्डर में Excel वर्कबुक पढ़ता, बनाता और संपादित करता है।"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lê, cria e edita pastas de trabalho do Excel na pasta Documentos do app."
+            "value" : "Lê, cria e edita planilhas do Excel em uma pasta escolhida por você."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Читает, создаёт и изменяет книги Excel в папке «Документы» приложения."
+            "value" : "Читает, создаёт и изменяет книги Excel в выбранной вами папке."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在应用“文稿”文件夹中读取、创建和编辑 Excel 工作簿。"
+            "value" : "在你所选文件夹中读取、创建和编辑 Excel 工作簿。"
           }
         }
       }
@@ -57895,52 +57941,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "说“记住……”即可保存一条事实。自动记录使用 Apple 设备端模型。密码、密钥和卡号永远不会被保存。开启 iCloud 同步后，记忆会与 iCloud 同步。"
-          }
-        }
-      }
-    },
-    "Scoped to the app's own Documents folder; write tools require explicit approval" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "يقتصر على مجلد مستندات التطبيق؛ أدوات الكتابة تتطلب موافقتك الصريحة"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Limitado a la carpeta Documentos de la app; las herramientas de escritura requieren tu aprobación"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Limité au dossier Documents de l’app ; les outils d’écriture exigent votre accord"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "केवल ऐप के Documents फ़ोल्डर तक सीमित; लिखने वाले टूल को आपकी स्वीकृति चाहिए"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Limitado à pasta Documentos do app; ferramentas de escrita exigem sua aprovação"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ограничено папкой «Документы» приложения; инструменты записи требуют вашего разрешения"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "仅限应用“文稿”文件夹；写入工具需要你明确批准"
           }
         }
       }
@@ -67947,6 +67947,52 @@
         }
       }
     },
+    "The folder chosen for this server is no longer available. Choose it again." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم يعد المجلد المختار لهذا الخادم متاحًا. اختره مرة أخرى."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La carpeta elegida para este servidor ya no está disponible. Elígela de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le dossier choisi pour ce serveur n’est plus disponible. Choisissez-le à nouveau."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस सर्वर के लिए चुना गया फ़ोल्डर अब उपलब्ध नहीं है। उसे फिर से चुनें।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A pasta escolhida para este servidor não está mais disponível. Escolha-a novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Папка, выбранная для этого сервера, больше недоступна. Выберите её снова."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "为该服务器选择的文件夹已不可用。请重新选择。"
+          }
+        }
+      }
+    },
     "The local API doesn't support the message role %@. Use system, user, or assistant." : {
       "localizations" : {
         "ar" : {
@@ -68980,6 +69026,144 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "所选文件不包含有效的 SKILL.md 元数据或 Markdown 说明。"
+          }
+        }
+      }
+    },
+    "The server connection was closed." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أُغلق الاتصال بالخادم."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se cerró la conexión con el servidor."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La connexion au serveur a été fermée."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सर्वर से कनेक्शन बंद हो गया।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A conexão com o servidor foi encerrada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Соединение с сервером закрыто."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "与服务器的连接已关闭。"
+          }
+        }
+      }
+    },
+    "The server did not answer in time." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم يستجب الخادم في الوقت المناسب."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servidor no respondió a tiempo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le serveur n’a pas répondu à temps."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सर्वर ने समय पर जवाब नहीं दिया।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O servidor não respondeu a tempo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервер не ответил вовремя."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服务器未及时响应。"
+          }
+        }
+      }
+    },
+    "The server stopped (exit code %lld)." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "توقف الخادم (رمز الخروج %lld)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servidor se detuvo (código de salida %lld)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le serveur s’est arrêté (code de sortie %lld)."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सर्वर बंद हो गया (एग्ज़िट कोड %lld)।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O servidor parou (código de saída %lld)."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервер остановился (код выхода %lld)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服务器已停止（退出代码 %lld）。"
           }
         }
       }

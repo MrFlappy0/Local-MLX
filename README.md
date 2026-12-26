@@ -145,7 +145,8 @@ Augment prompts with **39 built-in skills** across **7 categories** (`Developmen
 
 Connect local tools through the **Model Context Protocol (MCP)** with strict sandboxing:
 - **3 Native On-Device Capabilities**: `PDFKit & Vision OCR`, `Document Workspaces`, and `Speech Input`.
-- **8 Disabled-by-Default Presets**: `Filesystem (Documents)`, `Markdown Knowledge Base`, `Git Repository (Local)`, `SQLite Database (Local)`, `CSV & Structured Data`, `Apple Documentation Bridge`, `Wikipedia Reference Bridge`, and `Local Streamable HTTP MCP`.
+- **Folder Choice**: File, Markdown, Git and Excel servers read the folder you choose (the app's Documents folder until then), and a server that does not answer shows what it printed.
+- **8 Disabled-by-Default Presets**: `Filesystem`, `Markdown Knowledge Base`, `Git Repository (Local)`, `SQLite Database (Local)`, `CSV & Structured Data`, `Apple Documentation Bridge`, `Wikipedia Reference Bridge`, and `Local Streamable HTTP MCP`.
 - **Defense-in-Depth**: On macOS, `stdio` servers are restricted to `npx` and `uvx`. Across macOS and iOS, HTTP/SSE bridges are constrained strictly to `127.0.0.1`, `localhost`, or `[::1]` with redirects blocked and responses capped at **2 MB**. Every single tool invocation requires explicit **Allow Once** or **Decline** confirmation in chat.
 
 ---
