@@ -77,17 +77,24 @@ struct ChatTranscriptView: View {
     /// One pass: replies that directly follow a prompt, and the sources of that prompt.
     private static func promptReplies(
         in messages: [ChatMessage]
-    ) -> (ids: Set<UUID>, citations: [UUID: [DocumentTextSegment]], webSources: [UUID: [WebSource]]) {
+    ) -> (
+        ids: Set<UUID>,
+        citations: [UUID: [DocumentTextSegment]],
+        webSources: [UUID: [WebSource]],
+        webQueries: [UUID: String]
+    ) {
         var ids: Set<UUID> = []
         var citations: [UUID: [DocumentTextSegment]] = [:]
         var webSources: [UUID: [WebSource]] = [:]
+        var webQueries: [UUID: String] = [:]
         for (prompt, reply) in zip(messages, messages.dropFirst())
         where prompt.role == .user && reply.role == .assistant {
             ids.insert(reply.id)
             citations[reply.id] = prompt.sourceSegments
             webSources[reply.id] = prompt.webSources
+            webQueries[reply.id] = prompt.webQuery
         }
-        return (ids, citations, webSources)
+        return (ids, citations, webSources, webQueries)
     }
 
     private func refreshedRowActions() -> TranscriptRowActions {
@@ -107,7 +114,8 @@ struct ChatTranscriptView: View {
         let latestStreamingID = isGenerating ? lastAssistantID : nil
         // Rows are compared without their closures, so those reach the latest callbacks through `actions`.
         let actions = refreshedRowActions()
-        let (repliesToPrompt, citationsByMessageID, webSourcesByMessageID) = Self.promptReplies(in: messages)
+        let (repliesToPrompt, citationsByMessageID, webSourcesByMessageID, webQueriesByMessageID) =
+            Self.promptReplies(in: messages)
 
         let firstUnsummarizedID = summarizedMessageCount > 0 && summarizedMessageCount < messages.count
             ? messages[summarizedMessageCount].id
@@ -142,6 +150,7 @@ struct ChatTranscriptView: View {
                             availableModels: availableModels,
                             citations: citationsByMessageID[message.id] ?? [],
                             webSources: webSourcesByMessageID[message.id] ?? [],
+                            webQuery: webQueriesByMessageID[message.id],
                             onEdit: { actions.edit(message) },
                             onRegenerate: { actions.regenerate(message) },
                             onRegenerateWithModel: { target in actions.regenerateWithModel(message, target) },

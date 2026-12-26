@@ -63,7 +63,7 @@ struct SettingsGroup: Identifiable {
             .category(.chatAndGeneration), .category(.skills), .category(.voice), .category(.memory), .section(.documents)
         ]),
         SettingsGroup(id: "integrations", title: "Integrations", destinations: [
-            .category(.mcp), .category(.localAPI)
+            .category(.webSearch), .category(.mcp), .category(.localAPI)
         ]),
         SettingsGroup(id: "models", title: "Local Models", destinations: [
             .section(.discover), .section(.models), .category(.storage), .category(.modelDefaults)

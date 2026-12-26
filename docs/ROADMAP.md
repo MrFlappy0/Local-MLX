@@ -26,8 +26,6 @@ voice and transcription.
 
 | Change | Why | Effort |
 | --- | --- | --- |
-| Optional search provider with the user's own key, or a SearXNG address | The free search page can refuse automated requests; a provider is steadier | M |
-| Let the model decide to search when the question needs it | No need to remember the globe button | M |
 | Show which pages were read and which only gave a snippet | Makes citations easier to trust | S |
 
 ## Known limits

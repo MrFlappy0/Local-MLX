@@ -228,6 +228,8 @@ struct AppSettingsView: View {
             VoiceSettingsPage()
         case .memory:
             MemorySettingsPage(coordinator: coordinator)
+        case .webSearch:
+            WebSearchSettingsPage()
         case .mcp:
             MCPSettingsPage(coordinator: coordinator)
         case .localAPI:

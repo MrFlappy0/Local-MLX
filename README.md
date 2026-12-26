@@ -79,6 +79,7 @@ Saved conversations, message branches (`< 1 / 2 >`), attachments, pinned flags, 
 - **Adaptive Multi-Platform Shell**: Resizable `NavigationSplitView` sidebar and toggleable `ChatInspectorView` on macOS and iPadOS; compact `TabView`, drawer sheet, and touch-sized controls on iPhone.
 - **16 Interactive Slash Commands**: `/offthink`, `/onthink`, `/new`, `/clear`, `/model`, `/discover`, `/bench`, `/unload`, `/system`, `/skill`, `/temp`, `/profile` (`auto`, `energy`, `balanced`, `max`, `low`), `/keepalive`, `/export`, `/inspector`, and `/help`.
 - **Reusable Prompts & Exports**: Saved prompts fill in `{selection}` (the message field), `{clipboard}` and `{date}`. A reply or a whole chat exports to PDF, Word or Markdown.
+- **Web Search**: Off until you turn it on. DuckDuckGo needs no account; a SearXNG server or a Brave Search or Tavily key can replace it. The model can be allowed to decide when to search, and each source says whether its page was read.
 - **Long Chats**: When a chat no longer fits in the model, its older messages are summarized for the model on device; the transcript stays whole.
 - **Text From Other Apps**: Summarize, rewrite or translate a selection from the macOS Services menu or the iOS share sheet.
 - **On-Device Speech & Apple Ecosystem**: Dictate prompts offline (`OnDeviceSpeechInput`), listen to responses (`ResponseSpeechPlaybackControls`), resume active chats via **Handoff**, search history via **CoreSpotlight**, and monitor active runs from **WidgetKit** widgets and **Live Activities** (`LocalMLXWidgets`).
@@ -161,7 +162,7 @@ Expose loaded models to local editors, CLIs, and scripts over an OpenAI-compatib
 
 ## Privacy & Opt-In iCloud Drive Sync
 
-Local MLX operates offline for inference and document analysis. iCloud Drive synchronization (`iCloud.com.theonoel.LocalMLX`) is **opt-in** and strictly limited to text metadata and transcripts:
+Local MLX operates offline for inference and document analysis. Web search is opt-in: search words go to the provider you choose. iCloud Drive synchronization (`iCloud.com.theonoel.LocalMLX`) is **opt-in** and strictly limited to text metadata and transcripts:
 
 | Category | Opt-In iCloud Drive Sync | Strictly On-Device Only |
 |---|---|---|
@@ -172,6 +173,7 @@ Local MLX operates offline for inference and document analysis. iCloud Drive syn
 | Document Workspaces, OCR text & SHA-256 embeddings | Never synced | Local app container |
 | Local API Bearer tokens (Keychain) & MCP configs/secrets | Never synced | Local Keychain / disk |
 | Prompts during inference, speech recognition & OCR | Never transmitted | Apple Silicon Neural Engine / GPU |
+| Search provider API keys (Keychain) | Never synced | Local Keychain |
 
 Both app and widget targets ship `PrivacyInfo.xcprivacy` manifests declaring zero user tracking (`NSPrivacyTracking = false`) and `ITSAppUsesNonExemptEncryption = NO`. Complete details live in [SECURITY.md](SECURITY.md) and the [Privacy Policy](website/privacy.html).
 

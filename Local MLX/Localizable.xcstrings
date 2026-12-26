@@ -567,6 +567,52 @@
         }
       }
     },
+    "%@ answered with HTTP status %lld." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أجاب %@ برمز HTTP ‏%lld."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ respondió con el estado HTTP %lld."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ a répondu avec le code HTTP %lld."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ने HTTP स्थिति %lld के साथ जवाब दिया।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ respondeu com o status HTTP %lld."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ вернул код HTTP %lld."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 返回了 HTTP 状态 %lld。"
+          }
+        }
+      }
+    },
     "%@ could not be read." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1124,6 +1170,98 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@，共 %2$@"
+          }
+        }
+      }
+    },
+    "%@ received too many requests. Try again in a moment." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تلقى %@ طلبات كثيرة جدًا. حاول مرة أخرى بعد قليل."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ recibió demasiadas solicitudes. Inténtalo de nuevo en un momento."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ a reçu trop de demandes. Réessayez dans un instant."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ को बहुत ज़्यादा अनुरोध मिले। थोड़ी देर में फिर कोशिश करें।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ recebeu solicitações demais. Tente novamente em instantes."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ получил слишком много запросов. Повторите попытку чуть позже."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 收到的请求过多。请稍后再试。"
+          }
+        }
+      }
+    },
+    "%@ refused your key." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "رفض %@ مفتاحك."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ rechazó tu clave."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ a refusé votre clé."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ने आपकी कुंजी अस्वीकार कर दी।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ recusou sua chave."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ отклонил ваш ключ."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 拒绝了你的密钥。"
           }
         }
       }
@@ -6069,6 +6207,52 @@
         }
       }
     },
+    "Add your %@ key in the Web Search settings." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أضف مفتاح %@ في إعدادات البحث على الويب."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añade tu clave de %@ en los ajustes de búsqueda web."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajoutez votre clé %@ dans les réglages de recherche web."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वेब खोज सेटिंग्स में अपनी %@ कुंजी जोड़ें।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicione sua chave do %@ nos ajustes de busca na web."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавьте ключ %@ в настройках веб-поиска."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在网页搜索设置中添加你的 %@ 密钥。"
+          }
+        }
+      }
+    },
     "Added" : {
       "localizations" : {
         "ar" : {
@@ -7721,6 +7905,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "任意大小"
+          }
+        }
+      }
+    },
+    "API Key" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مفتاح API"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clave de API"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clé API"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "API कुंजी"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chave de API"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ключ API"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "API 密钥"
           }
         }
       }
@@ -23473,6 +23703,52 @@
         }
       }
     },
+    "Enter the address of your SearXNG server in the Web Search settings. It must use HTTPS unless it is on your network." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أدخل عنوان خادم SearXNG في إعدادات البحث على الويب. يجب أن يستخدم HTTPS ما لم يكن على شبكتك."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Introduce la dirección de tu servidor SearXNG en los ajustes de búsqueda web. Debe usar HTTPS salvo que esté en tu red."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisissez l’adresse de votre serveur SearXNG dans les réglages de recherche web. Elle doit utiliser HTTPS, sauf sur votre réseau."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वेब खोज सेटिंग्स में अपने SearXNG सर्वर का पता डालें। आपके नेटवर्क पर न हो तो HTTPS ज़रूरी है।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Informe o endereço do seu servidor SearXNG nos ajustes de busca na web. Ele deve usar HTTPS, a menos que esteja na sua rede."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Укажите адрес сервера SearXNG в настройках веб-поиска. Он должен использовать HTTPS, если сервер не в вашей сети."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在网页搜索设置中输入 SearXNG 服务器地址。除非在你的局域网内，否则必须使用 HTTPS。"
+          }
+        }
+      }
+    },
     "Error" : {
       "localizations" : {
         "ar" : {
@@ -28581,6 +28857,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "GET /v1/health、GET /v1/models 和 POST /v1/chat/completions。文本消息和流式响应使用 Local MLX 中已加载的模型。"
+          }
+        }
+      }
+    },
+    "Get a Key" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الحصول على مفتاح"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obtener una clave"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obtenir une clé"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कुंजी पाएँ"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obter uma chave"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Получить ключ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "获取密钥"
           }
         }
       }
@@ -34484,6 +34806,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "离开私密对话"
+          }
+        }
+      }
+    },
+    "Let the model decide when to search" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دع النموذج يقرر متى يبحث"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dejar que el modelo decida cuándo buscar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laisser le modèle décider quand chercher"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मॉडल तय करे कि कब खोजना है"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deixar o modelo decidir quando buscar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модель сама решает, когда искать"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "让模型决定何时搜索"
           }
         }
       }
@@ -43795,6 +44163,52 @@
         }
       }
     },
+    "No account needed. Search words go to DuckDuckGo, or Wikipedia when it does not answer. DuckDuckGo sometimes refuses automated searches." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا حاجة إلى حساب. تُرسل كلمات البحث إلى DuckDuckGo، أو إلى ويكيبيديا إذا لم يُجب. يرفض DuckDuckGo أحيانًا عمليات البحث الآلية."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No requiere cuenta. Los términos van a DuckDuckGo, o a Wikipedia si no responde. DuckDuckGo a veces rechaza búsquedas automáticas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun compte requis. Les mots recherchés vont à DuckDuckGo, ou à Wikipédia s’il ne répond pas. DuckDuckGo refuse parfois les recherches automatiques."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "खाते की ज़रूरत नहीं। खोज शब्द DuckDuckGo को, या जवाब न मिलने पर विकिपीडिया को जाते हैं। DuckDuckGo कभी-कभी स्वचालित खोज अस्वीकार करता है।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não requer conta. Os termos vão para o DuckDuckGo, ou para a Wikipédia quando ele não responde. O DuckDuckGo às vezes recusa buscas automáticas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Учётная запись не нужна. Запросы отправляются в DuckDuckGo или в Википедию, если он не отвечает. DuckDuckGo иногда отклоняет автоматические запросы."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无需账户。搜索词发送给 DuckDuckGo；若无响应则发送给维基百科。DuckDuckGo 有时会拒绝自动搜索。"
+          }
+        }
+      }
+    },
     "No Benchmarks Recorded" : {
       "localizations" : {
         "ar" : {
@@ -48140,6 +48554,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "第 %lld 页"
+          }
+        }
+      }
+    },
+    "Page read" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قُرئت الصفحة"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Página leída"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Page lue"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पेज पढ़ा गया"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Página lida"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Страница прочитана"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已读取页面"
           }
         }
       }
@@ -57611,6 +58071,52 @@
         }
       }
     },
+    "Save Key" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حفظ المفتاح"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar clave"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrer la clé"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कुंजी सहेजें"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salvar chave"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранить ключ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存密钥"
+          }
+        }
+      }
+    },
     "Save Message as Prompt" : {
       "localizations" : {
         "ar" : {
@@ -57757,6 +58263,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "保存系统提示词"
+          }
+        }
+      }
+    },
+    "Saved" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم الحفظ"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrée"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सहेजी गई"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salva"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранён"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已保存"
           }
         }
       }
@@ -58451,6 +59003,52 @@
         }
       }
     },
+    "Search Provider" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مزود البحث"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proveedor de búsqueda"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moteur de recherche"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "खोज प्रदाता"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Provedor de busca"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поисковый сервис"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜索服务"
+          }
+        }
+      }
+    },
     "Search saved conversations, resolve iCloud conflict copies, or export and restore local backups." : {
       "localizations" : {
         "ar" : {
@@ -58653,48 +59251,48 @@
         }
       }
     },
-    "Search the web before answering. Your message is sent to DuckDuckGo or Wikipedia." : {
+    "Search the web before answering. Your message is sent to %@." : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "البحث في الويب قبل الإجابة. تُرسل رسالتك إلى DuckDuckGo أو ويكيبيديا."
+            "value" : "ابحث على الويب قبل الإجابة. تُرسل رسالتك إلى %@."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Buscar en la web antes de responder. Tu mensaje se envía a DuckDuckGo o Wikipedia."
+            "value" : "Buscar en la web antes de responder. Tu mensaje se envía a %@."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chercher sur le Web avant de répondre. Votre message est envoyé à DuckDuckGo ou Wikipédia."
+            "value" : "Chercher sur le web avant de répondre. Votre message est envoyé à %@."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "उत्तर देने से पहले वेब खोजें। आपका संदेश DuckDuckGo या विकिपीडिया को भेजा जाता है।"
+            "value" : "जवाब देने से पहले वेब पर खोजें। आपका संदेश %@ को भेजा जाता है।"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pesquisar na web antes de responder. Sua mensagem é enviada ao DuckDuckGo ou à Wikipédia."
+            "value" : "Pesquisar na web antes de responder. Sua mensagem é enviada para %@."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Искать в интернете перед ответом. Ваше сообщение отправляется в DuckDuckGo или Википедию."
+            "value" : "Искать в интернете перед ответом. Ваше сообщение отправляется в %@."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "回答前先搜索网页。你的消息会发送给 DuckDuckGo 或维基百科。"
+            "value" : "回答前先搜索网页。你的消息会发送给 %@。"
           }
         }
       }
@@ -58747,6 +59345,144 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "搜索此工作区"
+          }
+        }
+      }
+    },
+    "Search words go to %@ with your key, which stays in this device's keychain. The provider may charge for searches." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تُرسل كلمات البحث إلى %@ مع مفتاحك الذي يبقى في سلسلة مفاتيح هذا الجهاز. قد يفرض المزود رسومًا على البحث."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los términos van a %@ con tu clave, que se guarda en el llavero de este dispositivo. El proveedor puede cobrar las búsquedas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les mots recherchés vont à %@ avec votre clé, conservée dans le trousseau de cet appareil. Le fournisseur peut facturer les recherches."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "खोज शब्द आपकी कुंजी के साथ %@ को जाते हैं, जो इस डिवाइस के कीचेन में रहती है। प्रदाता खोज के लिए शुल्क ले सकता है।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os termos vão para %@ com sua chave, que fica nas chaves deste dispositivo. O provedor pode cobrar pelas buscas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запросы отправляются в %@ с вашим ключом, который хранится в связке ключей этого устройства. Сервис может взимать плату за поиск."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜索词会连同你的密钥发送给 %@，密钥保存在本设备的钥匙串中。服务商可能对搜索收费。"
+          }
+        }
+      }
+    },
+    "Search words go to your SearXNG server. Its JSON format must be enabled in settings.yml." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تُرسل كلمات البحث إلى خادم SearXNG الخاص بك. يجب تفعيل تنسيق JSON في settings.yml."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los términos van a tu servidor SearXNG. Su formato JSON debe estar activado en settings.yml."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les mots recherchés vont à votre serveur SearXNG. Son format JSON doit être activé dans settings.yml."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "खोज शब्द आपके SearXNG सर्वर को जाते हैं। settings.yml में JSON फ़ॉर्मैट चालू होना चाहिए।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os termos vão para seu servidor SearXNG. O formato JSON deve estar ativado no settings.yml."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запросы отправляются на ваш сервер SearXNG. В settings.yml должен быть включён формат JSON."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜索词发送到你的 SearXNG 服务器。须在 settings.yml 中启用 JSON 格式。"
+          }
+        }
+      }
+    },
+    "Searched for “%@”" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم البحث عن «%@»"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se buscó «%@»"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recherche : « %@ »"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” खोजा गया"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Busca por “%@”"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Искали: «%@»"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜索了“%@”"
           }
         }
       }
@@ -60066,6 +60802,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "严重"
+          }
+        }
+      }
+    },
+    "Server Address" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عنوان الخادم"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dirección del servidor"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adresse du serveur"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सर्वर का पता"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endereço do servidor"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Адрес сервера"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服务器地址"
           }
         }
       }
@@ -62148,6 +62930,52 @@
         }
       }
     },
+    "Snippet only" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مقتطف فقط"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo extracto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extrait seul"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "केवल अंश"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apenas trecho"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Только фрагмент"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅摘要"
+          }
+        }
+      }
+    },
     "Some model architectures require the standard unquantized cache (Profile Default) and may fail to load or degrade with KV-cache quantization." : {
       "localizations" : {
         "ar" : {
@@ -63233,6 +64061,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在 %@ 中开始本地聊天"
+          }
+        }
+      }
+    },
+    "Start of page read" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قُرئت بداية الصفحة"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicio de página leído"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Début de page lu"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पेज की शुरुआत पढ़ी गई"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Início da página lido"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прочитано начало страницы"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已读取页面开头"
           }
         }
       }
@@ -68550,6 +69424,52 @@
         }
       }
     },
+    "The model may search the web" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قد يبحث النموذج على الويب"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El modelo puede buscar en la web"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le modèle peut chercher sur le web"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मॉडल वेब पर खोज सकता है"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O modelo pode pesquisar na web"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модель может искать в интернете"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型可能会搜索网页"
+          }
+        }
+      }
+    },
     "The model returned no response text." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -68649,6 +69569,52 @@
         }
       }
     },
+    "The model sends search words to %@ when it needs to." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يرسل النموذج كلمات البحث إلى %@ عند الحاجة."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El modelo envía términos de búsqueda a %@ cuando lo necesita."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le modèle envoie des mots à chercher à %@ quand il en a besoin."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ज़रूरत होने पर मॉडल %@ को खोज शब्द भेजता है।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O modelo envia termos de busca para %@ quando precisa."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модель отправляет запросы в %@, когда это нужно."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型在需要时向 %@ 发送搜索词。"
+          }
+        }
+      }
+    },
     "The model used by this conversation is no longer available. Import it before reopening the chat." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -68698,6 +69664,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此对话使用的模型已不可用。请先导入该模型，再重新打开聊天。"
+          }
+        }
+      }
+    },
+    "The model writes the search words itself, and they are shown with its reply. The globe button next to the message field still searches with every message. Private chats only search with the globe, and the built-in Apple model cannot search on its own." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يكتب النموذج كلمات البحث بنفسه وتظهر مع رده. يظل زر الكرة الأرضية بجانب حقل الرسالة يبحث مع كل رسالة. لا تبحث الدردشات الخاصة إلا عبر هذا الزر، ولا يستطيع نموذج Apple المدمج البحث بمفرده."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El modelo escribe los términos, que se muestran con su respuesta. El botón del globo junto al campo de mensaje sigue buscando con cada mensaje. Los chats privados solo buscan con el globo, y el modelo integrado de Apple no puede buscar solo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le modèle écrit lui-même les mots recherchés, affichés avec sa réponse. Le bouton globe près du champ de message cherche toujours à chaque message. Les discussions privées ne cherchent qu’avec le globe, et le modèle Apple intégré ne peut pas chercher seul."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "खोज शब्द मॉडल खुद लिखता है और वे जवाब के साथ दिखते हैं। संदेश फ़ील्ड के पास वाला ग्लोब बटन हर संदेश के साथ खोजता रहता है। निजी चैट केवल ग्लोब से खोजती हैं, और Apple का बिल्ट-इन मॉडल खुद नहीं खोज सकता।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O próprio modelo escreve os termos, mostrados com a resposta. O botão de globo ao lado do campo de mensagem continua buscando a cada mensagem. Conversas privadas só buscam com o globo, e o modelo integrado da Apple não busca sozinho."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модель сама составляет запрос, и он показывается вместе с ответом. Кнопка с глобусом у поля ввода по-прежнему ищет с каждым сообщением. В приватных чатах поиск только по кнопке, а встроенная модель Apple искать сама не может."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜索词由模型自己编写，并随回复显示。消息框旁的地球按钮仍会在每条消息时搜索。私密聊天仅通过该按钮搜索，内置的 Apple 模型无法自行搜索。"
           }
         }
       }
@@ -68980,6 +69992,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "搜索服务没有响应。请稍后重试。"
+          }
+        }
+      }
+    },
+    "The SearXNG server refused the request. Its JSON format must be enabled in settings.yml." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "رفض خادم SearXNG الطلب. يجب تفعيل تنسيق JSON في settings.yml."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servidor SearXNG rechazó la solicitud. Su formato JSON debe estar activado en settings.yml."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le serveur SearXNG a refusé la demande. Son format JSON doit être activé dans settings.yml."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SearXNG सर्वर ने अनुरोध अस्वीकार कर दिया। settings.yml में JSON फ़ॉर्मैट चालू होना चाहिए।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O servidor SearXNG recusou a solicitação. O formato JSON deve estar ativado no settings.yml."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервер SearXNG отклонил запрос. В settings.yml должен быть включён формат JSON."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SearXNG 服务器拒绝了请求。须在 settings.yml 中启用 JSON 格式。"
           }
         }
       }
@@ -76033,6 +77091,52 @@
         }
       }
     },
+    "Use an HTTPS address. HTTP is only accepted for a server on your network." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "استخدم عنوان HTTPS. لا يُقبل HTTP إلا لخادم على شبكتك."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa una dirección HTTPS. HTTP solo se admite para un servidor de tu red."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilisez une adresse HTTPS. HTTP n’est accepté que pour un serveur de votre réseau."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HTTPS पता इस्तेमाल करें। HTTP केवल आपके नेटवर्क के सर्वर के लिए स्वीकार है।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use um endereço HTTPS. HTTP só é aceito para um servidor na sua rede."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Используйте адрес HTTPS. HTTP допускается только для сервера в вашей сети."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请使用 HTTPS 地址。仅局域网内的服务器可使用 HTTP。"
+          }
+        }
+      }
+    },
     "Use Apple Intelligence" : {
       "localizations" : {
         "ar" : {
@@ -77844,6 +78948,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "网页搜索失败，本次回复未使用搜索结果：%@"
+          }
+        }
+      }
+    },
+    "Web search is off until you turn it on. Search words then go to the provider chosen in the Web Search settings, and this device downloads the pages it reads." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "البحث على الويب معطل حتى تفعّله. بعدها تُرسل كلمات البحث إلى المزود المختار في إعدادات البحث على الويب، وينزّل هذا الجهاز الصفحات التي يقرؤها."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La búsqueda web está desactivada hasta que la actives. Entonces los términos van al proveedor elegido en los ajustes de búsqueda web, y este dispositivo descarga las páginas que lee."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La recherche web reste désactivée tant que vous ne l’activez pas. Les mots recherchés vont alors au moteur choisi dans les réglages de recherche web, et cet appareil télécharge les pages lues."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वेब खोज तब तक बंद रहती है जब तक आप चालू न करें। फिर खोज शब्द वेब खोज सेटिंग्स में चुने प्रदाता को जाते हैं, और यह डिवाइस पढ़े जाने वाले पेज डाउनलोड करता है।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A busca na web fica desativada até você ativá-la. Então os termos vão para o provedor escolhido nos ajustes de busca na web, e este dispositivo baixa as páginas lidas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Веб-поиск выключен, пока вы его не включите. Тогда запросы отправляются сервису, выбранному в настройках веб-поиска, а устройство загружает читаемые страницы."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "网页搜索默认关闭。开启后，搜索词会发送给在网页搜索设置中选择的服务商，本设备会下载所读取的页面。"
           }
         }
       }

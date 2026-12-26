@@ -29,6 +29,7 @@ extension SettingsDestination {
             case .skills: .purple
             case .voice: .orange
             case .memory: .indigo
+            case .webSearch: .cyan
             case .mcp: .teal
             case .localAPI: .green
             case .privacy: .blue

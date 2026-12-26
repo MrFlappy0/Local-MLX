@@ -42,6 +42,8 @@ nonisolated struct ChatMessage: Codable, Equatable, Identifiable, Sendable {
     var sourceSegments: [DocumentTextSegment]?
     /// Web pages given to the model with this prompt. Absent when the web was not searched.
     var webSources: [WebSource]?
+    /// The words searched for. Absent when a linked page was read instead.
+    var webQuery: String?
     var generationMetrics: GenerationMetrics?
     var modelName: String?
     var versions: [ChatMessageVersion]?

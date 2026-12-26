@@ -94,5 +94,13 @@
 	<array>
 		<string>com.theonoel.LocalMLX.conversation</string>
 	</array>
+	<!-- A SearXNG server the user runs on their own network may only speak HTTP. -->
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Local MLX connects to the search server you set up on your network.</string>
 </dict>
 </plist>

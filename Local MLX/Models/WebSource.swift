@@ -5,6 +5,8 @@ nonisolated struct WebSource: Codable, Equatable, Hashable, Identifiable, Sendab
     let title: String
     let url: URL
     let snippet: String
+    /// How much of the page the model was given. Absent in chats saved before it was recorded.
+    var reading: WebPageReading? = nil
 
     var id: URL { url }
 
@@ -13,6 +15,15 @@ nonisolated struct WebSource: Codable, Equatable, Hashable, Identifiable, Sendab
         let host = url.host() ?? url.absoluteString
         return host.hasPrefix("www.") ? String(host.dropFirst(4)) : host
     }
+}
+
+nonisolated enum WebPageReading: String, Codable, Sendable {
+    /// All the readable text of the page.
+    case page
+    /// The page was too long: only its beginning.
+    case partialPage
+    /// The page was not read: only what the search engine quoted.
+    case snippet
 }
 
 /// A source and the longer text read from its page, which is used once and not stored.

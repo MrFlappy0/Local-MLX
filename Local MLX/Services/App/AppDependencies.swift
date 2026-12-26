@@ -10,6 +10,8 @@ struct AppDependencies {
     var memoryStore: LocalMemoryStore
     var mcpClient: any LocalMCPServing
     var webSearch: any WebSearching
+    /// Whether the user lets the model decide to search.
+    var automaticWebSearch: @Sendable () -> Bool
 
     /// The copies holding the user's data.
     static var live: AppDependencies {
@@ -20,7 +22,8 @@ struct AppDependencies {
             benchmarkHistoryStore: .shared,
             memoryStore: .shared,
             mcpClient: LocalMCPClientService.shared,
-            webSearch: WebSearchClient()
+            webSearch: WebSearchClient(),
+            automaticWebSearch: { UserDefaults.standard.bool(forKey: WebSearchConfiguration.automaticKey) }
         )
     }
 
@@ -34,7 +37,8 @@ struct AppDependencies {
             benchmarkHistoryStore: BenchmarkHistoryStore(customFileURL: root.appending(path: "benchmarks.json")),
             memoryStore: LocalMemoryStore(fileURL: root.appending(path: "memory.json")),
             mcpClient: LocalMCPClientService.shared,
-            webSearch: WebSearchClient()
+            webSearch: WebSearchClient(),
+            automaticWebSearch: { false }
         )
     }
 }

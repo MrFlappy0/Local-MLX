@@ -10,11 +10,14 @@ struct ChatComposerContextBar: View {
     let onShowInspector: () -> Void
     let onOpenSkills: (() -> Void)?
 
+    @AppStorage(WebSearchConfiguration.providerKey) private var webSearchProvider = WebSearchProvider.duckDuckGo
+    @AppStorage(WebSearchConfiguration.automaticKey) private var automaticWebSearch = false
+
     var body: some View {
         let activeSkills = viewModel.activeSkillsForCurrentConversation()
         let enabledSkills = viewModel.installedSkills.filter(\.isEnabled)
         let skillBudget = viewModel.skillContextBudget()
-        if viewModel.isPrivateChat || viewModel.isWebSearchEnabled || !viewModel.memoriesUsed.isEmpty || viewModel.contextTokenCount != nil || !viewModel.currentSystemInstruction.isEmpty || !activeSkills.isEmpty || (!viewModel.installedSkills.isEmpty && viewModel.hasMessages) || viewModel.activeToolWorkspaceName != nil || (!selectedAttachments.isEmpty && modelKind == .text) || isExtracting {
+        if viewModel.isPrivateChat || viewModel.isWebSearchEnabled || automaticWebSearch && viewModel.offersWebSearchTool || !viewModel.memoriesUsed.isEmpty || viewModel.contextTokenCount != nil || !viewModel.currentSystemInstruction.isEmpty || !activeSkills.isEmpty || (!viewModel.installedSkills.isEmpty && viewModel.hasMessages) || viewModel.activeToolWorkspaceName != nil || (!selectedAttachments.isEmpty && modelKind == .text) || isExtracting {
             ScrollView(.horizontal) {
                 HStack(spacing: 10) {
                     if viewModel.isPrivateChat {
@@ -24,7 +27,10 @@ struct ChatComposerContextBar: View {
                     }
                     if viewModel.isWebSearchEnabled {
                         Label("Your message is sent to the web", systemImage: "globe")
-                            .help("Search the web before answering. Your message is sent to DuckDuckGo or Wikipedia.")
+                            .help("Search the web before answering. Your message is sent to \(webSearchProvider.recipient).")
+                    } else if automaticWebSearch, viewModel.offersWebSearchTool {
+                        Label("The model may search the web", systemImage: "globe")
+                            .help("The model sends search words to \(webSearchProvider.recipient) when it needs to.")
                     }
                     if !viewModel.installedSkills.isEmpty && (viewModel.hasMessages || !activeSkills.isEmpty) {
                         Menu {

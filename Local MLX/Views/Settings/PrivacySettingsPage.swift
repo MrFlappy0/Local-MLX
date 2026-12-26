@@ -16,6 +16,15 @@ struct PrivacySettingsPage: View {
                     Image(systemName: "lock.shield")
                 }
                 .labelStyle(.settingsRow)
+
+                Label {
+                    Text("Web search is off until you turn it on. Search words then go to the provider chosen in the Web Search settings, and this device downloads the pages it reads.")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                } icon: {
+                    Image(systemName: "globe")
+                }
+                .labelStyle(.settingsRow)
             }
 
             Section {

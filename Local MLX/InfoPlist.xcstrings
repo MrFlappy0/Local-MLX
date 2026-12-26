@@ -376,6 +376,60 @@
           }
         }
       }
+    },
+    "NSLocalNetworkUsageDescription" : {
+      "comment" : "Privacy - Local Network Usage Description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتصل Local MLX بخادم البحث الذي أعددته على شبكتك."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local MLX se conecta al servidor de búsqueda que has configurado en tu red."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local MLX se connecte au serveur de recherche que vous avez installé sur votre réseau."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local MLX आपके नेटवर्क पर आपके लगाए खोज सर्वर से कनेक्ट होता है।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Local MLX se conecta ao servidor de busca que você configurou na sua rede."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local MLX подключается к поисковому серверу, который вы настроили в своей сети."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local MLX 会连接你在局域网中搭建的搜索服务器。"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Local MLX connects to the search server you set up on your network."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

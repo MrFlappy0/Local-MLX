@@ -1,0 +1,95 @@
+import SwiftUI
+
+/// The search provider, the user's key or server, and whether the model may search on its own.
+struct WebSearchSettingsPage: View {
+    @AppStorage(WebSearchConfiguration.providerKey) private var provider = WebSearchProvider.duckDuckGo
+    @AppStorage(WebSearchConfiguration.addressKey) private var address = ""
+    @AppStorage(WebSearchConfiguration.automaticKey) private var searchesAutomatically = false
+
+    var body: some View {
+        Form {
+            Section {
+                Picker("Search Provider", selection: $provider) {
+                    ForEach(WebSearchProvider.allCases) { provider in
+                        Text(verbatim: provider.name).tag(provider)
+                    }
+                }
+                if provider == .searxng {
+                    TextField("Server Address", text: $address, prompt: Text(verbatim: "https://searx.example.org"))
+                        .autocorrectionDisabled()
+                        #if os(iOS)
+                        .keyboardType(.URL)
+                        .textInputAutocapitalization(.never)
+                        #endif
+                    if !address.isEmpty, WebSearchConfiguration.searxngURL(from: address) == nil {
+                        Text("Use an HTTPS address. HTTP is only accepted for a server on your network.")
+                            .font(.caption)
+                            .foregroundStyle(.orange)
+                    }
+                }
+                if provider.needsKey {
+                    // A new identity for each provider, so a typed key never moves to another one.
+                    WebSearchKeyField(provider: provider)
+                        .id(provider)
+                }
+            } footer: {
+                explanation
+            }
+
+            Section {
+                Toggle("Let the model decide when to search", isOn: $searchesAutomatically)
+            } footer: {
+                Text("The model writes the search words itself, and they are shown with its reply. The globe button next to the message field still searches with every message. Private chats only search with the globe, and the built-in Apple model cannot search on its own.")
+            }
+        }
+        .formStyle(.grouped)
+    }
+
+    private var explanation: Text {
+        switch provider {
+        case .duckDuckGo:
+            Text("No account needed. Search words go to DuckDuckGo, or Wikipedia when it does not answer. DuckDuckGo sometimes refuses automated searches.")
+        case .searxng:
+            Text("Search words go to your SearXNG server. Its JSON format must be enabled in settings.yml.")
+        case .brave, .tavily:
+            Text("Search words go to \(provider.name) with your key, which stays in this device's keychain. The provider may charge for searches.")
+        }
+    }
+}
+
+private struct WebSearchKeyField: View {
+    let provider: WebSearchProvider
+
+    @State private var key = ""
+    @State private var savedKey = ""
+
+    var body: some View {
+        SecureField("API Key", text: $key)
+            .autocorrectionDisabled()
+            .onSubmit(save)
+            .onAppear {
+                savedKey = WebSearchConfiguration.apiKey(for: provider)
+                key = savedKey
+            }
+        HStack {
+            if let page = provider.keyPage {
+                Link("Get a Key", destination: page)
+            }
+            Spacer()
+            if !savedKey.isEmpty, key == savedKey {
+                Label("Saved", systemImage: "checkmark")
+                    .foregroundStyle(.secondary)
+            } else {
+                Button("Save Key", action: save)
+                    .disabled(key == savedKey)
+            }
+        }
+        .font(.callout)
+    }
+
+    private func save() {
+        WebSearchConfiguration.saveAPIKey(key, for: provider)
+        savedKey = WebSearchConfiguration.apiKey(for: provider)
+        key = savedKey
+    }
+}

@@ -18,6 +18,7 @@ struct ChatMessageRow: View, Equatable {
     let availableModels: [LocalModel]
     let citations: [DocumentTextSegment]
     var webSources: [WebSource] = []
+    var webQuery: String?
     let onEdit: () -> Void
     let onRegenerate: () -> Void
     let onRegenerateWithModel: (LocalModel) -> Void
@@ -53,6 +54,7 @@ struct ChatMessageRow: View, Equatable {
             && lhs.availableModels == rhs.availableModels
             && lhs.citations == rhs.citations
             && lhs.webSources == rhs.webSources
+            && lhs.webQuery == rhs.webQuery
             && lhs.isSearchingWeb == rhs.isSearchingWeb
             && lhs.isSummarizing == rhs.isSummarizing
             && lhs.canRemember == rhs.canRemember
@@ -213,7 +215,7 @@ struct ChatMessageRow: View, Equatable {
             }
 
             if message.role == .assistant, !webSources.isEmpty {
-                ChatWebSourcesView(sources: webSources)
+                ChatWebSourcesView(sources: webSources, query: webQuery)
             }
 
             if let metrics = message.generationMetrics, !isGenerating {

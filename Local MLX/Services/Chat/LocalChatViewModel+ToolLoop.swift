@@ -18,7 +18,7 @@ extension LocalChatViewModel {
         hops: Int = LocalChatViewModel.maximumToolHops
     ) async throws {
         var parsedPrefix = parsedPrefix
-        for _ in 0..<max(hops, 0) {
+        for hop in 0..<max(hops, 0) {
             guard !stopRequested,
                   activeConversationID == conversationID,
                   let reply = message(withID: assistantMessageID)
@@ -52,6 +52,25 @@ extension LocalChatViewModel {
                     conversationID: activeConversationID
                 )
                 continue
+            }
+
+            // Only the model's first words may search: nothing a document or a tool returned can
+            // then send words to the web.
+            if hop == 0, parsedPrefix.isEmpty, hops == Self.maximumToolHops, offersWebSearchTool,
+               let userMessageID, message(withID: userMessageID)?.webSources == nil,
+               let request = LocalToolCallParser.parse(written, names: [LocalToolCallParser.webSearchToolName]) {
+                replaceReply(assistantMessageID, with: "")
+                let searched = try await searchWeb(for: request.query, of: userMessageID)
+                guard !stopRequested, activeConversationID == conversationID else { return }
+                try await streamFollowUp(
+                    searched?.modelPrompt ?? LocalToolCallParser.webSearchFailedPrompt(userPrompt),
+                    into: assistantMessageID,
+                    settings: settings,
+                    conversationID: activeConversationID
+                )
+                // Pages are untrusted: what is written after reading them starts no further tool.
+                removeToolCalls(assistantMessageID)
+                return
             }
 
             let tools = callableTools
@@ -121,6 +140,13 @@ extension LocalChatViewModel {
         let stream = try await engine.streamResponse(to: prompt, settings: settings)
         try await consumeEngineStream(stream, for: assistantMessageID, expectedConversationID: activeConversationID)
         try Task.checkCancellation()
+    }
+
+    private func removeToolCalls(_ assistantMessageID: UUID) {
+        guard let index = messages.firstIndex(where: { $0.id == assistantMessageID }),
+              messages[index].content.contains("<tool_call>")
+        else { return }
+        messages[index].content = LocalToolCallParser.strippingToolCalls(from: messages[index].content)
     }
 
     private func replaceReply(_ assistantMessageID: UUID, with content: String) {

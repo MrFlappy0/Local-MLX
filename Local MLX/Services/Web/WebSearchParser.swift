@@ -25,6 +25,31 @@ nonisolated enum WebSearchParser {
         return sources
     }
 
+    /// Results of a SearXNG, Brave Search or Tavily answer in JSON.
+    static func providerSources(json: Data, provider: WebSearchProvider, limit: Int) -> [WebSource] {
+        let answer = try? JSONSerialization.jsonObject(with: json) as? [String: Any]
+        let results = provider == .brave
+            ? (answer?["web"] as? [String: Any])?["results"]
+            : answer?["results"]
+        var seen: Set<URL> = []
+        var sources: [WebSource] = []
+        for result in results as? [[String: Any]] ?? [] {
+            guard sources.count < limit,
+                  let address = result["url"] as? String, let url = URL(string: address),
+                  isPublicWebURL(url), seen.insert(url).inserted
+            else { continue }
+            let title = plainText(result["title"] as? String ?? "")
+            guard !title.isEmpty else { continue }
+            let snippet = plainText((result[provider == .brave ? "description" : "content"] as? String) ?? "")
+            sources.append(WebSource(
+                title: String(title.prefix(maximumTitleCharacters)),
+                url: url,
+                snippet: String(snippet.prefix(maximumSnippetCharacters))
+            ))
+        }
+        return sources
+    }
+
     /// Results of a Wikipedia `generator=search` query with plain-text introductions.
     static func wikipediaSources(json: Data, limit: Int) -> [WebSource] {
         struct Response: Decodable {

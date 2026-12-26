@@ -162,6 +162,8 @@ final class LocalChatViewModel {
     let benchmarkHistoryStore: BenchmarkHistoryStore
     let mcpClient: any LocalMCPServing
     let webSearch: any WebSearching
+    @ObservationIgnored
+    let automaticWebSearch: @Sendable () -> Bool
     let memoryStore: LocalMemoryStore
     @ObservationIgnored
     var pendingModelLoad: ModelLoadRequest?
@@ -228,6 +230,7 @@ final class LocalChatViewModel {
         self.benchmarkHistoryStore = dependencies.benchmarkHistoryStore
         self.mcpClient = dependencies.mcpClient
         self.webSearch = dependencies.webSearch
+        self.automaticWebSearch = dependencies.automaticWebSearch
         self.memoryStore = dependencies.memoryStore
         self.conversationID = initialID
         self.activeConversationID = initialID

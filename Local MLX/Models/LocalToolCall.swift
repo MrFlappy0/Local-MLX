@@ -18,10 +18,11 @@ nonisolated struct LocalMCPToolCallRequest: Equatable, Sendable {
 }
 
 nonisolated enum LocalToolCallParser {
-    private static let supportedToolNames: Set<String> = [
+    static let documentToolNames: Set<String> = [
         "search_workspace",
         "search_documents",
     ]
+    static let webSearchToolName = "web_search"
     private static let toolCallBlockRegex = try? NSRegularExpression(
         pattern: #"<tool_call>\s*([\s\S]*?)\s*</tool_call>"#,
         options: [.caseInsensitive]
@@ -31,8 +32,9 @@ nonisolated enum LocalToolCallParser {
         options: [.caseInsensitive]
     )
 
-    /// Extracts the first valid `<tool_call>...</tool_call>` JSON payload targeting a local document search tool.
-    static func parse(_ responseText: String) -> LocalToolCallRequest? {
+    /// Extracts the first valid `<tool_call>...</tool_call>` JSON payload targeting one of the
+    /// built-in search tools, the local document ones unless told otherwise.
+    static func parse(_ responseText: String, names: Set<String> = documentToolNames) -> LocalToolCallRequest? {
         guard let regex = toolCallBlockRegex else {
             return nil
         }
@@ -59,7 +61,7 @@ nonisolated enum LocalToolCallParser {
             }
 
             let normalizedName = rawName.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-            guard supportedToolNames.contains(normalizedName) else { continue }
+            guard names.contains(normalizedName) else { continue }
 
             let arguments = json["arguments"] as? [String: Any]
             let rawQuery = (arguments?["query"] as? String) ?? (json["query"] as? String)
@@ -90,6 +92,22 @@ nonisolated enum LocalToolCallParser {
             with: "‹",
             options: [.regularExpression, .caseInsensitive]
         )
+    }
+
+    static func webSearchSystemPrompt(date: Date = .now) -> String {
+        """
+        Today is \(date.formatted(.iso8601.year().month().day())). You can search the web. When the question needs recent \
+        or precise facts that you are not sure of, emit a single tool call block and stop immediately:
+        <tool_call>{"name":"web_search","arguments":{"query":"concise search words"}}</tool_call>
+        Put no private details in the query. Otherwise answer directly.
+        """
+    }
+
+    static func webSearchFailedPrompt(_ originalUserPrompt: String) -> String {
+        """
+        [The web search failed.] Answer from what you know, say that you could not check the web, and do not call a tool.
+        \(originalUserPrompt)
+        """
     }
 
     static func toolSystemPrompt(workspaceName: String) -> String {

@@ -5,6 +5,7 @@ struct ChatWebSearchButton: View {
     let viewModel: LocalChatViewModel
 
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @AppStorage(WebSearchConfiguration.providerKey) private var provider = WebSearchProvider.duckDuckGo
 
     var body: some View {
         let isOn = viewModel.isWebSearchEnabled
@@ -29,7 +30,7 @@ struct ChatWebSearchButton: View {
             .localMLXTouchTarget()
         }
         .buttonStyle(.plain)
-        .help("Search the web before answering. Your message is sent to DuckDuckGo or Wikipedia.")
+        .help("Search the web before answering. Your message is sent to \(provider.recipient).")
         .accessibilityLabel("Web Search")
         .accessibilityValue(isOn ? Text("On") : Text("Off"))
     }

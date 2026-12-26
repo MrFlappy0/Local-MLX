@@ -3,6 +3,7 @@ import SwiftUI
 /// The web pages a reply was written from.
 struct ChatWebSourcesView: View {
     let sources: [WebSource]
+    var query: String?
 
     var body: some View {
         DisclosureGroup {
@@ -16,9 +17,15 @@ struct ChatWebSourcesView: View {
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(verbatim: source.title)
                                     .lineLimit(1)
-                                Text(verbatim: source.siteName)
-                                    .foregroundStyle(.secondary)
-                                    .lineLimit(1)
+                                HStack(spacing: 4) {
+                                    Text(verbatim: source.siteName)
+                                    if let reading = source.reading {
+                                        Text(verbatim: "·")
+                                        Text(label(for: reading))
+                                    }
+                                }
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
                             }
                             Spacer(minLength: 4)
                             Image(systemName: "arrow.up.right")
@@ -37,9 +44,26 @@ struct ChatWebSourcesView: View {
             }
             .padding(.top, 8)
         } label: {
-            Label("Web Sources (\(sources.count))", systemImage: "globe")
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 2) {
+                Label("Web Sources (\(sources.count))", systemImage: "globe")
+                    .font(.caption.weight(.semibold))
+                // What left the device stays visible, even folded.
+                if let query {
+                    Text("Searched for “\(query)”")
+                        .font(.caption2)
+                        .lineLimit(2)
+                        .textSelection(.enabled)
+                }
+            }
+            .foregroundStyle(.secondary)
+        }
+    }
+
+    private func label(for reading: WebPageReading) -> LocalizedStringKey {
+        switch reading {
+        case .page: "Page read"
+        case .partialPage: "Start of page read"
+        case .snippet: "Snippet only"
         }
     }
 }
