@@ -298,6 +298,7 @@ extension LocalChatViewModel {
         modelLoadError = nil
         needsEngineHistorySync = true
         persistedState = currentPersistedState
+        storedMessages = messages
         publishWidgetSnapshot()
     }
 
@@ -335,6 +336,7 @@ extension LocalChatViewModel {
         currentSystemInstruction = ""
         contextTokenCount = nil
         persistedState = nil
+        storedMessages = nil
     }
 
     private var currentPersistedState: PersistedConversationState {
@@ -379,10 +381,14 @@ extension LocalChatViewModel {
                 syncConflictOriginalID: existing?.syncConflictOriginalID,
                 messages: savingMessages
             )
-            if let existing { saveBaselines[savingConversationID] = existing.updatedAt }
+            if let existing {
+                saveBaselines[savingConversationID] = existing.updatedAt
+                try await keepExternalVersion(existing, savingMessages: savingMessages)
+            }
             let savedConversation = try await conversationStore.save(conversation)
             if conversationID == savingConversationID {
                 currentConversationTitle = savedConversation.title
+                storedMessages = savedConversation.messages
             }
             upsertRecentConversation(savedConversation)
             if !isGenerating || isFinalSave {
@@ -405,6 +411,20 @@ extension LocalChatViewModel {
             }
             return false
         }
+    }
+
+    /// Keeps a copy of a version written by something else, such as a sync, before replacing it.
+    private func keepExternalVersion(_ existing: LocalConversation, savingMessages: [ChatMessage]) async throws {
+        guard existing.id == conversationID, let storedMessages else { return }
+        func sameText(_ lhs: [ChatMessage], _ rhs: [ChatMessage]) -> Bool {
+            lhs.elementsEqual(rhs) { $0.id == $1.id && $0.content == $1.content }
+        }
+        guard !sameText(existing.messages, storedMessages), !sameText(existing.messages, savingMessages) else { return }
+        let copy = try ConversationSyncMerger.makeConflictCopy(
+            of: existing,
+            originalID: existing.syncConflictOriginalID ?? existing.id
+        )
+        upsertRecentConversation(try await conversationStore.save(copy, preserveTimestamp: true))
     }
 
     private func upsertRecentConversation(_ conversation: LocalConversation) {

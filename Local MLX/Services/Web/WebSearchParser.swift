@@ -60,16 +60,14 @@ nonisolated enum WebSearchParser {
     /// Only ordinary public web addresses are opened or shown.
     static func isPublicWebURL(_ url: URL) -> Bool {
         guard let scheme = url.scheme?.lowercased(), scheme == "https" || scheme == "http",
-              let host = url.host()?.lowercased(), !host.isEmpty else { return false }
-        if host == "localhost" || host.hasSuffix(".local") || host.hasSuffix(".internal") || host.contains(":") {
-            return false
-        }
-        let octets = host.split(separator: ".").compactMap { Int($0) }
-        if octets.count == 4, host.split(separator: ".").count == 4 {
-            // Literal IPv4 addresses are never a search result worth visiting.
-            return false
-        }
-        return host.contains(".")
+              var host = url.host(percentEncoded: false)?.lowercased() else { return false }
+        while host.hasSuffix(".") { host.removeLast() }
+        let labels = host.split(separator: ".", omittingEmptySubsequences: false)
+        // One label covers localhost and IPv4 written as a single number.
+        guard labels.count > 1, let last = labels.last, !host.contains(":") else { return false }
+        // No public domain ends in a number: this is an IPv4 address, shortened or in hexadecimal.
+        if last.allSatisfy(\.isNumber) || last.hasPrefix("0x") { return false }
+        return !["local", "localhost", "internal", "lan", "arpa"].contains(last)
     }
 
     /// DuckDuckGo wraps each result in a redirect whose `uddg` item is the real address.

@@ -5,7 +5,8 @@ extension ContentView {
     private var filteredRecentConversations: [LocalConversation] {
         let query = sidebarSearch.trimmingCharacters(in: .whitespacesAndNewlines)
         var source = chatViewModel.recentConversations
-        if let selectedProjectFilter {
+        // A filter on a project that lost its last chat would hide everything with no way back.
+        if let selectedProjectFilter, availableProjects.contains(selectedProjectFilter) {
             source = source.filter { $0.normalizedProjectName == selectedProjectFilter }
         }
         guard !query.isEmpty else { return Array(source.prefix(20)) }

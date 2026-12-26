@@ -89,22 +89,11 @@ extension LocalChatViewModel {
             sourceSegments: promptResult.sourceSegments.isEmpty ? nil : promptResult.sourceSegments
         )
         let historyBeforeUser = Array(messages.prefix(userIndex))
+        errorMessage = nil
+        guard await restoreBranch(historyBeforeUser, of: previousMessages) else { return }
         messages = historyBeforeUser + [editedUserMessage]
         contextTokenCount = nil
-        errorMessage = nil
-
-        do {
-            // Seed ChatSession strictly with turns before `userIndex` so the edited user prompt is not duplicated.
-            try await engine.restore(history: historyBeforeUser, instructions: currentSystemInstruction)
-            needsEngineHistorySync = false
-            operationState.finishReset()
-            await generateResponse(for: editedUserMessage, settings: settings, rollbackMessages: previousMessages)
-        } catch {
-            messages = previousMessages
-            errorMessage = error.localizedDescription
-            await restoreEngineHistoryAfterRollback(previousMessages)
-            operationState.finishReset()
-        }
+        await generateResponse(for: editedUserMessage, settings: settings, rollbackMessages: previousMessages)
     }
 
     /// Branches from any assistant turn, removing subsequent turns and regenerating that reply.
@@ -140,27 +129,41 @@ extension LocalChatViewModel {
             ]
         }
 
-        messages = Array(messages.prefix(assistantIndex))
-        contextTokenCount = nil
         errorMessage = nil
+        guard await restoreBranch(historyBeforeUser, of: previousMessages) else { return }
+        messages = Array(previousMessages.prefix(assistantIndex))
+        contextTokenCount = nil
+        await generateResponse(
+            for: targetUserMessage,
+            settings: settings,
+            existingVersions: preservedVersions,
+            rollbackMessages: previousMessages
+        )
+    }
 
+    /// Seeds the engine with the turns before the prompt about to be answered again, and ends the
+    /// reservation. Returns false when that failed or another chat was opened meanwhile: nothing
+    /// of the current chat must change then.
+    private func restoreBranch(_ history: [ChatMessage], of previousMessages: [ChatMessage]) async -> Bool {
+        let restoringID = conversationID
+        defer { operationState.finishReset() }
         do {
-            // Seed ChatSession strictly before `userIndex` so `targetUserMessage` is sent once.
-            try await engine.restore(history: historyBeforeUser, instructions: currentSystemInstruction)
-            needsEngineHistorySync = false
-            operationState.finishReset()
-            await generateResponse(
-                for: targetUserMessage,
-                settings: settings,
-                existingVersions: preservedVersions,
-                rollbackMessages: previousMessages
-            )
+            try await engine.restore(history: history, instructions: currentSystemInstruction)
         } catch {
-            messages = previousMessages
+            guard restoringID == conversationID else {
+                needsEngineHistorySync = true
+                return false
+            }
             errorMessage = error.localizedDescription
             await restoreEngineHistoryAfterRollback(previousMessages)
-            operationState.finishReset()
+            return false
         }
+        guard restoringID == conversationID else {
+            needsEngineHistorySync = true
+            return false
+        }
+        needsEngineHistorySync = false
+        return true
     }
 
     /// Re-seeds the engine after a rollback. A failure is surfaced and the engine is flagged for
@@ -195,10 +198,19 @@ extension LocalChatViewModel {
         messages[messageIndex].activeVersionIndex = index
 
         if loadedModelID != nil {
+            let restoringID = conversationID
             do {
                 try await engine.restore(history: messages, instructions: currentSystemInstruction)
+                guard restoringID == conversationID else {
+                    needsEngineHistorySync = true
+                    return
+                }
                 needsEngineHistorySync = false
             } catch {
+                guard restoringID == conversationID else {
+                    needsEngineHistorySync = true
+                    return
+                }
                 messages[messageIndex] = previousMessage
                 errorMessage = error.localizedDescription
                 return
@@ -333,6 +345,7 @@ extension LocalChatViewModel {
            message(withID: assistantMessageID) == nil {
             messages = rollbackMessages
             needsEngineHistorySync = true
+            persistedState = nil
         }
         let finalMessage = message(withID: assistantMessageID)
         let finalChars = finalMessage?.content.count ?? liveGeneratedCharacters

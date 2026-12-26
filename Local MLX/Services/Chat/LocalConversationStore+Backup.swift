@@ -18,7 +18,12 @@ extension LocalConversationStore {
     }
 
     /// Merges a validated archive. Existing conversations are never overwritten or removed.
-    func importBackup(from selectedURL: URL) throws -> LocalConversationBackupImport {
+    /// - Parameter datingRestoredChats: the date given to restored chats. With iCloud sync on, a chat
+    ///   deleted earlier would otherwise be deleted again, its old date being older than the deletion.
+    func importBackup(
+        from selectedURL: URL,
+        datingRestoredChats restoreDate: Date? = nil
+    ) throws -> LocalConversationBackupImport {
         let didStartAccess = selectedURL.startAccessingSecurityScopedResource()
         defer {
             if didStartAccess { selectedURL.stopAccessingSecurityScopedResource() }
@@ -37,7 +42,7 @@ extension LocalConversationStore {
             throw LocalConversationBackupError.fileTooLarge
         }
 
-        return try importBackup(data: data, into: historyRootURL())
+        return try importBackup(data: data, into: historyRootURL(), datingRestoredChats: restoreDate)
     }
 
     /// - Parameter mergingVersions: true when moving history between folders: a chat found on both
@@ -45,7 +50,8 @@ extension LocalConversationStore {
     func importBackup(
         data: Data,
         into rootURL: URL,
-        mergingVersions: Bool = false
+        mergingVersions: Bool = false,
+        datingRestoredChats restoreDate: Date? = nil
     ) throws -> LocalConversationBackupImport {
         guard data.count <= Self.maximumBackupSizeBytes else {
             throw LocalConversationBackupError.fileTooLarge
@@ -77,6 +83,9 @@ extension LocalConversationStore {
         var reassignedIdentityCount = 0
 
         for var source in archive.conversations {
+            if existingByID[source.id] == nil, let restoreDate {
+                source.updatedAt = restoreDate
+            }
             if let existing = existingByID[source.id] {
                 if existing == source {
                     skippedDuplicateCount += 1

@@ -204,8 +204,8 @@ struct ModelComparisonView: View {
             : AnyLayout(VStackLayout(spacing: LocalMLXTheme.Spacing.lg))
 
         return layout {
-            resultCard(title: modelA?.name ?? "Model A", slot: "A", result: resultA, isFaster: fasterSlot == "A")
-            resultCard(title: modelB?.name ?? "Model B", slot: "B", result: resultB, isFaster: fasterSlot == "B")
+            resultCard(title: comparisonModel.answeredNameA ?? modelA?.name ?? "Model A", slot: "A", result: resultA, isFaster: fasterSlot == "A")
+            resultCard(title: comparisonModel.answeredNameB ?? modelB?.name ?? "Model B", slot: "B", result: resultB, isFaster: fasterSlot == "B")
         }
         .frame(maxWidth: .infinity)
         .onGeometryChange(for: CGFloat.self) { proxy in

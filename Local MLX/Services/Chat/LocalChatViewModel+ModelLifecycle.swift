@@ -7,6 +7,7 @@ extension LocalChatViewModel {
         cancelModelLoad()
         cancelBenchmark?()
         await stopGeneration()
+        await engine.stopExternalGeneration()
         await NeuralVoiceEngine.shared.unload()
         await engine.trimCacheForBackground()
         await refreshMemorySnapshot()
@@ -167,6 +168,7 @@ extension LocalChatViewModel {
                 }
             }
             if !isModelLoadCancelled {
+                let restoringID = conversationID
                 if isRestoringUnloadedModel || !messages.isEmpty || !currentSystemInstruction.isEmpty {
                     modelLoadProgress?.phase = .restoringConversation
                     try await engine.restore(
@@ -175,7 +177,8 @@ extension LocalChatViewModel {
                     )
                     contextTokenCount = await engine.contextTokenCount()
                 }
-                needsEngineHistorySync = false
+                // A chat opened during the restore still has to reach the engine.
+                needsEngineHistorySync = restoringID != conversationID
             }
             if isModelLoadCancelled {
                 await discardCancelledModelLoad()

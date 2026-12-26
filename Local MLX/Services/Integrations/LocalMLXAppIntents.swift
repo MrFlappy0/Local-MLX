@@ -22,7 +22,7 @@ struct AskLocalMLXIntent: AppIntent {
 
 struct OpenNewChatIntent: AppIntent {
     static let title: LocalizedStringResource = "New Conversation"
-    static let description = IntentDescription("Open Local MLX and start a new private conversation.")
+    static let description = IntentDescription("Open Local MLX and start a new conversation.")
     static var supportedModes: IntentModes { .foreground }
 
     @Dependency var coordinator: AppCoordinator

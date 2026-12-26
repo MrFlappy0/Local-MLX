@@ -126,6 +126,8 @@ struct WebSearchRulesTests {
 
     @Test("local and literal addresses are never opened", arguments: [
         "http://localhost/a", "http://192.168.1.1/", "http://printer.local/", "file:///etc/hosts",
+        "http://localhost./", "http://127.1/", "http://0x7f.0.0.1/", "http://2130706433/", "http://[::1]/",
+        "http://nas.home.arpa/",
     ])
     func rejectsPrivateAddresses(address: String) throws {
         #expect(!WebSearchParser.isPublicWebURL(try #require(URL(string: address))))

@@ -567,23 +567,6 @@
         }
       }
     },
-    "%@ context tokens" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ context tokens"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ jetons de contexte"
-          }
-        }
-      }
-    },
     "%@ could not be read." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1351,23 +1334,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 个 token"
-          }
-        }
-      }
-    },
-    "%@ tokens/s" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ tokens/s"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ jetons/s"
           }
         }
       }
@@ -2285,23 +2251,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld 个本地 MCP 工具已就绪。"
-          }
-        }
-      }
-    },
-    "%lld local model(s)" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld local model(s)"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld modèles locaux"
           }
         }
       }
@@ -3822,50 +3771,6 @@
         }
       }
     },
-    "≤ 4 GB" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "≤ 4 Go"
-          }
-        }
-      }
-    },
-    "≤ 8 GB" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "≤ 8 Go"
-          }
-        }
-      }
-    },
-    "≤ 16 GB" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "≤ 16 Go"
-          }
-        }
-      }
-    },
-    "≤ 32 GB" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "≤ 32 Go"
-          }
-        }
-      }
-    },
     "1 conversation" : {
       "localizations" : {
         "ar" : {
@@ -4823,40 +4728,6 @@
         }
       }
     },
-    "A workspace for more than chat" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A workspace for more than chat"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bien plus qu’une messagerie"
-          }
-        }
-      }
-    },
-    "About %lld min remaining" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "About %lld min remaining"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Environ %lld min restantes"
-          }
-        }
-      }
-    },
     "About Local MLX" : {
       "localizations" : {
         "ar" : {
@@ -5361,59 +5232,6 @@
         }
       }
     },
-    "Active Model Compatibility" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "توافق النموذج النشط"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Active Model Compatibility"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compatibilidad del modelo activo"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compatibilité du modèle actif"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "सक्रिय मॉडल संगतता"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compatibilidade do modelo ativo"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Совместимость активной модели"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "当前模型兼容性"
-          }
-        }
-      }
-    },
     "Active Profile" : {
       "localizations" : {
         "ar" : {
@@ -5662,53 +5480,6 @@
         }
       }
     },
-    "Add Custom Server…" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "إضافة خادم مخصص…"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Añadir servidor personalizado…"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajouter un serveur personnalisé…"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "कस्टम सर्वर जोड़ें…"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Adicionar servidor personalizado…"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Добавить свой сервер…"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "添加自定义服务器…"
-          }
-        }
-      }
-    },
     "Add Files" : {
       "localizations" : {
         "ar" : {
@@ -5761,23 +5532,6 @@
         }
       }
     },
-    "Add files, commands or prompt templates" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add files, commands or prompt templates"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajouter des fichiers, des commandes ou des modèles de prompt"
-          }
-        }
-      }
-    },
     "Add files, photos, commands or prompt templates" : {
       "localizations" : {
         "ar" : {
@@ -5820,23 +5574,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "添加文件、照片、命令或提示模板"
-          }
-        }
-      }
-    },
-    "Add Local MCP Server" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add Local MCP Server"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajouter un serveur MCP local"
           }
         }
       }
@@ -5935,23 +5672,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "添加模型"
-          }
-        }
-      }
-    },
-    "Add PDF, text, Markdown, CSV, or image files. Local OCR is used for images." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add PDF, text, Markdown, CSV, or image files. Local OCR is used for images."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajoutez des PDF, des fichiers texte, Markdown, CSV ou des images. Les images sont traitées avec l’OCR local."
           }
         }
       }
@@ -6493,23 +6213,6 @@
         }
       }
     },
-    "Adjust how Local MLX samples and writes each response." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Adjust how Local MLX samples and writes each response."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Réglez la façon dont Local MLX choisit les jetons et rédige chaque réponse."
-          }
-        }
-      }
-    },
     "Adjust local generation settings" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6616,23 +6319,6 @@
         }
       }
     },
-    "Adjust response length and sampling behavior." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Adjust response length and sampling behavior."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Réglez la longueur des réponses et leur échantillonnage."
-          }
-        }
-      }
-    },
     "Adjusts a token's score based on how often it appeared." : {
       "localizations" : {
         "ar" : {
@@ -6675,23 +6361,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "根据 token 出现的频率调整其分数。"
-          }
-        }
-      }
-    },
-    "Adjusts a token’s score based on how often it appeared." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Adjusts a token’s score based on how often it appeared."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajuste le score d’un jeton selon sa fréquence d’apparition."
           }
         }
       }
@@ -7161,17 +6830,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "全部历史记录"
-          }
-        }
-      }
-    },
-    "All integrations start disabled. HTTP servers are restricted to loopback (127.0.0.1 / localhost) with redirects blocked. Tool outputs are treated as untrusted data, and write or side-effect calls always require explicit approval." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toutes les intégrations démarrent désactivées. Les serveurs HTTP sont limités à la boucle locale (127.0.0.1 / localhost) avec redirections bloquées. Les sorties d’outils sont traitées comme des données non fiables et tout appel d’écriture ou à effet de bord exige une approbation explicite."
           }
         }
       }
@@ -8651,23 +8309,6 @@
         }
       }
     },
-    "Approx. usable context: %@ tokens" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Approx. usable context: %@ tokens"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Contexte exploitable estimé : %@ jetons"
-          }
-        }
-      }
-    },
     "Approximate output tokens" : {
       "localizations" : {
         "ar" : {
@@ -8769,23 +8410,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "架构"
-          }
-        }
-      }
-    },
-    "Architecture reported by config.json" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Architecture reported by config.json"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Architecture indiquée dans config.json"
           }
         }
       }
@@ -9397,23 +9021,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "附加文档"
-          }
-        }
-      }
-    },
-    "Attach Documents or Paste Image" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Attach Documents or Paste Image"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Joindre des documents ou coller une image"
           }
         }
       }
@@ -10961,23 +10568,6 @@
         }
       }
     },
-    "Browse all templates from the message composer." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Browse all templates from the message composer."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Parcourez tous les modèles de prompt depuis la zone de saisie."
-          }
-        }
-      }
-    },
     "Browse and filter Hugging Face MLX models" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -11027,23 +10617,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "浏览并筛选 Hugging Face 上的 MLX 模型"
-          }
-        }
-      }
-    },
-    "Browse Catalog" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Browse Catalog"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Parcourir le catalogue"
           }
         }
       }
@@ -11149,17 +10722,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "浏览模型"
-          }
-        }
-      }
-    },
-    "Browse public MLX repositories on Hugging Face. Pre-checks inspect files and metadata; final loadability is validated by MLX on load." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Parcourez les dépôts MLX publics sur Hugging Face. Les pré-vérifications inspectent les fichiers et métadonnées ; la compatibilité finale est validée par MLX au chargement."
           }
         }
       }
@@ -11407,59 +10969,6 @@
         }
       }
     },
-    "Built-In Native Capabilities" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "القدرات الأصلية المدمجة"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Built-In Native Capabilities"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Capacidades nativas integradas"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Capacités natives intégrées"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "अंतर्निहित मूल क्षमताएँ"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recursos nativos integrados"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Встроенные нативные возможности"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "内置原生功能"
-          }
-        }
-      }
-    },
     "Built-in Presets" : {
       "localizations" : {
         "ar" : {
@@ -11652,17 +11161,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "缓存的下载数据"
-          }
-        }
-      }
-    },
-    "Cached partial download" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Téléchargement partiel en cache"
           }
         }
       }
@@ -12600,23 +12098,6 @@
         }
       }
     },
-    "Chat with a model on this device" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chat with a model on this device"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Discuter avec un modèle sur cet appareil"
-          }
-        }
-      }
-    },
     "Chats" : {
       "localizations" : {
         "ar" : {
@@ -12751,34 +12232,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "请检查此 Apple 账户是否已开启 iCloud Drive。"
-          }
-        }
-      }
-    },
-    "Checking model sizes and RAM fit…" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Checking model sizes and RAM fit…"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vérification des tailles et de la RAM compatible…"
-          }
-        }
-      }
-    },
-    "Checking size…" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vérification de la taille…"
           }
         }
       }
@@ -12969,40 +12422,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "选择兼容的模型即可开始。您可以从此设备导入模型文件夹，或浏览 Hugging Face。"
-          }
-        }
-      }
-    },
-    "Choose a compatible model to begin. Import one from this device or browse the catalog." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose a compatible model to begin. Import one from this device or browse the catalog."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choisissez un modèle compatible pour commencer. Importez-en un depuis cet appareil ou parcourez le catalogue."
-          }
-        }
-      }
-    },
-    "Choose a compatible model to begin. Import one from your Mac or browse the catalog." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose a compatible model to begin. Import one from your Mac or browse the catalog."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choisissez un modèle compatible pour commencer. Importez-en un depuis votre Mac ou parcourez le catalogue."
           }
         }
       }
@@ -13318,23 +12737,6 @@
         }
       }
     },
-    "Choose a model for this device" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose a model for this device"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choisir un modèle pour cet appareil"
-          }
-        }
-      }
-    },
     "Choose a model in the chat before starting a voice conversation." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -13384,40 +12786,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "开始语音对话前，请先在聊天中选择模型。"
-          }
-        }
-      }
-    },
-    "Choose a model marked Vision to discuss image content. MLX checks its architecture, tokenizer, tensors, and memory when it loads." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose a model marked Vision to discuss image content. MLX checks its architecture, tokenizer, tensors, and memory when it loads."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choisissez un modèle marqué Vision pour poser des questions sur les images. Au chargement, MLX vérifie son architecture, son tokenizer, ses tenseurs et la mémoire disponible."
-          }
-        }
-      }
-    },
-    "Choose a model stored on this device for your conversations." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose a model stored on this device for your conversations."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choisissez un modèle stocké sur cet appareil pour vos conversations."
           }
         }
       }
@@ -13562,23 +12930,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "选择模型以发送消息。"
-          }
-        }
-      }
-    },
-    "Choose a model to start. Everything runs locally, and vision models can read images." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose a model to start. Everything runs locally, and vision models can read images."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choisissez un modèle pour commencer. Tout fonctionne en local, et les modèles vision peuvent lire les images."
           }
         }
       }
@@ -13729,23 +13080,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "选择一个普通的 JSON 备份文件。"
-          }
-        }
-      }
-    },
-    "Choose a reusable prompt" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose a reusable prompt"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choisir un prompt réutilisable"
           }
         }
       }
@@ -14424,23 +13758,6 @@
         }
       }
     },
-    "Choose how Local MLX looks and behaves. Your conversations and documents remain on this device." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose how Local MLX looks and behaves. Your conversations and documents remain on this device."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Personnalisez l’apparence et le fonctionnement de Local MLX. Vos conversations et documents restent sur cet appareil."
-          }
-        }
-      }
-    },
     "Choose My First Model" : {
       "localizations" : {
         "ar" : {
@@ -14489,40 +13806,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "选择我的第一个模型"
-          }
-        }
-      }
-    },
-    "Choose or Import a Model" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose or Import a Model"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choisir ou importer un modèle"
-          }
-        }
-      }
-    },
-    "Choose or import a model to start chatting on this Mac." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose or import a model to start chatting on this Mac."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choisissez ou importez un modèle pour commencer à discuter sur ce Mac."
           }
         }
       }
@@ -14629,51 +13912,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "选择 PDF、图片、文本、Markdown 或 CSV 文件。"
-          }
-        }
-      }
-    },
-    "Choose which features you use. Optional microphone and local API access remain under your control." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose which features you use. Optional microphone and local API access remain under your control."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Activez uniquement les options souhaitées. Le microphone et l’API locale restent sous votre contrôle."
-          }
-        }
-      }
-    },
-    "Choose which features you use. Optional microphone, iCloud conversation sync, MCP integrations, and local API access remain under your control." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choisissez les fonctionnalités utilisées. Le micro, la synchronisation iCloud, les intégrations MCP et l’API locale restent optionnels et sous votre contrôle."
-          }
-        }
-      }
-    },
-    "Choose, import, browse, or remove local models." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose, import, browse, or remove local models."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choisissez, importez, parcourez ou supprimez des modèles locaux."
           }
         }
       }
@@ -15535,23 +14773,6 @@
         }
       }
     },
-    "Comfortable model weight size" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Comfortable model weight size"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Taille de modèle conseillée"
-          }
-        }
-      }
-    },
     "Comma-separated stop tokens (up to 8)" : {
       "localizations" : {
         "ar" : {
@@ -15594,23 +14815,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "以逗号分隔的停止 token（最多 8 个）"
-          }
-        }
-      }
-    },
-    "Command (e.g. npx)" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Command (e.g. npx)"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Commande (ex. npx)"
           }
         }
       }
@@ -15664,17 +14868,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "命令面板"
-          }
-        }
-      }
-    },
-    "Command Palette (⌘K)" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Palette de commandes (⌘K)"
           }
         }
       }
@@ -15923,17 +15116,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "比较模型"
-          }
-        }
-      }
-    },
-    "Compatibility & Hardware Estimates" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compatibilité et estimations matérielles"
           }
         }
       }
@@ -16227,23 +15409,6 @@
         }
       }
     },
-    "Configured context: %@ tokens" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Configured context: %@ tokens"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Contexte configuré : %@ jetons"
-          }
-        }
-      }
-    },
     "Conflict Copies" : {
       "localizations" : {
         "ar" : {
@@ -16342,23 +15507,6 @@
         }
       }
     },
-    "Connect coding tools and scripts to the model loaded in Local MLX." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Connect coding tools and scripts to the model loaded in Local MLX."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Connectez des outils de développement et des scripts au modèle chargé dans Local MLX."
-          }
-        }
-      }
-    },
     "Connect local editors, scripts, and CLI tools to the model loaded in Local MLX over 127.0.0.1." : {
       "localizations" : {
         "ar" : {
@@ -16401,87 +15549,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "通过 127.0.0.1 将本地编辑器、脚本和 CLI 工具连接到 Local MLX 中加载的模型。"
-          }
-        }
-      }
-    },
-    "Connect local tools to the model when you enable the server." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Connect local tools to the model when you enable the server."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Connectez des outils locaux au modèle lorsque le serveur est activé."
-          }
-        }
-      }
-    },
-    "Connect optional Model Context Protocol tools with explicit per-call confirmation." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "صل أدوات بروتوكول سياق النموذج الاختيارية مع تأكيد صريح لكل استدعاء."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Conecta herramientas opcionales del Protocolo de contexto de modelos con confirmación explícita en cada llamada."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Connectez des outils MCP optionnels avec confirmation explicite à chaque appel."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "हर कॉल के लिए स्पष्ट पुष्टि के साथ वैकल्पिक Model Context Protocol टूल कनेक्ट करें।"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Conecte ferramentas opcionais do Model Context Protocol com confirmação explícita para cada chamada."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Подключите дополнительные инструменты Model Context Protocol с явным подтверждением каждого вызова."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "连接可选的模型上下文协议工具，并要求每次调用都明确确认。"
-          }
-        }
-      }
-    },
-    "Connect tools on this device when you choose to enable it." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Connect tools on this device when you choose to enable it."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Connectez vos outils locaux sur cet appareil uniquement lorsque vous l’activez."
           }
         }
       }
@@ -16539,23 +15606,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "连接与身份验证"
-          }
-        }
-      }
-    },
-    "Connection details" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Connection details"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Détails de connexion"
           }
         }
       }
@@ -16745,17 +15795,6 @@
         }
       }
     },
-    "Container %@ is unavailable on this build or Apple Account. Verify your Apple Account iCloud Drive settings and Xcode signing capability." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le conteneur %@ est indisponible sur cette build ou ce compte Apple. Vérifiez vos réglages iCloud Drive et la capacité iCloud dans Xcode."
-          }
-        }
-      }
-    },
     "Container ID" : {
       "localizations" : {
         "ar" : {
@@ -16798,17 +15837,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "容器 ID"
-          }
-        }
-      }
-    },
-    "Container Status" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "État du conteneur"
           }
         }
       }
@@ -17103,53 +16131,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "从您停止的地方准确继续。"
-          }
-        }
-      }
-    },
-    "Continue from here in a new chat. This one stays unchanged." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تابع من هنا في دردشة جديدة. تبقى هذه الدردشة دون تغيير."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Continúa desde aquí en un chat nuevo. Este permanece sin cambios."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Continuer à partir d’ici dans une nouvelle discussion. Celle-ci reste inchangée."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "यहीं से नई चैट में जारी रखें। यह वाली चैट अपरिवर्तित रहेगी।"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Continue daqui em um novo chat. Este permanece inalterado."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Продолжить отсюда в новом чате. Этот останется без изменений."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在新聊天中从此处继续。此对话保持不变。"
           }
         }
       }
@@ -17864,23 +16845,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "对话与菜单"
-          }
-        }
-      }
-    },
-    "Conversations, documents, and model responses are processed on this device. The model catalog and downloads require an internet connection." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Conversations, documents, and model responses are processed on this device. The model catalog and downloads require an internet connection."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les conversations, documents et réponses du modèle sont traités sur cet appareil. Le catalogue et le téléchargement des modèles nécessitent une connexion Internet."
           }
         }
       }
@@ -19055,23 +18019,6 @@
         }
       }
     },
-    "Create a local collection for documents you use together." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Create a local collection for documents you use together."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Créez une collection locale pour les documents que vous utilisez ensemble."
-          }
-        }
-      }
-    },
     "Create a local collection for related documents" : {
       "localizations" : {
         "ar" : {
@@ -19166,23 +18113,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "创建本地工作区，以在您的设备上本地索引 PDF、笔记、CSV 文件和图片。"
-          }
-        }
-      }
-    },
-    "Create a local workspace to organize documents and search their contents." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Create a local workspace to organize documents and search their contents."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Créez un espace local pour organiser vos documents et rechercher dans leur contenu."
           }
         }
       }
@@ -20703,23 +19633,6 @@
         }
       }
     },
-    "Device estimate" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Device estimate"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Estimation de l’appareil"
-          }
-        }
-      }
-    },
     "Diagnostics" : {
       "localizations" : {
         "ar" : {
@@ -21415,40 +20328,6 @@
         }
       }
     },
-    "Dismiss error" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dismiss error"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fermer l’erreur"
-          }
-        }
-      }
-    },
-    "Dismiss model error" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dismiss model error"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fermer l’erreur du modèle"
-          }
-        }
-      }
-    },
     "Display GPU memory, throughput, and quick prompt access in the system menu bar." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -21596,70 +20475,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "文档分析"
-          }
-        }
-      }
-    },
-    "Document collections" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Document collections"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Espaces documentaires"
-          }
-        }
-      }
-    },
-    "Document Extraction" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "استخراج المستندات"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Extracción de documentos"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Extraction documentaire"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "दस्तावेज़ निष्कर्षण"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Extração de documentos"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Извлечение из документов"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "文档提取"
           }
         }
       }
@@ -23421,23 +22236,6 @@
         }
       }
     },
-    "Edit this question and generate a new response." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Edit this question and generate a new response."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modifiez cette question et générez une nouvelle réponse."
-          }
-        }
-      }
-    },
     "Edit, set, or clear conversation instructions." : {
       "localizations" : {
         "ar" : {
@@ -24658,17 +23456,6 @@
         }
       }
     },
-    "Est. ~%@ tok/s" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Est. ~%@ tok/s"
-          }
-        }
-      }
-    },
     "Est. Bandwidth" : {
       "localizations" : {
         "ar" : {
@@ -24711,28 +23498,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "预计带宽"
-          }
-        }
-      }
-    },
-    "Est. RAM" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "RAM est."
-          }
-        }
-      }
-    },
-    "Est. RAM ~%@" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "RAM est. ~%@"
           }
         }
       }
@@ -24941,23 +23706,6 @@
         }
       }
     },
-    "Estimated context" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Estimated context"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Contexte estimé"
-          }
-        }
-      }
-    },
     "Estimated Context" : {
       "localizations" : {
         "ar" : {
@@ -25004,23 +23752,6 @@
         }
       }
     },
-    "Estimated context: %@ tokens" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Estimated context: %@ tokens"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Contexte estimé : %@ jetons"
-          }
-        }
-      }
-    },
     "Estimated decode ceiling" : {
       "localizations" : {
         "ar" : {
@@ -25063,40 +23794,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "估计解码上限"
-          }
-        }
-      }
-    },
-    "Estimated memory fit" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Estimated memory fit"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compatibilité mémoire estimée"
-          }
-        }
-      }
-    },
-    "Estimated memory fit: %@" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Estimated memory fit: %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compatibilité mémoire estimée : %@"
           }
         }
       }
@@ -25149,23 +23846,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "预计内存"
-          }
-        }
-      }
-    },
-    "Estimated size of files selected for download" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Estimated size of files selected for download"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Taille estimée des fichiers sélectionnés pour le téléchargement"
           }
         }
       }
@@ -25448,23 +24128,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已是最新"
-          }
-        }
-      }
-    },
-    "Exact processed-token count from the active model cache; the model's total context limit is not reported here." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exact processed-token count from the active model cache; the model's total context limit is not reported here."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nombre exact de jetons traités, rapporté par le modèle pour le dernier prompt. La limite totale de contexte du modèle n’est pas indiquée ici."
           }
         }
       }
@@ -25763,23 +24426,6 @@
         }
       }
     },
-    "Explain Code" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Explain Code"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Expliquer du code"
-          }
-        }
-      }
-    },
     "Explain this code for a developer. Start with what it does, then walk through the important steps, edge cases, and assumptions:\n\n" : {
       "localizations" : {
         "ar" : {
@@ -25832,23 +24478,6 @@
         }
       }
     },
-    "Explain this code step by step. Point out important decisions, edge cases, and possible bugs:\n\n" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Explain this code step by step. Point out important decisions, edge cases, and possible bugs:\n\n"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Explique ce code étape par étape. Signale les choix importants, les cas limites et les éventuels bogues :\n\n"
-          }
-        }
-      }
-    },
     "Explain your last answer in simpler words." : {
       "localizations" : {
         "ar" : {
@@ -25891,53 +24520,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "请用更简单的话解释你的上一个回答。"
-          }
-        }
-      }
-    },
-    "Explicit Approval Required" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تتطلب موافقة صريحة"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se requiere aprobación explícita"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Approbation explicite requise"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "स्पष्ट स्वीकृति आवश्यक"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aprovação explícita necessária"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Требуется явное подтверждение"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "需要明确批准"
           }
         }
       }
@@ -25990,17 +24572,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "运行 MCP 工具前需要明确确认。"
-          }
-        }
-      }
-    },
-    "Explore" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Explorer"
           }
         }
       }
@@ -26208,17 +24779,6 @@
         }
       }
     },
-    "Export Backup" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exporter une sauvegarde"
-          }
-        }
-      }
-    },
     "Export CSV…" : {
       "localizations" : {
         "ar" : {
@@ -26405,23 +24965,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "导出或恢复所有本地对话。"
-          }
-        }
-      }
-    },
-    "Export or restore conversations and choose their storage folder." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Export or restore conversations and choose their storage folder."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exportez ou restaurez les conversations et choisissez leur dossier de stockage."
           }
         }
       }
@@ -27623,40 +26166,6 @@
         }
       }
     },
-    "Files and extracted text are stored on this device. Original files are not copied into the workspace." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Files and extracted text are stored on this device. Original files are not copied into the workspace."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les fichiers et le texte extrait sont stockés sur cet appareil. Les fichiers d’origine ne sont pas copiés dans l’espace."
-          }
-        }
-      }
-    },
-    "Files and extracted text are stored on this Mac. Original files are not copied into the workspace." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Files and extracted text are stored on this Mac. Original files are not copied into the workspace."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les fichiers et le texte extrait sont stockés sur ce Mac. Les fichiers d’origine ne sont pas copiés dans la collection."
-          }
-        }
-      }
-    },
     "Files selected" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -27896,23 +26405,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "相对于最可能的选项，过滤不太可能的 token。设为 0 可禁用此过滤器。"
-          }
-        }
-      }
-    },
-    "Find a model for your device" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Find a model for your device"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trouver un modèle adapté à votre appareil"
           }
         }
       }
@@ -28217,23 +26709,6 @@
         }
       }
     },
-    "Fine-tune token selection, repetition, and reproducibility." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fine-tune token selection, repetition, and reproducibility."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajustez le choix des jetons, les répétitions et la reproductibilité."
-          }
-        }
-      }
-    },
     "First output in %@" : {
       "localizations" : {
         "ar" : {
@@ -28282,23 +26757,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 的首个输出"
-          }
-        }
-      }
-    },
-    "First token" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "First token"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Premier jeton"
           }
         }
       }
@@ -28503,23 +26961,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "可容纳于 RAM"
-          }
-        }
-      }
-    },
-    "Fits RAM (%@)" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fits RAM (%@)"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compatible RAM (%@)"
           }
         }
       }
@@ -29395,23 +27836,6 @@
         }
       }
     },
-    "Generate a new response to the latest question." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Generate a new response to the latest question."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Générer une nouvelle réponse à la dernière question."
-          }
-        }
-      }
-    },
     "Generated" : {
       "localizations" : {
         "ar" : {
@@ -29715,23 +28139,6 @@
         }
       }
     },
-    "Generation details" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Generation details"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Détails de génération"
-          }
-        }
-      }
-    },
     "Generation Settings" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -30002,23 +28409,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "GET /v1/health、GET /v1/models 和 POST /v1/chat/completions。文本消息和流式响应使用 Local MLX 中已加载的模型。"
-          }
-        }
-      }
-    },
-    "GET /v1/models and POST /v1/chat/completions. Text messages and streaming responses use the model already loaded in Local MLX." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "GET /v1/models and POST /v1/chat/completions. Text messages and streaming responses use the model already loaded in Local MLX."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "GET /v1/models et POST /v1/chat/completions. Les messages texte et les réponses en flux utilisent le modèle déjà chargé dans Local MLX."
           }
         }
       }
@@ -30845,17 +29235,6 @@
         }
       }
     },
-    "Help and Settings" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aide et réglages"
-          }
-        }
-      }
-    },
     "Help Me Choose" : {
       "localizations" : {
         "ar" : {
@@ -31006,17 +29385,6 @@
         }
       }
     },
-    "High Performance" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Haute performance"
-          }
-        }
-      }
-    },
     "History" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -31066,23 +29434,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "历史记录"
-          }
-        }
-      }
-    },
-    "History and backups" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "History and backups"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Historique et sauvegardes"
           }
         }
       }
@@ -32057,17 +30408,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此版本或 Apple 账户无法使用 iCloud Drive 容器。请登录 iCloud，并确保在 Xcode 中启用了 iCloud 功能。"
-          }
-        }
-      }
-    },
-    "iCloud Drive container: %@" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Conteneur iCloud Drive : %@"
           }
         }
       }
@@ -33399,39 +31739,6 @@
         }
       }
     },
-    "Imported %lld, uploaded %lld, conflict copies %lld" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld importée(s), %lld envoyée(s), %lld copie(s) de conflit"
-          }
-        }
-      }
-    },
-    "Imported %lld, uploaded %lld, deleted %lld" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld importée(s), %lld envoyée(s), %lld supprimée(s)"
-          }
-        }
-      }
-    },
-    "Imported %lld, uploaded %lld, deleted %lld, conflict copies %lld" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld importée(s), %lld envoyée(s), %lld supprimée(s), %lld copie(s) de conflit"
-          }
-        }
-      }
-    },
     "Imported copy" : {
       "localizations" : {
         "ar" : {
@@ -33629,23 +31936,6 @@
         }
       }
     },
-    "Improve the text below for clarity and flow while preserving its meaning:\n\n" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Improve the text below for clarity and flow while preserving its meaning:\n\n"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Améliore le texte ci-dessous pour le rendre plus clair et fluide, tout en préservant son sens :\n\n"
-          }
-        }
-      }
-    },
     "Improve writing" : {
       "localizations" : {
         "ar" : {
@@ -33694,23 +31984,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "改进写作"
-          }
-        }
-      }
-    },
-    "Improve Writing" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Improve Writing"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Améliorer un texte"
           }
         }
       }
@@ -33853,17 +32126,6 @@
         }
       }
     },
-    "Inference, document extraction, OCR, and BM25 retrieval run locally on Apple Silicon. Hugging Face is contacted only when browsing or downloading models. The optional Local API binds strictly to 127.0.0.1 with an ephemeral bearer token." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’inférence, l’extraction documentaire, l’OCR et la recherche BM25 s’exécutent localement sur Apple Silicon. Hugging Face n’est contacté que lors de la navigation ou du téléchargement de modèles. L’API locale optionnelle écoute uniquement sur 127.0.0.1 avec un jeton Bearer éphémère."
-          }
-        }
-      }
-    },
     "Inference, document extraction, OCR, and BM25/NaturalLanguage retrieval run locally on Apple Silicon. Hugging Face is contacted only when browsing or downloading models. The optional Local API binds strictly to 127.0.0.1 with a bearer token." : {
       "localizations" : {
         "ar" : {
@@ -33906,40 +32168,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "推理、文档提取、OCR 以及 BM25/自然语言检索均在 Apple 芯片上本地运行。只有在浏览或下载模型时才会连接 Hugging Face。可选的本地 API 严格绑定到 127.0.0.1，并使用 Bearer 令牌。"
-          }
-        }
-      }
-    },
-    "Insert a prompt template" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Insert a prompt template"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Insérer un modèle de prompt"
-          }
-        }
-      }
-    },
-    "Insert this prompt in the message field" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Insert this prompt in the message field"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Insérer ce prompt dans le champ de message"
           }
         }
       }
@@ -34448,53 +32676,6 @@
         }
       }
     },
-    "Installed MCP Servers (%lld)" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "خوادم MCP المثبتة (%lld)"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Servidores MCP instalados (%lld)"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Serveurs MCP installés (%lld)"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "इंस्टॉल किए गए MCP सर्वर (%lld)"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Servidores MCP instalados (%lld)"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Установленные серверы MCP (%lld)"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已安装的 MCP 服务器（%lld）"
-          }
-        }
-      }
-    },
     "Installed Models" : {
       "localizations" : {
         "ar" : {
@@ -34876,70 +33057,6 @@
         }
       }
     },
-    "Integration Catalog" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Integration Catalog"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Catalogue d’intégrations"
-          }
-        }
-      }
-    },
-    "Integration Catalog (%lld)" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "كتالوج التكاملات (%lld)"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Catálogo de integraciones (%lld)"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Catalogue d’intégrations (%lld)"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "इंटीग्रेशन कैटलॉग (%lld)"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Catálogo de integrações (%lld)"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Каталог интеграций (%lld)"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "集成目录（%lld）"
-          }
-        }
-      }
-    },
     "Integrations" : {
       "localizations" : {
         "ar" : {
@@ -35241,23 +33358,6 @@
         }
       }
     },
-    "Keep everyday work in one place, with clear control over each tool." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keep everyday work in one place, with clear control over each tool."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Regroupez vos outils quotidiens au même endroit, avec un contrôle total sur chaque fonctionnalité."
-          }
-        }
-      }
-    },
     "Keep the same bearer token across restarts for IDE integrations (saved in Keychain)." : {
       "localizations" : {
         "ar" : {
@@ -35467,23 +33567,6 @@
         }
       }
     },
-    "Keep, search, export, and restore your local history." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keep, search, export, and restore your local history."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Conservez, recherchez, exportez et restaurez votre historique local."
-          }
-        }
-      }
-    },
     "Keyboard Shortcuts" : {
       "localizations" : {
         "ar" : {
@@ -35526,40 +33609,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "键盘快捷键"
-          }
-        }
-      }
-    },
-    "Keyword search runs locally. Results are ranked by matching words and are not semantic embeddings." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keyword search runs locally. Results are ranked by matching words and are not semantic embeddings."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La recherche par mots-clés s’exécute localement. Les résultats sont classés selon les mots correspondants, sans embeddings sémantiques."
-          }
-        }
-      }
-    },
-    "Keyword search runs locally. Results are ranked by matching words." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keyword search runs locally. Results are ranked by matching words."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La recherche par mots-clés s’exécute localement. Les résultats sont classés selon les mots correspondants."
           }
         }
       }
@@ -35769,17 +33818,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "KVarN 4v2"
-          }
-        }
-      }
-    },
-    "Language & Region" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Langue et région"
           }
         }
       }
@@ -36136,28 +34174,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "上一条回复"
-          }
-        }
-      }
-    },
-    "Last Summary" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dernier résumé"
-          }
-        }
-      }
-    },
-    "Last Sync" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dernière synchro"
           }
         }
       }
@@ -37371,23 +35387,6 @@
         }
       }
     },
-    "Load a model in Chat before starting the server." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Load a model in Chat before starting the server."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chargez un modèle dans le chat avant de démarrer le serveur."
-          }
-        }
-      }
-    },
     "Load a model in Chat to run a deterministic benchmark." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -37437,23 +35436,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "请先在“聊天”中加载模型，以运行确定性基准测试。"
-          }
-        }
-      }
-    },
-    "Load Error" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Load Error"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Erreur de chargement"
           }
         }
       }
@@ -37862,23 +35844,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "加载用时 %@ 秒"
-          }
-        }
-      }
-    },
-    "Loaded in Chat" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Loaded in Chat"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chargé dans la conversation"
           }
         }
       }
@@ -38343,23 +36308,6 @@
         }
       }
     },
-    "Loading…" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Loading…"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chargement…"
-          }
-        }
-      }
-    },
     "Local API" : {
       "localizations" : {
         "ar" : {
@@ -38458,53 +36406,6 @@
         }
       }
     },
-    "Local BM25 & On-Device Semantic Search" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "BM25 محلي والبحث الدلالي على الجهاز"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "BM25 local y búsqueda semántica en el dispositivo"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recherche BM25 locale et sémantique sur l’appareil"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "स्थानीय BM25 और ऑन-डिवाइस सिमेंटिक खोज"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "BM25 local e busca semântica no dispositivo"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Локальный BM25 и семантический поиск на устройстве"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "本地 BM25 与设备端语义搜索"
-          }
-        }
-      }
-    },
     "Local BM25 keyword search with optional on-device Apple NaturalLanguage semantic reranking when available." : {
       "localizations" : {
         "ar" : {
@@ -38547,23 +36448,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "本地 BM25 关键词搜索；可用时可选择使用设备端 Apple 自然语言进行语义重排序。"
-          }
-        }
-      }
-    },
-    "Local copy: %@" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Local copy: %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Copie locale : %@"
           }
         }
       }
@@ -38967,23 +36851,6 @@
         }
       }
     },
-    "Local MCP Servers" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Local MCP Servers"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Serveurs MCP locaux"
-          }
-        }
-      }
-    },
     "Local MCP tools. Every call asks for your approval." : {
       "localizations" : {
         "ar" : {
@@ -39079,23 +36946,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Local MLX"
-          }
-        }
-      }
-    },
-    "Local MLX can suggest a catalog search for your use case. You review the model and start its download yourself; nothing is installed automatically." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Local MLX can suggest a catalog search for your use case. You review the model and start its download yourself; nothing is installed automatically."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Local MLX peut suggérer une recherche adaptée à votre besoin. Vous vérifiez le modèle et lancez vous-même son téléchargement ; rien n’est installé automatiquement."
           }
         }
       }
@@ -39462,17 +37312,6 @@
         }
       }
     },
-    "Local MLX downloads only the Markdown file for inspection before importing. Scripts are never executed." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Local MLX télécharge uniquement le fichier Markdown pour vérification avant l’importation. Aucun script n’est exécuté."
-          }
-        }
-      }
-    },
     "Local MLX fetches only the Markdown file for preview before saving. No scripts are downloaded or executed." : {
       "localizations" : {
         "ar" : {
@@ -39621,23 +37460,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Local MLX 已将损坏的历史记录文件移至隔离文件夹。原始文件已保留。"
-          }
-        }
-      }
-    },
-    "Local MLX runs compatible language models on your Mac or iPhone." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Local MLX runs compatible language models on your Mac or iPhone."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Local MLX exécute des modèles de langage compatibles sur votre Mac ou votre iPhone."
           }
         }
       }
@@ -40085,23 +37907,6 @@
         }
       }
     },
-    "Localhost URL (http://127.0.0.1:3000)" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Localhost URL (http://127.0.0.1:3000)"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "URL localhost (http://127.0.0.1:3000)"
-          }
-        }
-      }
-    },
     "Location" : {
       "localizations" : {
         "ar" : {
@@ -40248,23 +38053,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "选择针对代码调优的指令模型。"
-          }
-        }
-      }
-    },
-    "Looking for public MLX vision models with a supported architecture." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Looking for public MLX vision models with a supported architecture."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recherche de modèles vision MLX publics avec une architecture prise en charge."
           }
         }
       }
@@ -40952,17 +38740,6 @@
         }
       }
     },
-    "Manage installed models" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gérer les modèles installés"
-          }
-        }
-      }
-    },
     "Manage Installed Models…" : {
       "localizations" : {
         "ar" : {
@@ -41005,23 +38782,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "管理已安装的模型…"
-          }
-        }
-      }
-    },
-    "Manage Local MLX" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Manage Local MLX"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gérer Local MLX"
           }
         }
       }
@@ -41374,23 +39134,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "最大大小"
-          }
-        }
-      }
-    },
-    "Max size: ≤ %lld GB" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Max size: ≤ %lld GB"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Taille max : ≤ %lld Go"
           }
         }
       }
@@ -43585,23 +41328,6 @@
         }
       }
     },
-    "Model discovery and downloads use the network. Once available, models run locally." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Model discovery and downloads use the network. Once available, models run locally."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La recherche et le téléchargement des modèles utilisent le réseau. Une fois installés, ils fonctionnent en local."
-          }
-        }
-      }
-    },
     "Model Download" : {
       "localizations" : {
         "ar" : {
@@ -43747,23 +41473,6 @@
         }
       }
     },
-    "MODEL FINDER" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MODEL FINDER"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ASSISTANT DE CHOIX"
-          }
-        }
-      }
-    },
     "Model format" : {
       "localizations" : {
         "ar" : {
@@ -43806,23 +41515,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "模型格式"
-          }
-        }
-      }
-    },
-    "MODEL LIBRARY" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MODEL LIBRARY"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "BIBLIOTHÈQUE DE MODÈLES"
           }
         }
       }
@@ -44077,23 +41769,6 @@
         }
       }
     },
-    "Model Not Installed" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Model Not Installed"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modèle non installé"
-          }
-        }
-      }
-    },
     "Model options" : {
       "localizations" : {
         "ar" : {
@@ -44194,23 +41869,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 的模型选项"
-          }
-        }
-      }
-    },
-    "Model ready on this device" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Model ready on this device"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modèle prêt sur cet appareil"
           }
         }
       }
@@ -44522,23 +42180,6 @@
         }
       }
     },
-    "Model will load when you send" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Model will load when you send"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le modèle se chargera à l’envoi"
-          }
-        }
-      }
-    },
     "Model: %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -44691,23 +42332,6 @@
         }
       }
     },
-    "Models can support text or vision" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Models can support text or vision"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les modèles peuvent gérer le texte ou la vision"
-          }
-        }
-      }
-    },
     "Models run on this device. Your message stays in the composer." : {
       "localizations" : {
         "ar" : {
@@ -44750,23 +42374,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "模型在此设备上运行。您的消息保留在输入框中。"
-          }
-        }
-      }
-    },
-    "Models run sequentially on unified memory to keep GPU peak usage safe." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Models run sequentially on unified memory to keep GPU peak usage safe."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les modèles s’exécutent l’un après l’autre sur la mémoire unifiée afin de préserver la RAM GPU."
           }
         }
       }
@@ -46318,64 +43925,6 @@
         }
       }
     },
-    "No external MCP servers configured. Add a preset from the catalog below or add a custom loopback/stdio server." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucun serveur MCP externe configuré. Ajoutez un préréglage depuis le catalogue ci-dessous ou configurez un serveur personnalisé localhost/stdio."
-          }
-        }
-      }
-    },
-    "No external MCP servers configured. Add a preset from the catalog below or configure a custom loopback/stdio server." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "لم يتم تكوين خوادم MCP خارجية. أضف إعدادًا مسبقًا من الكتالوج أدناه، أو اضبط خادم loopback/stdio مخصصًا."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No hay servidores MCP externos configurados. Añade un preajuste del catálogo de abajo o configura un servidor personalizado de bucle local o stdio."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucun serveur MCP externe configuré. Ajoutez un préréglage depuis le catalogue ci-dessous ou configurez un serveur personnalisé localhost/stdio."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "कोई बाहरी MCP सर्वर कॉन्फ़िगर नहीं है। नीचे कैटलॉग से प्रीसेट जोड़ें या कस्टम loopback/stdio सर्वर कॉन्फ़िगर करें।"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nenhum servidor MCP externo configurado. Adicione uma predefinição do catálogo abaixo ou configure um servidor personalizado de loopback/stdio."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Внешние серверы MCP не настроены. Добавьте пресет из каталога ниже или настройте свой сервер loopback/stdio."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "尚未配置外部 MCP 服务器。请从下方目录添加预设，或配置自定义回环/stdio 服务器。"
-          }
-        }
-      }
-    },
     "No image found in the clipboard." : {
       "localizations" : {
         "ar" : {
@@ -46470,23 +44019,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "没有已安装的模型符合当前筛选条件。"
-          }
-        }
-      }
-    },
-    "No local MCP servers configured." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No local MCP servers configured."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucun serveur MCP local configuré."
           }
         }
       }
@@ -47292,53 +44824,6 @@
         }
       }
     },
-    "No projects yet" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "لا توجد مشاريع بعد"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aún no hay proyectos"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucun projet"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "अभी तक कोई प्रोजेक्ट नहीं"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nenhum projeto ainda"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Проектов пока нет"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "暂无项目"
-          }
-        }
-      }
-    },
     "No readable text was found in %@." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -47690,53 +45175,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正常"
-          }
-        }
-      }
-    },
-    "None selected" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "لم يتم اختيار شيء"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ninguno seleccionado"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucun sélectionné"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "कुछ चुना नहीं गया"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nenhum selecionado"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ничего не выбрано"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "未选择"
           }
         }
       }
@@ -48493,53 +45931,6 @@
         }
       }
     },
-    "On-Device Recognition Only" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "التعرف على الجهاز فقط"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Solo reconocimiento en el dispositivo"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reconnaissance sur l’appareil uniquement"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "केवल डिवाइस पर पहचान"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Somente reconhecimento no dispositivo"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Только распознавание на устройстве"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "仅限设备端识别"
-          }
-        }
-      }
-    },
     "On-device speech recognition failed: %@" : {
       "localizations" : {
         "ar" : {
@@ -49086,55 +46477,55 @@
         }
       }
     },
-    "Open Local MLX and start a new private conversation." : {
+    "Open Local MLX and start a new conversation." : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "افتح Local MLX وابدأ محادثة خاصة جديدة."
+            "value" : "افتح Local MLX وابدأ محادثة جديدة."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open Local MLX and start a new private conversation."
+            "value" : "Open Local MLX and start a new conversation."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abre Local MLX e inicia una conversación privada nueva."
+            "value" : "Abre Local MLX e inicia una conversación nueva."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouvrir Local MLX et démarrer une nouvelle conversation privée."
+            "value" : "Ouvrir Local MLX et démarrer une nouvelle conversation."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Local MLX खोलें और एक नई निजी बातचीत शुरू करें।"
+            "value" : "Local MLX खोलें और एक नई बातचीत शुरू करें।"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abrir o Local MLX e iniciar uma nova conversa privada."
+            "value" : "Abrir o Local MLX e iniciar uma nova conversa."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Открыть Local MLX и начать новый приватный диалог."
+            "value" : "Открыть Local MLX и начать новый диалог."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "打开 Local MLX 并开始新的私密对话。"
+            "value" : "打开 Local MLX 并开始新对话。"
           }
         }
       }
@@ -49441,23 +46832,6 @@
         }
       }
     },
-    "Open the settings for each part of your workspace." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open the settings for each part of your workspace."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Accédez aux réglages de chaque partie de votre espace de travail."
-          }
-        }
-      }
-    },
     "Open this local conversation." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -49663,23 +47037,6 @@
         }
       }
     },
-    "Opens model details." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Opens model details."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ouvre les détails du modèle."
-          }
-        }
-      }
-    },
     "Opens the model catalog." : {
       "localizations" : {
         "ar" : {
@@ -49768,23 +47125,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在真实浏览器中打开网页、读取内容并点击操作。"
-          }
-        }
-      }
-    },
-    "Opt-in local tools via stdio or localhost HTTP. Disabled by default; side-effect calls always require confirmation." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Opt-in local tools via stdio or localhost HTTP. Disabled by default; side-effect calls always require confirmation."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Outils locaux optionnels via stdio ou HTTP localhost. Désactivés par défaut ; confirmation requise pour tout effet de bord."
           }
         }
       }
@@ -49929,40 +47269,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "可选的 JSON Schema（例如 {\"type\":\"object\"}）"
-          }
-        }
-      }
-    },
-    "Optional local API" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Optional local API"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "API locale optionnelle"
-          }
-        }
-      }
-    },
-    "Or type your own request below" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Or type your own request below"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ou saisissez votre propre demande ci-dessous"
           }
         }
       }
@@ -50731,53 +48037,6 @@
         }
       }
     },
-    "PDFKit & Vision OCR (On-Device)" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "PDFKit وVision OCR (على الجهاز)"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "PDFKit y OCR de Vision (en el dispositivo)"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "PDFKit et OCR Vision (sur l’appareil)"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "PDFKit और Vision OCR (डिवाइस पर)"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "PDFKit e OCR do Vision (no dispositivo)"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "PDFKit и Vision OCR (на устройстве)"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "PDFKit 与 Vision OCR（设备端）"
-          }
-        }
-      }
-    },
     "Peak" : {
       "localizations" : {
         "ar" : {
@@ -51210,53 +48469,6 @@
         }
       }
     },
-    "Permissions & Platform Limits" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "الأذونات وحدود المنصة"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Permisos y límites de la plataforma"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Permissions et limites par plateforme"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "अनुमतियाँ और प्लेटफ़ॉर्म सीमाएँ"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Permissões e limites da plataforma"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Разрешения и ограничения платформы"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "权限与平台限制"
-          }
-        }
-      }
-    },
     "Permissions & Safety" : {
       "localizations" : {
         "ar" : {
@@ -51303,23 +48515,6 @@
         }
       }
     },
-    "Personalize the interface and manage model memory." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Personalize the interface and manage model memory."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Personnalisez l’interface et gérez la mémoire du modèle."
-          }
-        }
-      }
-    },
     "Photo Library…" : {
       "localizations" : {
         "ar" : {
@@ -51362,23 +48557,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "照片图库…"
-          }
-        }
-      }
-    },
-    "Pick the work you do most. Local MLX will suggest a catalog search that fits your device's memory." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pick the work you do most. Local MLX will suggest a catalog search that fits your device's memory."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choisissez votre usage principal. Local MLX proposera une recherche de modèles adaptée à la mémoire de votre appareil."
           }
         }
       }
@@ -51818,28 +48996,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "端口"
-          }
-        }
-      }
-    },
-    "Pre-Check Estimates Only" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Estimations préalables uniquement"
-          }
-        }
-      }
-    },
-    "Pre-checks inspect repository metadata only. Loadability is validated by MLX when loaded." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les pré-vérifications analysent uniquement les métadonnées du dépôt. La chargeabilité est validée par MLX au chargement."
           }
         }
       }
@@ -52870,40 +50026,6 @@
         }
       }
     },
-    "Private AI on this device" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Private AI on this device"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "IA privée sur cet appareil"
-          }
-        }
-      }
-    },
-    "Private AI on your Mac" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Private AI on your Mac"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "IA privée sur votre Mac"
-          }
-        }
-      }
-    },
     "Private and on your device." : {
       "localizations" : {
         "ar" : {
@@ -53044,23 +50166,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "私人文档"
-          }
-        }
-      }
-    },
-    "Private on this device" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Private on this device"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Privé sur cet appareil"
           }
         }
       }
@@ -53928,23 +51033,6 @@
         }
       }
     },
-    "Public MLX models that this app can inspect and attempt to load locally." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Public MLX models that this app can inspect and attempt to load locally."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modèles MLX publics que l’app peut examiner et tenter de charger localement."
-          }
-        }
-      }
-    },
     "Quantization" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -54347,17 +51435,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "快速集成预设"
-          }
-        }
-      }
-    },
-    "Quick Navigation" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Navigation rapide"
           }
         }
       }
@@ -55100,23 +52177,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "就绪"
-          }
-        }
-      }
-    },
-    "Ready on this device" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ready on this device"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prêt sur cet appareil"
           }
         }
       }
@@ -56002,59 +53062,6 @@
         }
       }
     },
-    "Regenerate this response using another local model." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "أعد توليد هذا الرد باستخدام نموذج محلي آخر."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Regenerate this response using another local model."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Regenera esta respuesta con otro modelo local."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Régénérer cette réponse avec un autre modèle local."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "किसी अन्य स्थानीय मॉडल से यह उत्तर फिर से जनरेट करें।"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gere esta resposta novamente com outro modelo local."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Сгенерировать этот ответ заново с помощью другой локальной модели."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "使用其他本地模型重新生成此回复。"
-          }
-        }
-      }
-    },
     "Regenerate this response." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -56928,23 +53935,6 @@
         }
       }
     },
-    "Remove this workspace and its extracted text" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Remove this workspace and its extracted text"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Supprimer cette collection et son texte extrait"
-          }
-        }
-      }
-    },
     "Remove this workspace?" : {
       "localizations" : {
         "ar" : {
@@ -57502,17 +54492,6 @@
         }
       }
     },
-    "Repository & Formats" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dépôt et formats"
-          }
-        }
-      }
-    },
     "Repository checks verify config.json, tokenizer, and safetensors weights. They cannot promise that MLX will load this model cleanly until loading runs on this device." : {
       "localizations" : {
         "ar" : {
@@ -57608,23 +54587,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "仓库标签"
-          }
-        }
-      }
-    },
-    "Requests are accepted through 127.0.0.1 only. The server stops when you turn it off or quit the app." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Requests are accepted through 127.0.0.1 only. The server stops when you turn it off or quit the app."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les requêtes sont acceptées uniquement sur 127.0.0.1. Le serveur s’arrête lorsque vous le désactivez ou quittez l’app."
           }
         }
       }
@@ -57964,23 +54926,6 @@
         }
       }
     },
-    "Reset to Defaults" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reset to Defaults"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rétablir les réglages par défaut"
-          }
-        }
-      }
-    },
     "Resident MLX tensor memory" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -58185,23 +55130,6 @@
         }
       }
     },
-    "Response Settings" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Response Settings"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Réglages de réponse"
-          }
-        }
-      }
-    },
     "Restore Backup" : {
       "localizations" : {
         "ar" : {
@@ -58296,17 +55224,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "从备份恢复"
-          }
-        }
-      }
-    },
-    "Restore…" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Restaurer…"
           }
         }
       }
@@ -58714,40 +55631,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "按回车提问 · 按 Esc 关闭"
-          }
-        }
-      }
-    },
-    "Return to send · / for commands" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Return to send · / for commands"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Entrée pour envoyer · / pour les commandes"
-          }
-        }
-      }
-    },
-    "Return to send · Shift-Return for a new line" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Return to send · Shift-Return for a new line"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Retour pour envoyer · Maj-Retour pour ajouter une ligne"
           }
         }
       }
@@ -59207,34 +56090,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "设备内存的大致适配情况：%@"
-          }
-        }
-      }
-    },
-    "Rough theoretical decode ceiling from unified memory bandwidth (%@)." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rough theoretical decode ceiling from unified memory bandwidth (%@)."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Plafond théorique de décodage estimé selon la bande passante mémoire (%@)."
-          }
-        }
-      }
-    },
-    "Rough theoretical decode ceiling from unified memory bandwidth (%@). Actual performance varies." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Plafond théorique approximatif selon la bande passante mémoire unifiée (%@). Les performances réelles varient."
           }
         }
       }
@@ -60760,23 +57615,6 @@
         }
       }
     },
-    "Search local passages and open their source excerpts." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Search local passages and open their source excerpts."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recherchez des passages locaux et ouvrez leurs extraits d’origine."
-          }
-        }
-      }
-    },
     "Search memories" : {
       "localizations" : {
         "ar" : {
@@ -61571,62 +58409,6 @@
         }
       }
     },
-    "Searching Vision Models" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Searching Vision Models"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recherche de modèles vision"
-          }
-        }
-      }
-    },
-    "Security & Sandboxing" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Security & Sandboxing"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sécurité et cloisonnement"
-          }
-        }
-      }
-    },
-    "Security & Validation Warnings" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Avertissements de sécurité et validation"
-          }
-        }
-      }
-    },
-    "Security Warning" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Avertissement de sécurité"
-          }
-        }
-      }
-    },
     "Seed" : {
       "localizations" : {
         "ar" : {
@@ -62255,53 +59037,6 @@
         }
       }
     },
-    "Selected Model" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "النموذج المحدد"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modelo seleccionado"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modèle sélectionné"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "चुना गया मॉडल"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modelo selecionado"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Выбранная модель"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "所选模型"
-          }
-        }
-      }
-    },
     "Send a prompt to your selected local model in Local MLX." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -62755,23 +59490,6 @@
         }
       }
     },
-    "Server name" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Server name"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nom du serveur"
-          }
-        }
-      }
-    },
     "Server running on this device" : {
       "localizations" : {
         "ar" : {
@@ -62820,23 +59538,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "服务器正在此设备上运行"
-          }
-        }
-      }
-    },
-    "Server running on this Mac" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Server running on this Mac"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Serveur actif sur ce Mac"
           }
         }
       }
@@ -62997,23 +59698,6 @@
         }
       }
     },
-    "Set instructions for this conversation" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Set instructions for this conversation"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Définir les consignes de cette conversation"
-          }
-        }
-      }
-    },
     "Set or inspect model keep-alive duration in memory." : {
       "localizations" : {
         "ar" : {
@@ -63108,17 +59792,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "设置您自己的最大模型大小"
-          }
-        }
-      }
-    },
-    "Sets profile (auto, energy, balanced, max, low) and reloads if needed" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Définit le profil (auto, energy, balanced, max, low) et recharge si nécessaire"
           }
         }
       }
@@ -63470,23 +60143,6 @@
         }
       }
     },
-    "Show keyboard shortcuts" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Show keyboard shortcuts"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Afficher les raccourcis clavier"
-          }
-        }
-      }
-    },
     "Show Local MLX in menu bar" : {
       "localizations" : {
         "ar" : {
@@ -63784,23 +60440,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "显示来源摘录"
-          }
-        }
-      }
-    },
-    "Show the introduction" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Show the introduction"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Afficher la présentation"
           }
         }
       }
@@ -64146,23 +60785,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "更易懂"
-          }
-        }
-      }
-    },
-    "Size of the installed Local MLX copy. The shared Hugging Face cache is not included." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Size of the installed Local MLX copy. The shared Hugging Face cache is not included."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Taille de la copie installée par Local MLX. Le cache partagé Hugging Face n’est pas inclus."
           }
         }
       }
@@ -64749,23 +61371,6 @@
         }
       }
     },
-    "Slash Commands (/offthink, /onthink, /help)" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Slash Commands (/offthink, /onthink, /help)"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Commandes slash (/offthink, /onthink, /help)"
-          }
-        }
-      }
-    },
     "Smallest download" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -65274,53 +61879,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "推测草稿模型"
-          }
-        }
-      }
-    },
-    "Speech Input" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "إدخال صوتي"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Entrada de voz"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dictée vocale"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "वॉइस इनपुट"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Entrada de voz"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Голосовой ввод"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "语音输入"
           }
         }
       }
@@ -66157,57 +62715,6 @@
         }
       }
     },
-    "Start with a local model" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Start with a local model"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Commencer avec un modèle local"
-          }
-        }
-      }
-    },
-    "Start with a prompt" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Start with a prompt"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Commencer avec un prompt"
-          }
-        }
-      }
-    },
-    "Start with a shortcut or write your own request." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Start with a shortcut or write your own request."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choisissez un raccourci ou saisissez votre demande."
-          }
-        }
-      }
-    },
     "Start Without a Model" : {
       "localizations" : {
         "ar" : {
@@ -66668,23 +63175,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stdio MCP 子进程仅在 macOS 上可用。在 iOS 上请使用 localhost HTTP。"
-          }
-        }
-      }
-    },
-    "Stdio subprocess" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stdio subprocess"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sous-processus stdio"
           }
         }
       }
@@ -67921,23 +64411,6 @@
         }
       }
     },
-    "Suggested weight size" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suggested weight size"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Taille de modèle suggérée"
-          }
-        }
-      }
-    },
     "Summarize" : {
       "localizations" : {
         "ar" : {
@@ -68201,23 +64674,6 @@
         }
       }
     },
-    "Summarize the text below, then list its key points:\n\n" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Summarize the text below, then list its key points:\n\n"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Résume le texte ci-dessous, puis énumère ses points essentiels :\n\n"
-          }
-        }
-      }
-    },
     "Summarize, translate, or analyze text privately on this device with Local MLX." : {
       "localizations" : {
         "ar" : {
@@ -68352,23 +64808,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "摘要"
-          }
-        }
-      }
-    },
-    "Supported routes" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Supported routes"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Routes prises en charge"
           }
         }
       }
@@ -68574,23 +65013,6 @@
         }
       }
     },
-    "Switch MLX performance profile (balanced, max, low)." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Switch MLX performance profile (balanced, max, low)."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Changer le profil MLX (balanced, max, low)."
-          }
-        }
-      }
-    },
     "Switch the active scheme's Run configuration to Release for 3×–10× faster MLX token generation." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -68604,23 +65026,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Passez la configuration Run du schéma actif en Release pour une génération 3× à 10× plus rapide."
-          }
-        }
-      }
-    },
-    "Switch to the Local MLX (Performance) scheme in Release for 3×–10× faster MLX token generation." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Switch to the Local MLX (Performance) scheme in Release for 3×–10× faster MLX token generation."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Passez sur le schéma Local MLX (Performance) en Release pour une génération 3× à 10× plus rapide."
           }
         }
       }
@@ -69204,28 +65609,6 @@
         }
       }
     },
-    "Syncs conversations, branches, titles, projects, pinned status, and custom prompts. Model weights, GPU caches, API keys, MCP secrets, and local documents never leave this device." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Synchronise les conversations, variantes, titres, projets, éléments épinglés et prompts personnalisés. Les poids des modèles, caches GPU, clés API, secrets MCP et documents locaux ne quittent jamais cet appareil."
-          }
-        }
-      }
-    },
-    "Syncs conversations, deletion tombstones, titles, pinned flags, project labels, and custom prompts across your private iCloud Drive. Model weights, GPU caches, API keys, MCP secrets, and document workspaces stay strictly on this device." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Synchronise conversations, marqueurs de suppression, titres, épingles, projets et prompts personnalisés via votre iCloud Drive privé. Les poids des modèles, caches GPU, clés API, secrets MCP et espaces documentaires restent strictement sur cet appareil."
-          }
-        }
-      }
-    },
     "System" : {
       "localizations" : {
         "ar" : {
@@ -69619,23 +66002,6 @@
         }
       }
     },
-    "Tell us what you want to do. We’ll prepare a focused catalog search using your device’s memory as a rough guide." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tell us what you want to do. We’ll prepare a focused catalog search using your device’s memory as a rough guide."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Indiquez votre usage. Nous préparerons une recherche ciblée en tenant compte de la mémoire de votre appareil, à titre indicatif."
-          }
-        }
-      }
-    },
     "Temperature" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -69933,23 +66299,6 @@
         }
       }
     },
-    "Test Tools" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Test Tools"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tester les outils"
-          }
-        }
-      }
-    },
     "Text" : {
       "localizations" : {
         "ar" : {
@@ -70200,40 +66549,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "文本已截断至本地上限"
-          }
-        }
-      }
-    },
-    "The actual context limit comes from each model. The catalog will show a rough usable-context estimate when its configuration provides enough information." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The actual context limit comes from each model. The catalog will show a rough usable-context estimate when its configuration provides enough information."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La limite réelle dépend de chaque modèle. Le catalogue affichera une estimation du contexte exploitable lorsque sa configuration contient assez d’informations."
-          }
-        }
-      }
-    },
-    "The actual context limit comes from each model. We’ll show an estimate only when the model configuration provides enough information." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The actual context limit comes from each model. We’ll show an estimate only when the model configuration provides enough information."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La limite de contexte réelle dépend du modèle. Une estimation s’affiche seulement si sa configuration fournit assez d’informations."
           }
         }
       }
@@ -71767,40 +68082,6 @@
         }
       }
     },
-    "The server handles one generation at a time, allows up to 30 requests per minute, and ends a generation after five minutes." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The server handles one generation at a time, allows up to 30 requests per minute, and ends a generation after five minutes."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le serveur traite une génération à la fois, accepte jusqu’à 30 requêtes par minute et arrête une génération après cinq minutes."
-          }
-        }
-      }
-    },
-    "The token is temporary and changes each time you start the server." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The token is temporary and changes each time you start the server."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ce jeton est temporaire et change à chaque démarrage du serveur."
-          }
-        }
-      }
-    },
     "The token is temporary and rotates each time you start the server." : {
       "localizations" : {
         "ar" : {
@@ -71900,23 +68181,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Thème"
-          }
-        }
-      }
-    },
-    "Theoretical speed" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Theoretical speed"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vitesse théorique"
           }
         }
       }
@@ -72113,23 +68377,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "散热降频可能会降低生成速度。可考虑切换到“均衡”或“低内存”。"
-          }
-        }
-      }
-    },
-    "These are planning estimates, not a guarantee. A model’s architecture, context length, and other open apps affect whether it loads comfortably." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "These are planning estimates, not a guarantee. A model’s architecture, context length, and other open apps affect whether it loads comfortably."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ces estimations servent de repère et ne garantissent pas le chargement. L’architecture, la taille du contexte et les autres apps ouvertes influent sur les ressources nécessaires."
           }
         }
       }
@@ -73261,28 +69508,6 @@
         }
       }
     },
-    "This Download Did Not Finish" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ce téléchargement ne s’est pas terminé"
-          }
-        }
-      }
-    },
-    "This download did not finish. Cached files can be reused when you retry." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ce téléchargement ne s’est pas terminé. Les fichiers en cache seront réutilisés lors de la nouvelle tentative."
-          }
-        }
-      }
-    },
     "This download needs about %@, but only %@ is free." : {
       "localizations" : {
         "ar" : {
@@ -73331,23 +69556,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此下载需要约 %1$@，但仅剩 %2$@ 可用。"
-          }
-        }
-      }
-    },
-    "This estimate uses model weight size and available memory headroom. Actual use also depends on context length, KV cache, model implementation, and other open apps." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This estimate uses model weight size and available memory headroom. Actual use also depends on context length, KV cache, model implementation, and other open apps."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cette estimation tient compte de la taille des poids du modèle et de la mémoire disponible. L’usage réel dépend aussi du contexte, du cache KV, de l’implémentation et des autres apps ouvertes."
           }
         }
       }
@@ -73703,40 +69911,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此 Hugging Face 条目包含无效的仓库 ID，或文件集不受支持。"
-          }
-        }
-      }
-    },
-    "This is a conservative estimate based on installed memory. Longer context, model architecture, and other open apps can change the real memory needed." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This is a conservative estimate based on installed memory. Longer context, model architecture, and other open apps can change the real memory needed."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cette estimation prudente se base sur la mémoire installée. Un contexte plus long, l’architecture du modèle et les autres apps ouvertes peuvent modifier les besoins réels."
-          }
-        }
-      }
-    },
-    "This is a planning estimate from the model configuration and device memory. The actual usable context may differ." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This is a planning estimate from the model configuration and device memory. The actual usable context may differ."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cette estimation indicative s’appuie sur la configuration du modèle et la mémoire de l’appareil. Le contexte réellement utilisable peut varier."
           }
         }
       }
@@ -74398,23 +70572,6 @@
         }
       }
     },
-    "This rough context estimate uses the model configuration, weight files, and device memory. The actual usable context may differ." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This rough context estimate uses the model configuration, weight files, and device memory. The actual usable context may differ."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cette estimation du contexte tient compte de la configuration du modèle, de ses fichiers de poids et de la mémoire de l’appareil. Le contexte réellement exploitable peut différer."
-          }
-        }
-      }
-    },
     "This tool isn't available." : {
       "localizations" : {
         "ar" : {
@@ -74510,23 +70667,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "当前版本仅支持纯文本语言模型。加载模型时，MLX 会检查兼容性，包括其架构、分词器、张量和可用内存。"
-          }
-        }
-      }
-    },
-    "This version supports text models and vision-language models with an architecture registered by MLX. Audio models are not supported yet. MLX checks compatibility when loading a model, including its tokenizer, tensors, and available memory." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This version supports text models and vision-language models with an architecture registered by MLX. Audio models are not supported yet. MLX checks compatibility when loading a model, including its tokenizer, tensors, and available memory."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cette version prend en charge les modèles texte et les modèles vision-langage dont l’architecture est reconnue par MLX. Les modèles audio ne sont pas encore pris en charge. MLX vérifie la compatibilité au chargement, notamment le tokenizer, les tenseurs et la mémoire disponible."
           }
         }
       }
@@ -75089,34 +71229,6 @@
         }
       }
     },
-    "Toggle reasoning trace (or use /offthink and /onthink)" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toggle reasoning trace (or use /offthink and /onthink)"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Activer ou couper la réflexion (ou utilisez /offthink et /onthink)"
-          }
-        }
-      }
-    },
-    "Toggle reasoning trace." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Afficher ou masquer la trace de raisonnement."
-          }
-        }
-      }
-    },
     "Toggle Thinking Mode" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -75212,40 +71324,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "tok/s"
-          }
-        }
-      }
-    },
-    "Token count estimated from the model tokenizer." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Token count estimated from the model tokenizer."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le nombre de jetons est estimé à partir du tokenizer du modèle."
-          }
-        }
-      }
-    },
-    "Token count reported by the model for the most recent prompt. The model's total context limit isn't shown." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Token count reported by the model for the most recent prompt. The model's total context limit isn't shown."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nombre de jetons indiqué par le modèle pour le dernier prompt. La limite totale de contexte du modèle n’est pas affichée."
           }
         }
       }
@@ -76710,23 +72788,6 @@
         }
       }
     },
-    "Try another search. The catalog only shows public MLX vision repositories with processor files and an architecture registered by this app." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Try another search. The catalog only shows public MLX vision repositories with processor files and an architecture registered by this app."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Essayez une autre recherche. Le catalogue affiche uniquement les dépôts vision MLX publics dotés de leurs fichiers de traitement et d’une architecture reconnue par l’app."
-          }
-        }
-      }
-    },
     "Try different keywords or run a search across the indexed documents." : {
       "localizations" : {
         "ar" : {
@@ -76769,23 +72830,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "请尝试不同的关键词，或在已索引的文档中进行搜索。"
-          }
-        }
-      }
-    },
-    "Try different words from the documents." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Try different words from the documents."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Essayez d’autres mots présents dans les documents."
           }
         }
       }
@@ -77092,23 +73136,6 @@
         }
       }
     },
-    "Tune the style and length of every reply." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tune the style and length of every reply."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajustez le style et la longueur de chaque réponse."
-          }
-        }
-      }
-    },
     "TurboQuant 8v3" : {
       "localizations" : {
         "ar" : {
@@ -77409,40 +73436,6 @@
         }
       }
     },
-    "Type /offthink, /onthink, /temp, or /help in the composer" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Type /offthink, /onthink, /temp, or /help in the composer"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tapez /offthink, /onthink, /temp ou /help dans la zone de saisie"
-          }
-        }
-      }
-    },
-    "Type /skill, /offthink, /temp, or /help in the composer" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Type /skill, /offthink, /temp, or /help in the composer"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tapez /skill, /offthink, /temp ou /help dans la zone de saisie"
-          }
-        }
-      }
-    },
     "Unavailable" : {
       "localizations" : {
         "ar" : {
@@ -77491,17 +73484,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "不可用"
-          }
-        }
-      }
-    },
-    "Unavailable in this build" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Indisponible dans cette build"
           }
         }
       }
@@ -78111,23 +74093,6 @@
         }
       }
     },
-    "Unknown profile. Use balanced, max, or low." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unknown profile. Use balanced, max, or low."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Profil inconnu. Utilisez balanced, max ou low."
-          }
-        }
-      }
-    },
     "Unload" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -78337,23 +74302,6 @@
         }
       }
     },
-    "Unload the selected model to release memory." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unload the selected model to release memory."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Déchargez le modèle sélectionné pour libérer de la mémoire."
-          }
-        }
-      }
-    },
     "Unloaded" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -78367,40 +74315,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Déchargé"
-          }
-        }
-      }
-    },
-    "Unloading Model" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unloading Model"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Déchargement du modèle"
-          }
-        }
-      }
-    },
-    "Unloading releases the model’s memory after the selected idle period. It does not remove its files; the model loads again when you send the next request." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unloading releases the model’s memory after the selected idle period. It does not remove its files; the model loads again when you send the next request."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le modèle est déchargé de la mémoire après la période choisie. Ses fichiers restent sur le disque ; il sera rechargé à votre prochain message."
           }
         }
       }
@@ -80023,23 +75937,6 @@
         }
       }
     },
-    "View model details" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "View model details"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Voir les détails du modèle"
-          }
-        }
-      }
-    },
     "View on Hugging Face" : {
       "localizations" : {
         "ar" : {
@@ -80871,34 +76768,6 @@
         }
       }
     },
-    "Weights size" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Weights size"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Poids du modèle"
-          }
-        }
-      }
-    },
-    "What Syncs vs. What Stays Local" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ce qui est synchronisé vs ce qui reste local"
-          }
-        }
-      }
-    },
     "What to sync" : {
       "localizations" : {
         "ar" : {
@@ -80941,23 +76810,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "同步内容"
-          }
-        }
-      }
-    },
-    "What will you use it for?" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "What will you use it for?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pour quel usage ?"
           }
         }
       }
@@ -81008,23 +76860,6 @@
         }
       }
     },
-    "What would you like to work on?" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "What would you like to work on?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sur quoi souhaitez-vous travailler ?"
-          }
-        }
-      }
-    },
     "When an override is off, the model's own generation config is preserved." : {
       "localizations" : {
         "ar" : {
@@ -81067,23 +76902,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "关闭覆盖设置后，将保留模型自身的生成配置。"
-          }
-        }
-      }
-    },
-    "When an override is off, the model’s own generation setting is kept." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "When an override is off, the model’s own generation setting is kept."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Si le remplacement est désactivé, le réglage de génération du modèle est conservé."
           }
         }
       }
@@ -81684,23 +77502,6 @@
         }
       }
     },
-    "You can browse compatible models, import a model folder you already have, or continue and choose later." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You can browse compatible models, import a model folder you already have, or continue and choose later."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vous pouvez parcourir les modèles compatibles, importer un dossier de modèle existant ou continuer et choisir plus tard."
-          }
-        }
-      }
-    },
     "You can create up to %lld document workspaces." : {
       "localizations" : {
         "ar" : {
@@ -81966,23 +77767,6 @@
         }
       }
     },
-    "Your data stays local" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your data stays local"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vos données restent locales"
-          }
-        }
-      }
-    },
     "Your first model is not included" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -82141,40 +77925,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "您的消息将在本地处理。"
-          }
-        }
-      }
-    },
-    "Your Models" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your Models"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vos modèles"
-          }
-        }
-      }
-    },
-    "Your prompts and documents stay on this device while the selected model responds." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your prompts and documents stay on this device while the selected model responds."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vos prompts et documents restent sur cet appareil pendant que le modèle sélectionné vous répond."
           }
         }
       }

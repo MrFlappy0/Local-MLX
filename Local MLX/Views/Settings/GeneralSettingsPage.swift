@@ -60,7 +60,16 @@ struct GeneralSettingsPage: View {
             if let coordinator {
                 Section {
                     SettingsNavigationRow(title: "Open Introduction Guide", symbol: "questionmark.circle") {
+                        #if os(iOS)
+                        // On iPhone Settings is a sheet, and the guide cannot open above it.
+                        coordinator.selectedSection = .chat
+                        Task {
+                            try? await Task.sleep(for: .milliseconds(600))
+                            coordinator.isFirstLaunchPresentationPresented = true
+                        }
+                        #else
                         coordinator.isFirstLaunchPresentationPresented = true
+                        #endif
                     }
                 }
             }

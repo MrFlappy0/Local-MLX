@@ -167,16 +167,20 @@ struct ConversationHistoryView: View {
         } message: {
             Text(conversationToDelete?.title ?? "")
         }
-        .fileExporter(
-            isPresented: $isFileExporterPresented,
-            document: exportDocument,
-            contentType: .markdown,
-            defaultFilename: exportFilename
-        ) { result in
-            if case .failure(let error) = result {
-                presentNotice(error.localizedDescription, tone: .error)
-            }
-            exportDocument = nil
+        .background {
+            // SwiftUI opens only one exporter per view, so this one has its own.
+            Color.clear
+                .fileExporter(
+                    isPresented: $isFileExporterPresented,
+                    document: exportDocument,
+                    contentType: .markdown,
+                    defaultFilename: exportFilename
+                ) { result in
+                    if case .failure(let error) = result {
+                        presentNotice(error.localizedDescription, tone: .error)
+                    }
+                    exportDocument = nil
+                }
         }
         .fileExporter(
             isPresented: $isBackupExporterPresented,
@@ -220,22 +224,25 @@ struct ConversationHistoryView: View {
             }
         }
         #if os(macOS)
-        .fileImporter(
-            isPresented: $isHistoryFolderImporterPresented,
-            allowedContentTypes: [.folder],
-            allowsMultipleSelection: false
-        ) { result in
-            switch result {
-            case .success(let urls):
-                guard let url = urls.first else { return }
-                Task { await changeHistoryFolder(to: url) }
-            case .failure(let error):
-                let nsError = error as NSError
-                guard !(nsError.domain == NSCocoaErrorDomain && nsError.code == NSUserCancelledError) else {
-                    return
+        .background {
+            Color.clear
+                .fileImporter(
+                    isPresented: $isHistoryFolderImporterPresented,
+                    allowedContentTypes: [.folder],
+                    allowsMultipleSelection: false
+                ) { result in
+                    switch result {
+                    case .success(let urls):
+                        guard let url = urls.first else { return }
+                        Task { await changeHistoryFolder(to: url) }
+                    case .failure(let error):
+                        let nsError = error as NSError
+                        guard !(nsError.domain == NSCocoaErrorDomain && nsError.code == NSUserCancelledError) else {
+                            return
+                        }
+                        presentNotice(error.localizedDescription, tone: .error)
+                    }
                 }
-                presentNotice(error.localizedDescription, tone: .error)
-            }
         }
         #endif
     }
@@ -468,7 +475,9 @@ struct ConversationHistoryView: View {
 
     private func restoreBackup(from url: URL) async {
         do {
-            let result = try await store.importBackup(from: url)
+            // With sync on, restored chats are dated now so an earlier deletion does not remove them again.
+            let syncs = UserDefaults.standard.bool(forKey: ICloudSyncPreferenceKeys.enabled)
+            let result = try await store.importBackup(from: url, datingRestoredChats: syncs ? .now : nil)
             await reloadHistory()
             var message = localizedString(
                 "Restored \(result.importedCount) conversation(s).",

@@ -137,6 +137,10 @@ final class LocalChatViewModel {
 
     @ObservationIgnored
     var persistedState: PersistedConversationState?
+    /// The messages last read from or written to the open chat's file. A different file means
+    /// something else wrote it, and saving over it would lose that version.
+    @ObservationIgnored
+    var storedMessages: [ChatMessage]?
     /// Date of the copy each save replaced, so sync can tell when another device wrote in between.
     @ObservationIgnored
     var saveBaselines: [UUID: Date] = [:]

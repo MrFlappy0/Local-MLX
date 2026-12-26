@@ -90,6 +90,12 @@ actor LocalMemoryStore {
         try remember(text) != nil
     }
 
+    private static func wordSequence(_ text: String) -> [String] {
+        text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+            .split { !$0.isLetter && !$0.isNumber }
+            .map(String.init)
+    }
+
     /// Like `add`, returning the new entry so it can be undone.
     func remember(_ text: String) throws -> MemoryEntry? {
         let cleaned = String(text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(Self.textLimit))
@@ -101,10 +107,12 @@ actor LocalMemoryStore {
                 || (!words.isEmpty && MemoryRanker.words(in: $0.text) == words)
         }) else { return nil }
 
-        // A fuller version of a known fact replaces it, without a new entry to undo.
+        // The same sentence carried further replaces it, without a new entry to undo. Words merely
+        // shared are not enough: "my friend's dog is named Rex" says nothing new about my dog.
+        let sentence = Self.wordSequence(cleaned)
         if let index = document.entries.firstIndex(where: { entry in
-            let known = MemoryRanker.words(in: entry.text)
-            return known.count >= 3 && known.isStrictSubset(of: words)
+            let known = Self.wordSequence(entry.text)
+            return known.count >= 3 && sentence.count > known.count && sentence.starts(with: known)
         }) {
             document.entries[index].text = cleaned
             document.entries[index].updatedAt = .now

@@ -23,6 +23,7 @@ final class ResponseSpeechCoordinator {
             guard self?.currentUtterance == utterance else { return }
             self?.currentUtterance = nil
             self?.activeMessageID = nil
+            self?.releaseAudioSession()
         }
         synthesizer.delegate = delegate
     }
@@ -74,7 +75,10 @@ final class ResponseSpeechCoordinator {
                 if let failure {
                     self?.errorMessage = localizedString("Speech playback could not be started: \(failure)", locale: locale)
                 }
-                if self?.activeMessageID == id { self?.activeMessageID = nil }
+                if self?.activeMessageID == id {
+                    self?.activeMessageID = nil
+                    self?.releaseAudioSession()
+                }
             }
             return
         }
@@ -91,11 +95,21 @@ final class ResponseSpeechCoordinator {
 
     func stop(id: String? = nil) {
         if let id, activeMessageID != id { return }
+        let wasSpeaking = activeMessageID != nil
         currentUtterance = nil
         synthesizer.stopSpeaking(at: .immediate)
         player.stop()
         activeMessageID = nil
+        // Only when something was being read: the session may otherwise belong to dictation.
+        if wasSpeaking { releaseAudioSession() }
         Task { await NeuralVoiceEngine.shared.unload() }
+    }
+
+    /// Lets other apps' audio come back to full volume.
+    private func releaseAudioSession() {
+        #if os(iOS)
+        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        #endif
     }
 
     func dismissError() {
@@ -135,15 +149,9 @@ private final class ResponseSpeechPlaybackDelegate: NSObject, AVSpeechSynthesize
 /// A shared control for reading an assistant response aloud on device (stopping any prior utterance and stripping Markdown).
 struct ResponseSpeechPlaybackControls: View {
     let text: String
-    var localeOverride: Locale? = nil
-
     @Environment(\.locale) private var environmentLocale
     @State private var controlID = UUID().uuidString
     private let coordinator = ResponseSpeechCoordinator.shared
-
-    private var activeLocale: Locale {
-        localeOverride ?? environmentLocale
-    }
 
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
@@ -164,7 +172,7 @@ struct ResponseSpeechPlaybackControls: View {
 
     var body: some View {
         Button {
-            coordinator.toggleSpeaking(id: controlID, markdownText: text, locale: activeLocale)
+            coordinator.toggleSpeaking(id: controlID, markdownText: text, locale: environmentLocale)
         } label: {
             Label(
                 isSpeaking ? "Stop Reading" : "Read Response",

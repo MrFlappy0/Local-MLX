@@ -27,7 +27,6 @@ struct ChatView: View {
     let isVoiceInputActive: Bool
     let onVoiceConversation: (() -> Void)?
     let externalFocusTrigger: Int
-    let autoLoadsSelectedModel: Bool
     @Binding private var workspaceHandoff: ChatWorkspaceHandoff?
     @Binding private var pendingPromptDraft: String?
     @Binding var isInspectorPresented: Bool
@@ -44,7 +43,6 @@ struct ChatView: View {
         pendingPromptDraft: Binding<String?> = .constant(nil),
         isInspectorPresented: Binding<Bool> = .constant(false),
         externalFocusTrigger: Int = 0,
-        autoLoadsSelectedModel: Bool = false,
         onOpenDiscover: (() -> Void)? = nil,
         onOpenModels: @escaping () -> Void,
         onOpenSkills: (() -> Void)? = nil,
@@ -58,7 +56,6 @@ struct ChatView: View {
         self.isVoiceInputActive = isVoiceInputActive
         self.onVoiceConversation = onVoiceConversation
         self.externalFocusTrigger = externalFocusTrigger
-        self.autoLoadsSelectedModel = autoLoadsSelectedModel
         self._workspaceHandoff = workspaceHandoff
         self._pendingPromptDraft = pendingPromptDraft
         self._isInspectorPresented = isInspectorPresented
@@ -223,7 +220,7 @@ struct ChatView: View {
             isModelChoiceHighlighted = false
             // The built-in Apple model has no weights to load, so choosing it is enough.
             guard let model = library.selectedModel,
-                  autoLoadsSelectedModel || (model.isAppleSystemModel && viewModel.loadedModelID != model.id)
+                  model.isAppleSystemModel, viewModel.loadedModelID != model.id
             else { return }
             await loadModel(model)
         }
@@ -353,13 +350,28 @@ struct ChatView: View {
         #endif
     }
 
+    private func openModelsFromInspector() {
+        #if os(iOS)
+        if horizontalSizeClass == .compact {
+            // The inspector is a sheet here: the next one cannot open until it has closed.
+            isInspectorPresented = false
+            Task {
+                try? await Task.sleep(for: .milliseconds(600))
+                onOpenModels()
+            }
+            return
+        }
+        #endif
+        onOpenModels()
+    }
+
     var inspectorContent: some View {
         ChatInspectorView(
             selectedModel: library.selectedModel,
             availableModels: library.models,
             viewModel: viewModel,
             generationSettings: generationSettings,
-            onOpenModels: onOpenModels,
+            onOpenModels: openModelsFromInspector,
             onReloadDraftModel: {
                 guard let active = library.selectedModel else { return }
                 Task {
@@ -397,7 +409,6 @@ struct ChatView: View {
             library: library,
             viewModel: viewModel,
             generationSettings: GenerationSettingsStore(),
-            autoLoadsSelectedModel: false,
             onOpenModels: {}
         )
     }
@@ -449,7 +460,6 @@ struct ChatView: View {
             library: library,
             viewModel: viewModel,
             generationSettings: GenerationSettingsStore(),
-            autoLoadsSelectedModel: false,
             onOpenModels: {}
         )
     }
@@ -468,7 +478,6 @@ struct ChatView: View {
                 )
             ),
             generationSettings: GenerationSettingsStore(),
-            autoLoadsSelectedModel: false,
             onOpenModels: {}
         )
     }

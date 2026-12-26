@@ -34,13 +34,14 @@ struct PointerFollowingAvatar: View {
 
     @Environment(\.pointerLocation) private var pointer
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
     @State private var center = CGPoint.zero
 
     var body: some View {
         LocalMLXAvatar(
             size: size,
             mood: mood,
-            isAnimated: true,
+            isAnimated: scenePhase == .active,
             gaze: reduceMotion ? .zero : Self.gaze(from: center, to: pointer)
         )
         .onGeometryChange(for: CGPoint.self) { proxy in

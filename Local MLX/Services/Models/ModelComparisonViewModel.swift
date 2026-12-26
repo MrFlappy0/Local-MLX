@@ -19,6 +19,9 @@ final class ModelComparisonViewModel {
     var prompt = ""
     /// The prompt the shown results answer, which the field may no longer hold.
     private(set) var answeredPrompt = ""
+    /// Who gave the replies on screen, whatever is selected now.
+    private(set) var answeredNameA: String?
+    private(set) var answeredNameB: String?
     var isRunningComparison = false
     var resultA = ComparisonSlotResult()
     var resultB = ComparisonSlotResult()
@@ -54,6 +57,8 @@ final class ModelComparisonViewModel {
         resultA = ComparisonSlotResult(statusText: queuedStatus)
         resultB = ComparisonSlotResult(statusText: queuedStatus)
         answeredPrompt = trimmedPrompt
+        answeredNameA = modelA.name
+        answeredNameB = modelB.name
         isRunningComparison = true
 
         comparisonTask = Task { @MainActor [weak self] in

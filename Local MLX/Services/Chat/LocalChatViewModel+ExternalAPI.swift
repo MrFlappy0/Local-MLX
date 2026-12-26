@@ -20,6 +20,10 @@ extension LocalChatViewModel {
         guard loadedModelID != nil else {
             throw LocalChatViewModelError.modelNotLoaded
         }
+        // The chat may hold the model without the engine knowing yet, as during a web search.
+        guard !operationState.isBusy else {
+            throw LocalChatEngineError.operationInProgress
+        }
         activeExternalRequestCount += 1
         recordModelActivity()
         publishWidgetSnapshot()

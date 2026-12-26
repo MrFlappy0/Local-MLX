@@ -45,6 +45,8 @@ struct ChatComposerCard<Leading: View, Trailing: View>: View {
     @State private var selectedSuggestionIndex = 0
     @State private var isCommandPopupDismissed = false
     @State private var isDropTargeted = false
+    /// The voice button takes the place of Stop: a late click on Stop must not start the microphone.
+    @State private var isStopJustReplaced = false
     @State private var isPhotosPickerPresented = false
     @State private var photoSelection: [PhotosPickerItem] = []
     @State private var isWorkspacePresented = false
@@ -393,6 +395,7 @@ struct ChatComposerCard<Leading: View, Trailing: View>: View {
                         .buttonStyle(.borderedProminent)
                         .buttonBorderShape(.circle)
                         .tint(LocalMLXTheme.accent)
+                        .disabled(isStopJustReplaced)
                         .help("Start a voice conversation")
                         .accessibilityLabel("Start a voice conversation")
                     } else {
@@ -441,6 +444,14 @@ struct ChatComposerCard<Leading: View, Trailing: View>: View {
             maxSelectionCount: max(remainingAttachmentSlots, 1),
             matching: .images
         )
+        .onChange(of: isGenerating) { _, generating in
+            guard !generating else { return }
+            isStopJustReplaced = true
+            Task {
+                try? await Task.sleep(for: .seconds(1))
+                isStopJustReplaced = false
+            }
+        }
         .onChange(of: photoSelection) { _, items in
             guard !items.isEmpty else { return }
             photoSelection = []

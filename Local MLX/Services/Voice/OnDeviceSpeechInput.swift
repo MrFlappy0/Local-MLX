@@ -338,18 +338,7 @@ final class OnDeviceSpeechInput {
         recognizer = activeRecognizer
         recognitionRequest = request
         state = .listening
-        if configObserver == nil {
-            configObserver = NotificationCenter.default.addObserver(
-                forName: .AVAudioEngineConfigurationChange,
-                object: audioEngine,
-                queue: .main
-            ) { [weak self] _ in
-                Task { @MainActor [weak self] in
-                    guard let self, self.state == .listening else { return }
-                    self.cancelListening()
-                }
-            }
-        }
+        watchAudioRouteChanges()
         recognitionTask = activeRecognizer.recognitionTask(with: request) { [weak self] result, error in
             let text = result?.bestTranscription.formattedString
             let isFinal = result?.isFinal ?? false
@@ -420,6 +409,23 @@ final class OnDeviceSpeechInput {
         activeSessionID = sessionID
         transcriptHandler = onTextChange
         state = .listening
+        watchAudioRouteChanges()
+    }
+
+    /// Unplugging the microphone must not leave the app listening to nothing.
+    private func watchAudioRouteChanges() {
+        guard configObserver == nil else { return }
+        configObserver = NotificationCenter.default.addObserver(
+            forName: .AVAudioEngineConfigurationChange,
+            object: audioEngine,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                guard let self, self.state == .listening else { return }
+                // What was already recorded for an installed model is still transcribed.
+                if self.recording != nil { self.stopListening() } else { self.cancelListening() }
+            }
+        }
     }
 
     private func receive(_ reading: EndOfSpeechWatcher.Reading, sessionID: UUID) {

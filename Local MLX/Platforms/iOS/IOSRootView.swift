@@ -245,6 +245,12 @@ struct IOSRootView<DetailContent: View, SidebarContent: View>: View {
         .onAppear { syncSettingsPath() }
         .onChange(of: coordinator.selectedSection) { _, _ in syncSettingsPath() }
         .onChange(of: coordinator.settingsCategory) { _, _ in syncSettingsPath() }
+        .onChange(of: settingsPath) { previous, path in
+            // Back on the list, so asking for the same page again pushes it again.
+            guard path.isEmpty, !previous.isEmpty, coordinator.selectedSection?.isSettingsArea == true else { return }
+            coordinator.settingsCategory = .general
+            coordinator.selectedSection = .settings
+        }
         .onDisappear { settingsPath = [] }
     }
 

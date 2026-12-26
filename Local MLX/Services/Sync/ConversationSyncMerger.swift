@@ -117,7 +117,7 @@ nonisolated enum ConversationSyncMerger {
         return try encoder.encode(conversation)
     }
 
-    private static func makeConflictCopy(
+    static func makeConflictCopy(
         of conversation: LocalConversation,
         originalID: UUID
     ) throws -> LocalConversation {

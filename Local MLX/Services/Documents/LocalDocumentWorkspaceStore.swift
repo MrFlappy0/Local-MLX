@@ -70,11 +70,20 @@ actor LocalDocumentWorkspaceStore {
             options: [.skipsHiddenFiles]
         )
 
-        return try urls.compactMap { url in
-            guard let id = Self.workspaceID(from: url.lastPathComponent) else { return nil }
-            return try readWorkspace(id: id)
+        var readable: [DocumentWorkspace] = []
+        var failure: Error?
+        for url in urls {
+            guard let id = Self.workspaceID(from: url.lastPathComponent) else { continue }
+            do {
+                readable.append(try readWorkspace(id: id))
+            } catch {
+                StoreDiagnostics.recordFailure(error, during: "Reading a document workspace")
+                failure = error
+            }
         }
-        .sorted { $0.updatedAt > $1.updatedAt }
+        // One damaged archive must not hide the others; its file stays where it is.
+        if readable.isEmpty, let failure { throw failure }
+        return readable.sorted { $0.updatedAt > $1.updatedAt }
     }
 
     func createWorkspace(named proposedName: String) throws -> DocumentWorkspace {

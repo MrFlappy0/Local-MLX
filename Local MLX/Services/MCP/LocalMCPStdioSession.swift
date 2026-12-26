@@ -73,7 +73,9 @@ actor PersistentStdioMCPSession {
         nextID += 1
         let paramsObj = (try? JSONSerialization.jsonObject(with: paramsData) as? [String: Any]) ?? [:]
         let payload = try LocalMCPJSONRPCCodec.makeRequestData(id: requestID, method: method, params: paramsObj)
-        return try await writeAndWait(id: requestID, payload: payload)
+        // A tool may work for a while; killing its server mid-way could leave its job half done.
+        let timeout: Duration = method == "tools/call" ? .seconds(120) : .seconds(30)
+        return try await writeAndWait(id: requestID, payload: payload, timeout: timeout)
     }
 
     private func ensureInitialized() async throws {
@@ -97,7 +99,7 @@ actor PersistentStdioMCPSession {
                     "clientInfo": ["name": "Local MLX", "version": "1.0"]
                 ]
             )
-            _ = try await writeAndWait(id: initID, payload: initReq)
+            _ = try await writeAndWait(id: initID, payload: initReq, timeout: .seconds(90))
             let initializedNote = try JSONSerialization.data(
                 withJSONObject: ["jsonrpc": "2.0", "method": "notifications/initialized"],
                 options: []
@@ -178,7 +180,7 @@ actor PersistentStdioMCPSession {
         try stdinHandle.write(contentsOf: line)
     }
 
-    private func writeAndWait(id: Int, payload: Data) async throws -> Data {
+    private func writeAndWait(id: Int, payload: Data, timeout: Duration) async throws -> Data {
         try Task.checkCancellation()
         try writeLine(payload)
         return try await withTaskCancellationHandler {
@@ -189,7 +191,7 @@ actor PersistentStdioMCPSession {
                 }
                 pending[id] = continuation
                 Task { [weak self] in
-                    try? await Task.sleep(for: .seconds(8))
+                    try? await Task.sleep(for: timeout)
                     await self?.timeoutRequest(id: id)
                 }
             }

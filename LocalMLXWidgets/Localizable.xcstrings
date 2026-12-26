@@ -535,17 +535,6 @@
         }
       }
     },
-    "No recent chats" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucune conversation récente"
-          }
-        }
-      }
-    },
     "On Device" : {
       "localizations" : {
         "fr" : {

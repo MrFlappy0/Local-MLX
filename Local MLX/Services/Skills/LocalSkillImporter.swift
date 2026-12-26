@@ -178,6 +178,10 @@ nonisolated enum LocalSkillImporter {
                 break
             }
             if let text = try? String(contentsOf: refURL, encoding: .utf8) {
+                guard referenceBytes + text.utf8.count <= maxReferenceBytes else {
+                    warnings.append("Some supporting reference files were omitted to respect the 512 KB reference limit.")
+                    break
+                }
                 let relative = refURL.path.replacingOccurrences(of: directoryURL.path + "/", with: "")
                 references.append(LocalSkillReference(fileName: relative, content: text))
                 includedFiles.append(relative)
@@ -229,7 +233,9 @@ nonisolated enum LocalSkillImporter {
         for rawLine in detailOutput.split(separator: "\n", omittingEmptySubsequences: true) {
             let trimmed = rawLine.trimmingCharacters(in: .whitespaces)
             let cols = trimmed.split(whereSeparator: { $0 == " " || $0 == "\t" })
-            guard let mode = cols.first, mode.count == 10 else { continue }
+            // Unix modes have 10 characters, DOS ones 7: both kinds of entry must be counted.
+            guard let mode = cols.first, mode.count == 10 || mode.count == 7,
+                  let kind = mode.first, "-dl?".contains(kind) else { continue }
             if mode.hasPrefix("l") {
                 let targetName = cols.last.map(String.init) ?? "symlink"
                 throw LocalSkillError.symbolicLinkRejected(targetName)

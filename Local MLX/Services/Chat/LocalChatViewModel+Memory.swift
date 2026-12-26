@@ -43,8 +43,13 @@ extension LocalChatViewModel {
     /// Saves a message the user asked to keep.
     func remember(_ text: String) async {
         do {
+            let known = try await memoryStore.entries().map(\.text)
             guard let entry = try await memoryStore.remember(text) else {
-                reportError(localizedString("This was not added: it is already remembered or looks like a secret."))
+                await refreshMemories()
+                // Nothing to report when the text completed a fact already kept.
+                if try await memoryStore.entries().map(\.text) == known {
+                    reportError(localizedString("This was not added: it is already remembered or looks like a secret."))
+                }
                 return
             }
             await refreshMemories()
