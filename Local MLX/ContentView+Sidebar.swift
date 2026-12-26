@@ -17,18 +17,6 @@ extension ContentView {
         }
     }
 
-    private var pinnedConversations: [LocalConversation] {
-        filteredRecentConversations.filter(\.pinned)
-    }
-
-    private var unpinnedConversations: [LocalConversation] {
-        filteredRecentConversations.filter { !$0.pinned }
-    }
-
-    private var recentConversationGroups: [ConversationDateGroup.Section] {
-        ConversationDateGroup.sections(for: unpinnedConversations)
-    }
-
     private var isSettingsArea: Bool {
         coordinator.selectedSection?.isSettingsArea ?? false
     }
@@ -53,7 +41,11 @@ extension ContentView {
     }
 
     private var chatSidebar: some View {
-        List {
+        // Filtered once per redraw: a search reads the last message of every chat.
+        let shown = filteredRecentConversations
+        let pinnedConversations = shown.filter(\.pinned)
+        let unpinnedConversations = shown.filter { !$0.pinned }
+        return List {
             // New projects are assigned from a chat's context menu until one exists.
             if !availableProjects.isEmpty {
                 Section {
@@ -92,7 +84,7 @@ extension ContentView {
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 } else {
-                    ForEach(recentConversationGroups) { section in
+                    ForEach(ConversationDateGroup.sections(for: unpinnedConversations)) { section in
                         sidebarGroupHeader(section.group.title)
                             .padding(.top, 8)
                             .listRowSeparator(.hidden)

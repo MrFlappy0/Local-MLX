@@ -39,6 +39,12 @@ nonisolated enum MarkdownFolderExport {
         return "\(name) (\(id.uuidString.prefix(8))).md"
     }
 
+    @concurrent
+    @discardableResult
+    static func writeOffTheMainActor(_ conversations: [LocalConversation], to folder: URL) async throws -> Int {
+        try write(conversations, to: folder)
+    }
+
     /// Writes into a "Local MLX" subfolder. A chat keeps its first file name, even after a rename.
     @discardableResult
     static func write(_ conversations: [LocalConversation], to folder: URL) throws -> Int {

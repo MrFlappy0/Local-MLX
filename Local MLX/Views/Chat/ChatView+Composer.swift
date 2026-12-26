@@ -42,7 +42,7 @@ extension ChatView {
             }
 
             // The model choice card needs the room, and no prompt can run without a model.
-            if viewModel.messages.isEmpty && isCompactWidth && !needsModelChoice {
+            if !viewModel.hasMessages && isCompactWidth && !needsModelChoice {
                 suggestionChips
             }
 
@@ -107,7 +107,7 @@ extension ChatView {
             .padding(.bottom, 12)
             .frame(maxWidth: .infinity)
 
-            if viewModel.messages.isEmpty && !isCompactWidth && !needsModelChoice {
+            if !viewModel.hasMessages && !isCompactWidth && !needsModelChoice {
                 suggestionChips
             }
         }

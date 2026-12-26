@@ -85,6 +85,13 @@ actor LocalConversationStore {
     /// Titles generated in this run, so a save prepared before the title arrived cannot restore the placeholder.
     private var generatedTitles: [UUID: (placeholder: String, title: String)] = [:]
 
+    private struct DecodedConversation {
+        let modified: Date?
+        let size: Int?
+        let conversation: LocalConversation
+    }
+    private var decodedConversations: [String: DecodedConversation] = [:]
+
     init(rootURL: URL? = nil) {
         injectedRootURL = rootURL?.standardizedFileURL
     }
@@ -184,15 +191,26 @@ actor LocalConversationStore {
 
         var conversations: [LocalConversation] = []
         var recoveredCorruptFiles = indexResult.recoveredCorruptFiles
+        // A search or a reload only decodes the files that changed since the last one.
+        var decoded: [String: DecodedConversation] = [:]
+        defer { decodedConversations = decoded }
 
         for id in orderedIDs {
             let fileURL = conversationURL(for: id, in: rootURL)
             guard fileManager.fileExists(atPath: fileURL.path) else { continue }
 
-            let values = try fileURL.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey])
+            let values = try fileURL.resourceValues(
+                forKeys: [.isRegularFileKey, .isSymbolicLinkKey, .contentModificationDateKey, .fileSizeKey]
+            )
             guard values.isRegularFile == true, values.isSymbolicLink != true else {
                 try quarantine(fileURL, in: rootURL)
                 recoveredCorruptFiles += 1
+                continue
+            }
+            if let known = decodedConversations[fileURL.path],
+               known.modified == values.contentModificationDate, known.size == values.fileSize {
+                decoded[fileURL.path] = known
+                conversations.append(known.conversation)
                 continue
             }
 
@@ -207,6 +225,11 @@ actor LocalConversationStore {
                     )
                 }
                 conversations.append(document.conversation)
+                decoded[fileURL.path] = DecodedConversation(
+                    modified: values.contentModificationDate,
+                    size: values.fileSize,
+                    conversation: document.conversation
+                )
             } catch {
                 try quarantine(fileURL, in: rootURL)
                 recoveredCorruptFiles += 1
@@ -223,16 +246,17 @@ actor LocalConversationStore {
     /// Searches titles, model names, and message text without sending history off device.
     func search(_ query: String) throws -> LocalConversationSnapshot {
         let snapshot = try load()
-        let needle = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !needle.isEmpty else { return snapshot }
+        // Every word must appear somewhere in the chat, in any order, accents aside.
+        let words = query.split(whereSeparator: \.isWhitespace).map(String.init)
+        guard !words.isEmpty else { return snapshot }
 
         return LocalConversationSnapshot(
             conversations: snapshot.conversations.filter { conversation in
-                conversation.title.localizedCaseInsensitiveContains(needle)
-                    || (conversation.modelName?.localizedCaseInsensitiveContains(needle) ?? false)
-                    || conversation.messages.contains {
-                        $0.content.localizedCaseInsensitiveContains(needle)
-                    }
+                words.allSatisfy { word in
+                    conversation.title.localizedStandardContains(word)
+                        || (conversation.modelName?.localizedStandardContains(word) ?? false)
+                        || conversation.messages.contains { $0.content.localizedStandardContains(word) }
+                }
             },
             recoveredCorruptFiles: snapshot.recoveredCorruptFiles
         )

@@ -127,7 +127,7 @@ Every extracted passage and vector stays strictly inside local app storage.
 
 ### 5. Native Skills Center (Zero Script Execution)
 
-Augment prompts with **10 built-in skills** across **7 categories** (`Development`, `Writing`, `Research`, `Analysis`, `Planning`, `Productivity`, `Custom`), or import custom skills from single Markdown files, local folders, `.zip` archives, or GitHub URLs.
+Augment prompts with **39 built-in skills** across **7 categories** (`Development`, `Writing`, `Research`, `Analysis`, `Planning`, `Productivity`, `Custom`), or import custom skills from single Markdown files, local folders, `.zip` archives, or GitHub URLs.
 
 <div align="center">
   <img src="website/assets/preview-skills-center.png" alt="Skills Center listing built-in skills, category filters, estimated token budget, and Markdown instructions" width="840" />

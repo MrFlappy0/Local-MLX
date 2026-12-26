@@ -3,6 +3,26 @@ import Foundation
 nonisolated enum LocalMCPCommandPolicy {
     private static let approvedExecutableNames: Set<String> = ["npx", "uvx"]
 
+    /// An app opened from the Finder only gets the system folders in `PATH`, so the usual
+    /// places of Node and uv are added after what it was given.
+    static func searchPath(inherited: String?, home: String = userHome) -> String {
+        var folders = (inherited ?? "").split(separator: ":").map(String.init)
+        for folder in [
+            "/opt/homebrew/bin", "/usr/local/bin",
+            "\(home)/.local/bin", "\(home)/.cargo/bin", "\(home)/.volta/bin", "\(home)/.bun/bin",
+            "/usr/bin", "/bin"
+        ] where !folders.contains(folder) {
+            folders.append(folder)
+        }
+        return folders.joined(separator: ":")
+    }
+
+    /// The account's home folder: in the sandbox, `NSHomeDirectory()` is the app's container.
+    private static var userHome: String {
+        guard let directory = getpwuid(getuid())?.pointee.pw_dir else { return NSHomeDirectory() }
+        return String(cString: directory)
+    }
+
     static func accepts(command: String) -> Bool {
         guard !command.isEmpty else { return false }
         if command.hasPrefix("/") {

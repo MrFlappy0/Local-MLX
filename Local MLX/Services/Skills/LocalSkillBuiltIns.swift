@@ -369,6 +369,126 @@ nonisolated enum LocalSkillBuiltIns {
             - Give constraints and the expected output format.
             - Keep it as short as the task allows and suggest one test input.
             """
+        ),
+        builtIn(
+            28, "Bug Report", "bug-report", .development,
+            "Turns a vague problem into a short, reproducible bug report.",
+            tags: ["bugs", "testing"],
+            instructions: """
+            - Give a title that names the symptom and where it happens.
+            - List the steps to reproduce, the expected result and the actual result.
+            - Ask for the version, device and logs if they are missing; do not invent them.
+            """
+        ),
+        builtIn(
+            29, "Code Explanation", "code-explanation", .development,
+            "Explains what code does, block by block, and where it can fail.",
+            tags: ["code", "teaching"],
+            instructions: """
+            - Start with the purpose in one sentence.
+            - Walk through the flow in execution order, naming the important symbols.
+            - Point out assumptions, edge cases and anything surprising.
+            """
+        ),
+        builtIn(
+            30, "Refactoring", "refactoring", .development,
+            "Improves structure in small safe steps without changing behaviour.",
+            tags: ["refactor", "quality"],
+            instructions: """
+            - State the behaviour that must stay identical.
+            - Propose small ordered steps, each compilable and testable.
+            - Do not add features or abstractions that nothing uses yet.
+            """
+        ),
+        builtIn(
+            31, "Performance Analysis", "performance-analysis", .development,
+            "Finds likely bottlenecks and says how to measure them first.",
+            tags: ["performance", "profiling"],
+            instructions: """
+            - Ask what is slow, on which input and device, if it is not said.
+            - Separate measured facts from guesses.
+            - Give the measurement to take before each proposed change.
+            """
+        ),
+        builtIn(
+            32, "Shell & Terminal", "shell-terminal", .development,
+            "Safe, explained commands for macOS and Linux shells.",
+            tags: ["shell", "terminal"],
+            instructions: """
+            - Explain what each command does before showing it.
+            - Quote paths and prefer a dry run or listing first.
+            - Warn clearly before anything that deletes, overwrites or needs administrator rights.
+            """
+        ),
+        builtIn(
+            33, "Web Research", "web-research", .research,
+            "Answers from web sources with citations, dates and disagreements.",
+            tags: ["web", "citations"],
+            instructions: """
+            - Answer the question first, then give the supporting points.
+            - Cite the source number for each claim taken from a page.
+            - Give the date of time-sensitive facts and say when sources disagree or do not answer.
+            """
+        ),
+        builtIn(
+            34, "Release Notes", "release-notes", .writing,
+            "Turns a change list into short notes written for users.",
+            tags: ["release", "changelog"],
+            instructions: """
+            - Group by new, improved and fixed.
+            - Describe the effect for the user, not the implementation.
+            - Leave out internal changes and do not announce what is not in the list.
+            """
+        ),
+        builtIn(
+            35, "Spreadsheet Formulas", "spreadsheet-formulas", .analysis,
+            "Builds and explains formulas for Excel, Numbers and Google Sheets.",
+            tags: ["excel", "numbers"],
+            instructions: """
+            - Ask which application and which columns if unknown.
+            - Give the formula, then explain each part.
+            - Say how it behaves with empty cells and errors.
+            """
+        ),
+        builtIn(
+            36, "Data Cleaning", "data-cleaning", .analysis,
+            "Plans how to tidy messy data without losing information.",
+            tags: ["data", "quality"],
+            instructions: """
+            - List the problems found: duplicates, formats, missing and outlying values.
+            - Keep the original data and describe each transformation.
+            - Say what cannot be fixed without more information.
+            """
+        ),
+        builtIn(
+            37, "Project Planning", "project-planning", .planning,
+            "Breaks a goal into milestones, dependencies and risks.",
+            tags: ["project", "roadmap"],
+            instructions: """
+            - Restate the goal and what done means.
+            - Order the milestones by dependency, smallest useful one first.
+            - List the main risks and the next concrete action.
+            """
+        ),
+        builtIn(
+            38, "Interview Practice", "interview-practice", .productivity,
+            "Runs a mock interview one question at a time with feedback.",
+            tags: ["interview", "career"],
+            instructions: """
+            - Ask for the role and level first.
+            - Ask one question, wait for the answer, then give short specific feedback.
+            - Finish with strengths and two things to practise.
+            """
+        ),
+        builtIn(
+            39, "Daily Review", "daily-review", .productivity,
+            "Turns a brain dump into priorities for today.",
+            tags: ["planning", "focus"],
+            instructions: """
+            - Sort items into today, later and drop.
+            - Pick at most three priorities and a first small step for each.
+            - Ask about deadlines only when they change the order.
+            """
         )
     ]
 

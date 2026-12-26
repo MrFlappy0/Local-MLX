@@ -9,6 +9,8 @@ nonisolated struct LocalMCPToolCallRequest: Equatable, Sendable {
     let toolName: String
     let rawArgumentsJSON: String
     let argumentsData: Data
+    /// The server the call was matched to.
+    var serverID: UUID? = nil
 
     func decodedArguments() -> [String: Any] {
         (try? JSONSerialization.jsonObject(with: argumentsData) as? [String: Any]) ?? [:]
@@ -131,7 +133,6 @@ nonisolated enum LocalToolCallParser {
               let regex = toolCallBlockRegex
         else { return nil }
 
-        let toolNames = Set(availableTools.map { $0.name.lowercased() })
         let nsRange = NSRange(responseText.startIndex..., in: responseText)
         for match in regex.matches(in: responseText, range: nsRange) {
             guard match.numberOfRanges > 1,
@@ -155,8 +156,8 @@ nonisolated enum LocalToolCallParser {
             if normalized.hasPrefix("mcp:") {
                 normalized = String(normalized.dropFirst(4))
             }
-            guard toolNames.contains(normalized),
-                  let matchedTool = availableTools.first(where: { $0.name.lowercased() == normalized })
+            guard let matchedTool = availableTools.first(where: { $0.callName.lowercased() == normalized })
+                ?? availableTools.first(where: { $0.name.lowercased() == normalized })
             else { continue }
 
             let argumentsObject = (json["arguments"] as? [String: Any]) ?? [:]
@@ -166,18 +167,20 @@ nonisolated enum LocalToolCallParser {
             return LocalMCPToolCallRequest(
                 toolName: matchedTool.name,
                 rawArgumentsJSON: argsString,
-                argumentsData: argsData
+                argumentsData: argsData,
+                serverID: matchedTool.serverID
             )
         }
         return nil
     }
 
     static func mcpToolSystemPrompt(tools: [LocalMCPToolDescriptor]) -> String {
-        let toolList = tools.prefix(16).map { tool in
+        let toolList = listed(tools).map { tool in
+            let description = tool.description.prefix(maximumToolDescriptionCharacters)
             if let schema = tool.inputSchemaSummary, !schema.isEmpty {
-                return "- \(tool.name) \(schema): \(tool.description)"
+                return "- \(tool.callName) \(schema): \(description)"
             }
-            return "- \(tool.name): \(tool.description)"
+            return "- \(tool.callName): \(description)"
         }.joined(separator: "\n")
         return """
         You also have access to opt-in local MCP tools (you may chain up to 4 tool calls in sequence before answering):
@@ -185,6 +188,31 @@ nonisolated enum LocalToolCallParser {
         When one of these tools is needed, emit a single block and stop immediately:
         <tool_call>{"name":"mcp:<tool_name>","arguments":{}}</tool_call>
         """
+    }
+
+    static let maximumListedTools = 24
+    private static let maximumToolDescriptionCharacters = 200
+
+    /// The tools described to the model: one server after the other in turn, so a server with
+    /// many tools does not hide the others.
+    static func listed(_ tools: [LocalMCPToolDescriptor]) -> [LocalMCPToolDescriptor] {
+        var order: [UUID] = []
+        var queues: [UUID: [LocalMCPToolDescriptor]] = [:]
+        for tool in tools {
+            if queues[tool.serverID] == nil { order.append(tool.serverID) }
+            queues[tool.serverID, default: []].append(tool)
+        }
+        var listed: [LocalMCPToolDescriptor] = []
+        var position = 0
+        while listed.count < min(tools.count, maximumListedTools) {
+            for server in order where listed.count < maximumListedTools {
+                if let queue = queues[server], position < queue.count {
+                    listed.append(queue[position])
+                }
+            }
+            position += 1
+        }
+        return listed
     }
 
     static func mcpToolResultPrompt(

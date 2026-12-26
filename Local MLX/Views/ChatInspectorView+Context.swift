@@ -52,6 +52,11 @@ extension ChatInspectorView {
                     )
                     .font(.caption2)
                     .foregroundStyle(.secondary)
+                    if viewModel.isMCPToolsEnabled, !viewModel.unansweredMCPServerNames.isEmpty {
+                        Text("Not answering: \(viewModel.unansweredMCPServerNames.formatted(.list(type: .and)))")
+                            .font(.caption2)
+                            .foregroundStyle(.orange)
+                    }
                 }
             }
             .disabled(isModelBusy)

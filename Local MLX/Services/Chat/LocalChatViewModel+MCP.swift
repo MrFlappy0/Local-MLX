@@ -16,15 +16,29 @@ extension LocalChatViewModel {
             servers = []
         }
         availableMCPServers = servers
-        var collected: [LocalMCPToolDescriptor] = []
-        for server in servers {
-            do {
-                collected.append(contentsOf: try await mcpClient.discoverTools(for: server))
-            } catch {
-                Self.logger.error("MCP tool discovery failed: \(error.localizedDescription, privacy: .private)")
+        // All at once: a server that is slow to start must not delay the others.
+        let logger = Self.logger
+        let found = await withTaskGroup(of: (Int, [LocalMCPToolDescriptor]?).self) { [mcpClient] group in
+            for (index, server) in servers.enumerated() {
+                group.addTask {
+                    do {
+                        return (index, try await mcpClient.discoverTools(for: server))
+                    } catch {
+                        logger.error("MCP tool discovery failed: \(error.localizedDescription, privacy: .private)")
+                        return (index, nil)
+                    }
+                }
             }
+            var byServer: [Int: [LocalMCPToolDescriptor]] = [:]
+            for await (index, tools) in group {
+                byServer[index] = tools
+            }
+            return byServer
         }
-        availableMCPTools = collected
+        availableMCPTools = LocalMCPToolDescriptor.distinguished(
+            servers.indices.flatMap { found[$0] ?? [] }
+        )
+        unansweredMCPServerNames = servers.indices.filter { found[$0] == nil }.map { servers[$0].name }
     }
 
     /// Tools the model may call now: the MCP ones when turned on, plus Calendar and Reminders.

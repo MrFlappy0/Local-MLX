@@ -97,7 +97,10 @@ struct MCPIntegrationsView: View {
                 #else
                 VStack(alignment: .leading, spacing: 10) {
                     searchField
+                    // A Form lays a plain Label out as a list row, which stretches this one.
                     HStack(spacing: 10) { actionButtons }
+                        .labelStyle(.titleAndIcon)
+                        .buttonStyle(.bordered)
                 }
                 #endif
                 filterBar

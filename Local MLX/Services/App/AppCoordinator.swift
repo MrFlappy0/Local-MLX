@@ -172,10 +172,11 @@ final class AppCoordinator {
     }
 
     func startupSync() async {
-        await sync.refreshAvailability()
+        // What is on disk shows at once; iCloud can take a while to answer.
         await chatViewModel.refreshRecentConversations()
         await chatViewModel.refreshSkills()
         await chatViewModel.refreshMemorySnapshot()
+        await sync.refreshAvailability()
 
         if sync.availability == .available {
             await sync.syncIfEnabled()
@@ -244,7 +245,7 @@ final class AppCoordinator {
     func exportChatsAsMarkdown() async throws -> Int {
         guard let folder = MarkdownFolderExport.folder() else { return 0 }
         let conversations = try await conversationStore.load().conversations
-        return try MarkdownFolderExport.write(conversations, to: folder)
+        return try await MarkdownFolderExport.writeOffTheMainActor(conversations, to: folder)
     }
 
     /// Puts text left by the share extension into the composer, without sending it.

@@ -18,6 +18,10 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
     case webFetch
     case libraryDocs
     case browserAutomation
+    case arxivPapers
+    case wikipediaSearch
+    case calculator
+    case spreadsheets
 
     var id: String { rawValue }
 
@@ -25,9 +29,10 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
         switch self {
         case .filesystemReadOnly, .markdownKnowledgeBase, .documentConverter: .filesAndDocuments
         case .gitReadOnly, .appleDocsLocal, .protocolTestServer, .libraryDocs: .development
-        case .sqliteLocal, .csvDataLocal: .data
-        case .wikipediaLocal, .fetchLocal, .webSearch, .webFetch, .browserAutomation: .research
-        case .knowledgeMemory, .sequentialThinking, .timeZones: .productivity
+        case .sqliteLocal, .csvDataLocal, .spreadsheets: .data
+        case .wikipediaLocal, .fetchLocal, .webSearch, .webFetch, .browserAutomation,
+             .arxivPapers, .wikipediaSearch: .research
+        case .knowledgeMemory, .sequentialThinking, .timeZones, .calculator: .productivity
         }
     }
 
@@ -50,6 +55,10 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
         case .webFetch: "safari"
         case .libraryDocs: "books.vertical"
         case .browserAutomation: "macwindow"
+        case .arxivPapers: "graduationcap"
+        case .wikipediaSearch: "character.book.closed"
+        case .calculator: "function"
+        case .spreadsheets: "tablecells.badge.ellipsis"
         }
     }
 
@@ -68,7 +77,8 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
     /// The server itself reaches the internet once it runs; shown before the user adds it.
     var usesInternet: Bool {
         switch self {
-        case .documentConverter, .webSearch, .webFetch, .libraryDocs, .browserAutomation: true
+        case .documentConverter, .webSearch, .webFetch, .libraryDocs, .browserAutomation,
+             .arxivPapers, .wikipediaSearch: true
         default: false
         }
     }
@@ -92,15 +102,19 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
         case .webFetch: "Web Page Reader"
         case .libraryDocs: "Library Documentation (Context7)"
         case .browserAutomation: "Browser Automation (Playwright)"
+        case .arxivPapers: "arXiv Papers"
+        case .wikipediaSearch: "Wikipedia"
+        case .calculator: "Calculator"
+        case .spreadsheets: "Excel Spreadsheets"
         }
     }
 
     var summaryDescription: String {
         switch self {
         case .filesystemReadOnly:
-            localizedString("Inspects files inside your Documents directory without external network access.")
+            localizedString("Inspects files inside the app's Documents folder without external network access.")
         case .markdownKnowledgeBase:
-            localizedString("Reads local Markdown notes and knowledge vaults inside your Documents folder.")
+            localizedString("Reads Markdown notes placed in the app's Documents folder.")
         case .gitReadOnly:
             localizedString("Reads Git status, diffs, commits, and branches for a local repository.")
         case .sqliteLocal:
@@ -131,13 +145,21 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
             localizedString("Looks up current documentation and examples for programming libraries.")
         case .browserAutomation:
             localizedString("Opens, reads and clicks through web pages in a real browser.")
+        case .arxivPapers:
+            localizedString("Searches research papers on arXiv and reads them.")
+        case .wikipediaSearch:
+            localizedString("Searches Wikipedia and reads articles in many languages.")
+        case .calculator:
+            localizedString("Computes exact results, so the model does not guess arithmetic.")
+        case .spreadsheets:
+            localizedString("Reads, creates and edits Excel workbooks in the app's Documents folder.")
         }
     }
 
     var permissionScope: String {
         switch self {
         case .filesystemReadOnly, .markdownKnowledgeBase:
-            localizedString("Scoped to Documents folder; write tools require explicit approval")
+            localizedString("Scoped to the app's own Documents folder; write tools require explicit approval")
         case .gitReadOnly:
             localizedString("Local repository read/inspection via uvx subprocess (macOS)")
         case .sqliteLocal, .csvDataLocal:
@@ -148,9 +170,10 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
             localizedString("Loopback 127.0.0.1:3002 only; redirects blocked")
         case .fetchLocal:
             localizedString("Loopback 127.0.0.1 / localhost only; redirects blocked")
-        case .knowledgeMemory, .sequentialThinking, .timeZones, .protocolTestServer:
+        case .knowledgeMemory, .sequentialThinking, .timeZones, .protocolTestServer, .calculator, .spreadsheets:
             localizedString("Runs locally; changes require explicit approval")
-        case .documentConverter, .webSearch, .webFetch, .libraryDocs, .browserAutomation:
+        case .documentConverter, .webSearch, .webFetch, .libraryDocs, .browserAutomation,
+             .arxivPapers, .wikipediaSearch:
             localizedString("Can send requests to the internet")
         }
     }
@@ -169,7 +192,7 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
         let configuration = defaultConfiguration
         let documents = URL.documentsDirectory.path
         return ([configuration.commandOrURL] + configuration.arguments)
-            .map { $0.replacingOccurrences(of: documents, with: "~/Documents") }
+            .map { $0.replacingOccurrences(of: documents, with: localizedString("App Documents")) }
             .joined(separator: " ")
     }
 
@@ -330,6 +353,38 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
                 transport: .stdio,
                 commandOrURL: "npx",
                 arguments: ["-y", "@playwright/mcp@latest"],
+                isEnabled: false
+            )
+        case .arxivPapers:
+            return LocalMCPServerConfiguration(
+                name: "arXiv",
+                transport: .stdio,
+                commandOrURL: "uvx",
+                arguments: ["arxiv-mcp-server"],
+                isEnabled: false
+            )
+        case .wikipediaSearch:
+            return LocalMCPServerConfiguration(
+                name: "Wikipedia",
+                transport: .stdio,
+                commandOrURL: "uvx",
+                arguments: ["wikipedia-mcp"],
+                isEnabled: false
+            )
+        case .calculator:
+            return LocalMCPServerConfiguration(
+                name: "Calculator",
+                transport: .stdio,
+                commandOrURL: "uvx",
+                arguments: ["mcp-server-calculator"],
+                isEnabled: false
+            )
+        case .spreadsheets:
+            return LocalMCPServerConfiguration(
+                name: "Excel",
+                transport: .stdio,
+                commandOrURL: "uvx",
+                arguments: ["excel-mcp-server", "stdio", "--allow-dir", documentsPath],
                 isEnabled: false
             )
         }

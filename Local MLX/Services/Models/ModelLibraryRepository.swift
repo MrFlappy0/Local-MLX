@@ -17,7 +17,7 @@ actor ModelLibraryRepository {
         let rootURL = try libraryRootURL()
         let indexURL = rootURL.appendingPathComponent(indexFileName)
         guard fileManager.fileExists(atPath: indexURL.path) else {
-            return ModelLibrarySnapshot(models: [], selectedModelID: nil)
+            return try recoveredSnapshot(under: rootURL)
         }
 
         let index: ModelLibraryIndex
@@ -27,7 +27,7 @@ actor ModelLibraryRepository {
         } catch {
             let quarantineURL = rootURL.appendingPathComponent("library.corrupted-\(UUID().uuidString).json")
             try fileManager.moveItem(at: indexURL, to: quarantineURL)
-            return ModelLibrarySnapshot(models: [], selectedModelID: nil)
+            return try recoveredSnapshot(under: rootURL)
         }
         let models = index.models.filter { model in
             guard let folderURL = modelDirectoryURL(for: model, under: rootURL) else {
@@ -45,6 +45,43 @@ actor ModelLibraryRepository {
         } ?? models.first?.id
 
         return ModelLibrarySnapshot(models: models, selectedModelID: selectedModelID)
+    }
+
+    /// Without a readable index, the models still on disk are listed again instead of
+    /// leaving their files unused. Their folder name is their identifier.
+    private func recoveredSnapshot(under rootURL: URL) throws -> ModelLibrarySnapshot {
+        let folders = (try? fileManager.contentsOfDirectory(
+            at: rootURL,
+            includingPropertiesForKeys: [.isDirectoryKey, .isSymbolicLinkKey, .creationDateKey],
+            options: [.skipsHiddenFiles]
+        )) ?? []
+        let models = folders.compactMap { folder -> LocalModel? in
+            guard let id = UUID(uuidString: folder.lastPathComponent),
+                  let values = try? folder.resourceValues(
+                      forKeys: [.isDirectoryKey, .isSymbolicLinkKey, .creationDateKey]
+                  ),
+                  values.isDirectory == true, values.isSymbolicLink != true,
+                  let files = try? fileManager.contentsOfDirectory(atPath: folder.path),
+                  files.contains(where: { $0.hasSuffix(".safetensors") }),
+                  let data = try? Data(contentsOf: folder.appendingPathComponent("config.json")),
+                  let configuration = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
+            else { return nil }
+            let written = (configuration["_name_or_path"] as? String)?
+                .split(separator: "/").last.map(String.init)
+            let type = configuration["model_type"] as? String ?? "model"
+            return LocalModel(
+                id: id,
+                name: written ?? "\(type) (\(id.uuidString.prefix(4)))",
+                directoryName: folder.lastPathComponent,
+                importedAt: values.creationDate ?? .now,
+                kind: configuration["vision_config"] == nil ? .text : .vision
+            )
+        }
+        .sorted { $0.importedAt < $1.importedAt }
+        if !models.isEmpty {
+            try save(models, selectedModelID: models.first?.id, to: rootURL)
+        }
+        return ModelLibrarySnapshot(models: models, selectedModelID: models.first?.id)
     }
 
     func importModel(from selectedURL: URL) async throws -> LocalModel {

@@ -18,7 +18,10 @@ extension LocalChatViewModel {
     private func applyStreamBatch(_ batch: ChatStreamBatch, for messageID: UUID) {
         if let thinking = batch.isThinking {
             pendingIsThinking = thinking
-            operationState.setThinking(thinking)
+            // Writing the same value would redraw everything that shows the operation state.
+            if operationState.isThinking != thinking {
+                operationState.setThinking(thinking)
+            }
         }
         if batch.clearPrefillProgress {
             prefillProgress = nil

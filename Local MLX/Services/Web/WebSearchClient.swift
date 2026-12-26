@@ -2,23 +2,36 @@ import Foundation
 
 nonisolated protocol WebSearching: Sendable {
     func search(_ query: String, languageCode: String) async throws -> [WebSearchResult]
+    /// Reads pages the user linked to. A page that cannot be read is left out.
+    func read(_ links: [URL]) async -> [WebSearchResult]
+}
+
+nonisolated extension WebSearching {
+    func read(_ links: [URL]) async -> [WebSearchResult] { [] }
 }
 
 nonisolated enum WebSearchError: LocalizedError {
     case noResults
+    case serviceUnavailable
 
     var errorDescription: String? {
-        localizedString("No web results were found.")
+        switch self {
+        case .noResults: localizedString("No web results were found.")
+        case .serviceUnavailable: localizedString("The search service is not answering. Try again in a moment.")
+        }
     }
 }
 
 /// Searches DuckDuckGo, falls back to Wikipedia, and reads the best pages.
 /// Only the search words leave the device, plus the requests for the pages that are read.
+///
+/// The entry points are `@concurrent`: a plain nonisolated async function would parse whole
+/// pages on the caller's actor, which is the main one.
 nonisolated struct WebSearchClient: WebSearching {
     static let resultLimit = 5
-    static let pagesToRead = 2
+    static let pagesToRead = 3
     static let maximumPageBytes = 600_000
-    static let maximumPageCharacters = 2_000
+    static let maximumPageCharacters = 2_600
 
     private let session: URLSession
 
@@ -35,37 +48,91 @@ nonisolated struct WebSearchClient: WebSearching {
         return URLSession(configuration: configuration)
     }
 
+    @concurrent
     func search(_ query: String, languageCode: String) async throws -> [WebSearchResult] {
         var sources: [WebSource] = []
         var failure: Error?
         do {
-            sources = try await duckDuckGo(query)
+            sources = try await retryingOnce { try await duckDuckGo(query) }
         } catch {
             try Task.checkCancellation()
             failure = error
         }
-        if sources.isEmpty {
+        // Wikipedia in the language of the question, then in English.
+        for language in Self.wikipediaLanguages(preferred: languageCode) where sources.isEmpty {
             do {
-                sources = try await wikipedia(query, languageCode: languageCode)
+                sources = try await wikipedia(query, languageCode: language)
             } catch {
                 try Task.checkCancellation()
-                throw failure ?? error
+                failure = failure ?? error
             }
         }
         guard !sources.isEmpty else { throw failure ?? WebSearchError.noResults }
 
-        let pageTexts = await withTaskGroup(of: (URL, String?).self) { group in
-            for source in sources.prefix(Self.pagesToRead) {
-                group.addTask { (source.url, await pageText(at: source.url)) }
+        let pageTexts = await pageTexts(at: sources.map(\.url))
+        try Task.checkCancellation()
+        return sources.map { WebSearchResult(source: $0, pageText: pageTexts[$0.url]) }
+    }
+
+    @concurrent
+    func read(_ links: [URL]) async -> [WebSearchResult] {
+        let pages = await withTaskGroup(of: (URL, WebSearchResult?).self) { group in
+            for link in links.prefix(Self.pagesToRead) {
+                group.addTask {
+                    guard let html = try? await page(at: link) else { return (link, nil) }
+                    let text = WebSearchParser.readableText(html: html, maximumCharacters: Self.maximumPageCharacters * 2)
+                    guard !text.isEmpty else { return (link, nil) }
+                    let title = WebSearchParser.title(html: html) ?? link.host() ?? link.absoluteString
+                    let source = WebSource(
+                        title: title,
+                        url: link,
+                        snippet: String(text.prefix(WebSearchParser.maximumSnippetCharacters))
+                    )
+                    return (link, WebSearchResult(source: source, pageText: text))
+                }
+            }
+            var found: [URL: WebSearchResult] = [:]
+            for await (link, result) in group {
+                found[link] = result
+            }
+            return found
+        }
+        return links.compactMap { pages[$0] }
+    }
+
+    static func wikipediaLanguages(preferred: String) -> [String] {
+        let isCode = preferred.allSatisfy(\.isLetter) && (2...3).contains(preferred.count)
+        return isCode && preferred != "en" ? [preferred, "en"] : ["en"]
+    }
+
+    /// Reads the first pages that answer, a few at a time.
+    private func pageTexts(at urls: [URL]) async -> [URL: String] {
+        await withTaskGroup(of: (URL, String?).self) { group in
+            var waiting = urls.makeIterator()
+            for url in urls.prefix(Self.pagesToRead) {
+                _ = waiting.next()
+                group.addTask { (url, await pageText(at: url)) }
             }
             var texts: [URL: String] = [:]
             for await (url, text) in group {
-                texts[url] = text
+                if let text {
+                    texts[url] = text
+                } else if !Task.isCancelled, let next = waiting.next() {
+                    // A page that refuses to be read gives its place to the next result.
+                    group.addTask { (next, await pageText(at: next)) }
+                }
             }
             return texts
         }
-        try Task.checkCancellation()
-        return sources.map { WebSearchResult(source: $0, pageText: pageTexts[$0.url]) }
+    }
+
+    private func retryingOnce<Value: Sendable>(_ request: () async throws -> Value) async throws -> Value {
+        do {
+            return try await request()
+        } catch let error as URLError where [.timedOut, .networkConnectionLost, .dnsLookupFailed].contains(error.code) {
+            try await Task.sleep(for: .milliseconds(600))
+            return try await request()
+        }
     }
 
     private func duckDuckGo(_ query: String) async throws -> [WebSource] {
@@ -76,8 +143,7 @@ nonisolated struct WebSearchClient: WebSearching {
     }
 
     private func wikipedia(_ query: String, languageCode: String) async throws -> [WebSource] {
-        let language = languageCode.allSatisfy(\.isLetter) && (2...3).contains(languageCode.count) ? languageCode : "en"
-        var components = URLComponents(string: "https://\(language).wikipedia.org/w/api.php")!
+        var components = URLComponents(string: "https://\(languageCode).wikipedia.org/w/api.php")!
         components.queryItems = [
             URLQueryItem(name: "action", value: "query"),
             URLQueryItem(name: "generator", value: "search"),
@@ -98,16 +164,25 @@ nonisolated struct WebSearchClient: WebSearching {
 
     /// Best effort: a page that cannot be read leaves only its snippet.
     private func pageText(at url: URL) async -> String? {
-        guard let html = try? await text(at: url, maximumBytes: Self.maximumPageBytes) else { return nil }
+        guard let html = try? await page(at: url) else { return nil }
         let readable = WebSearchParser.readableText(html: html, maximumCharacters: Self.maximumPageCharacters)
         return readable.isEmpty ? nil : readable
+    }
+
+    /// A page named by a search result or a link: its name must not lead to the local network.
+    private func page(at url: URL) async throws -> String {
+        guard WebSearchParser.isPublicWebURL(url), let host = url.host(),
+              !WebAddressPolicy.resolvesToPrivateAddress(host)
+        else { throw URLError(.unsupportedURL) }
+        return try await text(at: url, maximumBytes: Self.maximumPageBytes)
     }
 
     private func text(at url: URL, maximumBytes: Int) async throws -> String {
         let (bytes, response) = try await session.bytes(from: url, delegate: PublicRedirectsOnly())
         try Self.requireSuccess(response)
+        let type = response.mimeType ?? "text/html"
         guard let finalURL = response.url, WebSearchParser.isPublicWebURL(finalURL),
-              response.mimeType?.hasPrefix("text/") != false else {
+              type.hasPrefix("text/") || type == "application/xhtml+xml" else {
             bytes.task.cancel()
             throw URLError(.cannotDecodeContentData)
         }
@@ -120,13 +195,13 @@ nonisolated struct WebSearchClient: WebSearching {
                 break
             }
         }
-        return String(decoding: data, as: UTF8.self)
+        return WebSearchParser.decode(data, charset: response.textEncodingName)
     }
 
     private static func requireSuccess(_ response: URLResponse) throws {
         // DuckDuckGo answers 202 when it wants a human, so only 200 counts.
         guard (response as? HTTPURLResponse)?.statusCode == 200 else {
-            throw URLError(.badServerResponse)
+            throw WebSearchError.serviceUnavailable
         }
     }
 }
@@ -140,6 +215,10 @@ nonisolated private final class PublicRedirectsOnly: NSObject, URLSessionTaskDel
         newRequest request: URLRequest,
         completionHandler: @escaping @Sendable (URLRequest?) -> Void
     ) {
-        completionHandler(request.url.map(WebSearchParser.isPublicWebURL) == true ? request : nil)
+        let isAllowed = request.url.map { url in
+            WebSearchParser.isPublicWebURL(url)
+                && url.host().map { !WebAddressPolicy.resolvesToPrivateAddress($0) } == true
+        }
+        completionHandler(isAllowed == true ? request : nil)
     }
 }

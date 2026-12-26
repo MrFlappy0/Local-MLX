@@ -56,7 +56,9 @@ extension LocalChatViewModel {
 
             let tools = callableTools
             guard let request = LocalToolCallParser.parseMCPCall(written, availableTools: tools),
-                  let descriptor = tools.first(where: { $0.name == request.toolName }),
+                  let descriptor = tools.first(where: {
+                      $0.name == request.toolName && $0.serverID == request.serverID
+                  }),
                   let server = toolServer(id: descriptor.serverID)
             else { return }
 

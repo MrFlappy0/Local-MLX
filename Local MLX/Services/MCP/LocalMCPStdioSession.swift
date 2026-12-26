@@ -8,7 +8,7 @@ actor PersistentStdioMCPSession {
 
     private let command: String
     private let arguments: [String]
-    private let signature: String
+    let signature: String
 
     private var process: Process?
     private var stdinHandle: FileHandle?
@@ -27,10 +27,6 @@ actor PersistentStdioMCPSession {
         self.command = command
         self.arguments = arguments
         self.signature = signature
-    }
-
-    func matches(signature other: String) -> Bool {
-        signature == other && (process?.isRunning ?? true)
     }
 
     func invalidate(with error: Error? = nil) {
@@ -113,15 +109,17 @@ actor PersistentStdioMCPSession {
     }
 
     private func startProcess() throws {
-        guard let executableURL = LocalMCPCommandPolicy.resolve(
-            command: command,
-            searchPath: ProcessInfo.processInfo.environment["PATH"]
-        ) else {
-            throw LocalMCPError.unsupportedExecutable
+        var environment = ProcessInfo.processInfo.environment
+        let searchPath = LocalMCPCommandPolicy.searchPath(inherited: environment["PATH"])
+        guard let executableURL = LocalMCPCommandPolicy.resolve(command: command, searchPath: searchPath) else {
+            throw LocalMCPError.executableNotFound(command)
         }
+        // `npx` starts `node` through `env`, so the server needs the same folders.
+        environment["PATH"] = "\(executableURL.deletingLastPathComponent().path):\(searchPath)"
         let proc = Process()
         proc.executableURL = executableURL
         proc.arguments = arguments
+        proc.environment = environment
 
         let inPipe = Pipe()
         let outPipe = Pipe()

@@ -386,11 +386,22 @@ extension LocalDocumentWorkspaceStore {
         }
     }
 
-    private static func tokens(in text: String) -> [String] {
-        text.lowercased()
-            .split(whereSeparator: { !$0.isLetter && !$0.isNumber })
-            .map(String.init)
-            .filter { $0.count > 1 }
+    /// The words used to index and to search: without case, accents or a plural `s`, and split
+    /// by the system so that languages written without spaces are searchable too.
+    static func tokens(in text: String) -> [String] {
+        let folded = text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+        let tokenizer = NLTokenizer(unit: .word)
+        tokenizer.string = folded
+        return tokenizer.tokens(for: folded.startIndex..<folded.endIndex).flatMap { range in
+            folded[range].split(whereSeparator: { !$0.isLetter && !$0.isNumber }).compactMap { part in
+                // One Latin letter says nothing; one ideogram is a word.
+                guard part.count > 1 || part.unicodeScalars.contains(where: { $0.value >= 0x2E80 }) else { return nil }
+                if part.count > 3, part.hasSuffix("s"), !part.hasSuffix("ss") {
+                    return String(part.dropLast())
+                }
+                return String(part)
+            }
+        }
     }
 
     private static func countLineBreaks(in slice: ArraySlice<Character>) -> Int {

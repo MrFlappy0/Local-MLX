@@ -3,6 +3,8 @@ import Foundation
 /// Reads search results and page text. Everything parsed here is untrusted.
 nonisolated enum WebSearchParser {
     static let maximumSnippetCharacters = 400
+    static let maximumTitleCharacters = 200
+    private static let minimumMainCharacters = 200
 
     /// Results of the DuckDuckGo HTML page, without its advertisements.
     static func duckDuckGoSources(html: String, limit: Int) -> [WebSource] {
@@ -50,11 +52,45 @@ nonisolated enum WebSearchParser {
     /// The readable text of a page: scripts, styles, navigation and tags removed.
     static func readableText(html: String, maximumCharacters: Int) -> String {
         var body = html
-        for tag in ["script", "style", "noscript", "svg", "head", "nav", "footer", "form"] {
+        for tag in ["script", "style", "noscript", "svg", "head", "nav", "footer", "form", "aside"] {
             guard let pattern = try? Regex("<\(tag)\\b[^>]*>.*?</\(tag)>") else { continue }
             body = body.replacing(pattern.dotMatchesNewlines().ignoresCase(), with: " ")
         }
+        // The main part of the page, when it is marked and long enough, leaves out the menus.
+        for tag in ["article", "main"] {
+            guard let pattern = try? Regex("<\(tag)\\b[^>]*>(.*)</\(tag)>", as: (Substring, Substring).self),
+                  let match = body.firstMatch(of: pattern.dotMatchesNewlines().ignoresCase())
+            else { continue }
+            let text = plainText(String(match.output.1))
+            if text.count >= minimumMainCharacters {
+                return String(text.prefix(maximumCharacters))
+            }
+        }
         return String(plainText(body).prefix(maximumCharacters))
+    }
+
+    static func title(html: String) -> String? {
+        guard let match = html.firstMatch(of: /<title[^>]*>(.*?)<\/title>/.dotMatchesNewlines().ignoresCase())
+        else { return nil }
+        let title = plainText(String(match.output.1))
+        return title.isEmpty ? nil : String(title.prefix(maximumTitleCharacters))
+    }
+
+    /// The page in the encoding it declares, else UTF-8, else Latin-1 for older pages.
+    static func decode(_ data: Data, charset: String?) -> String {
+        if let charset {
+            let encoding = CFStringConvertIANACharSetNameToEncoding(charset as CFString)
+            if encoding != kCFStringEncodingInvalidId,
+               let text = String(data: data, encoding: String.Encoding(
+                   rawValue: CFStringConvertEncodingToNSStringEncoding(encoding))) {
+                return text
+            }
+        }
+        if let text = String(data: data, encoding: .utf8) { return text }
+        // A page cut at the size limit may end inside a character.
+        let lossy = String(decoding: data, as: UTF8.self)
+        let damaged = lossy.unicodeScalars.lazy.filter { $0 == "\u{FFFD}" }.count
+        return damaged > 8 ? String(data: data, encoding: .isoLatin1) ?? lossy : lossy
     }
 
     /// Only ordinary public web addresses are opened or shown.

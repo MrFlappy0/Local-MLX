@@ -7,7 +7,7 @@ extension LocalChatViewModel {
         else { return }
         do {
             guard let conversation = try await conversationStore.readConversation(id: id) else { return }
-            try MarkdownFolderExport.write([conversation], to: folder)
+            try await MarkdownFolderExport.writeOffTheMainActor([conversation], to: folder)
         } catch {
             StoreDiagnostics.recordFailure(error, during: "Exporting a chat to Markdown")
         }

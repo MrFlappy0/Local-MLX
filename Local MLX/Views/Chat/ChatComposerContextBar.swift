@@ -14,7 +14,7 @@ struct ChatComposerContextBar: View {
         let activeSkills = viewModel.activeSkillsForCurrentConversation()
         let enabledSkills = viewModel.installedSkills.filter(\.isEnabled)
         let skillBudget = viewModel.skillContextBudget()
-        if viewModel.isPrivateChat || viewModel.isWebSearchEnabled || !viewModel.memoriesUsed.isEmpty || viewModel.contextTokenCount != nil || !viewModel.currentSystemInstruction.isEmpty || !activeSkills.isEmpty || (!viewModel.installedSkills.isEmpty && !viewModel.messages.isEmpty) || viewModel.activeToolWorkspaceName != nil || (!selectedAttachments.isEmpty && modelKind == .text) || isExtracting {
+        if viewModel.isPrivateChat || viewModel.isWebSearchEnabled || !viewModel.memoriesUsed.isEmpty || viewModel.contextTokenCount != nil || !viewModel.currentSystemInstruction.isEmpty || !activeSkills.isEmpty || (!viewModel.installedSkills.isEmpty && viewModel.hasMessages) || viewModel.activeToolWorkspaceName != nil || (!selectedAttachments.isEmpty && modelKind == .text) || isExtracting {
             ScrollView(.horizontal) {
                 HStack(spacing: 10) {
                     if viewModel.isPrivateChat {
@@ -26,7 +26,7 @@ struct ChatComposerContextBar: View {
                         Label("Your message is sent to the web", systemImage: "globe")
                             .help("Search the web before answering. Your message is sent to DuckDuckGo or Wikipedia.")
                     }
-                    if !viewModel.installedSkills.isEmpty && (!viewModel.messages.isEmpty || !activeSkills.isEmpty) {
+                    if !viewModel.installedSkills.isEmpty && (viewModel.hasMessages || !activeSkills.isEmpty) {
                         Menu {
                             if enabledSkills.isEmpty {
                                 Text("No Enabled Skills")
@@ -66,7 +66,7 @@ struct ChatComposerContextBar: View {
                         .menuStyle(.borderlessButton)
                         .help("Attach reusable skills to this conversation without loading a model.")
                     }
-                    if !viewModel.memoriesUsed.isEmpty, !viewModel.messages.isEmpty {
+                    if !viewModel.memoriesUsed.isEmpty, viewModel.hasMessages {
                         ChatMemoryUsedButton(entries: viewModel.memoriesUsed)
                     }
                     if let contextTokenCount = viewModel.contextTokenCount {

@@ -8,6 +8,32 @@ nonisolated struct LocalMCPToolDescriptor: Codable, Equatable, Identifiable, Sen
     let description: String
     let requiresExplicitConfirmation: Bool
     var inputSchemaSummary: String? = nil
+    /// Set when two servers offer the same name, to tell their tools apart.
+    var alias: String? = nil
+
+    /// The name the model writes to call this tool.
+    var callName: String { alias ?? name }
+
+    /// Gives an alias to every tool whose name another server also uses.
+    static func distinguished(_ tools: [LocalMCPToolDescriptor]) -> [LocalMCPToolDescriptor] {
+        let servers = Dictionary(grouping: tools, by: { $0.name.lowercased() })
+            .mapValues { Set($0.map(\.serverID)).count }
+        var used: [String: UUID] = [:]
+        return tools.map { tool in
+            guard servers[tool.name.lowercased(), default: 0] > 1 else { return tool }
+            let prefix = String(tool.serverName.lowercased().map { $0.isLetter || $0.isNumber ? $0 : "_" })
+            var alias = "\(prefix).\(tool.name)"
+            var number = 2
+            while let owner = used[alias.lowercased()], owner != tool.serverID {
+                alias = "\(prefix)_\(number).\(tool.name)"
+                number += 1
+            }
+            used[alias.lowercased()] = tool.serverID
+            var copy = tool
+            copy.alias = alias
+            return copy
+        }
+    }
 }
 
 nonisolated enum LocalMCPJSONRPCCodec {
@@ -66,6 +92,13 @@ nonisolated enum LocalMCPJSONRPCCodec {
                 inputSchemaSummary: schemaSummary
             )
         }
+    }
+
+    /// The page that follows, when the server has more tools to list.
+    static func nextCursor(in data: Data) -> String? {
+        let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
+        let cursor = (root?["result"] as? [String: Any])?["nextCursor"] as? String
+        return cursor?.isEmpty == false ? cursor : nil
     }
 
     static func parseToolCallText(from data: Data) throws -> String {

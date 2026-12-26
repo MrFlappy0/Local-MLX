@@ -1,9 +1,37 @@
 import Foundation
+import NaturalLanguage
 
 /// Turns a message into search words, and results into a prompt that keeps them untrusted.
 nonisolated enum WebSearchPrompt {
     static let maximumQueryCharacters = 300
-    static let maximumContextCharacters = 7_000
+    static let maximumContextCharacters = 9_500
+    static let maximumLinks = 3
+
+    /// The web addresses written in a message. Only explicit ones: `main.py` is not a link.
+    static func links(in message: String) -> [URL] {
+        guard let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue) else { return [] }
+        var links: [URL] = []
+        let whole = NSRange(message.startIndex..., in: message)
+        for match in detector.matches(in: message, range: whole) {
+            guard links.count < maximumLinks,
+                  let range = Range(match.range, in: message),
+                  message[range].lowercased().hasPrefix("http") || message[range].lowercased().hasPrefix("www."),
+                  let url = match.url, WebSearchParser.isPublicWebURL(url), !links.contains(url)
+            else { continue }
+            links.append(url)
+        }
+        return links
+    }
+
+    /// The language of the question, which may differ from the one of the device.
+    static func languageCode(of message: String, fallback: String) -> String {
+        let recognizer = NLLanguageRecognizer()
+        recognizer.processString(message)
+        guard let language = recognizer.dominantLanguage,
+              recognizer.languageHypotheses(withMaximum: 1)[language, default: 0] > 0.65
+        else { return fallback }
+        return String(language.rawValue.prefix { $0 != "-" })
+    }
 
     /// The words to search for. A very short follow-up borrows the question before it.
     static func query(for message: String, previousMessage: String?) -> String {

@@ -138,10 +138,11 @@ struct ChatView: View {
             } else {
                 // The composer floats over the transcript: messages scroll beneath it and
                 // SwiftUI keeps it above the keyboard on iOS without a manual offset.
-                ChatScreen(centersComposer: viewModel.messages.isEmpty && !isCompactWidth && !needsModelChoice) {
-                    conversationWorkspaceContent(selectedModel: library.selectedModel)
+                ChatScreen(centersComposer: !viewModel.hasMessages && !isCompactWidth && !needsModelChoice) {
+                    // Apart, so a streamed fragment redraws the transcript and a keystroke the composer.
+                    DeferredView { conversationWorkspaceContent(selectedModel: library.selectedModel) }
                 } composer: {
-                    composerPanel(for: library.selectedModel)
+                    DeferredView { composerPanel(for: library.selectedModel) }
                 }
             }
         }
@@ -156,7 +157,7 @@ struct ChatView: View {
                 isGenerating: viewModel.isGenerating,
                 isServingExternalRequest: viewModel.isServingExternalRequest,
                 canStartNewConversation: ChatToolbarRules.canStartNewConversation(
-                    messageCount: viewModel.messages.count,
+                    messageCount: viewModel.hasMessages ? 1 : 0,
                     isBusy: viewModel.isBusy
                 ),
                 onShowWorkspaces: { isWorkspacePresented = true },

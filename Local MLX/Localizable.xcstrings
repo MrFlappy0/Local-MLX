@@ -1338,6 +1338,52 @@
         }
       }
     },
+    "%@ was not found. Install Node.js for npx, or uv for uvx, then try again." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم يُعثر على %@. ثبّت Node.js من أجل npx أو uv من أجل uvx ثم أعد المحاولة."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se encontró %@. Instala Node.js para npx o uv para uvx y vuelve a intentarlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ est introuvable. Installez Node.js pour npx, ou uv pour uvx, puis réessayez."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ नहीं मिला। npx के लिए Node.js या uvx के लिए uv इंस्टॉल करें, फिर दोबारा कोशिश करें।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ não foi encontrado. Instale o Node.js para npx, ou o uv para uvx, e tente novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ не найден. Установите Node.js для npx или uv для uvx и повторите попытку."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "找不到 %@。请安装用于 npx 的 Node.js 或用于 uvx 的 uv，然后重试。"
+          }
+        }
+      }
+    },
     "%@ will have to be downloaded again to use it." : {
       "localizations" : {
         "ar" : {
@@ -7721,6 +7767,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "应用"
+          }
+        }
+      }
+    },
+    "App Documents" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مستندات التطبيق"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Documentos de la app"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Documents de l’app"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ऐप के दस्तावेज़"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Documentos do app"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Документы приложения"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "应用文稿"
           }
         }
       }
@@ -15169,6 +15261,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在 Apple 芯片上压缩注意力内存，以支持更长的对话。"
+          }
+        }
+      }
+    },
+    "Computes exact results, so the model does not guess arithmetic." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يحسب نتائج دقيقة حتى لا يخمّن النموذج العمليات الحسابية."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calcula resultados exactos, para que el modelo no adivine las operaciones."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calcule des résultats exacts, pour que le modèle ne devine pas les opérations."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सटीक परिणाम निकालता है, ताकि मॉडल गणना का अनुमान न लगाए।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calcula resultados exatos, para que o modelo não adivinhe as contas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вычисляет точные результаты, чтобы модель не угадывала арифметику."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "计算精确结果，避免模型猜测算术。"
           }
         }
       }
@@ -32277,48 +32415,48 @@
         }
       }
     },
-    "Inspects files inside your Documents directory without external network access." : {
+    "Inspects files inside the app's Documents folder without external network access." : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يفحص الملفات داخل مجلد المستندات دون وصول إلى الشبكة الخارجية."
+            "value" : "يفحص الملفات داخل مجلد مستندات التطبيق دون وصول إلى شبكة خارجية."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inspecciona archivos dentro de tu carpeta Documentos sin acceso a la red externa."
+            "value" : "Consulta los archivos de la carpeta Documentos de la app, sin acceso a redes externas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inspecte les fichiers de votre dossier Documents sans accès réseau externe."
+            "value" : "Consulte les fichiers du dossier Documents de l’app, sans accès au réseau externe."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "बिना बाहरी नेटवर्क एक्सेस के आपकी Documents डायरेक्टरी की फ़ाइलों का निरीक्षण करता है।"
+            "value" : "बाहरी नेटवर्क के बिना ऐप के Documents फ़ोल्डर की फ़ाइलें देखता है।"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inspeciona arquivos dentro da sua pasta Documentos sem acesso externo à rede."
+            "value" : "Consulta os arquivos da pasta Documentos do app, sem acesso à rede externa."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Проверяет файлы в папке «Документы» без доступа к внешней сети."
+            "value" : "Просматривает файлы в папке «Документы» приложения без доступа к внешней сети."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在无外部网络访问的情况下检查“文稿”文件夹中的文件。"
+            "value" : "查看应用“文稿”文件夹中的文件，不访问外部网络。"
           }
         }
       }
@@ -45225,6 +45363,52 @@
         }
       }
     },
+    "Not answering: %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا تستجيب: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin respuesta: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sans réponse : %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जवाब नहीं दे रहे: %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem resposta: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не отвечают: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无响应：%@"
+          }
+        }
+      }
+    },
     "Not listening" : {
       "localizations" : {
         "ar" : {
@@ -52082,48 +52266,94 @@
         }
       }
     },
-    "Reads local Markdown notes and knowledge vaults inside your Documents folder." : {
+    "Reads Markdown notes placed in the app's Documents folder." : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يقرأ ملاحظات Markdown المحلية وخزائن المعرفة داخل مجلد المستندات."
+            "value" : "يقرأ ملاحظات Markdown الموضوعة في مجلد مستندات التطبيق."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lee notas de Markdown y bóvedas de conocimiento locales dentro de tu carpeta Documentos."
+            "value" : "Lee las notas Markdown colocadas en la carpeta Documentos de la app."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lit les notes Markdown et bases de connaissances locales de votre dossier Documents."
+            "value" : "Lit les notes Markdown placées dans le dossier Documents de l’app."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "आपके Documents फ़ोल्डर के भीतर स्थानीय Markdown नोट्स और ज्ञान वॉल्ट पढ़ता है।"
+            "value" : "ऐप के Documents फ़ोल्डर में रखे Markdown नोट पढ़ता है।"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lê notas Markdown locais e cofres de conhecimento dentro da pasta Documentos."
+            "value" : "Lê as notas Markdown colocadas na pasta Documentos do app."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Читает локальные заметки Markdown и хранилища знаний в папке «Документы»."
+            "value" : "Читает заметки Markdown из папки «Документы» приложения."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "读取“文稿”文件夹中的本地 Markdown 笔记和知识库。"
+            "value" : "读取放在应用“文稿”文件夹中的 Markdown 笔记。"
+          }
+        }
+      }
+    },
+    "Reads, creates and edits Excel workbooks in the app's Documents folder." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يقرأ مصنفات Excel وينشئها ويعدّلها في مجلد مستندات التطبيق."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lee, crea y edita libros de Excel en la carpeta Documentos de la app."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lit, crée et modifie des classeurs Excel dans le dossier Documents de l’app."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ऐप के Documents फ़ोल्डर में Excel वर्कबुक पढ़ता, बनाता और संपादित करता है।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lê, cria e edita pastas de trabalho do Excel na pasta Documentos do app."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Читает, создаёт и изменяет книги Excel в папке «Документы» приложения."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在应用“文稿”文件夹中读取、创建和编辑 Excel 工作簿。"
           }
         }
       }
@@ -57313,48 +57543,48 @@
         }
       }
     },
-    "Scoped to Documents folder; write tools require explicit approval" : {
+    "Scoped to the app's own Documents folder; write tools require explicit approval" : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "مقصور على مجلد المستندات؛ أدوات الكتابة تتطلب موافقة صريحة"
+            "value" : "يقتصر على مجلد مستندات التطبيق؛ أدوات الكتابة تتطلب موافقتك الصريحة"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Limitado a la carpeta Documentos; las herramientas de escritura requieren aprobación explícita"
+            "value" : "Limitado a la carpeta Documentos de la app; las herramientas de escritura requieren tu aprobación"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Limité au dossier Documents ; les outils d’écriture demandent une approbation explicite"
+            "value" : "Limité au dossier Documents de l’app ; les outils d’écriture exigent votre accord"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "केवल Documents फ़ोल्डर तक सीमित; लिखने वाले टूल के लिए स्पष्ट स्वीकृति आवश्यक"
+            "value" : "केवल ऐप के Documents फ़ोल्डर तक सीमित; लिखने वाले टूल को आपकी स्वीकृति चाहिए"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Restrito à pasta Documentos; ferramentas de gravação exigem aprovação explícita"
+            "value" : "Limitado à pasta Documentos do app; ferramentas de escrita exigem sua aprovação"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Только папка «Документы»; инструменты записи требуют явного подтверждения"
+            "value" : "Ограничено папкой «Документы» приложения; инструменты записи требуют вашего разрешения"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "仅限“文稿”文件夹；写入类工具需要明确批准"
+            "value" : "仅限应用“文稿”文件夹；写入工具需要你明确批准"
           }
         }
       }
@@ -58161,6 +58391,98 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "搜索此工作区"
+          }
+        }
+      }
+    },
+    "Searches research papers on arXiv and reads them." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يبحث عن الأوراق البحثية في arXiv ويقرؤها."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Busca artículos científicos en arXiv y los lee."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cherche des articles scientifiques sur arXiv et les lit."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "arXiv पर शोध पत्र खोजता और पढ़ता है।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesquisa artigos científicos no arXiv e os lê."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ищет научные статьи на arXiv и читает их."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 arXiv 上搜索并阅读论文。"
+          }
+        }
+      }
+    },
+    "Searches Wikipedia and reads articles in many languages." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يبحث في ويكيبيديا ويقرأ المقالات بعدة لغات."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Busca en Wikipedia y lee artículos en muchos idiomas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cherche dans Wikipédia et lit des articles en plusieurs langues."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "विकिपीडिया खोजता है और कई भाषाओं में लेख पढ़ता है।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesquisa na Wikipédia e lê artigos em vários idiomas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ищет в Википедии и читает статьи на многих языках."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜索维基百科并阅读多种语言的条目。"
           }
         }
       }
@@ -68032,6 +68354,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已保存的工作区 %@ 无效。其文件未作改动。"
+          }
+        }
+      }
+    },
+    "The search service is not answering. Try again in a moment." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خدمة البحث لا تستجيب. أعد المحاولة بعد قليل."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servicio de búsqueda no responde. Vuelve a intentarlo en un momento."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le service de recherche ne répond pas. Réessayez dans un instant."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "खोज सेवा जवाब नहीं दे रही है। थोड़ी देर में फिर कोशिश करें।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O serviço de busca não está respondendo. Tente novamente em instantes."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Служба поиска не отвечает. Повторите попытку чуть позже."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜索服务没有响应。请稍后重试。"
           }
         }
       }
@@ -78024,6 +78392,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的服务器"
+          }
+        }
+      }
+    },
+    "Mac only" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "على Mac فقط"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo en Mac"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac uniquement"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "केवल Mac"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Somente no Mac"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Только на Mac"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅限 Mac"
           }
         }
       }

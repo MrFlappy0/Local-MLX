@@ -40,6 +40,7 @@ actor LocalMCPClientService: LocalMCPServing {
     private static let schemaVersion = 1
     private static let fileName = "mcp-servers.json"
     private static let maxResponseBytes = 2_097_152
+    private static let maximumToolPages = 5
     private static let mcpProtocolVersion = "2025-03-26"
 
     private let injectedFileURL: URL?
@@ -55,8 +56,8 @@ actor LocalMCPClientService: LocalMCPServing {
     init(fileURL: URL? = nil) {
         self.injectedFileURL = fileURL?.standardizedFileURL
         let configuration = URLSessionConfiguration.ephemeral
-        configuration.timeoutIntervalForRequest = 10
-        configuration.timeoutIntervalForResource = 15
+        configuration.timeoutIntervalForRequest = 30
+        configuration.timeoutIntervalForResource = 130
         self.httpSession = URLSession(configuration: configuration, delegate: noRedirectDelegate, delegateQueue: nil)
     }
 
@@ -236,12 +237,21 @@ actor LocalMCPClientService: LocalMCPServing {
     }
 
     func discoverTools(for server: LocalMCPServerConfiguration) async throws -> [LocalMCPToolDescriptor] {
-        let responseData = try await sendRequest(method: "tools/list", params: [:], to: server)
-        return try LocalMCPJSONRPCCodec.parseToolsListResponse(
-            data: responseData,
-            serverID: server.id,
-            serverName: server.name
-        )
+        var tools: [LocalMCPToolDescriptor] = []
+        var cursor: String?
+        // A server may split its list in pages; the bound stops one that never ends.
+        for _ in 0..<Self.maximumToolPages {
+            let params: [String: Any] = cursor.map { ["cursor": $0] } ?? [:]
+            let responseData = try await sendRequest(method: "tools/list", params: params, to: server)
+            tools += try LocalMCPJSONRPCCodec.parseToolsListResponse(
+                data: responseData,
+                serverID: server.id,
+                serverName: server.name
+            )
+            cursor = LocalMCPJSONRPCCodec.nextCursor(in: responseData)
+            if cursor == nil { break }
+        }
+        return tools
     }
 
     func callTool(
@@ -287,25 +297,25 @@ actor LocalMCPClientService: LocalMCPServing {
             let paramsData = try JSONSerialization.data(withJSONObject: params, options: [])
             let signature = "\(server.commandOrURL)|\(server.arguments.joined(separator: "\u{0}"))"
             let session: PersistentStdioMCPSession
-            if let existing = stdioSessions[server.id],
-               await existing.matches(signature: signature) {
+            if let existing = stdioSessions[server.id], existing.signature == signature {
                 session = existing
             } else {
-                if let old = stdioSessions.removeValue(forKey: server.id) {
-                    await old.invalidate()
-                }
-                let created = PersistentStdioMCPSession(
+                // Registered before suspending, so a second request cannot start another process.
+                let old = stdioSessions[server.id]
+                session = PersistentStdioMCPSession(
                     command: server.commandOrURL,
                     arguments: server.arguments,
                     signature: signature
                 )
-                stdioSessions[server.id] = created
-                session = created
+                stdioSessions[server.id] = session
+                await old?.invalidate()
             }
             do {
                 return try await session.send(method: method, paramsData: paramsData)
             } catch {
-                stdioSessions.removeValue(forKey: server.id)
+                if stdioSessions[server.id] === session {
+                    stdioSessions.removeValue(forKey: server.id)
+                }
                 await session.invalidate()
                 throw error
             }
@@ -348,7 +358,10 @@ actor LocalMCPClientService: LocalMCPServing {
         }
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
-        request.timeoutInterval = 10
+        // A tool may work for a while; listing and initializing should not.
+        let isToolCall = payload.range(of: Data("tools\\/call".utf8)) != nil
+            || payload.range(of: Data("tools/call".utf8)) != nil
+        request.timeoutInterval = isToolCall ? 120 : 30
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue("application/json, text/event-stream", forHTTPHeaderField: "Accept")
         request.setValue(Self.mcpProtocolVersion, forHTTPHeaderField: "MCP-Protocol-Version")
@@ -411,6 +424,7 @@ actor LocalMCPClientService: LocalMCPServing {
 nonisolated enum LocalMCPError: LocalizedError, Equatable, Sendable {
     case invalidConfiguration
     case unsupportedExecutable
+    case executableNotFound(String)
     case nonLoopbackHostRejected
     case redirectRejected
     case responseTooLarge
@@ -428,6 +442,8 @@ nonisolated enum LocalMCPError: LocalizedError, Equatable, Sendable {
             localizedString("Provide a valid local MCP server name and command or localhost URL.")
         case .unsupportedExecutable:
             localizedString("Stdio MCP servers must use the approved npx or uvx executable. Use its absolute path if needed.")
+        case .executableNotFound(let command):
+            localizedString("\(command) was not found. Install Node.js for npx, or uv for uvx, then try again.")
         case .nonLoopbackHostRejected:
             localizedString("Local MCP HTTP servers must point strictly to localhost or 127.0.0.1.")
         case .redirectRejected:

@@ -371,9 +371,16 @@ extension LocalChatViewModel {
             for: userMessage.content,
             previousMessage: messages[..<index].last(where: { $0.role == .user })?.content
         )
-        let languageCode = Locale.current.language.languageCode?.identifier ?? "en"
+        let languageCode = WebSearchPrompt.languageCode(
+            of: userMessage.content,
+            fallback: Locale.current.language.languageCode?.identifier ?? "en"
+        )
+        let links = WebSearchPrompt.links(in: userMessage.content)
         let task = Task { [webSearch] in
-            try await webSearch.search(query, languageCode: languageCode)
+            // A linked page is read directly; without one, or if none can be read, search.
+            let linked = links.isEmpty ? [] : await webSearch.read(links)
+            try Task.checkCancellation()
+            return linked.isEmpty ? try await webSearch.search(query, languageCode: languageCode) : linked
         }
         webSearchTask = task
         isSearchingWeb = true

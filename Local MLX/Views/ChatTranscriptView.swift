@@ -161,8 +161,8 @@ struct ChatTranscriptView: View {
                 if geometry.contentSize.height <= geometry.containerSize.height + 1 {
                     return true
                 }
-                let maxOffsetY = max(0, geometry.contentSize.height - geometry.containerSize.height)
-                return geometry.contentOffset.y >= maxOffsetY - 80
+                // The toolbar and composer are insets: the visible rect runs under them, the container does not.
+                return geometry.visibleRect.maxY >= geometry.contentSize.height + geometry.contentInsets.bottom - 80
             } action: { _, nearBottom in
                 isNearBottom = nearBottom
             }
