@@ -7,6 +7,7 @@ struct ChatMessageRow: View, Equatable {
     let isGenerating: Bool
     let isThinking: Bool
     var isSearchingWeb = false
+    var isSummarizing = false
     let isLatestAssistant: Bool
     let isBeingEdited: Bool
     let canEdit: Bool
@@ -53,6 +54,7 @@ struct ChatMessageRow: View, Equatable {
             && lhs.citations == rhs.citations
             && lhs.webSources == rhs.webSources
             && lhs.isSearchingWeb == rhs.isSearchingWeb
+            && lhs.isSummarizing == rhs.isSummarizing
             && lhs.canRemember == rhs.canRemember
     }
 
@@ -184,7 +186,7 @@ struct ChatMessageRow: View, Equatable {
                 HStack(spacing: 10) {
                     ProgressView()
                         .controlSize(.small)
-                    Text(isSearchingWeb ? "Searching the web…" : "Generating response")
+                    Text(isSummarizing ? "Summarizing earlier messages…" : isSearchingWeb ? "Searching the web…" : "Generating response")
                         .font(.callout)
                         .foregroundStyle(.secondary)
                 }

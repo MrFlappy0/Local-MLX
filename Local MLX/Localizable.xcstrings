@@ -65484,6 +65484,52 @@
         }
       }
     },
+    "Summarizing earlier messages…" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جارٍ تلخيص الرسائل السابقة…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resumiendo mensajes anteriores…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Résumé des messages précédents…"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पिछले संदेशों का सारांश बन रहा है…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resumindo mensagens anteriores…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сжимаю предыдущие сообщения…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在总结之前的消息…"
+          }
+        }
+      }
+    },
     "Summary" : {
       "localizations" : {
         "ar" : {
@@ -67855,6 +67901,52 @@
         }
       }
     },
+    "The earlier messages could not be summarized: %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر تلخيص الرسائل السابقة: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron resumir los mensajes anteriores: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les messages précédents n’ont pas pu être résumés : %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पिछले संदेशों का सारांश नहीं बन सका: %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível resumir as mensagens anteriores: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сжать предыдущие сообщения: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法总结之前的消息：%@"
+          }
+        }
+      }
+    },
     "The local API doesn't support the message role %@. Use system, user, or assistant." : {
       "localizations" : {
         "ar" : {
@@ -68461,6 +68553,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "模型未返回任何回复文本。"
+          }
+        }
+      }
+    },
+    "The model sees a summary of the messages above." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يرى النموذج ملخصًا للرسائل أعلاه."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El modelo ve un resumen de los mensajes anteriores."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le modèle voit un résumé des messages ci-dessus."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मॉडल को ऊपर के संदेशों का सारांश दिखता है।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O modelo vê um resumo das mensagens acima."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модель видит краткое изложение сообщений выше."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型看到的是上方消息的摘要。"
           }
         }
       }

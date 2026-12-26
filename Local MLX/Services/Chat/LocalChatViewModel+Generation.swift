@@ -25,7 +25,7 @@ extension LocalChatViewModel {
             let restoringID = conversationID
             do {
                 try await engine.restore(
-                    history: messages,
+                    history: engineHistory(messages),
                     instructions: currentSystemInstruction.isEmpty ? nil : currentSystemInstruction
                 )
                 needsEngineHistorySync = false
@@ -148,7 +148,7 @@ extension LocalChatViewModel {
         let restoringID = conversationID
         defer { operationState.finishReset() }
         do {
-            try await engine.restore(history: history, instructions: currentSystemInstruction)
+            try await engine.restore(history: engineHistory(history), instructions: currentSystemInstruction)
         } catch {
             guard restoringID == conversationID else {
                 needsEngineHistorySync = true
@@ -170,7 +170,7 @@ extension LocalChatViewModel {
     /// resynchronization, so the next send rebuilds its context from `messages` instead of diverging.
     func restoreEngineHistoryAfterRollback(_ history: [ChatMessage]) async {
         do {
-            try await engine.restore(history: history, instructions: currentSystemInstruction)
+            try await engine.restore(history: engineHistory(history), instructions: currentSystemInstruction)
             needsEngineHistorySync = false
         } catch {
             needsEngineHistorySync = true
@@ -200,7 +200,7 @@ extension LocalChatViewModel {
         if loadedModelID != nil {
             let restoringID = conversationID
             do {
-                try await engine.restore(history: messages, instructions: currentSystemInstruction)
+                try await engine.restore(history: engineHistory(messages), instructions: currentSystemInstruction)
                 guard restoringID == conversationID else {
                     needsEngineHistorySync = true
                     return
@@ -275,6 +275,7 @@ extension LocalChatViewModel {
             let userMessage = try await addingWebResults(to: userMessage)
             await refreshMemories()
             let effectiveInstruction = effectiveInstruction(for: settings, message: userMessage.content)
+            try await compactContextIfNeeded(before: userMessage, instructions: effectiveInstruction, settings: settings)
             try await engine.setInstructions(effectiveInstruction.isEmpty ? nil : effectiveInstruction)
             let stream = try await engine.streamResponse(
                 to: userMessage.modelPrompt ?? userMessage.content,

@@ -93,6 +93,8 @@ extension ChatView {
                 isGenerating: viewModel.isGenerating,
                 isThinking: viewModel.isThinking,
                 isSearchingWeb: viewModel.isSearchingWeb,
+                isSummarizing: viewModel.isSummarizingContext,
+                summarizedMessageCount: viewModel.summarizedMessageCount,
                 isBusy: viewModel.isBusy,
                 editingMessageID: editingMessageID,
                 activeModelName: viewModel.loadedModelName ?? selectedModel?.name ?? viewModel.conversationModelName ?? localizedString("Local Model", locale: locale),

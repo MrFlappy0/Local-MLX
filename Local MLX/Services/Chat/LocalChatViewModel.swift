@@ -48,6 +48,11 @@ final class LocalChatViewModel {
     var isSearchingWeb = false
     @ObservationIgnored
     var webSearchTask: Task<[WebSearchResult], Error>?
+    /// Stands for the older messages of a chat too long for the model. Never saved.
+    var contextSummary: ContextSummary?
+    var isSummarizingContext = false
+    @ObservationIgnored
+    var summaryTask: Task<String, Error>?
     var operationState = ChatOperationState.idle
     var isLoadingModel: Bool { operationState.isLoadingModel }
     var isGenerating: Bool { operationState.isGenerating }
@@ -183,7 +188,9 @@ final class LocalChatViewModel {
     var generationSaveTask: Task<Void, Never>?
     var stopRequested = false {
         didSet {
-            if stopRequested { webSearchTask?.cancel() }
+            guard stopRequested else { return }
+            webSearchTask?.cancel()
+            summaryTask?.cancel()
         }
     }
     var generationCompletionWaiters: [CheckedContinuation<Void, Never>] = []

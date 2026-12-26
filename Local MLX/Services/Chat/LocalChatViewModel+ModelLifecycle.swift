@@ -172,7 +172,7 @@ extension LocalChatViewModel {
                 if isRestoringUnloadedModel || !messages.isEmpty || !currentSystemInstruction.isEmpty {
                     modelLoadProgress?.phase = .restoringConversation
                     try await engine.restore(
-                        history: messages,
+                        history: engineHistory(messages),
                         instructions: currentSystemInstruction.isEmpty ? nil : currentSystemInstruction
                     )
                     contextTokenCount = await engine.contextTokenCount()

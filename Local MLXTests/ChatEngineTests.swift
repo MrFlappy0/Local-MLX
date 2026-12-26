@@ -10,8 +10,13 @@ actor FakeChatEngine: ChatEngine {
     private(set) var loadCount = 0
     private(set) var unloadCount = 0
 
-    init(replies: [String] = []) {
+    /// Answers requests made beside the chat, such as a summary. They fail without one.
+    private let sideReply: String?
+    private(set) var sidePrompts: [String] = []
+
+    init(replies: [String] = [], sideReply: String? = nil) {
         self.replies = replies
+        self.sideReply = sideReply
     }
 
     func load(
@@ -61,7 +66,12 @@ actor FakeChatEngine: ChatEngine {
         messages: [LocalAPIMessage],
         settings: GenerationSettings
     ) async throws -> AsyncThrowingStream<LocalExternalCompletionEvent, Error> {
-        throw CancellationError()
+        guard let sideReply else { throw CancellationError() }
+        sidePrompts.append(messages.last?.content ?? "")
+        return AsyncThrowingStream { continuation in
+            continuation.yield(.text(sideReply))
+            continuation.finish()
+        }
     }
 
     func stopExternalGeneration() async {}

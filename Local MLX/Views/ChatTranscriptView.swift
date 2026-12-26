@@ -5,6 +5,9 @@ struct ChatTranscriptView: View {
     let isGenerating: Bool
     let isThinking: Bool
     let isSearchingWeb: Bool
+    let isSummarizing: Bool
+    /// The first messages the model only knows through a summary.
+    let summarizedMessageCount: Int
     let isBusy: Bool
     let editingMessageID: UUID?
     let activeModelName: String?
@@ -32,6 +35,8 @@ struct ChatTranscriptView: View {
         isGenerating: Bool,
         isThinking: Bool = false,
         isSearchingWeb: Bool = false,
+        isSummarizing: Bool = false,
+        summarizedMessageCount: Int = 0,
         isBusy: Bool = false,
         editingMessageID: UUID? = nil,
         activeModelName: String? = nil,
@@ -51,6 +56,8 @@ struct ChatTranscriptView: View {
         self.isGenerating = isGenerating
         self.isThinking = isThinking
         self.isSearchingWeb = isSearchingWeb
+        self.isSummarizing = isSummarizing
+        self.summarizedMessageCount = summarizedMessageCount
         self.isBusy = isBusy
         self.editingMessageID = editingMessageID
         self.activeModelName = activeModelName
@@ -102,16 +109,27 @@ struct ChatTranscriptView: View {
         let actions = refreshedRowActions()
         let (repliesToPrompt, citationsByMessageID, webSourcesByMessageID) = Self.promptReplies(in: messages)
 
+        let firstUnsummarizedID = summarizedMessageCount > 0 && summarizedMessageCount < messages.count
+            ? messages[summarizedMessageCount].id
+            : nil
+
         ScrollViewReader { proxy in
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 28) {
                     ForEach(messages) { message in
+                        if message.id == firstUnsummarizedID {
+                            Label("The model sees a summary of the messages above.", systemImage: "text.append")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .frame(maxWidth: .infinity)
+                        }
                         ChatMessageRow(
                             message: message,
                             displayModelName: message.modelName ?? activeModelName ?? "Local MLX",
                             isGenerating: isGenerating && message.id == latestStreamingID,
                             isThinking: isThinking && message.id == latestStreamingID,
                             isSearchingWeb: isSearchingWeb && message.id == latestStreamingID,
+                            isSummarizing: isSummarizing && message.id == latestStreamingID,
                             isLatestAssistant: message.id == lastAssistantID,
                             isBeingEdited: message.id == editingMessageID,
                             canEdit: !isGenerating && !isBusy && message.role == .user,

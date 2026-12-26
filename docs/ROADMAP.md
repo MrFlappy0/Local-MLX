@@ -5,7 +5,8 @@ Effort: **S** about a day, **M** a few days, **L** more than a week.
 
 Already in the app, so not listed here: App Intents and Shortcuts, Spotlight indexing, the quick-ask
 panel, widgets, the share extension, the local API server, export to Markdown, PDF and Word, prompt
-variables, summarize, rewrite and translate from other apps, iCloud sync, voice and transcription.
+variables, summarize, rewrite and translate from other apps, summaries of long chats, iCloud sync,
+voice and transcription.
 
 ## 1. Do first
 
@@ -15,7 +16,6 @@ variables, summarize, rewrite and translate from other apps, iCloud sync, voice 
 | Environment variables and tokens for MCP servers, secrets kept in the Keychain | Needed for GitHub, Brave Search, Notion and most servers with an account | M |
 | Run every catalog server once on a real Mac and remove or fix those that fail | Start commands were checked against package documentation only; browser automation may not run inside the sandbox | S |
 | Show a server's error output when its test fails | "Not answering" does not say why | S |
-| Summarize old turns when a chat gets close to the context window | Long chats stay usable instead of losing their beginning | M |
 
 ## 2. Productivity
 

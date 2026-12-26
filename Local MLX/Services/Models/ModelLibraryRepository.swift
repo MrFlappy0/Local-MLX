@@ -297,21 +297,7 @@ actor ModelLibraryRepository {
         let configurationURL = modelURL.appendingPathComponent("config.json")
         let configuration = (try? Data(contentsOf: configurationURL))
             .flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }
-        let contextConfiguration = configuration?["text_config"] as? [String: Any]
-            ?? configuration
-        let contextKeys = [
-            "max_position_embeddings",
-            "max_sequence_length",
-            "max_seq_len",
-            "n_positions",
-            "seq_length",
-            "context_length",
-            "max_context_length"
-        ]
-        let maximumContextTokens = contextKeys
-            .compactMap { key in contextConfiguration?[key] as? NSNumber }
-            .map(\.intValue)
-            .first(where: { $0 > 0 && $0 <= 1_000_000 })
+        let maximumContextTokens = Self.maximumContextTokens(in: configuration)
 
         let quantization = configuration?["quantization_config"] as? [String: Any]
         let quantizationBits = ["bits", "nbits", "weight_bits"]
@@ -325,6 +311,28 @@ actor ModelLibraryRepository {
             maximumContextTokens: maximumContextTokens,
             quantizationBits: quantizationBits
         )
+    }
+
+    /// The context length a model declares in its configuration.
+    nonisolated static func maximumContextTokens(inModelAt directoryURL: URL) -> Int? {
+        let data = try? Data(contentsOf: directoryURL.appendingPathComponent("config.json"))
+        return maximumContextTokens(in: data.flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] })
+    }
+
+    nonisolated private static func maximumContextTokens(in configuration: [String: Any]?) -> Int? {
+        let contextConfiguration = configuration?["text_config"] as? [String: Any] ?? configuration
+        return [
+            "max_position_embeddings",
+            "max_sequence_length",
+            "max_seq_len",
+            "n_positions",
+            "seq_length",
+            "context_length",
+            "max_context_length"
+        ]
+        .compactMap { key in contextConfiguration?[key] as? NSNumber }
+        .map(\.intValue)
+        .first(where: { $0 > 0 && $0 <= 1_000_000 })
     }
 
     func directoryURL(for model: LocalModel) throws -> URL {
