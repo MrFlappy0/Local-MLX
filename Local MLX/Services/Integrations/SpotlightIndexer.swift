@@ -6,7 +6,7 @@ nonisolated enum SpotlightIndexer {
     static let enabledKey = "localMLX.spotlightEnabled"
     private static let domain = "com.theonoel.LocalMLX.conversations"
 
-    static func items(for conversations: [LocalConversation]) -> [CSSearchableItem] {
+    static func items(for conversations: [ConversationSummary]) -> [CSSearchableItem] {
         conversations.map { conversation in
             let attributes = CSSearchableItemAttributeSet(contentType: .text)
             attributes.title = conversation.title
@@ -20,7 +20,7 @@ nonisolated enum SpotlightIndexer {
     }
 
     /// Replaces the whole list, so renames and deletions follow. Turned off, it removes everything.
-    static func update(_ conversations: [LocalConversation], enabled: Bool) async {
+    static func update(_ conversations: [ConversationSummary], enabled: Bool) async {
         let index = CSSearchableIndex.default()
         do {
             try await index.deleteSearchableItems(withDomainIdentifiers: [domain])

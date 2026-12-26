@@ -32,16 +32,6 @@ variables, summarize, rewrite and translate from other apps, iCloud sync, voice 
 | Let the model decide to search when the question needs it | No need to remember the globe button | M |
 | Show which pages were read and which only gave a snippet | Makes citations easier to trust | S |
 
-## 4. Performance
-
-Found by reading the code; none of it has been measured yet. Profile with Instruments first.
-
-| Change | Why | Effort |
-| --- | --- | --- |
-| Parse Markdown incrementally while a long reply streams | The whole reply is parsed again about every 80 characters | M |
-| Keep only chat summaries in memory and load a transcript when it opens | Every transcript of the recent list stays in memory | M |
-| Keep the history search index on disk | The first search after a launch reads every file | S |
-
 ## Known limits
 
 - iOS cannot start command-based MCP servers. Only servers already listening on the device

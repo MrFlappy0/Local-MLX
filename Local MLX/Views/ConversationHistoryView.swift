@@ -5,18 +5,18 @@ import UniformTypeIdentifiers
 struct ConversationHistoryView: View {
     let store: LocalConversationStore
     let coordinator: AppCoordinator?
-    let onOpenConversation: (LocalConversation) -> Void
+    let onOpenConversation: (ConversationSummary) -> Void
 
     @Environment(\.locale) private var locale
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @AppStorage(ICloudSyncPreferenceKeys.enabled) private var iCloudSyncEnabled = false
 
-    @State private var conversations: [LocalConversation] = []
+    @State private var conversations: [ConversationSummary] = []
     @State private var searchText = ""
     @State private var selectedFilter: HistoryFilter = .all
     @State private var isLoading = true
-    @State private var conversationToRename: LocalConversation?
-    @State private var conversationToDelete: LocalConversation?
+    @State private var conversationToRename: ConversationSummary?
+    @State private var conversationToDelete: ConversationSummary?
     @State private var exportDocument: ConversationExportDocument?
     @State private var exportFilename = "Conversation.md"
     @State private var isFileExporterPresented = false
@@ -38,7 +38,7 @@ struct ConversationHistoryView: View {
     init(
         store: LocalConversationStore,
         coordinator: AppCoordinator? = nil,
-        onOpenConversation: @escaping (LocalConversation) -> Void
+        onOpenConversation: @escaping (ConversationSummary) -> Void
     ) {
         self.store = store
         self.coordinator = coordinator
@@ -54,7 +54,7 @@ struct ConversationHistoryView: View {
         conversations.filter { $0.syncConflictOriginalID != nil }.count
     }
 
-    private var filteredConversations: [LocalConversation] {
+    private var filteredConversations: [ConversationSummary] {
         conversations.filter { conversation in
             switch selectedFilter {
             case .all:
@@ -247,7 +247,7 @@ struct ConversationHistoryView: View {
         #endif
     }
 
-    private func historyRow(_ conversation: LocalConversation) -> some View {
+    private func historyRow(_ conversation: ConversationSummary) -> some View {
         ConversationHistoryRow(
             conversation: conversation,
             onOpen: { onOpenConversation(conversation) },
@@ -414,15 +414,15 @@ struct ConversationHistoryView: View {
     }
     #endif
 
-    private func rename(_ conversation: LocalConversation, to title: String) async {
+    private func rename(_ conversation: ConversationSummary, to title: String) async {
         await apply { await $0.renameConversation(conversation, to: title) }
     }
 
-    private func togglePin(_ conversation: LocalConversation) async {
+    private func togglePin(_ conversation: ConversationSummary) async {
         await apply { await $0.togglePin(for: conversation) }
     }
 
-    private func resolveConflictCopy(_ conversation: LocalConversation) async {
+    private func resolveConflictCopy(_ conversation: ConversationSummary) async {
         guard await apply({ await $0.resolveConflictCopy(conversation) }) else { return }
         presentNotice(
             localizedString("\"\(conversation.title)\" is now kept as a standalone conversation.", locale: locale),
@@ -430,7 +430,7 @@ struct ConversationHistoryView: View {
         )
     }
 
-    private func delete(_ conversation: LocalConversation) async {
+    private func delete(_ conversation: ConversationSummary) async {
         await apply { await $0.deleteConversation(conversation) }
     }
 
@@ -449,7 +449,7 @@ struct ConversationHistoryView: View {
         return false
     }
 
-    private func prepareExport(for conversation: LocalConversation, as format: ExportFormat) async {
+    private func prepareExport(for conversation: ConversationSummary, as format: ExportFormat) async {
         do {
             let data = try await store.export(id: conversation.id, as: format)
             exportDocument = ConversationExportDocument(data: data, contentType: format.contentType)

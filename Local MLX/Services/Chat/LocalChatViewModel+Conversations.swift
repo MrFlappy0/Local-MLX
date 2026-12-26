@@ -3,8 +3,7 @@ import Foundation
 extension LocalChatViewModel {
     func refreshRecentConversations() async {
         do {
-            let snapshot = try await conversationStore.load()
-            recentConversations = snapshot.conversations
+            recentConversations = try await conversationStore.list().conversations
             publishWidgetSnapshot()
         } catch {
             // Keep existing list on transient read issues
@@ -56,7 +55,7 @@ extension LocalChatViewModel {
     }
 
     /// Deletes a conversation from local history and resets the active chat if it was open.
-    func deleteConversation(_ conversation: LocalConversation) async {
+    func deleteConversation(_ conversation: ConversationSummary) async {
         do {
             // Drop the open transcript first: saving it later would bring the deleted chat back.
             if conversation.id == conversationID {
@@ -84,7 +83,7 @@ extension LocalChatViewModel {
     }
 
     /// Renames a conversation in local history and updates the active title if needed.
-    func renameConversation(_ conversation: LocalConversation, to newTitle: String) async {
+    func renameConversation(_ conversation: ConversationSummary, to newTitle: String) async {
         await applyStoreUpdate {
             let updated = try await conversationStore.rename(id: conversation.id, to: newTitle)
             if updated.id == conversationID {
@@ -94,20 +93,20 @@ extension LocalChatViewModel {
         }
     }
 
-    func togglePin(for conversation: LocalConversation) async {
+    func togglePin(for conversation: ConversationSummary) async {
         await applyStoreUpdate {
             try await conversationStore.setPinned(!conversation.pinned, id: conversation.id)
         }
     }
 
-    func setProjectName(_ projectName: String?, for conversation: LocalConversation) async {
+    func setProjectName(_ projectName: String?, for conversation: ConversationSummary) async {
         await applyStoreUpdate {
             try await conversationStore.setProjectName(projectName, id: conversation.id)
         }
     }
 
     /// Assigns a project and, if the project has an instruction and the chat has none, applies it.
-    func assignProject(_ projectName: String?, instruction: String, for conversation: LocalConversation) async {
+    func assignProject(_ projectName: String?, instruction: String, for conversation: ConversationSummary) async {
         let name = projectName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let errorBeforeAssign = errorMessage
         await setProjectName(projectName, for: conversation)
@@ -131,7 +130,7 @@ extension LocalChatViewModel {
         }
     }
 
-    func resolveConflictCopy(_ conversation: LocalConversation) async {
+    func resolveConflictCopy(_ conversation: ConversationSummary) async {
         await applyStoreUpdate {
             try await conversationStore.clearSyncConflictMarker(id: conversation.id)
         }
@@ -216,6 +215,14 @@ extension LocalChatViewModel {
         await loadPendingModelIfPossible()
     }
 
+    /// Schedules reading and opening a chat picked in a list.
+    func queueOpen(id: UUID) {
+        let switchToken = beginConversationSwitch()
+        openConversationTask = Task { @MainActor [weak self] in
+            await self?.performOpenConversation(id: id, switchToken: switchToken)
+        }
+    }
+
     /// Schedules opening a saved conversation immediately without loading an MLX model.
     func queueRestore(_ conversation: LocalConversation) {
         let switchToken = beginConversationSwitch()
@@ -232,7 +239,10 @@ extension LocalChatViewModel {
 
     /// Opens a saved conversation by ID without loading an MLX model.
     func openConversation(id: UUID) async {
-        let switchToken = beginConversationSwitch()
+        await performOpenConversation(id: id, switchToken: beginConversationSwitch())
+    }
+
+    private func performOpenConversation(id: UUID, switchToken: UInt64) async {
         do {
             guard let conversation = try await conversationStore.readConversation(id: id) else {
                 guard conversationSwitchGeneration == switchToken else { return }
@@ -428,14 +438,12 @@ extension LocalChatViewModel {
     }
 
     private func upsertRecentConversation(_ conversation: LocalConversation) {
-        if let index = recentConversations.firstIndex(where: { $0.id == conversation.id }) {
-            recentConversations[index] = conversation
+        let summary = ConversationSummary(conversation)
+        if let index = recentConversations.firstIndex(where: { $0.id == summary.id }) {
+            recentConversations[index] = summary
         } else {
-            recentConversations.insert(conversation, at: 0)
+            recentConversations.insert(summary, at: 0)
         }
-        recentConversations.sort {
-            if $0.updatedAt != $1.updatedAt { return $0.updatedAt > $1.updatedAt }
-            return $0.createdAt > $1.createdAt
-        }
+        recentConversations.sort(by: ConversationSummary.isMoreRecent)
     }
 }

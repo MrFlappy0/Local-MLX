@@ -184,12 +184,22 @@ final class AppCoordinator {
     }
 
     func openConversation(_ conversation: LocalConversation) {
+        selectModel(of: conversation.modelID)
+        chatViewModel.queueRestore(conversation)
+    }
+
+    /// Opens a chat picked in a list, reading its transcript from disk.
+    func openConversation(_ summary: ConversationSummary) {
+        selectModel(of: summary.modelID)
+        chatViewModel.queueOpen(id: summary.id)
+    }
+
+    private func selectModel(of modelID: UUID?) {
         selectedSection = .chat
-        if let modelID = conversation.modelID,
+        if let modelID,
            let model = (modelLibrary.models + [.appleIntelligence]).first(where: { $0.id == modelID }) {
             modelLibrary.selectModel(model)
         }
-        chatViewModel.queueRestore(conversation)
     }
 
     func startNewConversation() async {

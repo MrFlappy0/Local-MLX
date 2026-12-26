@@ -114,7 +114,7 @@ struct MenuBarReplyCard: View {
 
 struct MenuBarRecentList: View {
     let chat: LocalChatViewModel
-    let onOpen: (LocalConversation) -> Void
+    let onOpen: (ConversationSummary) -> Void
 
     var body: some View {
         if !chat.recentConversations.isEmpty {

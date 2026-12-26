@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Chat and settings sidebars, with their conversation and project rows.
 extension ContentView {
-    private var filteredRecentConversations: [LocalConversation] {
+    private var filteredRecentConversations: [ConversationSummary] {
         let query = sidebarSearch.trimmingCharacters(in: .whitespacesAndNewlines)
         var source = chatViewModel.recentConversations
         // A filter on a project that lost its last chat would hide everything with no way back.
@@ -216,11 +216,11 @@ extension ContentView {
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
-    private var activeSavedConversation: LocalConversation? {
+    private var activeSavedConversation: ConversationSummary? {
         chatViewModel.recentConversations.first { $0.id == chatViewModel.activeConversationID }
     }
 
-    private func beginProjectAssignment(_ conversation: LocalConversation) {
+    private func beginProjectAssignment(_ conversation: ConversationSummary) {
         projectDraft = conversation.normalizedProjectName ?? ""
         projectInstructionDraft = conversation.normalizedProjectName.flatMap { ProjectInstructionStore().instruction(for: $0) } ?? ""
         conversationForProject = conversation
@@ -240,7 +240,7 @@ extension ContentView {
             .accessibilityAddTraits(.isHeader)
     }
 
-    private func sidebarConversationRow(_ conversation: LocalConversation) -> some View {
+    private func sidebarConversationRow(_ conversation: ConversationSummary) -> some View {
         Button {
             coordinator.openConversation(conversation)
             isCompactDrawerPresented = false

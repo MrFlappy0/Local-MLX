@@ -6,45 +6,23 @@ struct MarkdownArtifactPreviewRequest: Identifiable, Equatable {
     let code: String
 }
 
+private final class MarkdownParseCache {
+    var parser = IncrementalMarkdownParser()
+}
+
 struct MarkdownMessageView: View {
     let text: String
     var isStreaming: Bool = false
     var onPreviewArtifact: ((MarkdownArtifactPreviewRequest) -> Void)? = nil
 
-    @State private var asyncBlocks: [MarkdownBlock] = []
-    @State private var asyncParsedText: String = ""
-
-    private var activeBlocks: [MarkdownBlock] {
-        if text.count <= 1_200 {
-            return MarkdownBlockParser.parse(text)
-        }
-        return asyncBlocks
-    }
-
-    private var trailingUnparsedText: String {
-        guard text.count > 1_200,
-              !asyncParsedText.isEmpty,
-              text.count > asyncParsedText.count,
-              text.hasPrefix(asyncParsedText)
-        else { return "" }
-        return String(text.dropFirst(asyncParsedText.count))
-    }
+    /// Remembers the finished part of the reply, so a long one is not parsed again for every chunk.
+    @State private var cache = MarkdownParseCache()
 
     var body: some View {
-        let blocks = activeBlocks
-        let trailing = trailingUnparsedText
+        let blocks = cache.parser.blocks(for: text)
         VStack(alignment: .leading, spacing: 10) {
             if blocks.isEmpty && !text.isEmpty {
-                // Long text is still being parsed off the main actor: show it as is,
-                // rather than parsing all of it here only to discard the result.
-                if text.count > 1_200 {
-                    Text(text)
-                        .font(.body)
-                        .lineSpacing(4.5)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                } else {
-                    inlineMarkdownText(text)
-                }
+                inlineMarkdownText(text)
             } else {
                 ForEach(Array(blocks.enumerated()), id: \.element.id) { index, block in
                     let isTailStreaming = isStreaming && index == blocks.count - 1
@@ -70,35 +48,14 @@ struct MarkdownMessageView: View {
                             deferHighlighting: isTailStreaming && !isClosed && code.count > 400,
                             onPreviewArtifact: onPreviewArtifact
                         )
+                        .equatable()
                     case .table(_, let headers, let alignments, let rows):
                         MarkdownTableView(headers: headers, alignments: alignments, rows: rows)
                     }
                 }
-                if !trailing.isEmpty {
-                    inlineMarkdownText(trailing)
-                }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .task(id: text) {
-            guard text.count > 1_200 else {
-                asyncBlocks = []
-                asyncParsedText = ""
-                return
-            }
-            if isStreaming && !asyncBlocks.isEmpty && (text.count - asyncParsedText.count) < 80 {
-                try? await Task.sleep(for: .milliseconds(80))
-                guard !Task.isCancelled else { return }
-            }
-            let snapshot = text
-            let parsed = await Task.detached(priority: .userInitiated) {
-                MarkdownBlockParser.parse(snapshot)
-            }.value
-            // A newer chunk cancels this task; still publish the progress so long replies keep rendering.
-            guard !Task.isCancelled || (isStreaming && snapshot.count > asyncParsedText.count) else { return }
-            asyncBlocks = parsed
-            asyncParsedText = snapshot
-        }
     }
 
     @ViewBuilder
@@ -215,13 +172,20 @@ private struct InlineMarkdownText: View {
     }
 }
 
-private struct MarkdownCodeBlockView: View {
+private struct MarkdownCodeBlockView: View, Equatable {
     let language: String?
     let code: String
     let deferHighlighting: Bool
     let onPreviewArtifact: ((MarkdownArtifactPreviewRequest) -> Void)?
 
     @State private var copied = false
+
+    /// Keeps finished blocks from being highlighted again for every chunk of the reply.
+    nonisolated static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.language == rhs.language
+            && lhs.code == rhs.code
+            && lhs.deferHighlighting == rhs.deferHighlighting
+    }
 
     private var normalizedLanguage: String? {
         language?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()

@@ -32,13 +32,13 @@ enum ConversationDateGroup: Int, CaseIterable, Identifiable {
 
     struct Section: Identifiable {
         let group: ConversationDateGroup
-        let conversations: [LocalConversation]
+        let conversations: [ConversationSummary]
         var id: ConversationDateGroup { group }
     }
 
     /// Non-empty sections in display order.
     static func sections(
-        for conversations: [LocalConversation],
+        for conversations: [ConversationSummary],
         now: Date = .now,
         calendar: Calendar = .current
     ) -> [Section] {

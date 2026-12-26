@@ -15,12 +15,12 @@ struct ContentView: View {
     @State var sidebarSearch = ""
     @State var selectedProjectFilter: String?
     @State var isCompactDrawerPresented = false
-    @State var conversationToRename: LocalConversation?
+    @State var conversationToRename: ConversationSummary?
     @State var renameDraft = ""
-    @State var conversationForProject: LocalConversation?
+    @State var conversationForProject: ConversationSummary?
     @State var projectDraft = ""
     @State var projectInstructionDraft = ""
-    @State var conversationToDelete: LocalConversation?
+    @State var conversationToDelete: ConversationSummary?
 
     init(coordinator: AppCoordinator) {
         self.coordinator = coordinator

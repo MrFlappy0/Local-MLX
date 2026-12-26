@@ -87,7 +87,7 @@ final class LocalChatViewModel {
     var gpuMemorySnapshot: MLXMemorySnapshot?
     var lastBenchmarkResult: ModelBenchmarkResult?
     var benchmarkProgressText: String?
-    var recentConversations: [LocalConversation] = []
+    var recentConversations: [ConversationSummary] = []
     var activeConversationID: UUID
     var activeToolWorkspaceID: UUID? {
         didSet {

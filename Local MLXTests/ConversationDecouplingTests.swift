@@ -333,14 +333,14 @@ struct ConversationDecouplingTests {
         )
 
         coordinator.openConversation(convA)
-        try await Task.sleep(for: .milliseconds(40))
+        await viewModel.openConversationTask?.value
         #expect(viewModel.activeConversationID == convA.id)
         #expect(library.selectedModelID == modelA.id)
         #expect(!viewModel.isLoadingModel)
         #expect(viewModel.loadedModelID == nil)
 
         coordinator.openConversation(convB)
-        try await Task.sleep(for: .milliseconds(40))
+        await viewModel.openConversationTask?.value
         #expect(viewModel.activeConversationID == convB.id)
         #expect(library.selectedModelID == modelB.id)
         #expect(!viewModel.isLoadingModel)
@@ -476,16 +476,16 @@ struct ConversationDecouplingTests {
             try await recorder.recordDelete(id)
         }
 
-        await viewModel.renameConversation(first, to: "Renamed Thread")
+        await viewModel.renameConversation(ConversationSummary(first), to: "Renamed Thread")
         let loadedAfterRename = try await store.readConversation(id: first.id)
         let afterRename = try #require(loadedAfterRename)
-        await viewModel.togglePin(for: afterRename)
+        await viewModel.togglePin(for: ConversationSummary(afterRename))
         let loadedAfterPin = try await store.readConversation(id: first.id)
         let afterPin = try #require(loadedAfterPin)
-        await viewModel.setProjectName("MLX Notes", for: afterPin)
+        await viewModel.setProjectName("MLX Notes", for: ConversationSummary(afterPin))
         let loadedAfterProject = try await store.readConversation(id: first.id)
         let afterProject = try #require(loadedAfterProject)
-        await viewModel.resolveConflictCopy(afterProject)
+        await viewModel.resolveConflictCopy(ConversationSummary(afterProject))
         let loadedAfterResolve = try await store.readConversation(id: first.id)
         let afterResolve = try #require(loadedAfterResolve)
 
@@ -495,14 +495,14 @@ struct ConversationDecouplingTests {
         #expect(afterResolve.normalizedProjectName == "MLX Notes")
         #expect(afterResolve.syncConflictOriginalID == nil)
 
-        await viewModel.deleteConversation(afterResolve)
+        await viewModel.deleteConversation(ConversationSummary(afterResolve))
         #expect(await recorder.deletedIDs == [first.id])
         #expect(try await store.readConversation(id: first.id) == nil)
         #expect(viewModel.errorMessage == nil)
 
         // When remote delete sync fails, local deletion persists and surfaces an actionable error.
         await recorder.setShouldFailDelete(true)
-        await viewModel.deleteConversation(second)
+        await viewModel.deleteConversation(ConversationSummary(second))
         #expect(try await store.readConversation(id: second.id) == nil)
         #expect(viewModel.errorMessage != nil)
     }
@@ -557,7 +557,7 @@ struct SpotlightIndexerTests {
             messages: [ChatMessage(id: UUID(), role: .user, content: "secret ingredient")]
         )
 
-        let item = SpotlightIndexer.items(for: [conversation])[0]
+        let item = SpotlightIndexer.items(for: [ConversationSummary(conversation)])[0]
 
         #expect(item.uniqueIdentifier == conversation.id.uuidString)
         #expect(item.attributeSet.title == "Bread")

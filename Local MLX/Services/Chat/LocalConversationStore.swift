@@ -19,6 +19,12 @@ nonisolated struct LocalConversationSnapshot: Sendable {
     let recoveredCorruptFiles: Int
 }
 
+/// The same history without the transcripts, for lists and search.
+nonisolated struct LocalConversationList: Sendable {
+    let conversations: [ConversationSummary]
+    let recoveredCorruptFiles: Int
+}
+
 actor LocalConversationStore {
     private struct IndexDocument: Codable {
         let schemaVersion: Int
@@ -85,12 +91,14 @@ actor LocalConversationStore {
     /// Titles generated in this run, so a save prepared before the title arrived cannot restore the placeholder.
     private var generatedTitles: [UUID: (placeholder: String, title: String)] = [:]
 
-    private struct DecodedConversation {
+    /// What a list needs of one file, kept until the file changes.
+    private struct IndexedConversation {
         let modified: Date?
         let size: Int?
-        let conversation: LocalConversation
+        let summary: ConversationSummary
+        let searchText: ConversationSearchText
     }
-    private var decodedConversations: [String: DecodedConversation] = [:]
+    private var indexedConversations: [String: IndexedConversation] = [:]
 
     init(rootURL: URL? = nil) {
         injectedRootURL = rootURL?.standardizedFileURL
@@ -180,6 +188,66 @@ actor LocalConversationStore {
     }
 
     func load(in rootURL: URL) throws -> LocalConversationSnapshot {
+        var conversations: [LocalConversation] = []
+        let recoveredCorruptFiles = try readFiles(in: rootURL) { conversation, _, _ in
+            conversations.append(conversation)
+        }
+        conversations.sort(by: Self.isMoreRecent)
+        return LocalConversationSnapshot(
+            conversations: conversations,
+            recoveredCorruptFiles: recoveredCorruptFiles
+        )
+    }
+
+    /// The history without its transcripts. Only the files changed since the last call are decoded.
+    func list() throws -> LocalConversationList {
+        var indexed: [String: IndexedConversation] = [:]
+        let recoveredCorruptFiles = try readFiles(
+            in: historyRootURL(),
+            isKnown: { path, values in
+                guard let known = indexedConversations[path],
+                      known.modified == values.contentModificationDate, known.size == values.fileSize
+                else { return false }
+                indexed[path] = known
+                return true
+            },
+            read: { conversation, path, values in
+                indexed[path] = IndexedConversation(
+                    modified: values.contentModificationDate,
+                    size: values.fileSize,
+                    summary: ConversationSummary(conversation),
+                    searchText: ConversationSearchText(conversation)
+                )
+            }
+        )
+        indexedConversations = indexed
+        return LocalConversationList(
+            conversations: indexed.values.map(\.summary).sorted(by: ConversationSummary.isMoreRecent),
+            recoveredCorruptFiles: recoveredCorruptFiles
+        )
+    }
+
+    /// Searches titles, model names, and message text without sending history off device.
+    func search(_ query: String) throws -> LocalConversationList {
+        let list = try list()
+        // Every word must appear somewhere in the chat, in any order, accents aside.
+        let words = query.split(whereSeparator: \.isWhitespace).map { ConversationSearchText.folded(String($0)) }
+        guard !words.isEmpty else { return list }
+
+        let matches = Set(indexedConversations.values.filter { $0.searchText.contains(all: words) }.map(\.summary.id))
+        return LocalConversationList(
+            conversations: list.conversations.filter { matches.contains($0.id) },
+            recoveredCorruptFiles: list.recoveredCorruptFiles
+        )
+    }
+
+    /// Hands every readable chat file to `read` and quarantines the others, returning how many
+    /// were damaged. A file that `isKnown` already has is not decoded again.
+    private func readFiles(
+        in rootURL: URL,
+        isKnown: (String, URLResourceValues) -> Bool = { _, _ in false },
+        read: (LocalConversation, String, URLResourceValues) -> Void
+    ) throws -> Int {
         let indexResult = try readIndex(in: rootURL)
         try recoverBackupImports(
             in: rootURL,
@@ -187,15 +255,9 @@ actor LocalConversationStore {
             indexWasRecovered: indexResult.recoveredCorruptFiles > 0
         )
         let discoveredIDs = try conversationIDs(in: rootURL)
-        let orderedIDs = unique(indexResult.conversationIDs + discoveredIDs)
-
-        var conversations: [LocalConversation] = []
         var recoveredCorruptFiles = indexResult.recoveredCorruptFiles
-        // A search or a reload only decodes the files that changed since the last one.
-        var decoded: [String: DecodedConversation] = [:]
-        defer { decodedConversations = decoded }
 
-        for id in orderedIDs {
+        for id in unique(indexResult.conversationIDs + discoveredIDs) {
             let fileURL = conversationURL(for: id, in: rootURL)
             guard fileManager.fileExists(atPath: fileURL.path) else { continue }
 
@@ -207,12 +269,7 @@ actor LocalConversationStore {
                 recoveredCorruptFiles += 1
                 continue
             }
-            if let known = decodedConversations[fileURL.path],
-               known.modified == values.contentModificationDate, known.size == values.fileSize {
-                decoded[fileURL.path] = known
-                conversations.append(known.conversation)
-                continue
-            }
+            if isKnown(fileURL.path, values) { continue }
 
             let data = try Data(contentsOf: fileURL)
             do {
@@ -224,42 +281,13 @@ actor LocalConversationStore {
                         .init(codingPath: [], debugDescription: "Conversation file identity or version is invalid.")
                     )
                 }
-                conversations.append(document.conversation)
-                decoded[fileURL.path] = DecodedConversation(
-                    modified: values.contentModificationDate,
-                    size: values.fileSize,
-                    conversation: document.conversation
-                )
+                read(document.conversation, fileURL.path, values)
             } catch {
                 try quarantine(fileURL, in: rootURL)
                 recoveredCorruptFiles += 1
             }
         }
-
-        conversations.sort(by: Self.isMoreRecent)
-        return LocalConversationSnapshot(
-            conversations: conversations,
-            recoveredCorruptFiles: recoveredCorruptFiles
-        )
-    }
-
-    /// Searches titles, model names, and message text without sending history off device.
-    func search(_ query: String) throws -> LocalConversationSnapshot {
-        let snapshot = try load()
-        // Every word must appear somewhere in the chat, in any order, accents aside.
-        let words = query.split(whereSeparator: \.isWhitespace).map(String.init)
-        guard !words.isEmpty else { return snapshot }
-
-        return LocalConversationSnapshot(
-            conversations: snapshot.conversations.filter { conversation in
-                words.allSatisfy { word in
-                    conversation.title.localizedStandardContains(word)
-                        || (conversation.modelName?.localizedStandardContains(word) ?? false)
-                        || conversation.messages.contains { $0.content.localizedStandardContains(word) }
-                }
-            },
-            recoveredCorruptFiles: snapshot.recoveredCorruptFiles
-        )
+        return recoveredCorruptFiles
     }
 
     /// Reads a single conversation file without decoding the entire history directory.
@@ -329,8 +357,7 @@ actor LocalConversationStore {
     func rename(id: UUID, to title: String) throws -> LocalConversation {
         let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedTitle.isEmpty else { throw StoreError.invalidTitle }
-        let snapshot = try load()
-        guard var conversation = snapshot.conversations.first(where: { $0.id == id }) else {
+        guard var conversation = try readConversation(id: id) else {
             throw StoreError.conversationNotFound
         }
         conversation.title = trimmedTitle
@@ -395,10 +422,10 @@ actor LocalConversationStore {
         return try save(conversation)
     }
 
-    func delete(id: UUID) throws -> LocalConversationSnapshot {
+    func delete(id: UUID) throws -> LocalConversationList {
         let rootURL = try historyRootURL()
-        let snapshot = try load()
-        guard snapshot.conversations.contains(where: { $0.id == id }) else {
+        let list = try list()
+        guard list.conversations.contains(where: { $0.id == id }) else {
             throw StoreError.conversationNotFound
         }
 
@@ -406,22 +433,16 @@ actor LocalConversationStore {
         if fileManager.fileExists(atPath: fileURL.path) {
             try fileManager.removeItem(at: fileURL)
         }
+        indexedConversations[fileURL.path] = nil
         generatedTitles[id] = nil
 
-        let remainingIDs = snapshot.conversations
-            .filter { $0.id != id }
-            .sorted(by: Self.isMoreRecent)
-            .map(\.id)
-        try writeIndex(remainingIDs, to: rootURL)
-        return LocalConversationSnapshot(
-            conversations: snapshot.conversations.filter { $0.id != id },
-            recoveredCorruptFiles: snapshot.recoveredCorruptFiles
-        )
+        let remaining = list.conversations.filter { $0.id != id }
+        try writeIndex(remaining.map(\.id), to: rootURL)
+        return LocalConversationList(conversations: remaining, recoveredCorruptFiles: list.recoveredCorruptFiles)
     }
 
     func exportMarkdown(id: UUID) throws -> String {
-        let snapshot = try load()
-        guard let conversation = snapshot.conversations.first(where: { $0.id == id }) else {
+        guard let conversation = try readConversation(id: id) else {
             throw StoreError.conversationNotFound
         }
         return Self.markdown(for: conversation)
@@ -429,7 +450,7 @@ actor LocalConversationStore {
 
     func export(id: UUID, as format: ExportFormat) throws -> Data {
         guard format != .markdown else { return Data(try exportMarkdown(id: id).utf8) }
-        guard let conversation = try load().conversations.first(where: { $0.id == id }) else {
+        guard let conversation = try readConversation(id: id) else {
             throw StoreError.conversationNotFound
         }
         return ConversationExport.data(for: ConversationExport.elements(for: conversation), as: format)

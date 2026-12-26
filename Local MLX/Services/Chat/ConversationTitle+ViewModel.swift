@@ -27,7 +27,7 @@ extension LocalChatViewModel {
             }
             // Replace only: inserting could bring a deleted chat back into the list.
             if let index = recentConversations.firstIndex(where: { $0.id == id }) {
-                recentConversations[index] = stored
+                recentConversations[index] = ConversationSummary(stored)
                 recentConversations.sort { $0.updatedAt > $1.updatedAt }
             }
             publishWidgetSnapshot()

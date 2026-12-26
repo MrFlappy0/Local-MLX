@@ -33,8 +33,15 @@ nonisolated enum MarkdownBlock: Equatable, Sendable, Identifiable {
 
 nonisolated enum MarkdownBlockParser {
     static func parse(_ source: String) -> [MarkdownBlock] {
-        guard !source.isEmpty else { return [] }
+        parseReportingSettledLines(source).blocks
+    }
 
+    /// Also returns how many leading lines can never change what follows: those up to the last
+    /// blank line met outside any code or math block.
+    static func parseReportingSettledLines(_ source: String) -> (blocks: [MarkdownBlock], settledLines: Int) {
+        guard !source.isEmpty else { return ([], 0) }
+
+        var settledLines = 0
         var blocks: [MarkdownBlock] = []
         var currentTextLines: [String] = []
         var currentCodeLines: [String] = []
@@ -221,6 +228,10 @@ nonisolated enum MarkdownBlockParser {
                 continue
             }
 
+            // The last line may still be growing, so it never settles.
+            if trimmed.isEmpty, lineIndex < lines.count - 1 {
+                settledLines = lineIndex + 1
+            }
             currentTextLines.append(line)
             lineIndex += 1
         }
@@ -231,7 +242,7 @@ nonisolated enum MarkdownBlockParser {
             flushText()
         }
 
-        return blocks
+        return (blocks, settledLines)
     }
 
     private static func isHorizontalRule(_ trimmed: String) -> Bool {
@@ -342,5 +353,62 @@ nonisolated enum MarkdownBlockParser {
         if row.count == count { return row }
         if row.count > count { return Array(row.prefix(count)) }
         return row + Array(repeating: "", count: count - row.count)
+    }
+}
+
+/// Parses a reply as it grows: what comes before the last settled line is parsed only once.
+nonisolated struct IncrementalMarkdownParser {
+    private var settledText = ""
+    private var settledBlocks: [MarkdownBlock] = []
+
+    mutating func blocks(for source: String) -> [MarkdownBlock] {
+        if !source.utf8.starts(with: settledText.utf8) {
+            settledText = ""
+            settledBlocks = []
+        }
+        var rest = String(Substring(source.utf8.dropFirst(settledText.utf8.count)))
+        var tail = MarkdownBlockParser.parseReportingSettledLines(rest)
+        if tail.settledLines > 0 {
+            var cut = rest.startIndex
+            for _ in 0..<tail.settledLines {
+                guard let newline = rest[cut...].firstIndex(where: \.isNewline) else { break }
+                cut = rest.index(after: newline)
+            }
+            let settled = String(rest[..<cut])
+            settledBlocks = Self.joined(settledBlocks, MarkdownBlockParser.parse(settled))
+            settledText += settled
+            rest = String(rest[cut...])
+            tail = MarkdownBlockParser.parseReportingSettledLines(rest)
+        }
+        return Self.joined(settledBlocks, tail.blocks)
+    }
+
+    /// Numbers the second part after the first, and reunites the paragraphs a cut separated.
+    private static func joined(_ first: [MarkdownBlock], _ second: [MarkdownBlock]) -> [MarkdownBlock] {
+        var result = first
+        var rest = second[...]
+        if case .text(let id, let start)? = result.last, case .text(_, let end)? = rest.first {
+            result[result.count - 1] = .text(id: id, content: start + "\n\n" + end)
+            rest = rest.dropFirst()
+        }
+        for block in rest {
+            result.append(block.numbered(result.count))
+        }
+        return result
+    }
+}
+
+private extension MarkdownBlock {
+    nonisolated func numbered(_ id: Int) -> MarkdownBlock {
+        switch self {
+        case .text(_, let content): .text(id: id, content: content)
+        case .heading(_, let level, let content): .heading(id: id, level: level, content: content)
+        case .blockquote(_, let content): .blockquote(id: id, content: content)
+        case .bulletList(_, let ordered, let items): .bulletList(id: id, ordered: ordered, items: items)
+        case .divider: .divider(id: id)
+        case .mathBlock(_, let latex): .mathBlock(id: id, latex: latex)
+        case .code(_, let language, let code, let isClosed): .code(id: id, language: language, code: code, isClosed: isClosed)
+        case .table(_, let headers, let alignments, let rows): .table(id: id, headers: headers, alignments: alignments, rows: rows)
+        }
     }
 }

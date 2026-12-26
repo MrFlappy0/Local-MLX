@@ -2,7 +2,7 @@ import SwiftUI
 
 struct ConversationHistoryRow: View {
     @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 14
-    let conversation: LocalConversation
+    let conversation: ConversationSummary
     let onOpen: () -> Void
     let onTogglePin: () -> Void
     let onRename: () -> Void
