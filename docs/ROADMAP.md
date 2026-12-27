@@ -22,12 +22,6 @@ voice and transcription.
 | Projects with their own instructions, documents and skills (a project is only a name today) | One click sets up the context for a recurring job | L |
 | Semantic document search with on-device embeddings, combined with the current word search | Finds passages that use other words than the question | M |
 
-## 3. Web
-
-| Change | Why | Effort |
-| --- | --- | --- |
-| Show which pages were read and which only gave a snippet | Makes citations easier to trust | S |
-
 ## Known limits
 
 - iOS cannot start command-based MCP servers. Only servers already listening on the device
