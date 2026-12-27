@@ -64,6 +64,9 @@ struct ProjectAssignmentSheet: View {
             }
             .formStyle(.grouped)
             .localizedNavigationTitle("Assign Project")
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel", action: onCancel)

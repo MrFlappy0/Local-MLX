@@ -142,7 +142,7 @@ struct ContentView: View {
             #if os(macOS)
             .frame(minWidth: 420, minHeight: 480)
             #endif
-            .presentationDetents([.medium, .large])
+            .presentationDetents([.large])
         }
         .confirmationDialog(
             "Delete this conversation?",
