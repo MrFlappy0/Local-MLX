@@ -136,7 +136,7 @@ jobs:
           python3 - <<'PY'
           import pathlib, re, sys
           root = pathlib.Path("website")
-          required = ["index.html", "docs.html", "privacy.html", "styles.css", "site.js", "assets/app-icon.png"]
+          required = ["index.html", "docs.html", "privacy.html", "styles.css", "site.js", "assets/logo-robot.png"]
           for rel in required:
               p = root / rel
               if not p.is_file():

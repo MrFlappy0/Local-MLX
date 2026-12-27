@@ -2,7 +2,7 @@
 
 <a href="https://localmlx.mrflappy.com/website/"><img src="website/assets/readme-banner.jpg" alt="Local MLX: AI that stays on your device" width="100%" /></a>
 
-<h1><img src="website/assets/app-icon.png" alt="" width="44" height="44" align="center" /> Local MLX</h1>
+<h1><img src="website/assets/logo-robot.png" alt="" width="44" height="44" align="center" /> Local MLX</h1>
 
 <h3>Open models, running on your iPhone, iPad and Mac.</h3>
 
