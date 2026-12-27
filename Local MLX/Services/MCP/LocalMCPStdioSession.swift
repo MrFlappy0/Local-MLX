@@ -10,6 +10,9 @@ actor PersistentStdioMCPSession {
     private let command: String
     private let arguments: [String]
     private let folderBookmark: Data?
+    /// The server's own variables. Their values are secrets.
+    private let variables: [String: String]
+    private let redactor: LocalMCPSecretRedactor
     private var accessedFolder: URL?
     let signature: String
 
@@ -26,10 +29,18 @@ actor PersistentStdioMCPSession {
     private var isInitialized = false
     private var pending: [Int: CheckedContinuation<Data, Error>] = [:]
 
-    init(command: String, arguments: [String], folderBookmark: Data? = nil, signature: String) {
+    init(
+        command: String,
+        arguments: [String],
+        folderBookmark: Data? = nil,
+        environment: [String: String] = [:],
+        signature: String
+    ) {
         self.command = command
         self.arguments = arguments
         self.folderBookmark = folderBookmark
+        self.variables = environment
+        self.redactor = LocalMCPSecretRedactor(environment.values)
         self.signature = signature
     }
 
@@ -134,6 +145,7 @@ actor PersistentStdioMCPSession {
         if environment["GIT_PYTHON_GIT_EXECUTABLE"] == nil {
             environment["GIT_PYTHON_GIT_EXECUTABLE"] = LocalMCPCommandPolicy.gitExecutable()
         }
+        environment.merge(variables.filter { LocalMCPEnvironmentPolicy.accepts($0.key) }) { _, given in given }
         let proc = Process()
         proc.executableURL = executableURL
         proc.arguments = try argumentsWithFolderAccess()
@@ -264,7 +276,7 @@ actor PersistentStdioMCPSession {
                   let id = obj["id"] as? Int,
                   let cont = pending.removeValue(forKey: id)
             else { continue }
-            cont.resume(returning: line)
+            cont.resume(returning: redactor.answer(line, object: obj))
         }
     }
 
@@ -292,12 +304,12 @@ actor PersistentStdioMCPSession {
 
     /// The reason, followed by the last lines the server printed: they usually say what is wrong.
     private func failure(_ reason: String) -> LocalMCPError {
-        let lines = String(decoding: stderrBuffer, as: UTF8.self)
+        let lines = redactor.errorText(String(decoding: stderrBuffer, as: UTF8.self))
             .split(whereSeparator: \.isNewline)
             .map { $0.trimmingCharacters(in: .whitespaces) }
             .filter { !$0.isEmpty }
             .suffix(Self.shownStderrLines)
-        return .serverError(([reason] + lines).joined(separator: "\n"))
+        return .serverError(([redactor.errorText(reason)] + lines).joined(separator: "\n"))
     }
 
     private func handleTermination(processID: ObjectIdentifier, status: Int32) {

@@ -33,7 +33,10 @@ struct WebSearchSettingsPage: View {
                         .id(provider)
                 }
             } footer: {
-                explanation
+                VStack(alignment: .leading, spacing: 4) {
+                    explanation
+                    Text("For a follow-up question, the loaded model writes the search words on this device. It reads only that message and up to four of your earlier ones, not documents, memories or web pages. The words are shown with the reply.")
+                }
             }
 
             Section {

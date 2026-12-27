@@ -79,7 +79,8 @@ Saved conversations, message branches (`< 1 / 2 >`), attachments, pinned flags, 
 - **Adaptive Multi-Platform Shell**: Resizable `NavigationSplitView` sidebar and toggleable `ChatInspectorView` on macOS and iPadOS; compact `TabView`, drawer sheet, and touch-sized controls on iPhone.
 - **16 Interactive Slash Commands**: `/offthink`, `/onthink`, `/new`, `/clear`, `/model`, `/discover`, `/bench`, `/unload`, `/system`, `/skill`, `/temp`, `/profile` (`auto`, `energy`, `balanced`, `max`, `low`), `/keepalive`, `/export`, `/inspector`, and `/help`.
 - **Reusable Prompts & Exports**: Saved prompts fill in `{selection}` (the message field), `{clipboard}` and `{date}`. A reply or a whole chat exports to PDF, Word or Markdown.
-- **Web Search**: Off until you turn it on. DuckDuckGo needs no account; a SearXNG server or a Brave Search or Tavily key can replace it. The model can be allowed to decide when to search, and each source says whether its page was read.
+- **Web Search**: Off until you turn it on. DuckDuckGo needs no account; a SearXNG server or a Brave Search or Tavily key can replace it. The model can be allowed to decide when to search, and each source says whether its page was read. For a follow-up question, the loaded model writes the search words on device.
+- **Projects**: A project keeps its own instructions, default skills and document workspace, with a one-click new chat.
 - **Long Chats**: When a chat no longer fits in the model, its older messages are summarized for the model on device; the transcript stays whole.
 - **Text From Other Apps**: Summarize, rewrite or translate a selection from the macOS Services menu or the iOS share sheet.
 - **On-Device Speech & Apple Ecosystem**: Dictate prompts offline (`OnDeviceSpeechInput`), listen to responses (`ResponseSpeechPlaybackControls`), resume active chats via **Handoff**, search history via **CoreSpotlight**, and monitor active runs from **WidgetKit** widgets and **Live Activities** (`LocalMLXWidgets`).
@@ -123,7 +124,7 @@ Run live **Swift Charts** telemetry alongside every session and inspect exact de
 Group local PDFs, Markdown files, code, plain text, and images into persistent **Document Workspaces** backed by:
 - **PDFKit** page extraction wrapped in `autoreleasepool` with cooperative task cancellation
 - **Apple Vision** on-device OCR for scanned pages and images
-- **Hybrid BM25 + `NaturalLanguage` Semantic Chunking** with deterministic SHA-256 cached embeddings and strict symlink rejection
+- **Hybrid search**: BM25 word ranking fused with on-device `NLContextualEmbedding` over every passage, so a passage can be found without sharing a word with the question (only when the system model is already installed; nothing is downloaded), with a bounded vector cache and strict symlink rejection
 
 Every extracted passage and vector stays strictly inside local app storage.
 
@@ -147,7 +148,8 @@ Augment prompts with **39 built-in skills** across **7 categories** (`Developmen
 Connect local tools through the **Model Context Protocol (MCP)** with strict sandboxing:
 - **3 Native On-Device Capabilities**: `PDFKit & Vision OCR`, `Document Workspaces`, and `Speech Input`.
 - **Folder Choice**: File, Markdown, Git and Excel servers read the folder you choose (the app's Documents folder until then), and a server that does not answer shows what it printed.
-- **8 Disabled-by-Default Presets**: `Filesystem`, `Markdown Knowledge Base`, `Git Repository (Local)`, `SQLite Database (Local)`, `CSV & Structured Data`, `Apple Documentation Bridge`, `Wikipedia Reference Bridge`, and `Local Streamable HTTP MCP`.
+- **21 Disabled-by-Default Presets**: files, Git, data, research, productivity and three loopback bridge templates.
+- **Tokens and Variables**: A stdio server can take environment variables; their values are stored in the Keychain and never exported.
 - **Defense-in-Depth**: On macOS, `stdio` servers are restricted to `npx` and `uvx`. Across macOS and iOS, HTTP/SSE bridges are constrained strictly to `127.0.0.1`, `localhost`, or `[::1]` with redirects blocked and responses capped at **2 MB**. Every single tool invocation requires explicit **Allow Once** or **Decline** confirmation in chat.
 
 ---

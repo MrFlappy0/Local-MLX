@@ -6,6 +6,11 @@ nonisolated enum WebSearchPrompt {
     static let maximumQueryCharacters = 300
     static let maximumContextCharacters = 9_500
     static let maximumLinks = 3
+    /// Search words written by the model are short: anything longer is an answer or a ramble.
+    static let maximumRewrittenCharacters = 200
+    static let maximumRewriteTokens = 64
+    private static let rewriteHistoryCount = 4
+    private static let rewriteMessageCharacters = 500
 
     /// The web addresses written in a message. Only explicit ones: `main.py` is not a link.
     static func links(in message: String) -> [URL] {
@@ -64,6 +69,52 @@ nonisolated enum WebSearchPrompt {
             query = "\(oneLine(topic).prefix(maximumQueryCharacters - query.count - 1)) \(query)"
         }
         return String(query.prefix(maximumQueryCharacters))
+    }
+
+    /// Asks a model for the search words of a follow-up. Only the typed text of the latest user
+    /// messages goes in: documents, memories and page text could leak into the search.
+    static func rewritePrompt(for message: String, previousMessages: [String]) -> String {
+        func excerpt(_ text: String) -> String {
+            String(text.split(whereSeparator: \.isWhitespace).joined(separator: " ").prefix(rewriteMessageCharacters))
+        }
+
+        return """
+        Write the web search query for the latest message below. The earlier messages are only context: use them to resolve what the latest one refers to, and ignore them if it starts a new subject.
+        Write in the language of the latest message. Leave out names and personal details the search does not need.
+        Reply with the query alone, on one line, without quotes or explanation. Do not answer the message.
+
+        Earlier messages:
+        \(previousMessages.suffix(rewriteHistoryCount).map { "- \(excerpt($0))" }.joined(separator: "\n"))
+
+        Latest message:
+        \(excerpt(message))
+        """
+    }
+
+    /// The search words in a model's reply, without its reasoning and quotes. Nil when the reply
+    /// is not usable as a query.
+    static func rewrittenQuery(from reply: String) -> String? {
+        var text = reply.replacing(/<think>[\s\S]*?(<\/think>|$)/, with: "")
+        // Some chat templates open the reasoning block in the prompt, so only its end is replied.
+        if let end = text.range(of: "</think>", options: .backwards) {
+            text = String(text[end.upperBound...])
+        }
+        text = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.contains(where: \.isNewline) else { return nil }
+
+        let quotes: [(Character, Character)] = [
+            ("\"", "\""), ("'", "'"), ("`", "`"), ("“", "”"), ("„", "“"), ("‘", "’"), ("«", "»"), ("「", "」"), ("『", "』"),
+        ]
+        while text.count > 1, quotes.contains(where: { $0.0 == text.first && $0.1 == text.last }) {
+            text = String(text.dropFirst().dropLast()).trimmingCharacters(in: .whitespaces)
+        }
+
+        guard text.count <= maximumRewrittenCharacters,
+              text.contains(where: { $0.isLetter || $0.isNumber }),
+              // Control tokens and tool calls a model may write instead of words.
+              !text.contains("<|"), !text.contains("<tool_call")
+        else { return nil }
+        return text
     }
 
     /// `basePrompt` is what the model would have received without the web, documents included.

@@ -2,9 +2,10 @@ import CryptoKit
 import Foundation
 import NaturalLanguage
 
-/// On-device search: BM25 ranking, re-ranked with Apple sentence embeddings when available.
+/// On-device search: BM25 over shared words, fused with retrieval by meaning over every passage
+/// when an embedding model for the language is already installed.
 extension LocalDocumentWorkspaceStore {
-    /// Returns lexical search hits with the original page, line, or OCR-region reference.
+    /// Returns search hits with the original page, line, or OCR-region reference.
     func search(
         in workspaceID: UUID,
         query: String,
@@ -25,42 +26,25 @@ extension LocalDocumentWorkspaceStore {
     ) -> [DocumentWorkspaceSearchHit] {
         guard !terms.isEmpty, maximumResults > 0 else { return [] }
 
-        let index: CachedSearchIndex
-        if let cached = searchIndexCache[workspace.id], cached.updatedAt == workspace.updatedAt {
-            index = cached
-        } else {
-            let chunks = workspace.documents.flatMap(Self.chunks(in:))
-            let tokenizedChunks = chunks.map { Self.tokens(in: $0.segment.text) }
-            let averageLength = chunks.isEmpty
-                ? 1.0
-                : max(1, Double(tokenizedChunks.map(\.count).reduce(0, +)) / Double(chunks.count))
-            let persistedVectors = loadVectorCache(for: workspace.id, expectedUpdatedAt: workspace.updatedAt)
-            let built = CachedSearchIndex(
-                updatedAt: workspace.updatedAt,
-                chunks: chunks,
-                tokenizedChunks: tokenizedChunks,
-                averageLength: averageLength,
-                chunkVectors: persistedVectors
-            )
-            searchIndexCache[workspace.id] = built
-            index = built
-        }
-
+        var index = searchIndex(for: workspace)
         let chunks = index.chunks
         guard !chunks.isEmpty else { return [] }
-        let tokenizedChunks = index.tokenizedChunks
-        let averageLength = index.averageLength
 
         var documentFrequency = [String: Int]()
-        for tokens in tokenizedChunks {
+        for tokens in index.tokenizedChunks {
             for term in Set(tokens) where terms.contains(term) {
                 documentFrequency[term, default: 0] += 1
             }
         }
+        let inverseFrequencies = Dictionary(uniqueKeysWithValues: terms.map { term in
+            let frequency = Double(documentFrequency[term, default: 0])
+            return (term, log(1 + (Double(chunks.count) - frequency + 0.5) / (frequency + 0.5)))
+        })
+        // What a passage of average length holding every query word once would score.
+        let fullScore = inverseFrequencies.values.reduce(0, +)
 
-        var scoredEntries: [(hit: DocumentWorkspaceSearchHit, cacheID: String)] = chunks.enumerated().compactMap { chunkIndex, chunk in
-            let tokens = tokenizedChunks[chunkIndex]
-            guard !tokens.isEmpty else { return nil }
+        let lexical: [(position: Int, score: Double)] = chunks.indices.compactMap { position in
+            let tokens = index.tokenizedChunks[position]
             var frequencies = [String: Int]()
             for token in tokens where terms.contains(token) {
                 frequencies[token, default: 0] += 1
@@ -68,159 +52,211 @@ extension LocalDocumentWorkspaceStore {
             guard !frequencies.isEmpty else { return nil }
 
             let length = Double(tokens.count)
-            let bm25Score = frequencies.reduce(0.0) { partial, item in
-                let term = item.key
+            let score = frequencies.reduce(0.0) { partial, item in
                 let frequency = Double(item.value)
-                let documentCount = Double(chunks.count)
-                let frequencyInCorpus = Double(documentFrequency[term, default: 0])
-                let inverseFrequency = log(1 + (documentCount - frequencyInCorpus + 0.5) / (frequencyInCorpus + 0.5))
-                let denominator = frequency + 1.2 * (0.25 + 0.75 * length / averageLength)
-                return partial + inverseFrequency * (frequency * 2.2 / denominator)
+                let denominator = frequency + 1.2 * (0.25 + 0.75 * length / index.averageLength)
+                return partial + inverseFrequencies[item.key, default: 0] * (frequency * 2.2 / denominator)
+            }
+            return (position, score)
+        }
+        .sorted { $0.score == $1.score ? $0.position < $1.position : $0.score > $1.score }
+
+        var semantic = [Int]()
+        if let queryText, let query = queryVector(for: queryText) {
+            // Passages sharing words are read first, then the others in document order.
+            let order = lexical.map(\.position) + Array(chunks.indices)
+            let progress = embedPassages(order, of: &index, windowLimit: Self.maximumWindowsPerSearch)
+            searchIndexCache[workspace.id] = index
+            if progress.added > 0 {
+                saveVectorCache(index.vectors, for: workspace.id)
+            }
+            if progress.hasMore, indexesInBackground {
+                scheduleIndexing(of: workspace.id)
+            }
+            semantic = semanticRanking(of: index, query: query)
+        }
+
+        var lexicalRanks = [Int: Int]()
+        var lexicalScores = [Int: Double]()
+        for (offset, entry) in lexical.enumerated() {
+            lexicalRanks[entry.position] = offset + 1
+            lexicalScores[entry.position] = entry.score
+        }
+        let semanticRanks = Dictionary(
+            uniqueKeysWithValues: semantic.enumerated().map { ($0.element, $0.offset + 1) }
+        )
+
+        let ranked = Set(lexicalRanks.keys).union(semanticRanks.keys)
+            .map { position in
+                (
+                    position: position,
+                    score: DocumentRetrieval.fusedScore(
+                        coverage: fullScore > 0 ? lexicalScores[position, default: 0] / fullScore : 0,
+                        lexicalRank: lexicalRanks[position],
+                        semanticRank: semanticRanks[position]
+                    )
+                )
+            }
+            .sorted { lhs, rhs in
+                if lhs.score != rhs.score { return lhs.score > rhs.score }
+                let left = lexicalScores[lhs.position, default: 0]
+                let right = lexicalScores[rhs.position, default: 0]
+                return left == right ? lhs.position < rhs.position : left > right
             }
 
-            let hit = DocumentWorkspaceSearchHit(
+        return ranked.prefix(min(maximumResults, 20)).map { entry in
+            let chunk = chunks[entry.position]
+            return DocumentWorkspaceSearchHit(
                 workspaceID: workspace.id,
                 documentID: chunk.document.id,
                 fileName: chunk.document.fileName,
                 format: chunk.document.format,
                 segment: chunk.segment,
                 isTruncated: chunk.document.isTruncated,
-                relevanceScore: bm25Score
+                relevanceScore: entry.score
             )
-            return (hit, chunk.cacheID)
         }
-        .sorted { $0.hit.relevanceScore > $1.hit.relevanceScore }
-
-        // Hybrid re-ranking on top candidates using cached on-device Apple NaturalLanguage sentence embeddings when available.
-        if let queryText,
-           !queryText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-           let (language, embedding) = sentenceEmbedding(for: queryText),
-           let queryVector = embedding.vector(for: queryText) {
-            var mutableIndex = index
-            let candidateCount = min(scoredEntries.count, 24)
-            var includedCacheIDs = Set<String>()
-            for idx in 0..<candidateCount {
-                let entry = scoredEntries[idx]
-                let hit = entry.hit
-                includedCacheIDs.insert(entry.cacheID)
-                let vectorKey = "\(language.rawValue)|\(entry.cacheID)"
-                let chunkVector: [Double]?
-                if let cachedVec = mutableIndex.chunkVectors[vectorKey] {
-                    chunkVector = cachedVec
-                } else if let computedVec = embedding.vector(for: hit.segment.text) {
-                    mutableIndex.chunkVectors[vectorKey] = computedVec
-                    chunkVector = computedVec
-                } else {
-                    chunkVector = nil
-                }
-
-                let similarity = chunkVector.map { Self.cosineSimilarity(queryVector, $0) } ?? 0
-                let boosted = Self.hybridScore(
-                    bm25Score: hit.relevanceScore,
-                    semanticSimilarity: similarity
-                )
-                scoredEntries[idx].hit = DocumentWorkspaceSearchHit(
-                    workspaceID: hit.workspaceID,
-                    documentID: hit.documentID,
-                    fileName: hit.fileName,
-                    format: hit.format,
-                    segment: hit.segment,
-                    isTruncated: hit.isTruncated,
-                    relevanceScore: boosted
-                )
-            }
-
-            // Semantic fallback when lexical BM25 finds fewer than `maximumResults` hits.
-            if scoredEntries.count < maximumResults {
-                var scanned = 0
-                for chunk in chunks where scanned < 64 {
-                    guard !includedCacheIDs.contains(chunk.cacheID) else { continue }
-                    scanned += 1
-                    let vectorKey = "\(language.rawValue)|\(chunk.cacheID)"
-                    let chunkVector: [Double]?
-                    if let cachedVec = mutableIndex.chunkVectors[vectorKey] {
-                        chunkVector = cachedVec
-                    } else if let computedVec = embedding.vector(for: chunk.segment.text) {
-                        mutableIndex.chunkVectors[vectorKey] = computedVec
-                        chunkVector = computedVec
-                    } else {
-                        chunkVector = nil
-                    }
-                    guard let chunkVector else { continue }
-                    let similarity = Self.cosineSimilarity(queryVector, chunkVector)
-                    guard similarity >= 0.35 else { continue }
-                    let hit = DocumentWorkspaceSearchHit(
-                        workspaceID: workspace.id,
-                        documentID: chunk.document.id,
-                        fileName: chunk.document.fileName,
-                        format: chunk.document.format,
-                        segment: chunk.segment,
-                        isTruncated: chunk.document.isTruncated,
-                        relevanceScore: Self.hybridScore(bm25Score: 0, semanticSimilarity: similarity)
-                    )
-                    scoredEntries.append((hit, chunk.cacheID))
-                }
-            }
-
-            let validCacheIDs = Set(chunks.map(\.cacheID))
-            mutableIndex.chunkVectors = mutableIndex.chunkVectors.filter { key, _ in
-                guard let separator = key.firstIndex(of: "|") else { return false }
-                let chunkID = String(key[key.index(after: separator)...])
-                return validCacheIDs.contains(chunkID)
-            }
-            searchIndexCache[workspace.id] = mutableIndex
-            if mutableIndex.chunkVectors != index.chunkVectors {
-                saveVectorCache(mutableIndex.chunkVectors, for: workspace.id, updatedAt: workspace.updatedAt)
-            }
-            scoredEntries.sort { $0.hit.relevanceScore > $1.hit.relevanceScore }
-        }
-
-        return Array(scoredEntries.prefix(min(maximumResults, 20)).map(\.hit))
     }
 
-    nonisolated static func hybridScore(bm25Score: Double, semanticSimilarity: Double?) -> Double {
-        let clampedSemantic = max(0, min(semanticSimilarity ?? 0, 1))
-        return bm25Score + clampedSemantic * 2.5
+    /// The words and vectors of a workspace, rebuilt after each change. Vectors are keyed by the
+    /// passage's text, so unchanged documents are not read again.
+    private func searchIndex(for workspace: DocumentWorkspace) -> CachedSearchIndex {
+        if let cached = searchIndexCache[workspace.id], cached.updatedAt == workspace.updatedAt {
+            return cached
+        }
+        let chunks = workspace.documents.flatMap(Self.chunks(in:))
+        let tokenizedChunks = chunks.map { Self.tokens(in: $0.segment.text) }
+        let averageLength = chunks.isEmpty
+            ? 1.0
+            : max(1, Double(tokenizedChunks.map(\.count).reduce(0, +)) / Double(chunks.count))
+
+        let stored = loadVectorCache(for: workspace.id)
+        let validIDs = Set(chunks.map(\.cacheID))
+        let vectors = stored.filter { id, entry in
+            validIDs.contains(id) && embedding.model(for: NLLanguage(rawValue: entry.language)) == entry.model
+        }
+        // Vectors of removed text do not stay on disk.
+        if vectors.count != stored.count {
+            saveVectorCache(vectors, for: workspace.id)
+        }
+
+        let built = CachedSearchIndex(
+            updatedAt: workspace.updatedAt,
+            chunks: chunks,
+            tokenizedChunks: tokenizedChunks,
+            averageLength: averageLength,
+            vectors: vectors
+        )
+        searchIndexCache[workspace.id] = built
+        return built
     }
 
-    nonisolated static func cosineSimilarity(_ lhs: [Double], _ rhs: [Double]) -> Double {
-        guard lhs.count == rhs.count, !lhs.isEmpty else { return 0 }
-        var dot = 0.0
-        var normA = 0.0
-        var normB = 0.0
-        for i in 0..<lhs.count {
-            let a = lhs[i]
-            let b = rhs[i]
-            dot += a * b
-            normA += a * a
-            normB += b * b
+    /// Reads passages that have no vector yet, in the given order, up to about `windowLimit`
+    /// model calls. `hasMore` tells whether some are still waiting.
+    private func embedPassages(
+        _ order: [Int],
+        of index: inout CachedSearchIndex,
+        windowLimit: Int
+    ) -> (added: Int, hasMore: Bool) {
+        var storedBytes = index.vectors.values.reduce(0) { $0 + $1.values.count }
+        var windowsRead = 0
+        var added = 0
+        for position in order {
+            let chunk = index.chunks[position]
+            guard index.vectors[chunk.cacheID] == nil, !index.unreadable.contains(chunk.cacheID) else { continue }
+            // Past this size the remaining passages are found by their words only.
+            guard storedBytes < Self.maximumVectorBytes else { return (added, false) }
+            guard windowsRead < windowLimit else { return (added, true) }
+
+            guard let language = NLLanguageRecognizer.dominantLanguage(for: chunk.segment.text),
+                  let model = embedding.model(for: language)
+            else {
+                index.unreadable.insert(chunk.cacheID)
+                continue
+            }
+            var values = Data()
+            for window in DocumentRetrieval.windows(in: chunk.segment.text) {
+                windowsRead += 1
+                guard let vector = embedding.vector(for: window, language: language) else { continue }
+                values.append(contentsOf: DocumentRetrieval.quantized(vector).map { UInt8(bitPattern: $0) })
+            }
+            guard !values.isEmpty else {
+                index.unreadable.insert(chunk.cacheID)
+                continue
+            }
+            index.vectors[chunk.cacheID] = DocumentPassageVectors(
+                language: language.rawValue,
+                model: model,
+                values: values
+            )
+            storedBytes += values.count
+            added += 1
         }
-        let denom = sqrt(normA) * sqrt(normB)
-        guard denom > 0, denom.isFinite else { return 0 }
-        return max(0, min(dot / denom, 1))
+        return (added, false)
     }
 
-    private func sentenceEmbedding(for text: String) -> (NLLanguage, NLEmbedding)? {
-        let recognizer = NLLanguageRecognizer()
-        recognizer.processString(text)
-        let preferred = recognizer.dominantLanguage ?? .english
-        if let cached = embeddingCache[preferred] {
-            return (preferred, cached)
+    private func queryVector(for text: String) -> (model: String, values: [Int8])? {
+        guard let language = NLLanguageRecognizer.dominantLanguage(for: text),
+              let model = embedding.model(for: language),
+              let vector = embedding.vector(for: text, language: language)
+        else { return nil }
+        let values = DocumentRetrieval.quantized(vector)
+        return values.isEmpty ? nil : (model, values)
+    }
+
+    /// The closest passages in meaning. Only those closer than the workspace's average count:
+    /// the rest of a small workspace is not a result just because it was compared.
+    private func semanticRanking(
+        of index: CachedSearchIndex,
+        query: (model: String, values: [Int8])
+    ) -> [Int] {
+        let scored: [(position: Int, similarity: Double)] = index.chunks.indices.compactMap { position in
+            guard let entry = index.vectors[index.chunks[position].cacheID],
+                  entry.model == query.model,
+                  let similarity = DocumentRetrieval.similarity(query: query.values, passage: entry.values)
+            else { return nil }
+            return (position, similarity)
         }
-        if let embedding = NLEmbedding.sentenceEmbedding(for: preferred) {
-            embeddingCache[preferred] = embedding
-            return (preferred, embedding)
+        guard !scored.isEmpty else { return [] }
+        let average = scored.reduce(0) { $0 + $1.similarity } / Double(scored.count)
+        return scored
+            .filter { $0.similarity >= average }
+            .sorted { $0.similarity == $1.similarity ? $0.position < $1.position : $0.similarity > $1.similarity }
+            .prefix(Self.maximumSemanticCandidates)
+            .map(\.position)
+    }
+
+    /// Reads the passages of a workspace ahead of the next search, replacing any earlier pass.
+    func scheduleIndexing(of workspaceID: UUID) {
+        indexingTasks[workspaceID]?.cancel()
+        indexingTasks[workspaceID] = Task(priority: .utility) {
+            await indexRemainingPassages(of: workspaceID)
         }
-        if preferred != .english {
-            if let cachedEnglish = embeddingCache[.english] {
-                return (.english, cachedEnglish)
+    }
+
+    /// Returns once the background pass over a workspace has ended.
+    func waitForIndexing(of workspaceID: UUID) async {
+        await indexingTasks[workspaceID]?.value
+    }
+
+    /// Works in small batches and yields between them, so searches and imports are not held up.
+    private func indexRemainingPassages(of workspaceID: UUID) async {
+        guard !Task.isCancelled, let workspace = try? readWorkspace(id: workspaceID) else { return }
+        _ = searchIndex(for: workspace)
+        var unsaved = 0
+        while !Task.isCancelled {
+            // A change or a removal drops the cached index, which ends this pass.
+            guard var index = searchIndexCache[workspaceID], index.updatedAt == workspace.updatedAt else { return }
+            let progress = embedPassages(Array(index.chunks.indices), of: &index, windowLimit: 16)
+            searchIndexCache[workspaceID] = index
+            unsaved += progress.added
+            if unsaved > 0, !progress.hasMore || unsaved >= 500 {
+                saveVectorCache(index.vectors, for: workspaceID)
+                unsaved = 0
             }
-            if let fallback = NLEmbedding.sentenceEmbedding(for: .english) {
-                embeddingCache[.english] = fallback
-                return (.english, fallback)
-            }
+            guard progress.hasMore else { return }
+            await Task.yield()
         }
-        return nil
     }
 
     /// Groups search hits into attachments accepted by DocumentPromptBuilder.
@@ -353,32 +389,27 @@ extension LocalDocumentWorkspaceStore {
         rootURL.appendingPathComponent("vectors-\(workspaceID.uuidString.lowercased()).json")
     }
 
-    private func loadVectorCache(for workspaceID: UUID, expectedUpdatedAt: Date) -> [String: [Double]] {
+    private func loadVectorCache(for workspaceID: UUID) -> [String: DocumentPassageVectors] {
         let url = vectorCacheURL(for: workspaceID)
         guard fileManager.fileExists(atPath: url.path) else { return [:] }
-        let archive: VectorCacheArchive
         do {
-            archive = try JSONDecoder().decode(VectorCacheArchive.self, from: Data(contentsOf: url))
+            let data = try Data(contentsOf: url)
+            let decoder = JSONDecoder()
+            // A cache written by an earlier version is rebuilt without reporting a failure.
+            guard try decoder.decode(VectorCacheHeader.self, from: data).schemaVersion == Self.vectorCacheVersion
+            else { return [:] }
+            return try decoder.decode(VectorCacheArchive.self, from: data).vectors
         } catch {
             // An unreadable cache is rebuilt from the archive, so search still works without it.
             StoreDiagnostics.recordFailure(error, during: "Reading workspace vector cache")
             return [:]
         }
-        guard archive.schemaVersion == Self.schemaVersion,
-              abs(archive.workspaceUpdatedAt.timeIntervalSince(expectedUpdatedAt)) < 0.001
-        else { return [:] }
-        return archive.vectors
     }
 
-    private func saveVectorCache(_ vectors: [String: [Double]], for workspaceID: UUID, updatedAt: Date) {
-        let archive = VectorCacheArchive(
-            schemaVersion: Self.schemaVersion,
-            workspaceUpdatedAt: updatedAt,
-            vectors: vectors
-        )
+    private func saveVectorCache(_ vectors: [String: DocumentPassageVectors], for workspaceID: UUID) {
+        let archive = VectorCacheArchive(schemaVersion: Self.vectorCacheVersion, vectors: vectors)
         do {
             let data = try JSONEncoder().encode(archive)
-            try fileManager.createDirectory(at: rootURL, withIntermediateDirectories: true)
             try data.write(to: vectorCacheURL(for: workspaceID), options: [.atomic])
         } catch {
             // The cache is an optimisation. Search falls back to computing vectors again.

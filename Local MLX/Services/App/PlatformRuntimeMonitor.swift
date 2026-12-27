@@ -15,6 +15,15 @@ final class PlatformRuntimeMonitor {
     @ObservationIgnored
     var onMemoryWarning: (@MainActor () -> Void)?
 
+    #if os(macOS)
+    /// The Mac reports memory pressure instead of sending a warning.
+    @ObservationIgnored
+    var onMemoryPressure: (@MainActor () -> Void)?
+
+    @ObservationIgnored
+    nonisolated(unsafe) private var memoryPressureSource: (any DispatchSourceMemoryPressure)?
+    #endif
+
     @ObservationIgnored
     nonisolated(unsafe) private var thermalObserver: NSObjectProtocol?
     @ObservationIgnored
@@ -35,6 +44,19 @@ final class PlatformRuntimeMonitor {
                 self?.thermalState = ProcessInfo.processInfo.thermalState
             }
         }
+
+        #if os(macOS)
+        let source = DispatchSource.makeMemoryPressureSource(eventMask: [.warning, .critical], queue: .main)
+        source.setEventHandler { @Sendable [weak self] in
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                self.memoryWarningCount += 1
+                self.onMemoryPressure?()
+            }
+        }
+        source.resume()
+        memoryPressureSource = source
+        #endif
 
         #if os(iOS)
         memoryObserver = NotificationCenter.default.addObserver(
@@ -58,6 +80,9 @@ final class PlatformRuntimeMonitor {
         if let memoryObserver {
             NotificationCenter.default.removeObserver(memoryObserver)
         }
+        #if os(macOS)
+        memoryPressureSource?.cancel()
+        #endif
     }
 
     nonisolated static func isConstrainedThermalState(_ state: ProcessInfo.ThermalState) -> Bool {

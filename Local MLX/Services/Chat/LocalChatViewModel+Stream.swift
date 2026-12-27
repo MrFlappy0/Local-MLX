@@ -24,7 +24,8 @@ extension LocalChatViewModel {
             }
         }
         if batch.clearPrefillProgress {
-            prefillProgress = nil
+            // Writing nil over nil would still redraw the whole chat for every fragment.
+            if prefillProgress != nil { prefillProgress = nil }
         } else if let progress = batch.prefillProgress {
             prefillProgress = progress
         }
@@ -55,7 +56,10 @@ extension LocalChatViewModel {
 
             if let first = streamFirstChunkAt {
                 let elapsed = Date.now.timeIntervalSince(first)
-                if elapsed >= 0.35, approximateTokenEvents >= 4 {
+                // The composer and inspector redraw on each new speed, so it changes a few times
+                // a second rather than with every batch.
+                if elapsed >= 0.35, approximateTokenEvents >= 4,
+                   Date.now.timeIntervalSince(lastThroughputSampleDate) >= 0.25 {
                     let measured = Double(approximateTokenEvents) / elapsed
                     liveTokensPerSecond = measured
                     recordThroughputSample(measured)

@@ -101,6 +101,13 @@ final class AppCoordinator {
                 await chatViewModel?.handleMemoryWarning()
             }
         }
+        #if os(macOS)
+        PlatformRuntimeMonitor.shared.onMemoryPressure = { [weak chatViewModel] in
+            Task { @MainActor [weak chatViewModel] in
+                await chatViewModel?.releaseReclaimableMemory()
+            }
+        }
+        #endif
 
         stopNotificationObserver = NotificationCenter.default.addObserver(
             forName: .localMLXStopGenerationRequested,

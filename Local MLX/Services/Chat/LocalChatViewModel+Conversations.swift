@@ -100,28 +100,58 @@ extension LocalChatViewModel {
     }
 
     func setProjectName(_ projectName: String?, for conversation: ConversationSummary) async {
+        let errorBeforeChange = errorMessage
         await applyStoreUpdate {
             try await conversationStore.setProjectName(projectName, id: conversation.id)
         }
+        guard errorMessage == errorBeforeChange, conversation.id == conversationID else { return }
+        let name = projectName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        pendingProjectName = name.isEmpty ? nil : name
+        if name.isEmpty {
+            await applyProjectWorkspace(for: nil)
+        }
     }
 
-    /// Assigns a project and, if the project has an instruction and the chat has none, applies it.
-    func assignProject(_ projectName: String?, instruction: String, for conversation: ConversationSummary) async {
+    /// Assigns a project and gives the chat what the project keeps. The chat's own instruction
+    /// and skills are never replaced.
+    ///
+    /// - Parameter setup: the project's new skills and workspace, or nil to leave them as they are.
+    func assignProject(
+        _ projectName: String?,
+        instruction: String,
+        setup: ProjectSetup? = nil,
+        for conversation: ConversationSummary
+    ) async {
         let name = projectName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let errorBeforeAssign = errorMessage
         await setProjectName(projectName, for: conversation)
-        // Store the project instruction only once the chat is saved under that project.
+        // Store the project's settings only once the chat is saved under that project.
         guard errorMessage == errorBeforeAssign, !name.isEmpty else { return }
-        let store = ProjectInstructionStore()
-        store.setInstruction(instruction, for: name)
-        guard let projectInstruction = store.instruction(for: name) else { return }
+        projectInstructionStore.setInstruction(instruction, for: name)
+        if let setup {
+            projectSetupStore.setSetup(setup, for: name)
+        }
+        let projectInstruction = projectInstructionStore.instruction(for: name)
+        let skillIDs = await availableSkillIDs(projectSetupStore.setup(for: name).skillIDs)
+
         if conversation.id == activeConversationID {
-            if currentSystemInstruction.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            if let projectInstruction,
+               currentSystemInstruction.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 await updateSystemInstruction(projectInstruction)
             }
+            if activeSkillIDs.isEmpty, !skillIDs.isEmpty, conversation.id == conversationID {
+                activeSkillIDs = skillIDs
+                needsEngineHistorySync = true
+                _ = await saveCurrentConversationIfNeeded()
+            }
+            await applyProjectWorkspace(for: name)
         } else {
+            guard projectInstruction != nil || !skillIDs.isEmpty else { return }
             do {
-                let updated = try await conversationStore.applyDefaultSystemInstruction(projectInstruction, id: conversation.id)
+                var updated = try await conversationStore.applyDefaultSkills(skillIDs, id: conversation.id)
+                if let projectInstruction {
+                    updated = try await conversationStore.applyDefaultSystemInstruction(projectInstruction, id: conversation.id)
+                }
                 upsertRecentConversation(updated)
                 if let onConversationSaved { await onConversationSaved(updated) }
             } catch {
@@ -167,15 +197,17 @@ extension LocalChatViewModel {
         return await saveCurrentConversationIfNeeded()
     }
 
-    func newConversation(discardingCurrent: Bool = false) async {
+    /// - Parameter project: the project the new chat starts in, with its instruction, skills and workspace.
+    func newConversation(discardingCurrent: Bool = false, inProject project: String? = nil) async {
         if discardingCurrent {
             messages = []
             resetConversationIdentity()
+            pendingProjectName = nil
             needsEngineHistorySync = true
         }
         guard !isLoadingModel, !isBenchmarking, !isServingExternalRequest, !isUnloadingModel, !isResettingConversation else { return }
 
-        _ = beginConversationSwitch()
+        let switchToken = beginConversationSwitch()
         guard operationState.beginReset(stoppingGeneration: isGenerating) else { return }
         pendingMCPApproval = nil
         if isGenerating {
@@ -209,6 +241,8 @@ extension LocalChatViewModel {
             liveGeneratedCharacters = 0
             prefillProgress = nil
             needsEngineHistorySync = false
+            pendingProjectName = nil
+            await applyProjectDefaultsToNewChat(project, switchToken: switchToken)
         }
         operationState.finishReset()
         publishWidgetSnapshot()
@@ -288,9 +322,12 @@ extension LocalChatViewModel {
         }
         guard conversationSwitchGeneration == switchToken else { return }
 
+        // Reopening the open chat keeps the workspace the user may have changed since.
+        let isSameChat = conversationID == resolvedConversation.id
         isPrivateChat = false
         isWebSearchEnabled = false
         memoriesUsed = []
+        pendingProjectName = resolvedConversation.normalizedProjectName
         conversationID = resolvedConversation.id
         activeConversationID = resolvedConversation.id
         conversationCreatedAt = resolvedConversation.createdAt
@@ -310,6 +347,9 @@ extension LocalChatViewModel {
         persistedState = currentPersistedState
         storedMessages = messages
         publishWidgetSnapshot()
+        if !isSameChat {
+            await applyProjectWorkspace(for: resolvedConversation.normalizedProjectName)
+        }
     }
 
     /// Brings the open chat up to date after a sync changed the store underneath it.
@@ -371,6 +411,7 @@ extension LocalChatViewModel {
         let savingModelName = conversationModelName ?? loadedModelName
         let savingInstruction = currentSystemInstruction
         let savingSkillIDs = activeSkillIDs
+        let savingProjectName = pendingProjectName
         let isStillGenerating = isGenerating && !isFinalSave
         let savingMessages = messages.filter { message in
             !(isStillGenerating && message.role == .assistant && message.content.isEmpty && (message.reasoningContent ?? "").isEmpty)
@@ -386,7 +427,7 @@ extension LocalChatViewModel {
                 modelName: existing?.modelName ?? savingModelName,
                 systemInstruction: savingInstruction.isEmpty ? nil : savingInstruction,
                 isPinned: existing?.isPinned,
-                projectName: existing?.projectName,
+                projectName: existing == nil ? savingProjectName : existing?.projectName,
                 activeSkillIDs: savingSkillIDs.isEmpty ? nil : savingSkillIDs,
                 syncConflictOriginalID: existing?.syncConflictOriginalID,
                 messages: savingMessages

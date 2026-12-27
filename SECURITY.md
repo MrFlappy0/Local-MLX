@@ -22,7 +22,8 @@ Local MLX is built for local-first AI execution on Apple Silicon. Inference, ret
    - See [docs/SKILLS.md](docs/SKILLS.md) for the complete specification.
 
 4. **MCP & Loopback Integrations (`LocalMCPClientService`)**
-   - All **8** built-in MCP server presets start **disabled by default**.
+   - All **21** built-in MCP server presets start **disabled by default**.
+   - Environment variable values given to a server are kept in the Keychain, never written to configurations or exports, and redacted from server errors; names that could hijack the process (`PATH`, `DYLD_*`, `NODE_OPTIONS`…) are refused.
    - On macOS, `stdio` subprocess execution is restricted to approved `npx` or `uvx` executables. On iOS/iPadOS, subprocess spawning is disabled.
    - HTTP/SSE transports across macOS and iOS are restricted strictly to `127.0.0.1`, `localhost`, or `[::1]` with HTTP redirects blocked and a **2 MB** response cap.
    - Tool outputs are treated as untrusted data, and every tool call requires explicit one-time user approval (`Allow Once` or `Decline`).

@@ -1121,6 +1121,52 @@
         }
       }
     },
+    "%@ is reserved and cannot be set, because it can change how the server is started." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ محجوز ولا يمكن تعيينه، لأنه قد يغيّر طريقة تشغيل الخادم."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ está reservada y no se puede definir, porque puede cambiar la forma en que se inicia el servidor."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ est réservée et ne peut pas être définie, car elle peut modifier la façon dont le serveur est lancé."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ आरक्षित है और इसे सेट नहीं किया जा सकता, क्योंकि यह सर्वर शुरू होने का तरीका बदल सकता है।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ é reservada e não pode ser definida, pois pode mudar a forma como o servidor é iniciado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ зарезервирована, и задать её нельзя, так как она может изменить способ запуска сервера."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 是保留变量，无法设置，因为它可能改变服务器的启动方式。"
+          }
+        }
+      }
+    },
     "%@ of %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6207,6 +6253,52 @@
         }
       }
     },
+    "Add Variable" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إضافة متغير"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir variable"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter une variable"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वेरिएबल जोड़ें"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicionar variável"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить переменную"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加变量"
+          }
+        }
+      }
+    },
     "Add your %@ key in the Web Search settings." : {
       "localizations" : {
         "ar" : {
@@ -8476,6 +8568,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "应用于本项目中没有自身指令的对话。"
+          }
+        }
+      }
+    },
+    "Applied to chats in this project that have no skills of their own." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يُطبّق على الدردشات في هذا المشروع التي ليس لها مهارات خاصة."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se aplica a los chats de este proyecto que no tengan habilidades propias."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appliquées aux conversations de ce projet qui n’ont pas de compétences propres."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस प्रोजेक्ट की उन चैट पर लागू होता है जिनका अपना कोई स्किल नहीं है।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplicado aos chats deste projeto que não têm habilidades próprias."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Применяется к чатам этого проекта, у которых нет собственных навыков."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "应用于本项目中没有自身技能的对话。"
           }
         }
       }
@@ -20893,6 +21031,52 @@
         }
       }
     },
+    "Document Workspace" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مساحة عمل المستندات"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espacio de trabajo de documentos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espace documentaire"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दस्तावेज़ कार्यक्षेत्र"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espaço de trabalho de documentos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рабочая область документов"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文档工作区"
+          }
+        }
+      }
+    },
     "Document Workspaces" : {
       "localizations" : {
         "ar" : {
@@ -23703,6 +23887,52 @@
         }
       }
     },
+    "Enter a value for %@ in this server's settings." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أدخل قيمة لـ %@ في إعدادات هذا الخادم."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Introduce un valor para %@ en los ajustes de este servidor."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisissez une valeur pour %@ dans les réglages de ce serveur."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस सर्वर की सेटिंग में %@ के लिए मान दर्ज करें।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insira um valor para %@ nos ajustes deste servidor."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Укажите значение %@ в настройках этого сервера."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在此服务器的设置中为 %@ 输入值。"
+          }
+        }
+      }
+    },
     "Enter the address of your SearXNG server in the Web Search settings. It must use HTTPS unless it is on your network." : {
       "localizations" : {
         "ar" : {
@@ -23745,6 +23975,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "请在网页搜索设置中输入 SearXNG 服务器地址。除非在你的局域网内，否则必须使用 HTTPS。"
+          }
+        }
+      }
+    },
+    "Environment Variables" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "متغيرات البيئة"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Variables de entorno"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Variables d’environnement"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "एनवायरनमेंट वेरिएबल"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Variáveis de ambiente"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переменные окружения"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "环境变量"
           }
         }
       }
@@ -27605,6 +27881,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "文件夹"
+          }
+        }
+      }
+    },
+    "For a follow-up question, the loaded model writes the search words on this device. It reads only that message and up to four of your earlier ones, not documents, memories or web pages. The words are shown with the reply." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "في أسئلة المتابعة، يكتب النموذج المحمَّل عبارة البحث على هذا الجهاز. ولا يقرأ سوى تلك الرسالة وما يصل إلى أربع من رسائلك السابقة، دون المستندات أو الذكريات أو صفحات الويب. وتظهر عبارة البحث مع الرد."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En una pregunta de seguimiento, el modelo cargado redacta los términos de búsqueda en este dispositivo. Solo lee ese mensaje y hasta cuatro de tus mensajes anteriores, no documentos, recuerdos ni páginas web. Los términos se muestran con la respuesta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour une question de suivi, le modèle chargé rédige les termes de recherche sur cet appareil. Il ne lit que ce message et jusqu’à quatre de vos messages précédents, pas les documents, les souvenirs ni les pages web. Les termes sont affichés avec la réponse."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अनुवर्ती प्रश्न के लिए, लोड किया गया मॉडल इसी डिवाइस पर खोज के शब्द लिखता है। वह केवल वही संदेश और आपके अधिकतम चार पिछले संदेश पढ़ता है, दस्तावेज़, यादें या वेब पेज नहीं। ये शब्द उत्तर के साथ दिखाए जाते हैं।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Em uma pergunta de acompanhamento, o modelo carregado escreve os termos de busca neste dispositivo. Ele lê apenas essa mensagem e até quatro das suas mensagens anteriores, não documentos, memórias nem páginas da web. Os termos são exibidos com a resposta."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для уточняющего вопроса загруженная модель составляет поисковый запрос на этом устройстве. Она читает только это сообщение и до четырёх ваших предыдущих, но не документы, воспоминания или веб-страницы. Запрос показывается вместе с ответом."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "对于追问，已载入的模型会在本设备上生成搜索词。它只读取该消息以及您此前的最多四条消息，不读取文稿、记忆或网页。搜索词会随回复一起显示。"
           }
         }
       }
@@ -32813,52 +33135,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "查看你所选文件夹中的文件，不访问外部网络。"
-          }
-        }
-      }
-    },
-    "Inspects local CSV and JSON datasets via SQLite/DuckDB-compatible local MCP." : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "يفحص مجموعات بيانات CSV وJSON المحلية عبر MCP محلي متوافق مع SQLite/DuckDB."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inspecciona conjuntos de datos CSV y JSON locales mediante MCP local compatible con SQLite/DuckDB."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inspecte des jeux de données CSV et JSON locaux via un MCP local compatible SQLite/DuckDB."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "SQLite/DuckDB-संगत स्थानीय MCP के माध्यम से स्थानीय CSV और JSON डेटासेट का निरीक्षण करता है।"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inspeciona conjuntos de dados CSV e JSON locais por meio de MCP local compatível com SQLite/DuckDB."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Проверяет локальные наборы данных CSV и JSON через локальный MCP, совместимый с SQLite/DuckDB."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "通过与 SQLite/DuckDB 兼容的本地 MCP 检查本地 CSV 和 JSON 数据集。"
           }
         }
       }
@@ -38292,52 +38568,6 @@
         }
       }
     },
-    "Local repository read/inspection via uvx subprocess (macOS)" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "قراءة المستودعات المحلية وفحصها عبر عملية فرعية uvx (macOS)"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lectura e inspección de repositorios locales mediante subproceso uvx (macOS)"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lecture d’un dépôt local via un processus uvx (macOS)"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "uvx सबप्रोसेस के माध्यम से स्थानीय रिपॉज़िटरी पढ़ना/निरीक्षण (macOS)"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leitura e inspeção de repositório local por subprocesso uvx (macOS)"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Чтение и проверка локального репозитория через подпроцесс uvx (macOS)"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "通过 uvx 子进程读取和检查本地仓库（macOS）"
-          }
-        }
-      }
-    },
     "Local stdio subprocess" : {
       "localizations" : {
         "ar" : {
@@ -43704,6 +43934,52 @@
         }
       }
     },
+    "Needs a value for %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتطلب قيمة لـ %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Requiere un valor para %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nécessite une valeur pour %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ के लिए मान चाहिए"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Requer um valor para %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Требуется значение %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要为 %@ 提供值"
+          }
+        }
+      }
+    },
     "Never" : {
       "localizations" : {
         "ar" : {
@@ -43857,6 +44133,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "新建聊天"
+          }
+        }
+      }
+    },
+    "New Chat in Project" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دردشة جديدة في المشروع"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuevo chat en el proyecto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouvelle discussion dans le projet"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रोजेक्ट में नई चैट"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novo chat no projeto"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новый чат в проекте"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在项目中新建聊天"
           }
         }
       }
@@ -51293,6 +51615,52 @@
         }
       }
     },
+    "Project Skills" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مهارات المشروع"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habilidades del proyecto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compétences du projet"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रोजेक्ट स्किल"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habilidades do projeto"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Навыки проекта"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "项目技能"
+          }
+        }
+      }
+    },
     "Projects" : {
       "localizations" : {
         "ar" : {
@@ -52898,48 +53266,48 @@
         }
       }
     },
-    "Reads Git status, diffs, commits, and branches for a local repository." : {
+    "Reads and changes a Git repository. Choose its folder after adding the server." : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يقرأ حالة Git والفروقات والالتزامات والفروع لمستودع محلي."
+            "value" : "يقرأ مستودع Git ويعدّله. اختر مجلده بعد إضافة الخادم."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lee el estado de Git, las diferencias, las confirmaciones y las ramas de un repositorio local."
+            "value" : "Lee y modifica un repositorio Git. Elige su carpeta después de añadir el servidor."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lit l’état Git, les différences, les commits et les branches d’un dépôt local."
+            "value" : "Lit et modifie un dépôt Git. Choisissez son dossier après avoir ajouté le serveur."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "स्थानीय रिपॉज़िटरी के Git स्टेटस, डिफ़, कमिट और ब्रांच पढ़ता है।"
+            "value" : "Git रिपॉज़िटरी पढ़ता और बदलता है। सर्वर जोड़ने के बाद उसका फ़ोल्डर चुनें।"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lê o status do Git, as diferenças, os commits e as ramificações de um repositório local."
+            "value" : "Lê e altera um repositório Git. Escolha a pasta depois de adicionar o servidor."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Читает статус Git, различия, коммиты и ветки локального репозитория."
+            "value" : "Читает и изменяет репозиторий Git. Выберите его папку после добавления сервера."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "读取本地仓库的 Git 状态、差异、提交和分支。"
+            "value" : "读取并修改 Git 仓库。添加服务器后请选择其文件夹。"
           }
         }
       }
@@ -54891,6 +55259,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "要移除此工作区吗？"
+          }
+        }
+      }
+    },
+    "Remove Variable" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إزالة المتغير"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar variable"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer la variable"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वेरिएबल हटाएँ"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remover variável"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить переменную"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除变量"
           }
         }
       }
@@ -57775,6 +58189,52 @@
         }
       }
     },
+    "Runs locally; commits and resets require explicit approval" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يعمل محليًا؛ تتطلب عمليات الإيداع وإعادة التعيين موافقة صريحة"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se ejecuta en local; los commits y reinicios requieren tu aprobación"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exécution locale ; les commits et réinitialisations exigent votre accord"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "स्थानीय रूप से चलता है; कमिट और रीसेट के लिए आपकी स्पष्ट मंज़ूरी चाहिए"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Executa localmente; commits e resets exigem sua aprovação"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Работает локально; коммиты и сбросы требуют подтверждения"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在本地运行；提交和重置需要你明确批准"
+          }
+        }
+      }
+    },
     "Runtime" : {
       "localizations" : {
         "ar" : {
@@ -58355,6 +58815,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已保存“%@”。"
+          }
+        }
+      }
+    },
+    "Saved in Keychain" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "محفوظة في سلسلة المفاتيح"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardado en el llavero"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrée dans le trousseau"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कीचेन में सहेजा गया"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salvo nas Chaves"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранено в Связке ключей"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已存储在钥匙串中"
           }
         }
       }
@@ -59529,6 +60035,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在 arXiv 上搜索并阅读论文。"
+          }
+        }
+      }
+    },
+    "Searches the web through the Brave Search API, with your own API key." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يبحث في الويب عبر واجهة Brave Search البرمجية، باستخدام مفتاح API الخاص بك."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Busca en la web mediante la API de Brave Search, con tu propia clave de API."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recherche sur le web via l’API Brave Search, avec votre propre clé API."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपकी अपनी API कुंजी के साथ, Brave Search API के ज़रिए वेब पर खोजता है।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesquisa na web pela API do Brave Search, com sua própria chave de API."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ищет в интернете через API Brave Search с вашим собственным ключом API."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用你自己的 API 密钥，通过 Brave Search API 搜索网页。"
           }
         }
       }
@@ -70272,6 +70824,52 @@
         }
       }
     },
+    "The value could not be saved in the Keychain." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر حفظ القيمة في سلسلة المفاتيح."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido guardar el valor en el llavero."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La valeur n’a pas pu être enregistrée dans le trousseau."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मान को कीचेन में सहेजा नहीं जा सका।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível salvar o valor nas Chaves."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сохранить значение в Связке ключей."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法将该值存储到钥匙串中。"
+          }
+        }
+      }
+    },
     "The voice model could not be installed: %@" : {
       "localizations" : {
         "ar" : {
@@ -75724,6 +76322,52 @@
         }
       }
     },
+    "Unavailable workspace" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مساحة عمل غير متاحة"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espacio de trabajo no disponible"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espace indisponible"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अनुपलब्ध कार्यक्षेत्र"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espaço de trabalho indisponível"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рабочая область недоступна"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "工作区不可用"
+          }
+        }
+      }
+    },
     "Understand a snippet step by step" : {
       "localizations" : {
         "ar" : {
@@ -77235,6 +77879,52 @@
         }
       }
     },
+    "Use each variable name once, with only letters, digits and underscores, not starting with a digit." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "استخدم كل اسم متغير مرة واحدة، بأحرف وأرقام وشرطات سفلية فقط، دون أن يبدأ برقم."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa cada nombre de variable una sola vez, solo con letras, números y guiones bajos, sin empezar por un número."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilisez chaque nom de variable une seule fois, uniquement avec des lettres, des chiffres et des tirets bas, sans commencer par un chiffre."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर वेरिएबल नाम का उपयोग एक ही बार करें, केवल अक्षरों, अंकों और अंडरस्कोर के साथ, और अंक से शुरू न करें।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use cada nome de variável uma única vez, apenas com letras, números e sublinhados, sem começar por um número."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Каждое имя переменной указывайте только один раз: допустимы буквы, цифры и знаки подчёркивания, имя не должно начинаться с цифры."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每个变量名只能使用一次，仅可包含字母、数字和下划线，且不能以数字开头。"
+          }
+        }
+      }
+    },
     "Use for Chat" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -77687,6 +78377,52 @@
         }
       }
     },
+    "Used while a chat of this project is open. Project settings stay on this device." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تُستخدم أثناء فتح دردشة من هذا المشروع. تبقى إعدادات المشروع على هذا الجهاز."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se usa mientras hay un chat de este proyecto abierto. Los ajustes del proyecto se quedan en este dispositivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilisé tant qu’une conversation de ce projet est ouverte. Les réglages du projet restent sur cet appareil."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस प्रोजेक्ट की कोई चैट खुली होने पर उपयोग होता है। प्रोजेक्ट सेटिंग इसी डिवाइस पर रहती हैं।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usado enquanto um chat deste projeto está aberto. Os ajustes do projeto ficam neste dispositivo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Используется, пока открыт чат этого проекта. Настройки проекта остаются на этом устройстве."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在打开本项目的对话时使用。项目设置仅保留在此设备上。"
+          }
+        }
+      }
+    },
     "User created" : {
       "localizations" : {
         "ar" : {
@@ -77874,6 +78610,190 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "验证警告"
+          }
+        }
+      }
+    },
+    "Value" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "القيمة"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valor"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valeur"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मान"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valor"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Значение"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "值"
+          }
+        }
+      }
+    },
+    "Values are stored in the Keychain on this device and are never exported. Leave a saved value empty to keep it." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تُحفظ القيم في سلسلة المفاتيح على هذا الجهاز ولا تُصدَّر أبدًا. اترك القيمة المحفوظة فارغة للإبقاء عليها."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los valores se guardan en el llavero de este dispositivo y nunca se exportan. Deja vacío un valor guardado para conservarlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les valeurs sont conservées dans le trousseau de cet appareil et ne sont jamais exportées. Laissez vide une valeur enregistrée pour la conserver."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मान इस डिवाइस के कीचेन में रखे जाते हैं और कभी निर्यात नहीं किए जाते। सहेजे गए मान को बनाए रखने के लिए उसे खाली छोड़ें।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os valores ficam nas Chaves deste dispositivo e nunca são exportados. Deixe vazio um valor salvo para mantê-lo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Значения хранятся в Связке ключей на этом устройстве и никогда не экспортируются. Оставьте поле сохранённого значения пустым, чтобы не менять его."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这些值存储在此设备的钥匙串中，绝不会被导出。将已存储的值留空即可保留原值。"
+          }
+        }
+      }
+    },
+    "Variable name" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اسم المتغير"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombre de la variable"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nom de la variable"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वेरिएबल का नाम"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nome da variável"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Имя переменной"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "变量名"
+          }
+        }
+      }
+    },
+    "Variable values are not imported. Enter them before testing." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا تُستورد قيم المتغيرات. أدخلها قبل الاختبار."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los valores de las variables no se importan. Introdúcelos antes de probar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les valeurs des variables ne sont pas importées. Saisissez-les avant de tester."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वेरिएबल के मान आयात नहीं होते। जाँचने से पहले उन्हें दर्ज करें।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os valores das variáveis não são importados. Insira-os antes de testar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Значения переменных не импортируются. Введите их перед проверкой."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "变量值不会被导入。请在测试前输入。"
           }
         }
       }

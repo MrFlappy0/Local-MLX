@@ -5,7 +5,6 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
     case markdownKnowledgeBase
     case gitReadOnly
     case sqliteLocal
-    case csvDataLocal
     case appleDocsLocal
     case wikipediaLocal
     case fetchLocal
@@ -22,6 +21,7 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
     case wikipediaSearch
     case calculator
     case spreadsheets
+    case braveSearch
 
     var id: String { rawValue }
 
@@ -29,9 +29,9 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
         switch self {
         case .filesystemReadOnly, .markdownKnowledgeBase, .documentConverter: .filesAndDocuments
         case .gitReadOnly, .appleDocsLocal, .protocolTestServer, .libraryDocs: .development
-        case .sqliteLocal, .csvDataLocal, .spreadsheets: .data
+        case .sqliteLocal, .spreadsheets: .data
         case .wikipediaLocal, .fetchLocal, .webSearch, .webFetch, .browserAutomation,
-             .arxivPapers, .wikipediaSearch: .research
+             .arxivPapers, .wikipediaSearch, .braveSearch: .research
         case .knowledgeMemory, .sequentialThinking, .timeZones, .calculator: .productivity
         }
     }
@@ -42,7 +42,6 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
         case .markdownKnowledgeBase: "note.text"
         case .gitReadOnly: "arrow.triangle.branch"
         case .sqliteLocal: "cylinder.split.1x2"
-        case .csvDataLocal: "tablecells"
         case .appleDocsLocal: "apple.logo"
         case .wikipediaLocal: "book"
         case .fetchLocal: "network"
@@ -59,6 +58,7 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
         case .wikipediaSearch: "character.book.closed"
         case .calculator: "function"
         case .spreadsheets: "tablecells.badge.ellipsis"
+        case .braveSearch: "magnifyingglass"
         }
     }
 
@@ -80,7 +80,7 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
     var usesInternet: Bool {
         switch self {
         case .documentConverter, .webSearch, .webFetch, .libraryDocs, .browserAutomation,
-             .arxivPapers, .wikipediaSearch: true
+             .arxivPapers, .wikipediaSearch, .braveSearch: true
         default: false
         }
     }
@@ -91,7 +91,6 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
         case .markdownKnowledgeBase: "Markdown Knowledge Base"
         case .gitReadOnly: "Git Repository (Local)"
         case .sqliteLocal: "SQLite Database (Local)"
-        case .csvDataLocal: "CSV & Structured Data"
         case .appleDocsLocal: "Apple Documentation Bridge"
         case .wikipediaLocal: "Wikipedia Reference Bridge"
         case .fetchLocal: "Local Streamable HTTP MCP"
@@ -108,6 +107,7 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
         case .wikipediaSearch: "Wikipedia"
         case .calculator: "Calculator"
         case .spreadsheets: "Excel Spreadsheets"
+        case .braveSearch: "Brave Search"
         }
     }
 
@@ -118,11 +118,9 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
         case .markdownKnowledgeBase:
             localizedString("Reads Markdown notes in a folder you choose.")
         case .gitReadOnly:
-            localizedString("Reads Git status, diffs, commits, and branches for a local repository.")
+            localizedString("Reads and changes a Git repository. Choose its folder after adding the server.")
         case .sqliteLocal:
             localizedString("Queries a local SQLite database with schema inspection.")
-        case .csvDataLocal:
-            localizedString("Inspects local CSV and JSON datasets via SQLite/DuckDB-compatible local MCP.")
         case .appleDocsLocal:
             localizedString("Connects to a local Apple documentation MCP bridge on 127.0.0.1:3001.")
         case .wikipediaLocal:
@@ -155,6 +153,8 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
             localizedString("Computes exact results, so the model does not guess arithmetic.")
         case .spreadsheets:
             localizedString("Reads, creates and edits Excel workbooks in a folder you choose.")
+        case .braveSearch:
+            localizedString("Searches the web through the Brave Search API, with your own API key.")
         }
     }
 
@@ -163,8 +163,8 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
         case .filesystemReadOnly, .markdownKnowledgeBase:
             localizedString("Limited to the chosen folder; write tools require explicit approval")
         case .gitReadOnly:
-            localizedString("Local repository read/inspection via uvx subprocess (macOS)")
-        case .sqliteLocal, .csvDataLocal:
+            localizedString("Runs locally; commits and resets require explicit approval")
+        case .sqliteLocal:
             localizedString("Local data access via uvx subprocess (macOS); mutations require approval")
         case .appleDocsLocal:
             localizedString("Loopback 127.0.0.1:3001 only; redirects blocked")
@@ -175,7 +175,7 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
         case .knowledgeMemory, .sequentialThinking, .timeZones, .protocolTestServer, .calculator, .spreadsheets:
             localizedString("Runs locally; changes require explicit approval")
         case .documentConverter, .webSearch, .webFetch, .libraryDocs, .browserAutomation,
-             .arxivPapers, .wikipediaSearch:
+             .arxivPapers, .wikipediaSearch, .braveSearch:
             localizedString("Can send requests to the internet")
         }
     }
@@ -250,15 +250,8 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
                 name: "SQLite Local",
                 transport: .stdio,
                 commandOrURL: "uvx",
-                arguments: ["mcp-server-sqlite", "--db-path", "\(documentsPath)/local.db"],
-                isEnabled: false
-            )
-        case .csvDataLocal:
-            return LocalMCPServerConfiguration(
-                name: "CSV Data Local",
-                transport: .stdio,
-                commandOrURL: "uvx",
-                arguments: ["mcp-server-sqlite", "--db-path", "\(documentsPath)/datasets.db"],
+                // The server is archived and breaks with version 2 of the MCP library.
+                arguments: ["--with", "mcp<2", "mcp-server-sqlite", "--db-path", "\(documentsPath)/local.db"],
                 isEnabled: false
             )
         case .appleDocsLocal:
@@ -322,7 +315,11 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
                 name: "MarkItDown",
                 transport: .stdio,
                 commandOrURL: "uvx",
-                arguments: ["markitdown-mcp"],
+                // Pinned: the latest releases cannot be installed with Python 3.15.
+                arguments: [
+                    "--python", "3.14", "--with", "azure-ai-contentunderstanding>=1.2.0b3",
+                    "markitdown-mcp==0.0.1a9",
+                ],
                 isEnabled: false
             )
         case .webSearch:
@@ -388,6 +385,16 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
                 commandOrURL: "uvx",
                 arguments: ["excel-mcp-server", "stdio", "--allow-dir", documentsPath],
                 isEnabled: false
+            )
+        case .braveSearch:
+            // Package and variable as documented by github.com/brave/brave-search-mcp-server.
+            return LocalMCPServerConfiguration(
+                name: "Brave Search",
+                transport: .stdio,
+                commandOrURL: "npx",
+                arguments: ["-y", "@brave/brave-search-mcp-server"],
+                isEnabled: false,
+                environmentNames: ["BRAVE_API_KEY"]
             )
         }
     }

@@ -272,7 +272,7 @@ extension LocalChatViewModel {
         publishWidgetSnapshot()
 
         do {
-            let userMessage = try await addingWebResults(to: userMessage)
+            let userMessage = try await addingWebResults(to: userMessage, settings: settings)
             await refreshMemories()
             let effectiveInstruction = effectiveInstruction(for: settings, message: userMessage.content)
             try await compactContextIfNeeded(before: userMessage, instructions: effectiveInstruction, settings: settings)
@@ -369,16 +369,87 @@ extension LocalChatViewModel {
 
     /// Searches the web for a prompt that has no results yet, and keeps them with it.
     /// A failed search is reported and the reply goes on without the web.
-    private func addingWebResults(to userMessage: ChatMessage) async throws -> ChatMessage {
+    private func addingWebResults(
+        to userMessage: ChatMessage,
+        settings: GenerationSettings
+    ) async throws -> ChatMessage {
         guard isWebSearchEnabled, !stopRequested, userMessage.webSources == nil,
               let index = messages.firstIndex(where: { $0.id == userMessage.id })
         else { return userMessage }
 
-        let query = WebSearchPrompt.query(
-            for: userMessage.content,
-            previousMessages: messages[..<index].filter { $0.role == .user }.map(\.content)
-        )
+        let previousMessages = messages[..<index].filter { $0.role == .user }.map(\.content)
+        // A first message has nothing to follow up on, and a linked page is read without a search.
+        var rewritten: String?
+        if !previousMessages.isEmpty, WebSearchPrompt.links(in: userMessage.content).isEmpty {
+            rewritten = try await rewrittenWebQuery(
+                for: userMessage.content,
+                previousMessages: previousMessages,
+                settings: settings
+            )
+        }
+        let query = rewritten ?? WebSearchPrompt.query(for: userMessage.content, previousMessages: previousMessages)
         return try await searchWeb(for: query, of: userMessage.id) ?? userMessage
+    }
+
+    /// The search words of a follow-up, written on this device by the model in use, beside the
+    /// chat. Nil when it cannot write usable ones.
+    private func rewrittenWebQuery(
+        for message: String,
+        previousMessages: [String],
+        settings: GenerationSettings
+    ) async throws -> String? {
+        let prompt = WebSearchPrompt.rewritePrompt(for: message, previousMessages: previousMessages)
+        let task: Task<String, Error>
+        if isAppleModelLoaded {
+            let respond = TextSummarizer.onDevice.respond
+            task = Task { try await respond(prompt) }
+        } else {
+            var options = settings
+            options.temperature = 0
+            options.maxOutputTokens = WebSearchPrompt.maximumRewriteTokens
+            options.enableThinking = false
+            options.stopSequences = []
+            let engine = engine
+            task = Task { [options] in
+                let stream = try await engine.streamExternalCompletionEvents(
+                    messages: [LocalAPIMessage(role: "user", content: prompt)],
+                    settings: options
+                )
+                var reply = ""
+                do {
+                    for try await event in stream {
+                        switch event {
+                        case .text(let part):
+                            reply += part
+                        case .completed(let finishReason, _, _):
+                            // A reply cut short is not a query.
+                            if finishReason == "length" { reply = "" }
+                        }
+                    }
+                    try Task.checkCancellation()
+                } catch {
+                    await engine.stopExternalGeneration()
+                    throw error
+                }
+                await engine.stopExternalGeneration()
+                return reply
+            }
+        }
+        queryRewriteTask = task
+        isSearchingWeb = true
+        defer {
+            isSearchingWeb = false
+            queryRewriteTask = nil
+        }
+
+        do {
+            let reply = try await task.value
+            if stopRequested { throw CancellationError() }
+            return WebSearchPrompt.rewrittenQuery(from: reply)
+        } catch {
+            if stopRequested || task.isCancelled { throw CancellationError() }
+            return nil
+        }
     }
 
     /// Reads the pages the prompt links to, or else searches for `query`. Returns the prompt with

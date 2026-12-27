@@ -12,15 +12,8 @@ voice and transcription.
 
 | Change | Why | Effort |
 | --- | --- | --- |
-| Environment variables and tokens for MCP servers, secrets kept in the Keychain | Needed for GitHub, Brave Search, Notion and most servers with an account | M |
-| Run every catalog server once on a real Mac and remove or fix those that fail | Start commands were checked against package documentation only; browser automation may not run inside the sandbox | S |
-
-## 2. Productivity
-
-| Change | Why | Effort |
-| --- | --- | --- |
-| Projects with their own instructions, documents and skills (a project is only a name today) | One click sets up the context for a recurring job | L |
-| Semantic document search with on-device embeddings, combined with the current word search | Finds passages that use other words than the question | M |
+| Run the catalog servers from inside the sandboxed app, with a chosen folder and a token | Start commands answer outside the sandbox only | S |
+| Redraw the inspector less while a reply streams, and release idle API server caches | Left over from the performance audit | S |
 
 ## Known limits
 

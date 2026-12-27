@@ -48,6 +48,9 @@ final class LocalChatViewModel {
     var isSearchingWeb = false
     @ObservationIgnored
     var webSearchTask: Task<[WebSearchResult], Error>?
+    /// Writes the search words of a follow-up before the search.
+    @ObservationIgnored
+    var queryRewriteTask: Task<String, Error>?
     /// Stands for the older messages of a chat too long for the model. Never saved.
     var contextSummary: ContextSummary?
     var isSummarizingContext = false
@@ -118,6 +121,15 @@ final class LocalChatViewModel {
     var pendingMCPApproval: PendingMCPToolApproval?
     var installedSkills: [LocalSkill] = []
     var activeSkillIDs: [UUID] = []
+    /// Project of a chat not saved yet; its stored copy holds it afterwards.
+    @ObservationIgnored
+    var pendingProjectName: String?
+    @ObservationIgnored
+    var projectWorkspaceOverride: ProjectWorkspaceOverride?
+    @ObservationIgnored
+    var projectInstructionStore = ProjectInstructionStore()
+    @ObservationIgnored
+    var projectSetupStore = ProjectSetupStore()
 
     var currentAutoUnloadIntervalSeconds: Int {
         storedAutoUnloadIntervalSeconds()
@@ -191,6 +203,7 @@ final class LocalChatViewModel {
     var stopRequested = false {
         didSet {
             guard stopRequested else { return }
+            queryRewriteTask?.cancel()
             webSearchTask?.cancel()
             summaryTask?.cancel()
         }

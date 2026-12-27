@@ -11,16 +11,17 @@ nonisolated enum MemoryRanker {
         _ entries: [MemoryEntry],
         for message: String,
         maximumEntries: Int = maximumEntries,
-        similarity: (String, String) -> Double = semanticSimilarity
+        similarity: ((String, String) -> Double)? = nil
     ) -> [MemoryEntry] {
         guard entries.count > maximumEntries else {
             return entries.sorted { $0.pinned && !$1.pinned }
         }
         let messageWords = words(in: message)
+        let closeness = similarity ?? semanticSimilarity(to: message)
         let scored = entries.enumerated().map { order, entry in
             let always = entry.pinned || entry.category == .instruction
             let shared = words(in: entry.text).intersection(messageWords).count
-            let score = always ? 0 : Double(shared) + similarity(message, entry.text)
+            let score = always ? 0 : Double(shared) + closeness(message, entry.text)
             return (entry: entry, order: order, always: always, score: score)
         }
         return scored
@@ -44,11 +45,14 @@ nonisolated enum MemoryRanker {
     }
 
     /// From 0 to 1, using Apple's on-device sentence embedding when the language has one.
-    static func semanticSimilarity(_ message: String, _ fact: String) -> Double {
+    /// The message's language and embedding are looked up once for all the facts.
+    private static func semanticSimilarity(to message: String) -> (String, String) -> Double {
         guard let language = NLLanguageRecognizer.dominantLanguage(for: message),
               let embedding = NLEmbedding.sentenceEmbedding(for: language)
-        else { return 0 }
-        let distance = embedding.distance(between: message, and: fact, distanceType: .cosine)
-        return max(0, 1 - distance / 2)
+        else { return { _, _ in 0 } }
+        return { message, fact in
+            let distance = embedding.distance(between: message, and: fact, distanceType: .cosine)
+            return max(0, 1 - distance / 2)
+        }
     }
 }

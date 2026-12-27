@@ -85,6 +85,10 @@ private struct MCPCatalogRow: View {
             Label(preset.platformBadge, systemImage: "desktopcomputer")
             Label(preset.requirementsSummary, systemImage: "shippingbox")
             Label(preset.permissionScope, systemImage: "lock.shield")
+            let names = preset.defaultConfiguration.environmentNames
+            if !names.isEmpty {
+                Label("Needs a value for \(names.joined(separator: ", "))", systemImage: "key")
+            }
             Text(verbatim: preset.launchSummary)
                 .font(.caption.monospaced())
                 .foregroundStyle(.secondary)

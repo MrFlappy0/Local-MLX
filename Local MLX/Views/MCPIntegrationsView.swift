@@ -21,6 +21,8 @@ struct MCPIntegrationsView: View {
     @State private var serverPendingDeletion: LocalMCPServerConfiguration?
     @State private var isServerDeletionPresented = false
     @State private var isAddSheetPresented = false
+    /// A preset that needs values, shown in the editor before it is added.
+    @State private var presetDraft: LocalMCPServerConfiguration?
     @State private var isImporterPresented = false
     @State private var exportDocument: MCPConfigExportDocument?
     @State private var isExporterPresented = false
@@ -173,9 +175,11 @@ struct MCPIntegrationsView: View {
         .sheet(isPresented: $isAddSheetPresented) {
             MCPServerEditorSheet(
                 initialServer: nil,
-                onSave: { newServer in
+                isNew: true,
+                service: service,
+                onSave: { newServer, values in
                     isAddSheetPresented = false
-                    Task { await saveServer(newServer) }
+                    Task { await saveServer(newServer, environmentValues: values) }
                 },
                 onCancel: {
                     isAddSheetPresented = false
@@ -185,12 +189,28 @@ struct MCPIntegrationsView: View {
         .sheet(item: $editingServer) { server in
             MCPServerEditorSheet(
                 initialServer: server,
-                onSave: { updated in
+                isNew: false,
+                service: service,
+                onSave: { updated, values in
                     editingServer = nil
-                    Task { await saveServer(updated) }
+                    Task { await saveServer(updated, environmentValues: values) }
                 },
                 onCancel: {
                     editingServer = nil
+                }
+            )
+        }
+        .sheet(item: $presetDraft) { draft in
+            MCPServerEditorSheet(
+                initialServer: draft,
+                isNew: true,
+                service: service,
+                onSave: { newServer, values in
+                    presetDraft = nil
+                    Task { await addServer(newServer, environmentValues: values) }
+                },
+                onCancel: {
+                    presetDraft = nil
                 }
             )
         }
@@ -381,17 +401,39 @@ struct MCPIntegrationsView: View {
     }
 
     private func addPreset(_ preset: LocalMCPServerPreset) async {
-        await saveServer(preset.defaultConfiguration)
-        noticeMessage = localizedString("Added \"\(preset.displayTitle)\" (disabled by default).", locale: locale)
+        let configuration = preset.defaultConfiguration
+        // The notes server refuses to start when its folder is missing.
+        if preset == .markdownKnowledgeBase, let folder = configuration.folderPath {
+            try? FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true)
+        }
+        guard configuration.environmentNames.isEmpty else {
+            presetDraft = configuration
+            return
+        }
+        await addServer(configuration)
     }
 
-    private func saveServer(_ config: LocalMCPServerConfiguration) async {
+    private func addServer(
+        _ config: LocalMCPServerConfiguration,
+        environmentValues: [String: String] = [:]
+    ) async {
+        guard await saveServer(config, environmentValues: environmentValues), !config.isEnabled else { return }
+        noticeMessage = localizedString("Added \"\(config.name)\" (disabled by default).", locale: locale)
+    }
+
+    @discardableResult
+    private func saveServer(
+        _ config: LocalMCPServerConfiguration,
+        environmentValues: [String: String] = [:]
+    ) async -> Bool {
         errorMessage = nil
         do {
-            servers = try await service.saveServer(config)
+            servers = try await service.saveServer(config, environmentValues: environmentValues)
             await onRefreshChatTools?()
+            return true
         } catch {
             errorMessage = error.localizedDescription
+            return false
         }
     }
 
@@ -449,7 +491,11 @@ struct MCPIntegrationsView: View {
             for server in imported {
                 servers = try await service.saveServer(server)
             }
-            noticeMessage = localizedString("Imported \(imported.count) MCP server configuration(s) (disabled by default).", locale: locale)
+            var notice = localizedString("Imported \(imported.count) MCP server configuration(s) (disabled by default).", locale: locale)
+            if imported.contains(where: { !$0.environmentNames.isEmpty }) {
+                notice += " " + localizedString("Variable values are not imported. Enter them before testing.", locale: locale)
+            }
+            noticeMessage = notice
             await onRefreshChatTools?()
         } catch {
             errorMessage = error.localizedDescription

@@ -35,19 +35,31 @@ struct PointerFollowingAvatar: View {
     @Environment(\.pointerLocation) private var pointer
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
+    /// False in a Mac window that is not in front; always true elsewhere.
+    @Environment(\.appearsActive) private var appearsActive
     @State private var center = CGPoint.zero
 
     var body: some View {
         LocalMLXAvatar(
             size: size,
             mood: mood,
-            isAnimated: scenePhase == .active,
+            isAnimated: isAnimated,
             gaze: reduceMotion ? .zero : Self.gaze(from: center, to: pointer)
         )
         .onGeometryChange(for: CGPoint.self) { proxy in
             let frame = proxy.frame(in: .global)
             return CGPoint(x: frame.midX, y: frame.midY)
         } action: { center = $0 }
+    }
+
+    /// The motion redraws 30 times a second. The idle one stops when the window is not in front
+    /// or the device is saving energy; a mood that reports activity keeps moving.
+    private var isAnimated: Bool {
+        guard scenePhase == .active else { return false }
+        guard mood == .idle else { return true }
+        return appearsActive
+            && !ProcessInfo.processInfo.isLowPowerModeEnabled
+            && !PlatformRuntimeMonitor.shared.isThermallyConstrained
     }
 
     /// Direction of the pointer, shorter than 1 while it is closer than `reach`.

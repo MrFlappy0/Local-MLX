@@ -204,16 +204,38 @@ extension ContentView {
 
     private func projectRow(_ project: String) -> some View {
         let isSelected = selectedProjectFilter == project
-        return Button {
-            selectedProjectFilter = isSelected ? nil : project
-        } label: {
-            Label(project, systemImage: isSelected ? "folder.fill" : "folder")
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(Rectangle())
+        let cannotStartChat = chatViewModel.isLoadingModel || chatViewModel.isResettingConversation
+        return HStack(spacing: 4) {
+            Button {
+                selectedProjectFilter = isSelected ? nil : project
+            } label: {
+                Label(project, systemImage: isSelected ? "folder.fill" : "folder")
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(isSelected ? .isSelected : [])
+
+            Button {
+                startNewChat(inProject: project)
+            } label: {
+                Label("New Chat in Project", systemImage: "square.and.pencil")
+                    .labelStyle(.iconOnly)
+                    .foregroundStyle(.secondary)
+                    .frame(minWidth: 28, minHeight: 24)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.borderless)
+            .disabled(cannotStartChat)
+            .help("New Chat in Project")
         }
-        .buttonStyle(.plain)
         .listRowBackground(isSelected ? LocalMLXTheme.accentWash : Color.clear)
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .contextMenu {
+            Button("New Chat in Project", systemImage: "square.and.pencil") {
+                startNewChat(inProject: project)
+            }
+            .disabled(cannotStartChat)
+        }
     }
 
     private var activeSavedConversation: ConversationSummary? {
@@ -223,7 +245,16 @@ extension ContentView {
     private func beginProjectAssignment(_ conversation: ConversationSummary) {
         projectDraft = conversation.normalizedProjectName ?? ""
         projectInstructionDraft = conversation.normalizedProjectName.flatMap { ProjectInstructionStore().instruction(for: $0) } ?? ""
+        projectSetupDraft = conversation.normalizedProjectName.map { ProjectSetupStore().setup(for: $0) } ?? ProjectSetup()
+        projectWorkspaces = nil
         conversationForProject = conversation
+    }
+
+    /// One tap for a recurring job: a new chat with the project's instruction, skills and workspace.
+    private func startNewChat(inProject project: String) {
+        isCompactDrawerPresented = false
+        coordinator.selectedSection = .chat
+        Task { await chatViewModel.newConversation(inProject: project) }
     }
 
     func startNewChat() {

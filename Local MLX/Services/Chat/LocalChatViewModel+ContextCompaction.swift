@@ -65,6 +65,8 @@ extension LocalChatViewModel {
         guard summarizingID == conversationID, !text.isEmpty else { return }
 
         contextSummary = ContextSummary(text: text, covered: earlier.prefix(coveredCount).map(\.content))
+        // Each summarized part left its KV cache behind; the reply needs that memory.
+        await engine.trimCacheForBackground()
         try await engine.restore(
             history: engineHistory(earlier),
             instructions: instructions.isEmpty ? nil : instructions

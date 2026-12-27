@@ -16,6 +16,8 @@ nonisolated struct LocalMCPServerConfiguration: Codable, Equatable, Identifiable
     var isEnabled: Bool
     /// Keeps access to the chosen folder between launches. Never exported.
     var folderBookmark: Data?
+    /// Names of the environment variables given to a stdio server. Their values stay in the Keychain.
+    var environmentNames: [String]
 
     init(
         id: UUID = UUID(),
@@ -24,7 +26,8 @@ nonisolated struct LocalMCPServerConfiguration: Codable, Equatable, Identifiable
         commandOrURL: String,
         arguments: [String] = [],
         isEnabled: Bool = false,
-        folderBookmark: Data? = nil
+        folderBookmark: Data? = nil,
+        environmentNames: [String] = []
     ) {
         self.id = id
         self.name = name.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -33,6 +36,29 @@ nonisolated struct LocalMCPServerConfiguration: Codable, Equatable, Identifiable
         self.arguments = arguments.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
         self.isEnabled = isEnabled
         self.folderBookmark = folderBookmark
+        self.environmentNames = environmentNames
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+    }
+
+    /// `env` is how other apps write variables. Only its names are read, never its values.
+    private nonisolated enum ImportKeys: String, CodingKey {
+        case env
+    }
+
+    init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        id = try values.decode(UUID.self, forKey: .id)
+        name = try values.decode(String.self, forKey: .name)
+        transport = try values.decode(LocalMCPTransport.self, forKey: .transport)
+        commandOrURL = try values.decode(String.self, forKey: .commandOrURL)
+        arguments = try values.decode([String].self, forKey: .arguments)
+        isEnabled = try values.decode(Bool.self, forKey: .isEnabled)
+        folderBookmark = try values.decodeIfPresent(Data.self, forKey: .folderBookmark)
+        let declared = try values.decodeIfPresent([String].self, forKey: .environmentNames) ?? []
+        let imported = try decoder.container(keyedBy: ImportKeys.self)
+            .decodeIfPresent([String: String].self, forKey: .env) ?? [:]
+        environmentNames = declared + imported.keys.filter { !declared.contains($0) }.sorted()
     }
 }
 

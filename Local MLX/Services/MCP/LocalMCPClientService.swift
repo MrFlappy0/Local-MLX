@@ -18,6 +18,15 @@ nonisolated protocol LocalMCPServing: Sendable {
     func servers() async throws -> [LocalMCPServerConfiguration]
     @discardableResult
     func saveServer(_ config: LocalMCPServerConfiguration) async throws -> [LocalMCPServerConfiguration]
+    /// Saves the server and keeps the given variable values in the Keychain.
+    /// A variable without a new value keeps the one it has.
+    @discardableResult
+    func saveServer(
+        _ config: LocalMCPServerConfiguration,
+        environmentValues: [String: String]
+    ) async throws -> [LocalMCPServerConfiguration]
+    /// The variables of a saved server that have a value. The values stay in the Keychain.
+    func storedEnvironmentNames(for server: LocalMCPServerConfiguration) async -> Set<String>
     @discardableResult
     func deleteServer(id: UUID) async throws -> [LocalMCPServerConfiguration]
     func discoverTools(for server: LocalMCPServerConfiguration) async throws -> [LocalMCPToolDescriptor]
@@ -27,6 +36,22 @@ nonisolated protocol LocalMCPServing: Sendable {
         on server: LocalMCPServerConfiguration,
         userApproved: Bool
     ) async throws -> String
+}
+
+/// For clients that keep no secrets, such as test doubles.
+nonisolated extension LocalMCPServing {
+    @discardableResult
+    func saveServer(
+        _ config: LocalMCPServerConfiguration,
+        environmentValues: [String: String]
+    ) async throws -> [LocalMCPServerConfiguration] {
+        guard environmentValues.isEmpty else { throw LocalMCPError.secretStorageFailed }
+        return try await saveServer(config)
+    }
+
+    func storedEnvironmentNames(for server: LocalMCPServerConfiguration) async -> Set<String> {
+        []
+    }
 }
 
 actor LocalMCPClientService: LocalMCPServing {
@@ -44,6 +69,7 @@ actor LocalMCPClientService: LocalMCPServing {
     private static let mcpProtocolVersion = "2025-03-26"
 
     private let injectedFileURL: URL?
+    private let secretStore: any LocalMCPSecretStoring
     private let fileManager = FileManager.default
     private let noRedirectDelegate = LoopbackNoRedirectDelegate()
     private let httpSession: URLSession
@@ -53,8 +79,9 @@ actor LocalMCPClientService: LocalMCPServing {
     private var stdioSessions: [UUID: PersistentStdioMCPSession] = [:]
     #endif
 
-    init(fileURL: URL? = nil) {
+    init(fileURL: URL? = nil, secretStore: any LocalMCPSecretStoring = LocalMCPKeychainSecretStore()) {
         self.injectedFileURL = fileURL?.standardizedFileURL
+        self.secretStore = secretStore
         let configuration = URLSessionConfiguration.ephemeral
         configuration.timeoutIntervalForRequest = 30
         configuration.timeoutIntervalForResource = 130
@@ -110,6 +137,9 @@ actor LocalMCPClientService: LocalMCPServing {
                !LocalMCPCommandPolicy.accepts(command: server.commandOrURL) {
                 throw LocalMCPError.unsupportedExecutable
             }
+            let environmentNames = server.transport == .stdio ? server.environmentNames : []
+            try LocalMCPEnvironmentPolicy.validate(environmentNames)
+            // A new identifier: an imported file can never reach the values of an existing server.
             imported.append(
                 LocalMCPServerConfiguration(
                     id: UUID(),
@@ -117,7 +147,8 @@ actor LocalMCPClientService: LocalMCPServing {
                     transport: server.transport,
                     commandOrURL: server.commandOrURL,
                     arguments: server.arguments,
-                    isEnabled: false
+                    isEnabled: false,
+                    environmentNames: environmentNames
                 )
             )
         }
@@ -180,6 +211,14 @@ actor LocalMCPClientService: LocalMCPServing {
 
     @discardableResult
     func saveServer(_ config: LocalMCPServerConfiguration) async throws -> [LocalMCPServerConfiguration] {
+        try await saveServer(config, environmentValues: [:])
+    }
+
+    @discardableResult
+    func saveServer(
+        _ config: LocalMCPServerConfiguration,
+        environmentValues: [String: String]
+    ) async throws -> [LocalMCPServerConfiguration] {
         guard !config.name.isEmpty, !config.commandOrURL.isEmpty else {
             throw LocalMCPError.invalidConfiguration
         }
@@ -191,6 +230,11 @@ actor LocalMCPClientService: LocalMCPServing {
            !LocalMCPCommandPolicy.accepts(command: config.commandOrURL) {
             throw LocalMCPError.unsupportedExecutable
         }
+        var config = config
+        if config.transport != .stdio {
+            config.environmentNames = []
+        }
+        try LocalMCPEnvironmentPolicy.validate(config.environmentNames)
         let current: [LocalMCPServerConfiguration]
         do {
             current = try loadServers()
@@ -198,13 +242,24 @@ actor LocalMCPClientService: LocalMCPServing {
             quarantineCorruptConfigIfPresent()
             current = []
         }
+        let previousNames = current.first { $0.id == config.id }?.environmentNames ?? []
         var updated = current
         if let idx = updated.firstIndex(where: { $0.id == config.id }) {
             updated[idx] = config
         } else {
             updated.append(config)
         }
+        for name in config.environmentNames {
+            guard let value = environmentValues[name]?.trimmingCharacters(in: .whitespacesAndNewlines),
+                  !value.isEmpty
+            else { continue }
+            secretStore.setSecret(value, serverID: config.id, name: name)
+            guard secretStore.secret(serverID: config.id, name: name) == value else {
+                throw LocalMCPError.secretStorageFailed
+            }
+        }
         try persist(updated)
+        removeSecrets(named: Set(previousNames).subtracting(config.environmentNames), serverID: config.id)
         httpSessionIDs.removeValue(forKey: config.id)
         initializedHTTPServers.remove(config.id)
         #if os(macOS)
@@ -218,8 +273,10 @@ actor LocalMCPClientService: LocalMCPServing {
     @discardableResult
     func deleteServer(id: UUID) async throws -> [LocalMCPServerConfiguration] {
         var current = (try? loadServers()) ?? []
+        let names = current.first { $0.id == id }?.environmentNames ?? []
         current.removeAll { $0.id == id }
         try persist(current)
+        removeSecrets(named: Set(names), serverID: id)
         httpSessionIDs.removeValue(forKey: id)
         initializedHTTPServers.remove(id)
         #if os(macOS)
@@ -229,6 +286,30 @@ actor LocalMCPClientService: LocalMCPServing {
         #endif
         return current
     }
+
+    func storedEnvironmentNames(for server: LocalMCPServerConfiguration) async -> Set<String> {
+        Set(server.environmentNames.filter { secretStore.secret(serverID: server.id, name: $0) != nil })
+    }
+
+    private func removeSecrets(named names: Set<String>, serverID: UUID) {
+        for name in names {
+            secretStore.setSecret("", serverID: serverID, name: name)
+        }
+    }
+
+    #if os(macOS)
+    private func environmentValues(for server: LocalMCPServerConfiguration) throws -> [String: String] {
+        try LocalMCPEnvironmentPolicy.validate(server.environmentNames)
+        var values: [String: String] = [:]
+        for name in server.environmentNames {
+            guard let value = secretStore.secret(serverID: server.id, name: name) else {
+                throw LocalMCPError.missingEnvironmentValue(name)
+            }
+            values[name] = value
+        }
+        return values
+    }
+    #endif
 
     private func quarantineCorruptConfigIfPresent() {
         guard let url = try? resolveFileURL(), fileManager.fileExists(atPath: url.path) else { return }
@@ -296,17 +377,20 @@ actor LocalMCPClientService: LocalMCPServing {
         case .stdio:
             #if os(macOS)
             let paramsData = try JSONSerialization.data(withJSONObject: params, options: [])
-            let signature = "\(server.commandOrURL)|\(server.arguments.joined(separator: "\u{0}"))"
+            let signature = [server.commandOrURL, server.arguments.joined(separator: "\u{0}"),
+                             server.environmentNames.joined(separator: "\u{0}")].joined(separator: "|")
             let session: PersistentStdioMCPSession
             if let existing = stdioSessions[server.id], existing.signature == signature {
                 session = existing
             } else {
                 // Registered before suspending, so a second request cannot start another process.
+                let environment = try environmentValues(for: server)
                 let old = stdioSessions[server.id]
                 session = PersistentStdioMCPSession(
                     command: server.commandOrURL,
                     arguments: server.arguments,
                     folderBookmark: server.folderBookmark,
+                    environment: environment,
                     signature: signature
                 )
                 stdioSessions[server.id] = session
@@ -437,6 +521,10 @@ nonisolated enum LocalMCPError: LocalizedError, Equatable, Sendable {
     case httpStatus(Int)
     case serverError(String)
     case storageUnavailable
+    case invalidEnvironmentNames
+    case reservedEnvironmentName(String)
+    case missingEnvironmentValue(String)
+    case secretStorageFailed
 
     var errorDescription: String? {
         switch self {
@@ -466,6 +554,14 @@ nonisolated enum LocalMCPError: LocalizedError, Equatable, Sendable {
             message
         case .storageUnavailable:
             localizedString("Local MCP configuration storage is unavailable.")
+        case .invalidEnvironmentNames:
+            localizedString("Use each variable name once, with only letters, digits and underscores, not starting with a digit.")
+        case .reservedEnvironmentName(let name):
+            localizedString("\(name) is reserved and cannot be set, because it can change how the server is started.")
+        case .missingEnvironmentValue(let name):
+            localizedString("Enter a value for \(name) in this server's settings.")
+        case .secretStorageFailed:
+            localizedString("The value could not be saved in the Keychain.")
         }
     }
 }

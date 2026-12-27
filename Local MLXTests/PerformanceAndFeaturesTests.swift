@@ -216,11 +216,6 @@ struct PerformanceAndFeaturesTests {
         #expect(parsedMCP.toolName == "list_notes")
         #expect(parsedMCP.decodedArguments()["folder"] as? String == "work")
         #expect(LocalToolCallParser.parse(mcpPayload) == nil)
-
-        let pureBM25 = LocalDocumentWorkspaceStore.hybridScore(bm25Score: 1.5, semanticSimilarity: nil)
-        let boosted = LocalDocumentWorkspaceStore.hybridScore(bm25Score: 1.5, semanticSimilarity: 0.8)
-        #expect(pureBM25 == 1.5)
-        #expect(boosted == 3.5)
     }
 
     @Test("evaluates thermal states and safe idle memory pressure handling")

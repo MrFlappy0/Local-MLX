@@ -323,7 +323,14 @@ nonisolated struct AppleSiliconHardwareProfile: Equatable, Sendable {
         isMobile: Bool = current.isMobileDevice,
         physicalMemoryBytes: UInt64 = current.physicalMemoryBytes
     ) -> Int? {
-        let effective = resolveProfile(profile, isMobile: isMobile, physicalMemoryBytes: physicalMemoryBytes)
+        // Heat and Low Power Mode come and go during a chat. A KV limit that follows them makes
+        // the session drop its cache and read the whole conversation again.
+        let effective = resolveProfile(
+            profile,
+            isMobile: isMobile,
+            physicalMemoryBytes: physicalMemoryBytes,
+            ignoringPowerState: true
+        )
         let eightGiB: UInt64 = 7_500_000_000
         if isMobile {
             switch effective {
@@ -346,7 +353,8 @@ nonisolated struct AppleSiliconHardwareProfile: Equatable, Sendable {
     private static func resolveProfile(
         _ profile: MLXPerformanceProfile,
         isMobile: Bool,
-        physicalMemoryBytes: UInt64
+        physicalMemoryBytes: UInt64,
+        ignoringPowerState: Bool = false
     ) -> MLXPerformanceProfile {
         guard profile == .automatic else { return profile }
         let syntheticHardware = AppleSiliconHardwareProfile(
@@ -355,7 +363,8 @@ nonisolated struct AppleSiliconHardwareProfile: Equatable, Sendable {
             physicalMemoryBytes: physicalMemoryBytes,
             isMobileDevice: isMobile
         )
-        return profile.resolved(hardware: syntheticHardware)
+        guard ignoringPowerState else { return profile.resolved(hardware: syntheticHardware) }
+        return profile.resolved(thermalState: .nominal, lowPowerMode: false, hardware: syntheticHardware)
     }
 
     /// Rough theoretical decode ceiling from unified memory bandwidth and active model weight bytes.

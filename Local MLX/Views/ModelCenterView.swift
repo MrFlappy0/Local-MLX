@@ -373,7 +373,7 @@ struct ModelCenterView: View {
                 .id(model.id)
         } else {
             VStack(spacing: 14) {
-                LocalMLXAvatar(size: 96, mood: viewModel.isSearching ? .thinking : .idle, isAnimated: true)
+                PointerFollowingAvatar(size: 96, mood: viewModel.isSearching ? .thinking : .idle)
                 Text("Choose a model to see its details.")
                     .foregroundStyle(.secondary)
             }

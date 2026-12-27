@@ -44,6 +44,47 @@ actor LocalChatEngine {
     var loadedModelBytes: Int?
     var generationTask: Task<Void, Never>?
     private var isSessionCacheDirty = false
+    private var idleTrimTask: Task<Void, Never>?
+
+    /// How long the engine stays quiet before MLX's free buffers go back to the system.
+    nonisolated static func idleCacheTrimDelay(isMobile: Bool) -> Duration {
+        .seconds(isMobile ? 60 : 180)
+    }
+
+    /// Whether the live session can be forked for this history instead of reading it all again.
+    ///
+    /// - Instructions may carry addenda (skills, memories, tools) after the conversation's own;
+    ///   `setInstructions` replaces them before the next reply, and `ChatSession` matches tokens.
+    /// - An empty history must not fork: `fork(history: [])` continues the current conversation.
+    nonisolated static func canReuseSessionCache(
+        sessionInstructions: String?,
+        for instructions: String?,
+        historyIsEmpty: Bool
+    ) -> Bool {
+        guard !historyIsEmpty else { return false }
+        guard let instructions else { return true }
+        guard let sessionInstructions else { return false }
+        return sessionInstructions == instructions || sessionInstructions.hasPrefix(instructions + "\n\n")
+    }
+
+    /// Restarts the countdown that releases MLX's buffer cache. The model and its KV cache stay.
+    func scheduleIdleCacheTrim() {
+        idleTrimTask?.cancel()
+        let delay = Self.idleCacheTrimDelay(isMobile: AppleSiliconHardwareProfile.current.isMobileDevice)
+        idleTrimTask = Task { [weak self] in
+            do {
+                try await Task.sleep(for: delay)
+            } catch {
+                return
+            }
+            await self?.trimIdleCache()
+        }
+    }
+
+    private func trimIdleCache() {
+        guard case .idle = operation else { return }
+        MLXDeviceGate.clearCache()
+    }
 
     /// Computes a safe, model-aware Metal wired-memory budget for the active Apple Silicon / iPhone hardware and profile.
     nonisolated static func wiredLimitBytes(
@@ -289,6 +330,8 @@ actor LocalChatEngine {
         loadedModelBytes = nil
         generationTask = nil
         isSessionCacheDirty = false
+        idleTrimTask?.cancel()
+        idleTrimTask = nil
         MLXDeviceGate.clearCache()
         return true
     }
@@ -353,8 +396,8 @@ actor LocalChatEngine {
     }
 
     /// Rehydrates a saved transcript without regenerating its existing replies,
-    /// reusing the live session's common-prefix KV cache whenever instructions match
-    /// and the session cache was not dirtied by cancellation, error, or early stop.
+    /// reusing the live session's common-prefix KV cache whenever the conversation's instructions
+    /// match and the session cache was not dirtied by cancellation, error, or early stop.
     func restore(history: [ChatMessage], instructions: String? = nil) async throws {
         guard case .idle = operation else {
             throw LocalChatEngineError.operationInProgress
@@ -390,7 +433,11 @@ actor LocalChatEngine {
 
         if !isSessionCacheDirty,
            let existingSession = session,
-           currentSessionInstructions == normalizedInstructions {
+           Self.canReuseSessionCache(
+               sessionInstructions: currentSessionInstructions,
+               for: normalizedInstructions,
+               historyIsEmpty: restoredMessages.isEmpty
+           ) {
             let forked = await existingSession.fork(history: restoredMessages)
             forked.generateParameters = parameters
             session = forked
@@ -446,6 +493,7 @@ actor LocalChatEngine {
             // Silent best-effort warm-up: never fail model loading if interrupted.
         }
         await warmSession.synchronize()
+        scheduleIdleCacheTrim()
     }
 
     /// Cancels the active response and waits until it stops using the session.
@@ -593,6 +641,7 @@ actor LocalChatEngine {
             if let session {
                 session.generateParameters.prefill.progress = nil
             }
+            scheduleIdleCacheTrim()
         }
 
         guard let session, let modelContainer else {

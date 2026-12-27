@@ -1,6 +1,5 @@
 import CryptoKit
 import Foundation
-import NaturalLanguage
 
 /// A persistent, local-only collection of extracted document text.
 /// Original file URLs and file contents are never sent to a service.
@@ -11,16 +10,24 @@ actor LocalDocumentWorkspaceStore {
     static let maximumDocumentsPerWorkspace = 100
     static let maximumFilesPerImport = 25
     static let maximumWorkspaceBytes = 20 * 1_024 * 1_024
+    /// About 20,000 vectors of 512 dimensions.
+    static let maximumVectorBytes = 10 * 1_024 * 1_024
+    /// New passages a search may read before it answers, about 1.5 s on Apple silicon.
+    static let maximumWindowsPerSearch = 160
+    static let maximumSemanticCandidates = 24
 
     private struct Archive: Codable {
         let schemaVersion: Int
         let workspace: DocumentWorkspace
     }
 
+    struct VectorCacheHeader: Decodable {
+        let schemaVersion: Int
+    }
+
     struct VectorCacheArchive: Codable {
         let schemaVersion: Int
-        let workspaceUpdatedAt: Date
-        let vectors: [String: [Double]]
+        let vectors: [String: DocumentPassageVectors]
     }
 
     private struct DocumentIdentity: Hashable {
@@ -34,20 +41,27 @@ actor LocalDocumentWorkspaceStore {
         let chunks: [Chunk]
         let tokenizedChunks: [[String]]
         let averageLength: Double
-        var chunkVectors: [String: [Double]] = [:]
+        var vectors: [String: DocumentPassageVectors] = [:]
+        /// Passages no installed model can read, not asked again until the workspace changes.
+        var unreadable: Set<String> = []
     }
 
     static let schemaVersion = 1
+    static let vectorCacheVersion = 2
     let fileManager: FileManager
     let rootURL: URL
     private let extractor: LocalDocumentExtractor
     var searchIndexCache: [UUID: CachedSearchIndex] = [:]
-    var embeddingCache: [NLLanguage: NLEmbedding] = [:]
+    var indexingTasks: [UUID: Task<Void, Never>] = [:]
+    let embedding: any DocumentEmbedding
+    let indexesInBackground: Bool
 
     init(
         rootURL: URL? = nil,
         fileManager: FileManager = .default,
-        extractor: LocalDocumentExtractor = LocalDocumentExtractor()
+        extractor: LocalDocumentExtractor = LocalDocumentExtractor(),
+        embedding: any DocumentEmbedding = AppleDocumentEmbedding(),
+        indexesInBackground: Bool = true
     ) {
         self.fileManager = fileManager
         let baseSupportURL = fileManager.urls(
@@ -58,6 +72,8 @@ actor LocalDocumentWorkspaceStore {
             .appendingPathComponent("Local MLX", isDirectory: true)
             .appendingPathComponent("Document Workspaces", isDirectory: true)
         self.extractor = extractor
+        self.embedding = embedding
+        self.indexesInBackground = indexesInBackground
     }
 
     func workspaces() throws -> [DocumentWorkspace] {
@@ -159,6 +175,7 @@ actor LocalDocumentWorkspaceStore {
             documents: existing.documents + additions
         )
         try save(updated)
+        if indexesInBackground { scheduleIndexing(of: updated.id) }
         return updated
     }
 
@@ -172,6 +189,8 @@ actor LocalDocumentWorkspaceStore {
             documents: existing.documents.filter { $0.id != documentID }
         )
         try save(updated)
+        // Also drops the removed text's vectors from the cache.
+        if indexesInBackground { scheduleIndexing(of: updated.id) }
         return updated
     }
 
@@ -193,6 +212,7 @@ actor LocalDocumentWorkspaceStore {
             }
         }
         searchIndexCache.removeValue(forKey: id)
+        indexingTasks.removeValue(forKey: id)?.cancel()
     }
 
     func readWorkspace(id: UUID) throws -> DocumentWorkspace {

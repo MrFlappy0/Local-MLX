@@ -89,7 +89,9 @@ extension LocalChatEngine {
             cached.session.generateParameters = generateParameters
             cached.session.additionalContext = ["enable_thinking": parameters.enableThinking]
             apiSession = cached.session
-        } else if let prefixMatch = externalSessions.last(where: {
+        } else if !prefixConversation.isEmpty, let prefixMatch = externalSessions.last(where: {
+            // A request without history must not fork: `fork(history: [])` continues the cached
+            // conversation, which would put one request's messages into another.
             $0.modelContainerID == containerID && $0.instructions == joinedInstructions
         }) {
             let forked = await prefixMatch.session.fork(history: Array(transcript.dropLast()))
@@ -116,6 +118,7 @@ extension LocalChatEngine {
                     operation = .idle
                 }
                 generationTask = nil
+                scheduleIdleCacheTrim()
             }
             do {
                 var replyBuffer = ""

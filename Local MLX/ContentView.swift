@@ -20,6 +20,8 @@ struct ContentView: View {
     @State var conversationForProject: ConversationSummary?
     @State var projectDraft = ""
     @State var projectInstructionDraft = ""
+    @State var projectSetupDraft = ProjectSetup()
+    @State var projectWorkspaces: [DocumentWorkspace]?
     @State var conversationToDelete: ConversationSummary?
 
     init(coordinator: AppCoordinator) {
@@ -116,18 +118,31 @@ struct ContentView: View {
         .sheet(item: $conversationForProject) { conversation in
             ProjectAssignmentSheet(
                 projects: availableProjects,
+                skills: chatViewModel.installedSkills.filter(\.isEnabled),
+                workspaces: projectWorkspaces,
                 projectDraft: $projectDraft,
                 instructionDraft: $projectInstructionDraft,
+                setupDraft: $projectSetupDraft,
                 onCancel: { conversationForProject = nil },
-                onSave: { nextProject, nextInstruction in
+                onSave: { nextProject, nextInstruction, nextSetup in
                     conversationForProject = nil
-                    Task { await chatViewModel.assignProject(nextProject, instruction: nextInstruction, for: conversation) }
+                    Task {
+                        await chatViewModel.assignProject(
+                            nextProject,
+                            instruction: nextInstruction,
+                            setup: nextSetup,
+                            for: conversation
+                        )
+                    }
                 }
             )
+            .task {
+                projectWorkspaces = (try? await chatViewModel.documentStore.workspaces()) ?? []
+            }
             #if os(macOS)
-            .frame(minWidth: 340, minHeight: 200)
+            .frame(minWidth: 420, minHeight: 480)
             #endif
-            .presentationDetents([.medium])
+            .presentationDetents([.medium, .large])
         }
         .confirmationDialog(
             "Delete this conversation?",

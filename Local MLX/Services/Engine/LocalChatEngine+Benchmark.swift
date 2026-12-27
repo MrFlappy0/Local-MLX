@@ -31,6 +31,7 @@ extension LocalChatEngine {
 
         operation = .benchmarking
         defer {
+            scheduleIdleCacheTrim()
             if case .benchmarking = operation {
                 operation = .idle
             }
@@ -69,6 +70,7 @@ extension LocalChatEngine {
 
         operation = .benchmarking
         defer {
+            scheduleIdleCacheTrim()
             if case .benchmarking = operation {
                 operation = .idle
             }

@@ -34,6 +34,12 @@ extension LocalChatViewModel {
         publishWidgetSnapshot()
     }
 
+    /// Mac memory pressure: gives back what can be rebuilt. The model and any speech stay.
+    func releaseReclaimableMemory() async {
+        _ = await engine.handleMemoryPressure(unloadIfIdle: false)
+        await refreshMemorySnapshot()
+    }
+
     /// Returns cached GPU buffers to the system. The model stays loaded.
     func freeGPUCache() async {
         guard !isBusy else { return }
