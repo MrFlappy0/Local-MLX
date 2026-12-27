@@ -1,32 +1,65 @@
 <div align="center">
-  <img src="website/assets/app-icon.png" alt="Local MLX app icon" width="112" height="112" />
-  <h1>Local MLX</h1>
-  <p><strong>Native Apple Silicon AI workspace for macOS and iOS/iPadOS — powered by MLX Swift, completely private on-device.</strong></p>
 
-  <p>
-    <img src="https://img.shields.io/badge/macOS-27.0%2B-1d1d1f?style=flat-square&logo=apple" alt="macOS 27.0+" />
-    <img src="https://img.shields.io/badge/iOS%20%2F%20iPadOS-27.0%2B-1d1d1f?style=flat-square&logo=apple" alt="iOS / iPadOS 27.0+" />
-    <img src="https://img.shields.io/badge/Xcode-27.3-0066cc?style=flat-square&logo=xcode" alt="Xcode 27.3" />
-    <img src="https://img.shields.io/badge/Swift-6.0%20Strict-f05138?style=flat-square&logo=swift" alt="Swift 6.0" />
-    <img src="https://img.shields.io/badge/UI-English%20%2B%20Fran%C3%A7ais-2ea043?style=flat-square" alt="English and French Localization" />
-    <img src="https://img.shields.io/badge/License-MIT-6e7681?style=flat-square" alt="MIT License" />
-  </p>
+<a href="https://localmlx.mrflappy.com/website/"><img src="website/assets/readme-banner.jpg" alt="Local MLX: AI that stays on your device" width="100%" /></a>
 
-  <p>
-    <a href="https://localmlx.mrflappy.com/website/">Website</a> ·
-    <a href="docs/SKILLS.md">Skills Spec</a> ·
-    <a href="docs/BENCHMARKS.md">Benchmarks</a> ·
-    <a href="SECURITY.md">Security</a> ·
-    <a href="CONTRIBUTING.md">Contributing</a>
-  </p>
+<h1><img src="website/assets/app-icon.png" alt="" width="44" height="44" align="center" /> Local MLX</h1>
+
+<h3>Open models, running on your iPhone, iPad and Mac.</h3>
+
+No account to create. No server in the middle. Your chats and documents are processed on your device.
+
+<p>
+  <img src="https://img.shields.io/badge/macOS-27%2B-000000?style=for-the-badge&logo=apple" alt="macOS 27 or later" />
+  <img src="https://img.shields.io/badge/iOS%20%2F%20iPadOS-27%2B-000000?style=for-the-badge&logo=apple" alt="iOS and iPadOS 27 or later" />
+  <img src="https://img.shields.io/badge/Swift-6-F05138?style=for-the-badge&logo=swift&logoColor=white" alt="Swift 6" />
+  <img src="https://img.shields.io/badge/MLX-Swift-0A84FF?style=for-the-badge" alt="MLX Swift" />
+  <img src="https://img.shields.io/badge/License-MIT-2EA043?style=for-the-badge" alt="MIT License" />
+</p>
+
+<p>
+  <a href="https://localmlx.mrflappy.com/website/"><b>Website</b></a> ·
+  <a href="#build-test--verify"><b>Build it</b></a> ·
+  <a href="docs/SKILLS.md">Skills</a> ·
+  <a href="docs/BENCHMARKS.md">Benchmarks</a> ·
+  <a href="SECURITY.md">Security</a> ·
+  <a href="CONTRIBUTING.md">Contributing</a>
+</p>
+
 </div>
 
 ---
 
-**Local MLX** is a SwiftUI workspace designed natively for Apple Silicon (`macOS 27.0+`, `iOS / iPadOS 27.0+`). It runs quantized local text (`LLMModelFactory`) and vision-language (`VLMModelFactory`) models directly on Unified Memory via `mlx-swift-lm`—combining Hugging Face model discovery, live Metal telemetry, on-device Document Workspaces RAG, sandboxed Markdown Skills, explicit-approval MCP integrations, a loopback OpenAI-compatible HTTP server, and optional iCloud Drive conversation sync.
+<p align="center">
+  <img src="docs/app-store/submission/screenshots/iphone-6.3-1206x2622/iphone-01-chat.png" alt="A chat answered on device" width="31%" />
+  <img src="docs/app-store/submission/screenshots/iphone-6.3-1206x2622/iphone-02-models.png" alt="Model suggestions for this iPhone" width="31%" />
+  <img src="docs/app-store/submission/screenshots/iphone-6.3-1206x2622/iphone-03-skills.png" alt="Built-in Skills" width="31%" />
+</p>
+
+## What you get
+
+<table>
+<tr>
+<td width="33%" valign="top"><h3>💬 Private chat</h3>Text and vision models through <code>mlx-swift-lm</code>, or Apple Intelligence where available. Branches, projects, private chats.</td>
+<td width="33%" valign="top"><h3>📄 Your documents</h3>PDFs, code, text and scans, read on device with OCR and hybrid search. Sources are shown.</td>
+<td width="33%" valign="top"><h3>🧠 The right model</h3>Browse Hugging Face. See the size and whether it is likely to fit in memory before you download.</td>
+</tr>
+<tr>
+<td valign="top"><h3>✨ 43 Skills</h3>Reusable instructions for code, writing, research and planning. Text only: no script ever runs.</td>
+<td valign="top"><h3>🎙️ Voice &amp; system</h3>Dictation, read aloud, widgets, Live Activities, share sheet, Spotlight and Handoff.</td>
+<td valign="top"><h3>🔌 For developers</h3>A local OpenAI-compatible API, and MCP tools you approve call by call.</td>
+</tr>
+</table>
+
+## On iPad
+
+<p align="center">
+  <img src="docs/app-store/submission/screenshots/ipad-13-2064x2752/ipad-01-chat.png" alt="Chat on iPad" width="31%" />
+  <img src="docs/app-store/submission/screenshots/ipad-13-2064x2752/ipad-02-models.png" alt="Model details on iPad" width="31%" />
+  <img src="docs/app-store/submission/screenshots/ipad-13-2064x2752/ipad-03-skills.png" alt="Skills on iPad" width="31%" />
+</p>
 
 > [!NOTE]
-> Local MLX targets **macOS 27.0+** and **iOS / iPadOS 27.0+** exclusively (built with **Xcode 27.3** and **Swift 6.0** strict concurrency). Apple Vision Pro / visionOS compatibility is intentionally disabled (`SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO`).
+> Local MLX requires **macOS 27** or **iOS / iPadOS 27**, on Apple silicon. It is built with Xcode 27.3 and Swift 6 strict concurrency. visionOS is not supported.
 
 ---
 
@@ -132,7 +165,7 @@ Every extracted passage and vector stays strictly inside local app storage.
 
 ### 5. Native Skills Center (Zero Script Execution)
 
-Augment prompts with **39 built-in skills** across **7 categories** (`Development`, `Writing`, `Research`, `Analysis`, `Planning`, `Productivity`, `Custom`), or import custom skills from single Markdown files, local folders, `.zip` archives, or GitHub URLs.
+Augment prompts with **43 built-in skills** across **7 categories** (`Development`, `Writing`, `Research`, `Analysis`, `Planning`, `Productivity`, `Custom`), or import custom skills from single Markdown files, local folders, `.zip` archives, or GitHub URLs.
 
 <div align="center">
   <img src="website/assets/preview-skills-center.png" alt="Skills Center listing built-in skills, category filters, estimated token budget, and Markdown instructions" width="840" />
@@ -201,7 +234,7 @@ Local MLX cleanly separates **controlled Debug (`-Onone`) harness runs** from **
 - Apple Silicon Mac with **macOS 27.0+** and **Xcode 27.3** (`Swift 6.0`, iOS deployment target **27.0+**).
 - Note on Xcode Project Configuration: when building signed App Store archives locally in Xcode, verify that **Embed Foundation Extensions** includes `LocalMLXWidgets.appex` and that your Apple Developer App ID (`com.theonoel.LocalMLX`) has iCloud container `iCloud.com.theonoel.LocalMLX` enabled.
 
-### Run macOS Tests (`153` `@Test` Cases Across `21` `@Suite`s)
+### Run macOS Tests (460 Swift Testing cases)
 
 ```sh
 xcodebuild test \
@@ -223,7 +256,7 @@ xcodebuild build \
   CODE_SIGNING_ALLOWED=NO
 ```
 
-### Verify Localization (`1,422` Main + `17` Widget Keys) & Static Website Locally
+### Verify Localization & Static Website Locally
 
 ```sh
 python3 -c '
@@ -235,8 +268,6 @@ for cat in ["Local MLX/Localizable.xcstrings", "LocalMLXWidgets/Localizable.xcst
     print(f"OK {cat}: {len(data[\"strings\"])} keys, 0 missing FR")
 '
 ```
-
-GitHub Actions (`.github/workflows/ci.yml`) continuously validates macOS build & tests (`macos-tests`), iOS Simulator Release build (`ios-build`), localization/docs/entitlements (`localization-documentation-check`), and static site links (`website-check`).
 
 ---
 
