@@ -42,6 +42,7 @@ struct KeyboardShortcutsView: View {
         ]),
         Group(title: "Chat", entries: [
             Entry(title: "Focus Message Input", keys: "⌘L"),
+            Entry(title: "Find in Conversation", keys: "⌘F"),
             Entry(title: "Send Message", keys: "⌘↩"),
             Entry(title: "Regenerate Response", keys: "⇧⌘R"),
             Entry(title: "Copy Last Response", keys: "⇧⌘C"),

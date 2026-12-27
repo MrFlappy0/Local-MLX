@@ -137,6 +137,9 @@ struct AppSettingsView: View {
             settingsDetailView
                 .id(selectedCategory)
                 .readableScrollWidth()
+                .settingsHubBar(.category(selectedCategory), categories: filteredCategories) { destination in
+                    if case .category(let category) = destination { localCategory = category }
+                }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }

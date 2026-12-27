@@ -19,6 +19,13 @@ struct ComposerModelMenu: View {
 
     @Environment(\.locale) private var locale
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    /// With very large text on iPhone, a cut name says less than the model's icon alone.
+    private var showsOnlyIcon: Bool {
+        dynamicTypeSize.isAccessibilitySize && horizontalSizeClass == .compact
+            && !isAppleModelSelected && (selectedModel?.name ?? conversationModelName) != nil
+    }
 
     var body: some View {
         Menu {
@@ -73,10 +80,12 @@ struct ComposerModelMenu: View {
                     Image(systemName: isModelLoaded ? "checkmark.circle.fill" : "cpu")
                         .foregroundStyle(isModelLoaded ? LocalMLXTheme.successTint : .secondary)
                 }
-                title
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-                    .truncationMode(.tail)
+                if !showsOnlyIcon {
+                    title
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                        .truncationMode(.tail)
+                }
                 // No room on iPhone; the speed is already shown under each reply.
                 if horizontalSizeClass != .compact, let liveTokensPerSecond, liveTokensPerSecond > 0 {
                     Text("\(liveTokensPerSecond.formatted(.number.precision(.fractionLength(1)).locale(locale))) tok/s")
@@ -96,6 +105,7 @@ struct ComposerModelMenu: View {
         .buttonStyle(.plain)
         .menuIndicator(.hidden)
         .disabled(isDisabled)
+        .accessibilityLabel(title)
         .accessibilityHint("Choose a model for this conversation.")
     }
 

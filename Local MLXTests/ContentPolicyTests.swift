@@ -5,6 +5,15 @@ import Testing
 
 @Suite("Content policy")
 struct ContentPolicyTests {
+    @Test("reports go by email once an address is set")
+    func reportsByEmail() {
+        #expect(ContentPolicy.reportURL(email: "").host() == "github.com")
+        #expect(
+            ContentPolicy.reportURL(email: "help@example.com").absoluteString
+                == "mailto:help@example.com?subject=Local%20MLX%20report"
+        )
+    }
+
     @Test("models without safety limits are recognised by name or tag", arguments: [
         ("someone/Qwen3-8B-abliterated-4bit", [String]()),
         ("someone/Uncensored-Llama", []),

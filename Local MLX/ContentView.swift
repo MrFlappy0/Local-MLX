@@ -56,7 +56,10 @@ struct ContentView: View {
             MacOSRootView(
                 coordinator: coordinator,
                 sidebarContent: { appSidebar },
-                detailContent: { section in detailContent(for: section) }
+                detailContent: { section in
+                    detailContent(for: section)
+                        .settingsHubBar(currentSettingsDestination, onSelect: openSettings)
+                }
             )
             #endif
         }
@@ -67,24 +70,10 @@ struct ContentView: View {
         })
         .environment(\.isSettingsAreaPresented, coordinator.selectedSection?.isSettingsArea ?? false)
         .sheet(isPresented: $coordinator.isFirstLaunchPresentationPresented) {
-            FirstLaunchPresentationView(
-                onChooseModel: {
-                    hasCompletedFirstLaunchPresentation = true
-                    coordinator.selectedSection = .discover
-                    coordinator.isFirstLaunchPresentationPresented = false
-                },
-                onSelectRecommendation: { recommendation in
-                    hasCompletedFirstLaunchPresentation = true
-                    coordinator.modelCenter.kind = recommendation.useCase.modelKind
-                    coordinator.modelCenter.searchText = recommendation.name
-                    coordinator.selectedSection = .discover
-                    coordinator.isFirstLaunchPresentationPresented = false
-                },
-                onContinue: {
-                    hasCompletedFirstLaunchPresentation = true
-                    coordinator.isFirstLaunchPresentationPresented = false
-                }
-            )
+            OnboardingView(downloads: coordinator.modelCenter, library: modelLibrary) { outcome in
+                hasCompletedFirstLaunchPresentation = true
+                coordinator.finishOnboarding(outcome)
+            }
         }
         .sheet(item: $conversationToRename) { conversation in
             NavigationStack {
@@ -258,7 +247,9 @@ struct ContentView: View {
     private var activeHandoffConversation: HandoffConversationPayload? {
         guard coordinator.selectedSection == .chat,
               chatViewModel.hasMessages,
-              !chatViewModel.isPrivateChat
+              !chatViewModel.isPrivateChat,
+              // A locked app does not announce its chat titles to nearby devices.
+              !UserDefaults.standard.bool(forKey: LocalMLXPreferenceKeys.appLockEnabled)
         else { return nil }
         return HandoffConversationPayload(
             id: chatViewModel.activeConversationID,

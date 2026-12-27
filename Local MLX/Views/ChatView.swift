@@ -123,6 +123,7 @@ struct ChatView: View {
     @State var savedPrompts: [CustomSystemPrompt] = []
     @State var exportFilename = "Conversation.md"
     @State var isExportSheetPresented = false
+    @State var find = ChatFindModel()
 
     var body: some View {
         VStack(spacing: 0) {
@@ -185,9 +186,12 @@ struct ChatView: View {
                         draftMessage = ""
                         composerFocusTrigger += 1
                     }
-                }
+                },
+                onFind: viewModel.hasMessages ? { find.present() } : nil
             )
         }
+        // Lets the menu bar's Find command reach the chat on screen.
+        .focusedSceneValue(viewModel.hasMessages ? find : nil)
         #if os(iOS)
         .sheet(isPresented: Binding(
             get: { horizontalSizeClass == .compact && isInspectorPresented },
@@ -246,6 +250,7 @@ struct ChatView: View {
         // Also runs when the screen comes back, for a chat opened from another section.
         .onChange(of: viewModel.activeConversationID, initial: true) { _, conversationID in
             guard composer.conversationID != conversationID else { return }
+            find.close()
             let isFirstAppearance = composer.conversationID == nil
             composer.conversationID = conversationID
             guard !isFirstAppearance else { return }

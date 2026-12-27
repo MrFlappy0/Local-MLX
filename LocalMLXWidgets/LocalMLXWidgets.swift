@@ -11,6 +11,7 @@ struct LocalMLXWidgetsBundle: WidgetBundle {
     var body: some Widget {
         LocalMLXStatusWidget()
         LocalMLXNewChatControl()
+        LocalMLXTalkControl()
         #if os(iOS)
         LocalMLXLockScreenWidget()
         #endif

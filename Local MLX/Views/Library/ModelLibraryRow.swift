@@ -13,6 +13,7 @@ struct ModelLibraryRow: View {
     let onUninstall: () -> Void
 
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var storageDetails: LocalModelStorageDetails?
 
     var body: some View {
@@ -66,7 +67,8 @@ struct ModelLibraryRow: View {
         VStack(alignment: .leading, spacing: 3) {
             Text(ContentPolicy.shortModelName(model.name))
                 .font(.body.weight(.semibold))
-                .lineLimit(1)
+                // With very large text a cut name says nothing, so it wraps.
+                .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
                 .truncationMode(.middle)
 
             LocalMLXFlowLayout(spacing: 6, lineSpacing: 2) {
@@ -85,7 +87,7 @@ struct ModelLibraryRow: View {
                 }
                 Text("·").accessibilityHidden(true)
                 Text("Imported \(model.importedAt, format: .dateTime.month(.abbreviated).day().year())")
-                    .lineLimit(1)
+                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
             }
             .font(.caption)
             .foregroundStyle(.secondary)

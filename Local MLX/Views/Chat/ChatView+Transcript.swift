@@ -171,8 +171,14 @@ extension ChatView {
                     // Sent directly so the draft and pending attachments stay in the composer.
                     Task { await viewModel.send(followUp.prompt, settings: generationSettings.settings) }
                 },
-                speechCoordinator: .shared
+                speechCoordinator: .shared,
+                findTarget: find.target
             )
+            .safeAreaInset(edge: .top, spacing: 0) {
+                if find.isPresented {
+                    ChatFindBar(find: find, viewModel: viewModel)
+                }
+            }
         }
     }
 }

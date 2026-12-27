@@ -7,10 +7,20 @@ struct SettingsSidebar: View {
     let selectedCategory: SettingsCategory
     let onSelect: (SettingsCategory) -> Void
 
-    private var selection: Binding<SettingsCategory?> {
+    private var listed: [SettingsHub] {
+        SettingsHub.all.filter { !$0.categories.filter(categories.contains).isEmpty }
+    }
+
+    private var selection: Binding<String?> {
         Binding(
-            get: { selectedCategory },
-            set: { if let category = $0 { onSelect(category) } }
+            get: { SettingsHub.containing(.category(selectedCategory))?.id },
+            set: { id in
+                guard let hub = SettingsHub.all.first(where: { $0.id == id }),
+                      !hub.categories.contains(selectedCategory),
+                      let first = hub.categories.first(where: categories.contains)
+                else { return }
+                onSelect(first)
+            }
         )
     }
 
@@ -43,19 +53,10 @@ struct SettingsSidebar: View {
                 ContentUnavailableView.search(text: searchText)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                List(selection: selection) {
-                    // Same groups and order as the settings shell of the main window.
-                    ForEach(SettingsGroup.all) { group in
-                        let listed = group.categories.filter(categories.contains)
-                        if !listed.isEmpty {
-                            Section(group.title) {
-                                ForEach(listed, id: \.self) { category in
-                                    Label(category.title, systemImage: category.symbol)
-                                        .tag(category)
-                                }
-                            }
-                        }
-                    }
+                // Same entries and order as the settings shell of the main window.
+                List(listed, selection: selection) { hub in
+                    Label(hub.title, systemImage: hub.destinations[0].symbol)
+                        .tag(hub.id)
                 }
                 .listStyle(.sidebar)
             }

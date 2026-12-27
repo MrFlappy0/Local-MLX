@@ -10,6 +10,8 @@ struct GeneralSettingsPage: View {
     @AppStorage(LocalMLXPreferenceKeys.showMenuBarExtra) private var showMenuBarExtra = true
     #if os(macOS)
     @AppStorage(QuickAskShortcut.preferenceKey) private var quickAskShortcut = QuickAskShortcut.optionShiftSpace
+    #else
+    @AppStorage(LocalMLXPreferenceKeys.hapticsEnabled) private var hapticsEnabled = true
     #endif
 
     var body: some View {
@@ -47,6 +49,15 @@ struct GeneralSettingsPage: View {
                 }
             } footer: {
                 Text("Press the shortcut in any app to type a question for Local MLX. The app must be running.")
+            }
+            #else
+            Section {
+                Toggle(isOn: $hapticsEnabled) {
+                    Label("Vibrations", systemImage: "iphone.radiowaves.left.and.right")
+                        .labelStyle(.settingsRow)
+                }
+            } footer: {
+                Text("A light tap when a reply starts and ends.")
             }
             #endif
 

@@ -7,6 +7,8 @@ struct LocalMLXCommands: Commands {
     /// Menus do not receive the scene's environment, so titles are looked up with this locale.
     /// Menus added by the system (File, Edit, Window, Quit) follow the system language.
     let locale: Locale
+    /// Present while a chat with messages is on screen.
+    @FocusedValue(ChatFindModel.self) var chatFind
 
     private func title(_ key: String.LocalizationValue) -> String {
         localizedString(key, locale: locale)
@@ -83,6 +85,12 @@ struct LocalMLXCommands: Commands {
                 coordinator.focusComposer()
             }
             .keyboardShortcut("l", modifiers: .command)
+
+            Button(title("Find in Conversation")) {
+                chatFind?.present()
+            }
+            .keyboardShortcut("f", modifiers: .command)
+            .disabled(chatFind == nil)
 
             Button(title("Start a voice conversation")) {
                 coordinator.selectedSection = .chat

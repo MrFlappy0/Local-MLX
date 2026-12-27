@@ -36,7 +36,11 @@ final class QuickAskController {
     }
 
     private func toggle() {
-        if let panel, panel.isVisible {
+        // The floating panel would be a way around the app lock, so the main window opens instead.
+        if AppLock.shared.isEnabled {
+            close()
+            MainWindowPresenter.show()
+        } else if let panel, panel.isVisible {
             close()
         } else {
             show()

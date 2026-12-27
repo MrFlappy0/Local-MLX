@@ -39,6 +39,18 @@ nonisolated struct SidebarChatLists {
                 || ($0.normalizedProjectName?.localizedStandardContains(query) ?? false)
         }
     }
+
+    /// Title, preview and project matches first, then the chats that only match inside their messages,
+    /// so that rows already on screen do not move when the second group arrives.
+    static func results(
+        _ conversations: [ConversationSummary],
+        query: String,
+        fullTextMatches: Set<UUID>
+    ) -> [ConversationSummary] {
+        let immediate = matches(conversations, query: query)
+        let listed = Set(immediate.map(\.id))
+        return immediate + conversations.filter { fullTextMatches.contains($0.id) && !listed.contains($0.id) }
+    }
 }
 
 /// What the project sheet was opened for.

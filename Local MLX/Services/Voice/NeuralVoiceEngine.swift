@@ -46,8 +46,16 @@ actor NeuralVoiceEngine {
     func prepare(_ model: VoiceModel, directory: URL) async throws {
         switch model.kind {
         case .voice:
-            // A first short synthesis also fetches the assets some voices load lazily.
-            _ = try await render("Hello.", with: model, directory: directory, language: "English")
+            // A first short synthesis also fetches the assets some voices load lazily. A voice with
+            // one speaker per language needs one per language, so nothing is fetched while reading.
+            if model.speakers.isEmpty {
+                _ = try await render("Hello.", with: model, directory: directory, language: "English", speaker: model.speaker)
+            } else {
+                for (code, speaker) in model.speakers.sorted(by: { $0.key < $1.key }) {
+                    let text = VoiceModelCatalog.greetings[code] ?? "Hello."
+                    _ = try await render(text, with: model, directory: directory, language: nil, speaker: speaker)
+                }
+            }
         case .dictation:
             _ = try await loadTranscriber(model, directory: directory)
         }
@@ -58,10 +66,11 @@ actor NeuralVoiceEngine {
         _ text: String,
         with model: VoiceModel,
         directory: URL,
-        language: String?
+        language: String?,
+        speaker: String? = nil
     ) async throws -> (samples: [Float], sampleRate: Double) {
         try requireInstalled(in: directory)
-        return try await render(text, with: model, directory: directory, language: language)
+        return try await render(text, with: model, directory: directory, language: language, speaker: speaker ?? model.speaker)
     }
 
     private func requireInstalled(in directory: URL) throws {
@@ -74,7 +83,8 @@ actor NeuralVoiceEngine {
         _ text: String,
         with model: VoiceModel,
         directory: URL,
-        language: String?
+        language: String?,
+        speaker: String?
     ) async throws -> (samples: [Float], sampleRate: Double) {
         let loaded: any SpeechGenerationModel
         if let voice, voice.id == model.id {
@@ -87,7 +97,6 @@ actor NeuralVoiceEngine {
         }
         // Syntheses are queued: the actor is reentrant and a model must not be used twice at once.
         let box = VoiceBox(loaded)
-        let speaker = model.speaker
         let previous = queue
         let job = Task {
             await previous?.value

@@ -19,12 +19,19 @@ nonisolated enum SpotlightIndexer {
         }
     }
 
-    /// Replaces the whole list, so renames and deletions follow. Turned off, it removes everything.
+    /// Spotlight would list chat titles outside the app lock, so the lock wins.
+    static func shouldIndex(enabled: Bool, isAppLockEnabled: Bool) -> Bool {
+        enabled && !isAppLockEnabled
+    }
+
+    /// Replaces the whole list, so renames and deletions follow. Turned off or locked, it removes everything.
     static func update(_ conversations: [ConversationSummary], enabled: Bool) async {
         let index = CSSearchableIndex.default()
         do {
             try await index.deleteSearchableItems(withDomainIdentifiers: [domain])
-            if enabled, !conversations.isEmpty {
+            // Read after the removal, in case the app lock was turned on meanwhile.
+            let isAppLockEnabled = UserDefaults.standard.bool(forKey: LocalMLXPreferenceKeys.appLockEnabled)
+            if shouldIndex(enabled: enabled, isAppLockEnabled: isAppLockEnabled), !conversations.isEmpty {
                 try await index.indexSearchableItems(items(for: conversations))
             }
         } catch {

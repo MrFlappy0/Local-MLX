@@ -7,8 +7,21 @@ nonisolated enum ContentPolicy {
     /// The web search provider the person agreed to send their messages to.
     static let webSearchConsentKey = "webSearch.consentedProvider"
 
+    /// The address that receives reports. While it is empty, the project's GitHub form is used.
+    static let supportEmail = ""
+
     /// Where a reply or the app can be reported.
-    static let reportURL = URL(string: "https://github.com/MrFlappy0/Local-MLX/issues/new")!
+    static var reportURL: URL { reportURL(email: supportEmail) }
+
+    static func reportURL(email: String) -> URL {
+        var mail = URLComponents()
+        mail.scheme = "mailto"
+        mail.path = email
+        // Only the subject is filled in: nothing from a chat leaves with the message.
+        mail.queryItems = [URLQueryItem(name: "subject", value: "Local MLX report")]
+        if !email.isEmpty, let url = mail.url { return url }
+        return URL(string: "https://github.com/MrFlappy0/Local-MLX/issues/new")!
+    }
 
     /// Words a repository uses to say its safety limits were removed or that it is meant for adults.
     private static let unfilteredMarkers = [

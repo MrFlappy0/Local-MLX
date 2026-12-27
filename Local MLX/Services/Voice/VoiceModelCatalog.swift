@@ -15,11 +15,17 @@ nonisolated struct VoiceModel: Identifiable, Hashable, Sendable {
     /// Primary language codes. Empty means multilingual.
     let languages: [String]
     var speaker: String?
+    /// For a voice that speaks each language with its own speaker, by language code.
+    var speakers: [String: String] = [:]
     var transcriber = Transcriber.whisper
     let license: String
 
     func supports(languageCode: String) -> Bool {
         languages.isEmpty || languages.contains(languageCode)
+    }
+
+    func speaker(for languageCode: String) -> String? {
+        speakers[languageCode] ?? speaker
     }
 
     /// The language hint the model understands: Qwen wants a name, the others a code.
@@ -34,7 +40,19 @@ nonisolated enum VoiceModelCatalog {
     /// Identifier of the built-in Apple voice and Apple dictation, which need no download.
     static let systemID = "system"
 
+    /// Said once in each language when a multilingual voice is installed.
+    static let greetings = [
+        "en": "Hello.", "fr": "Bonjour.", "es": "Hola.", "it": "Ciao.", "pt": "Olá.", "hi": "नमस्ते।",
+    ]
+
     static let all: [VoiceModel] = [
+        VoiceModel(id: "kokoro", kind: .voice, name: "Kokoro 82M",
+                   repository: "mlx-community/Kokoro-82M-bf16",
+                   approximateBytes: 360_000_000, languages: ["en", "fr", "es", "it", "pt", "hi"],
+                   speaker: "af_heart",
+                   speakers: ["en": "af_heart", "fr": "ff_siwis", "es": "ef_dora",
+                              "it": "if_sara", "pt": "pf_dora", "hi": "hf_alpha"],
+                   license: "Apache 2.0"),
         VoiceModel(id: "soprano", kind: .voice, name: "Soprano 80M",
                    repository: "mlx-community/Soprano-80M-bf16",
                    approximateBytes: 221_000_000, languages: ["en"], license: "Apache 2.0"),

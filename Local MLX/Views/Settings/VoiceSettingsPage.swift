@@ -8,6 +8,7 @@ struct VoiceSettingsPage: View {
     @AppStorage(VoicePreferenceKeys.dictationModel) private var dictationID = VoiceModelCatalog.systemID
     @AppStorage(SpokenLanguage.preferenceKey) private var spokenLanguage = ""
     @Environment(\.locale) private var locale
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var modelToRemove: VoiceModel?
     private let speech = ResponseSpeechCoordinator.shared
     private static let sampleID = "voice-sample"
@@ -16,7 +17,15 @@ struct VoiceSettingsPage: View {
         Form {
             Section {
                 Picker("Spoken Language", selection: $spokenLanguage) {
-                    Text("Automatic (\(languageName(SpokenLanguage.automatic())))").tag("")
+                    // The language's name does not fit beside it with very large text.
+                    Group {
+                        if dynamicTypeSize.isAccessibilitySize {
+                            Text("Automatic")
+                        } else {
+                            Text("Automatic (\(languageName(SpokenLanguage.automatic())))")
+                        }
+                    }
+                    .tag("")
                     ForEach(SpokenLanguage.identifiers, id: \.self) { identifier in
                         Text(verbatim: languageName(identifier)).tag(identifier)
                     }

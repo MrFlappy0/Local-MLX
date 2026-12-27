@@ -231,6 +231,33 @@ final class ModelCenterViewModel {
         }
     }
 
+    /// Downloads one of the hand-picked builds without going through the catalog screen.
+    func requestDownload(repositoryID: String, kind: LocalModelKind, into library: LocalModelLibrary) {
+        let parts = repositoryID.split(separator: "/").map(String.init)
+        guard downloadTask == nil, !isCheckingDownload, !isPreview, parts.count == 2 else { return }
+        isCheckingDownload = true
+        downloadError = nil
+        Task { @MainActor [weak self, service] in
+            let result: Result<ModelCatalogEntry?, any Error>
+            do {
+                let response = try await service.searchModels(query: parts[1], kind: kind, author: parts[0], limit: 20)
+                result = .success(response.entries.first { $0.id == repositoryID })
+            } catch {
+                result = .failure(error)
+            }
+            guard let self else { return }
+            self.isCheckingDownload = false
+            switch result {
+            case .success(let entry?):
+                self.requestDownload(entry, into: library)
+            case .success(nil):
+                self.downloadError = localizedString("This model isn't available in the catalog right now.")
+            case .failure(let error):
+                self.downloadError = error.localizedDescription
+            }
+        }
+    }
+
     func cancelPendingDownload() {
         pendingConfirmation = nil
     }
@@ -259,8 +286,11 @@ final class ModelCenterViewModel {
 
         downloadTask = Task { @MainActor [weak self] in
             guard let self else { return }
-            let keepAwake = DownloadKeepAwake()
-            defer { keepAwake.end() }
+            let keepAwake = DownloadKeepAwake(modelName: ContentPolicy.shortModelName(model.id)) { [weak self] in
+                self?.cancelDownload()
+            }
+            var succeeded = false
+            defer { keepAwake.end(succeeded: succeeded) }
             var stagingURL: URL?
 
             do {
@@ -269,6 +299,7 @@ final class ModelCenterViewModel {
                 let snapshotURL = try await self.service.downloadSnapshot(for: model) { [weak self] progress in
                     self?.downloadStage = progress.stage
                     self?.downloadProgress = progress
+                    keepAwake.report(progress.fractionCompleted)
                 }
                 stagingURL = snapshotURL
                 try Task.checkCancellation()
@@ -282,6 +313,7 @@ final class ModelCenterViewModel {
                     totalFiles: model.downloadFiles.count
                 )
                 try await library.registerDownloadedModel(from: snapshotURL, displayName: model.id)
+                succeeded = true
                 self.downloadStage = .completed
                 self.completedModelID = model.id
                 self.downloadProgress = ModelCenterDownloadProgress(

@@ -10,9 +10,19 @@ nonisolated struct LocalMLXWidgetConversationSummary: Codable, Equatable, Identi
     let modelName: String?
 }
 
+nonisolated struct LocalMLXWidgetProject: Codable, Equatable, Identifiable, Sendable {
+    let name: String
+    let conversations: [LocalMLXWidgetConversationSummary]
+
+    var id: String { name }
+}
+
 nonisolated struct LocalMLXWidgetSnapshot: Codable, Equatable, Sendable {
     static let storageKey = "localMLX.widgetSnapshot.v1"
     static let appGroupIdentifier = "group.com.theonoel.LocalMLX"
+    /// The most chats a widget can list.
+    static let chatLimit = 6
+    static let projectLimit = 20
 
     let activeModelName: String?
     let modelStatus: String
@@ -20,7 +30,54 @@ nonisolated struct LocalMLXWidgetSnapshot: Codable, Equatable, Sendable {
     let lastTokensPerSecond: Double?
     let loadedModelMemoryBytes: Int?
     let recentConversations: [LocalMLXWidgetConversationSummary]
-    let updatedAt: Date
+    let pinnedConversations: [LocalMLXWidgetConversationSummary]
+    let projects: [LocalMLXWidgetProject]
+    /// The app lock is on: widgets show their buttons and nothing about the chats.
+    let isLocked: Bool
+    var updatedAt: Date
+
+    /// With `isLocked`, chat titles and project names are left out, whatever is passed.
+    init(
+        activeModelName: String?,
+        modelStatus: String,
+        isGenerating: Bool,
+        lastTokensPerSecond: Double?,
+        loadedModelMemoryBytes: Int?,
+        recentConversations: [LocalMLXWidgetConversationSummary],
+        pinnedConversations: [LocalMLXWidgetConversationSummary] = [],
+        projects: [LocalMLXWidgetProject] = [],
+        isLocked: Bool = false,
+        updatedAt: Date
+    ) {
+        self.activeModelName = activeModelName
+        self.modelStatus = modelStatus
+        self.isGenerating = isGenerating
+        self.lastTokensPerSecond = lastTokensPerSecond
+        self.loadedModelMemoryBytes = loadedModelMemoryBytes
+        self.recentConversations = isLocked ? [] : recentConversations
+        self.pinnedConversations = isLocked ? [] : pinnedConversations
+        self.projects = isLocked ? [] : projects
+        self.isLocked = isLocked
+        self.updatedAt = updatedAt
+    }
+
+    /// A snapshot written before pinned chats and projects were shared still reads.
+    init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        activeModelName = try values.decodeIfPresent(String.self, forKey: .activeModelName)
+        modelStatus = try values.decode(String.self, forKey: .modelStatus)
+        isGenerating = try values.decode(Bool.self, forKey: .isGenerating)
+        lastTokensPerSecond = try values.decodeIfPresent(Double.self, forKey: .lastTokensPerSecond)
+        loadedModelMemoryBytes = try values.decodeIfPresent(Int.self, forKey: .loadedModelMemoryBytes)
+        recentConversations = try values.decode([LocalMLXWidgetConversationSummary].self, forKey: .recentConversations)
+        pinnedConversations = try values.decodeIfPresent(
+            [LocalMLXWidgetConversationSummary].self,
+            forKey: .pinnedConversations
+        ) ?? []
+        projects = try values.decodeIfPresent([LocalMLXWidgetProject].self, forKey: .projects) ?? []
+        isLocked = try values.decodeIfPresent(Bool.self, forKey: .isLocked) ?? false
+        updatedAt = try values.decode(Date.self, forKey: .updatedAt)
+    }
 }
 
 nonisolated enum LocalMLXWidgetSnapshotStore {
@@ -42,14 +99,10 @@ nonisolated enum LocalMLXWidgetSnapshotStore {
     }
 
     static func save(_ snapshot: LocalMLXWidgetSnapshot) {
-        if let existing = load(),
-           existing.activeModelName == snapshot.activeModelName,
-           existing.modelStatus == snapshot.modelStatus,
-           existing.isGenerating == snapshot.isGenerating,
-           existing.lastTokensPerSecond == snapshot.lastTokensPerSecond,
-           existing.loadedModelMemoryBytes == snapshot.loadedModelMemoryBytes,
-           existing.recentConversations == snapshot.recentConversations {
-            return
+        if let existing = load() {
+            var unchanged = snapshot
+            unchanged.updatedAt = existing.updatedAt
+            if unchanged == existing { return }
         }
         guard let data = try? JSONEncoder().encode(snapshot) else { return }
         sharedDefaults().set(data, forKey: LocalMLXWidgetSnapshot.storageKey)

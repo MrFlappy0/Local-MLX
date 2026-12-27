@@ -8,15 +8,20 @@ struct GenerationActivity {
     private let manager = LocalMLXLiveActivityManager()
     #endif
 
+    /// The Lock Screen shows the activity, so a locked app keeps the chat's title to itself.
+    private func shown(_ title: String) -> String {
+        UserDefaults.standard.bool(forKey: LocalMLXPreferenceKeys.appLockEnabled) ? "Local MLX" : title
+    }
+
     func startLoading(modelName: String, conversationTitle: String) {
         #if os(iOS) && canImport(ActivityKit)
-        manager.start(modelName: modelName, conversationTitle: conversationTitle, phase: .loading)
+        manager.start(modelName: modelName, conversationTitle: shown(conversationTitle), phase: .loading)
         #endif
     }
 
     func startReply(modelName: String, conversationTitle: String) {
         #if os(iOS) && canImport(ActivityKit)
-        manager.start(modelName: modelName, conversationTitle: conversationTitle, phase: .generating)
+        manager.start(modelName: modelName, conversationTitle: shown(conversationTitle), phase: .generating)
         #endif
     }
 
@@ -26,7 +31,7 @@ struct GenerationActivity {
             phase: isThinking ? .thinking : .generating,
             generatedCharacters: generatedCharacters,
             tokensPerSecond: tokensPerSecond,
-            conversationTitle: conversationTitle
+            conversationTitle: shown(conversationTitle)
         )
         #endif
     }
@@ -36,7 +41,7 @@ struct GenerationActivity {
         manager.finish(
             generatedCharacters: generatedCharacters,
             tokensPerSecond: tokensPerSecond,
-            conversationTitle: conversationTitle
+            conversationTitle: shown(conversationTitle)
         )
         #endif
     }

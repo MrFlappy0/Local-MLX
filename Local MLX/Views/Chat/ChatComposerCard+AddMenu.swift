@@ -18,6 +18,12 @@ extension ChatComposerCard {
                 }
                 .disabled(remainingAttachmentSlots == 0)
             }
+            if DocumentScanView.isSupported, onAddTranscript != nil {
+                Button("Scan Document…", systemImage: "doc.viewfinder") {
+                    presentScanner()
+                }
+                .disabled(remainingAttachmentSlots == 0)
+            }
             #endif
             Button("Paste Image", systemImage: "photo.on.rectangle") {
                 pasteImageFromClipboard()

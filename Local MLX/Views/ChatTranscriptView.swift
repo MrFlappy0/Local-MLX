@@ -22,7 +22,10 @@ struct ChatTranscriptView: View {
     let onRemember: ((ChatMessage) -> Void)?
     let onFollowUp: ((ChatFollowUp) -> Void)?
     let speechCoordinator: ResponseSpeechCoordinator
+    /// The match of "Find in Conversation" to show and highlight.
+    let findTarget: ChatFindTarget?
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .body) private var typeScale: CGFloat = 1
     @State private var isNearBottom = true
     @State private var rowActions = TranscriptRowActions()
@@ -50,7 +53,8 @@ struct ChatTranscriptView: View {
         onQuote: ((ChatMessage) -> Void)? = nil,
         onRemember: ((ChatMessage) -> Void)? = nil,
         onFollowUp: ((ChatFollowUp) -> Void)? = nil,
-        speechCoordinator: ResponseSpeechCoordinator = .shared
+        speechCoordinator: ResponseSpeechCoordinator = .shared,
+        findTarget: ChatFindTarget? = nil
     ) {
         self.messages = messages
         self.isGenerating = isGenerating
@@ -72,6 +76,7 @@ struct ChatTranscriptView: View {
         self.onRemember = onRemember
         self.onFollowUp = onFollowUp
         self.speechCoordinator = speechCoordinator
+        self.findTarget = findTarget
     }
 
     /// One pass: replies that directly follow a prompt, and the sources of that prompt.
@@ -160,7 +165,8 @@ struct ChatTranscriptView: View {
                             onPreviewArtifact: { previewArtifactRequest = $0 },
                             onQuote: { actions.quote(message) },
                             canRemember: onRemember != nil && message.role == .user,
-                            onRemember: { actions.remember(message) }
+                            onRemember: { actions.remember(message) },
+                            isFindMatch: message.id == findTarget?.messageID
                         )
                         .equatable()
                         .id(message.id)
@@ -184,6 +190,12 @@ struct ChatTranscriptView: View {
             .defaultScrollAnchor(.bottom)
             .scrollIndicators(.hidden)
             .scrollEdgeEffectStyle(.soft, for: .top)
+            .onChange(of: findTarget) { _, target in
+                guard let target else { return }
+                withAnimation(reduceMotion ? nil : .smooth) {
+                    proxy.scrollTo(target.messageID, anchor: .center)
+                }
+            }
             .onScrollGeometryChange(for: Bool.self) { geometry in
                 if geometry.contentSize.height <= geometry.containerSize.height + 1 {
                     return true

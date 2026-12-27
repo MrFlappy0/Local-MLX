@@ -20,10 +20,30 @@ private struct PointerTracker: ViewModifier {
     }
 }
 
+private struct TouchTracker: ViewModifier {
+    @State private var location: CGPoint?
+
+    func body(content: Content) -> some View {
+        content
+            .environment(\.pointerLocation, location)
+            // Simultaneous, so buttons and scrolling keep working under the finger.
+            .simultaneousGesture(
+                DragGesture(minimumDistance: 0, coordinateSpace: .global)
+                    .onChanged { location = $0.location }
+                    .onEnded { _ in location = nil }
+            )
+    }
+}
+
 extension View {
     /// Lets the avatars inside watch the Mac or iPad pointer.
     func tracksPointer() -> some View {
         modifier(PointerTracker())
+    }
+
+    /// Lets the avatars inside watch a finger on the screen.
+    func followsTouch() -> some View {
+        modifier(TouchTracker())
     }
 }
 
@@ -31,6 +51,9 @@ extension View {
 struct PointerFollowingAvatar: View {
     var size: CGFloat
     var mood: AvatarMood = .idle
+    var level: Double?
+    var charge: Double?
+    var style: AvatarStyle?
 
     @Environment(\.pointerLocation) private var pointer
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -44,7 +67,10 @@ struct PointerFollowingAvatar: View {
             size: size,
             mood: mood,
             isAnimated: isAnimated,
-            gaze: reduceMotion ? .zero : Self.gaze(from: center, to: pointer)
+            gaze: reduceMotion ? .zero : Self.gaze(from: center, to: pointer),
+            level: level,
+            charge: charge,
+            style: style
         )
         .onGeometryChange(for: CGPoint.self) { proxy in
             let frame = proxy.frame(in: .global)

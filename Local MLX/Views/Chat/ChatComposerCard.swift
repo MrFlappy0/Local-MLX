@@ -58,6 +58,9 @@ struct ChatComposerCard<Leading: View, Trailing: View>: View {
     #if os(iOS)
     @State private var isCameraPresented = false
     @State private var isCameraAccessAlertPresented = false
+    @State private var isScannerPresented = false
+    /// Words the camera access alert for what was asked.
+    @State private var isCameraNeededForScan = false
     @Environment(\.openURL) private var openURL
     #endif
 
@@ -350,6 +353,15 @@ struct ChatComposerCard<Leading: View, Trailing: View>: View {
             }
             .ignoresSafeArea()
         }
+        .fullScreenCover(isPresented: $isScannerPresented) {
+            DocumentScanView(
+                onAttach: { attachment in
+                    onActivity()
+                    onAddTranscript?(attachment)
+                },
+                onFailure: onImportFailure
+            )
+        }
         .alert("Camera Access Is Off", isPresented: $isCameraAccessAlertPresented) {
             Button("Open Settings") {
                 if let url = URL(string: UIApplication.openSettingsURLString) {
@@ -358,7 +370,11 @@ struct ChatComposerCard<Leading: View, Trailing: View>: View {
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("Allow camera access for Local MLX in Settings to take a photo.")
+            if isCameraNeededForScan {
+                Text("Allow camera access for Local MLX in Settings to scan a document.")
+            } else {
+                Text("Allow camera access for Local MLX in Settings to take a photo.")
+            }
         }
         #endif
         .sheet(isPresented: $isWorkspacePresented) {
@@ -466,6 +482,18 @@ struct ChatComposerCard<Leading: View, Trailing: View>: View {
             if await ChatCameraPicker.requestAccess() {
                 isCameraPresented = true
             } else {
+                isCameraNeededForScan = false
+                isCameraAccessAlertPresented = true
+            }
+        }
+    }
+
+    func presentScanner() {
+        Task {
+            if await ChatCameraPicker.requestAccess() {
+                isScannerPresented = true
+            } else {
+                isCameraNeededForScan = true
                 isCameraAccessAlertPresented = true
             }
         }

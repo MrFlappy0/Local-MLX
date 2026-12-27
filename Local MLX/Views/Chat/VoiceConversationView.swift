@@ -1,3 +1,4 @@
+import AVFAudio
 import SwiftUI
 #if os(iOS)
 import UIKit
@@ -12,6 +13,9 @@ struct VoiceConversationView: View {
     private let level: () -> Double
 
     @AppStorage(SpokenLanguage.preferenceKey) private var spokenLanguage = ""
+    @AppStorage(ReplyPause.preferenceKey) private var replyPause = ReplyPause.normal
+    /// Read once when the view appears: listing the system's voices is slow.
+    @State private var onlyStandardVoice = false
     @Environment(\.dismiss) private var dismiss
     @Environment(\.locale) private var locale
     @Environment(\.scenePhase) private var scenePhase
@@ -29,6 +33,7 @@ struct VoiceConversationView: View {
     var body: some View {
         VStack(spacing: LocalMLXTheme.Spacing.lg) {
             HStack {
+                pauseMenu
                 Spacer()
                 languageMenu
             }
@@ -37,6 +42,7 @@ struct VoiceConversationView: View {
                 .font(.title3.weight(.semibold))
                 .multilineTextAlignment(.center)
             transcript
+            voiceHint
             controls
         }
         .padding(24)
@@ -49,6 +55,12 @@ struct VoiceConversationView: View {
             #endif
             conversation.start()
         }
+        .task(id: spokenLanguage) {
+            let locale = SpokenLanguage.locale(stored: spokenLanguage)
+            let code = locale.language.languageCode?.identifier ?? "en"
+            onlyStandardVoice = VoiceModelStore.shared.selectedModel(of: .voice) == nil
+                && !SystemVoice.installedVoices(languageCode: code).contains { $0.quality.rawValue > 1 }
+        }
         .onDisappear {
             #if os(iOS)
             UIApplication.shared.isIdleTimerDisabled = wasIdleTimerDisabled
@@ -57,11 +69,14 @@ struct VoiceConversationView: View {
         }
         // The turn being recorded starts again in the new language.
         .onChange(of: spokenLanguage) { conversation.start() }
+        .onChange(of: replyPause) {
+            if conversation.phase == .listening { conversation.start() }
+        }
         .onChange(of: scenePhase) { _, phase in
             if phase == .background { dismiss() }
         }
         #if os(macOS)
-        .frame(width: 480, height: 540)
+        .frame(width: 480, height: 620)
         #endif
     }
 
@@ -69,13 +84,46 @@ struct VoiceConversationView: View {
         ZStack {
             Circle()
                 .fill(LocalMLXTheme.accent.opacity(0.14))
-                .frame(width: 132, height: 132)
+                .frame(width: 184, height: 184)
                 .scaleEffect(haloScale)
                 .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: haloScale)
                 .accessibilityHidden(true)
-            PointerFollowingAvatar(size: 104, mood: mood)
+            PointerFollowingAvatar(size: 148, mood: mood, level: voiceLevel)
         }
-        .frame(height: 176)
+        .frame(height: 220)
+        .contentShape(.rect)
+        // Touching the avatar while it talks is the quickest way to take the floor.
+        .onTapGesture { conversation.interrupt() }
+    }
+
+    /// The person's voice while listening, the reading's while speaking.
+    private var voiceLevel: Double? {
+        switch conversation.phase {
+        case .listening: level()
+        case .speaking: ResponseSpeechCoordinator.shared.outputLevel
+        default: nil
+        }
+    }
+
+    private var pauseMenu: some View {
+        Picker("Reply After a Pause", selection: $replyPause) {
+            Text("Short Pause").tag(ReplyPause.short)
+            Text("Normal Pause").tag(ReplyPause.normal)
+            Text("Long Pause").tag(ReplyPause.long)
+        }
+        .labelsHidden()
+        .fixedSize()
+    }
+
+    /// Apple's standard voices sound flat; better ones are a free download in the system settings.
+    @ViewBuilder
+    private var voiceHint: some View {
+        if onlyStandardVoice {
+            Text("For a more natural voice, download an enhanced voice in your device's Accessibility settings.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+        }
     }
 
     private var transcript: some View {
@@ -154,7 +202,7 @@ struct VoiceConversationView: View {
         switch conversation.phase {
         case .preparing, .thinking: .thinking
         case .speaking: .speaking
-        case .listening: .idle
+        case .listening: .listening
         case .paused, .ended: .sleeping
         }
     }
@@ -163,7 +211,7 @@ struct VoiceConversationView: View {
     private var haloScale: Double {
         switch conversation.phase {
         case .listening: 1 + level() * 0.35
-        case .speaking: 1.15
+        case .speaking: 1 + ResponseSpeechCoordinator.shared.outputLevel * 0.25
         default: 1
         }
     }

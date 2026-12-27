@@ -30,6 +30,8 @@ struct ChatMessageRow: View, Equatable {
     var onQuote: () -> Void = {}
     var canRemember = false
     var onRemember: () -> Void = {}
+    /// The current match of "Find in Conversation".
+    var isFindMatch = false
 
     @State private var selectedCitation: DocumentTextSegment?
     @State private var isReasoningExpanded = false
@@ -59,6 +61,7 @@ struct ChatMessageRow: View, Equatable {
             && lhs.isSearchingWeb == rhs.isSearchingWeb
             && lhs.isSummarizing == rhs.isSummarizing
             && lhs.canRemember == rhs.canRemember
+            && lhs.isFindMatch == rhs.isFindMatch
     }
 
     var body: some View {
@@ -72,6 +75,16 @@ struct ChatMessageRow: View, Equatable {
             }
         }
         .frame(maxWidth: .infinity, alignment: message.role == .assistant ? .leading : .trailing)
+        // Drawn outside the row, so highlighting does not move the text.
+        .background {
+            if isFindMatch {
+                RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.medium, style: .continuous)
+                    .fill(LocalMLXTheme.accentWash)
+                    .strokeBorder(LocalMLXTheme.accent, lineWidth: 1.5)
+                    .padding(-8)
+            }
+        }
+        .accessibilityAddTraits(isFindMatch ? .isSelected : [])
         .fileExporter(
             isPresented: $isExportingReply,
             document: exportedReply,

@@ -32,14 +32,8 @@ extension ContentView {
             }
             .help("Back to the chat")
 
-            ForEach(SettingsGroup.all) { group in
-                Section {
-                    ForEach(group.destinations) { destination in
-                        settingsRow(destination)
-                    }
-                } header: {
-                    sidebarGroupHeader(group.title)
-                }
+            ForEach(SettingsHub.all) { hub in
+                settingsRow(hub)
             }
         }
         .listStyle(.sidebar)
@@ -67,25 +61,29 @@ extension ContentView {
         }
     }
 
-    private func settingsRow(_ destination: SettingsDestination) -> some View {
-        let current = SettingsDestination.current(
-            section: coordinator.selectedSection,
-            category: coordinator.settingsCategory
-        )
-        let isSelected = current == destination
+    var currentSettingsDestination: SettingsDestination? {
+        SettingsDestination.current(section: coordinator.selectedSection, category: coordinator.settingsCategory)
+    }
+
+    func openSettings(_ destination: SettingsDestination) {
+        switch destination {
+        case .category(let category):
+            coordinator.settingsCategory = category
+            coordinator.selectedSection = .settings
+        case .section(let section):
+            coordinator.selectedSection = section
+        }
+    }
+
+    private func settingsRow(_ hub: SettingsHub) -> some View {
+        let isSelected = currentSettingsDestination.map(hub.destinations.contains) ?? false
         return Button {
-            switch destination {
-            case .category(let category):
-                coordinator.settingsCategory = category
-                coordinator.selectedSection = .settings
-            case .section(let section):
-                coordinator.selectedSection = section
-            }
+            if !isSelected { openSettings(hub.destinations[0]) }
         } label: {
             Label {
-                Text(destination.title)
+                Text(hub.title)
             } icon: {
-                SettingsIconTile(destination: destination)
+                SettingsIconTile(destination: hub.destinations[0])
             }
                 .foregroundStyle(isSelected ? Color.white : Color.primary)
                 .padding(.leading, 4)

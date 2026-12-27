@@ -20,6 +20,7 @@ struct MyApp: App {
         let coordinator = AppCoordinator()
         _coordinator = State(initialValue: coordinator)
         AppDependencyManager.shared.add(dependency: coordinator)
+        AppLock.shared.startMonitoring()
         #if os(macOS)
         textService = MacTextService(coordinator: coordinator)
         NSApplication.shared.servicesProvider = textService
@@ -38,6 +39,14 @@ struct MyApp: App {
     var body: some Scene {
         WindowGroup("Local MLX", id: "main") {
             ContentView(coordinator: coordinator)
+                .appLockGate()
+                .onChange(of: AppLock.shared.isEnabled) { _, isEnabled in
+                    // Turning the lock off brings chats back to Spotlight, when that is on.
+                    guard !isEnabled, UserDefaults.standard.bool(forKey: SpotlightIndexer.enabledKey) else { return }
+                    Task {
+                        await SpotlightIndexer.update(coordinator.chatViewModel.recentConversations, enabled: true)
+                    }
+                }
                 .environment(\.locale, selectedLocale)
                 .environment(\.layoutDirection, selectedLayoutDirection)
                 .preferredColorScheme(preferredColorScheme)
@@ -49,7 +58,10 @@ struct MyApp: App {
         .defaultSize(width: 1_240, height: 820)
         .windowResizability(.contentMinSize)
         .commands {
-            LocalMLXCommands(coordinator: coordinator, locale: selectedLocale)
+            // Menu commands could copy a reply or change the chat behind the lock screen.
+            if !AppLock.shared.isLocked {
+                LocalMLXCommands(coordinator: coordinator, locale: selectedLocale)
+            }
         }
         #endif
 
@@ -72,6 +84,7 @@ struct MyApp: App {
                 onOpenGeneration: { openMainWindowSection(.settingsGeneration) },
                 onOpenLocalAPI: { openMainWindowSection(.settingsLocalAPI) }
             )
+            .appLockGate()
             .environment(\.locale, selectedLocale)
             .environment(\.layoutDirection, selectedLayoutDirection)
             .preferredColorScheme(preferredColorScheme)

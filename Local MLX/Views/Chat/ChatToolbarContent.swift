@@ -27,6 +27,8 @@ struct ChatToolbarContent: ToolbarContent {
     var isPrivateChat = false
     var canTogglePrivateChat = false
     var onTogglePrivateChat: () -> Void = {}
+    /// Absent while there is nothing to search. The Mac uses the menu bar instead.
+    var onFind: (() -> Void)?
 
     /// iPhone has room for one of the two: private chat while the chat is empty, new chat once it isn't.
     private var showsPrivateChatButton: Bool {
@@ -100,6 +102,17 @@ struct ChatToolbarContent: ToolbarContent {
                 }
             }
         }
+
+        #if os(iOS)
+        if let onFind {
+            ToolbarItem(placement: .secondaryAction) {
+                Button(action: onFind) {
+                    Label("Find in Conversation", systemImage: "magnifyingglass")
+                }
+                .keyboardShortcut("f", modifiers: .command)
+            }
+        }
+        #endif
 
         ToolbarItem(placement: .automatic) {
             Button(action: onToggleInspector) {

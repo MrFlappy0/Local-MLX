@@ -56,7 +56,9 @@ extension VoiceConversationIO {
                 // Ending the voice conversation must not cancel a reply that is being written.
                 let sending = SendingState()
                 Task {
+                    chat.repliesAreSpoken = true
                     await chat.send(words, settings: coordinator.generationSettings.settings)
+                    chat.repliesAreSpoken = false
                     sending.isDone = true
                 }
                 while !sending.isDone {

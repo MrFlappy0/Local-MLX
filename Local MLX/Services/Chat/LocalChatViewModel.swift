@@ -49,6 +49,8 @@ final class LocalChatViewModel {
     private(set) var hasMessages = false
     /// The open chat is never written to history, synced, exported or remembered.
     var isPrivateChat = false
+    /// True while the turn being answered will be read aloud.
+    @ObservationIgnored var repliesAreSpoken = false
     /// Searches the web with each message before answering. Off by default, per chat.
     var isWebSearchEnabled = false
     var isSearchingWeb = false
@@ -321,21 +323,20 @@ final class LocalChatViewModel {
             status = localizedString("Model Unloaded")
         }
 
-        let recent = recentConversations.prefix(3).map {
-            LocalMLXWidgetConversationSummary(
-                id: $0.id,
-                title: $0.title,
-                updatedAt: $0.updatedAt,
-                modelName: $0.modelName
-            )
-        }
+        let chats = LocalMLXWidgetChatLists(
+            conversations: recentConversations,
+            createdProjects: LocalMLXWidgetChatLists.createdProjects()
+        )
         let snapshot = LocalMLXWidgetSnapshot(
             activeModelName: loadedModelName,
             modelStatus: status,
             isGenerating: isGenerating,
             lastTokensPerSecond: liveTokensPerSecond,
             loadedModelMemoryBytes: loadedModelMemoryBytes,
-            recentConversations: recent,
+            recentConversations: chats.recent,
+            pinnedConversations: chats.pinned,
+            projects: chats.projects,
+            isLocked: UserDefaults.standard.bool(forKey: LocalMLXPreferenceKeys.appLockEnabled),
             updatedAt: .now
         )
         let publisher = widgetPublisher

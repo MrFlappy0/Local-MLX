@@ -7,7 +7,9 @@ struct MenuBarPopoverView: View {
     let coordinator: AppCoordinator
 
     @Environment(\.openWindow) private var openWindow
+    @Environment(\.locale) private var locale
     @State private var quickPrompt = ""
+    private let appLock = AppLock.shared
 
     private var chat: LocalChatViewModel { coordinator.chatViewModel }
     private var library: LocalModelLibrary { coordinator.modelLibrary }
@@ -15,34 +17,68 @@ struct MenuBarPopoverView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.md) {
-            MenuBarHeader(coordinator: coordinator)
-
-            if library.selectedModel != nil {
-                quickAsk
+            if appLock.isLocked {
+                lockedContent
             } else {
-                Button("Choose a Model…") {
-                    coordinator.selectedSection = .models
-                    openMainWindow()
-                }
-                .buttonStyle(.borderedProminent)
-                .frame(maxWidth: .infinity)
+                unlockedContent
             }
-
-            MenuBarReplyCard(chat: chat)
-            MenuBarRecentList(chat: chat) { conversation in
-                coordinator.openConversation(conversation)
-                openMainWindow()
-            }
-            MenuBarSystemCard(coordinator: coordinator)
-
-            Divider()
-            footer
         }
         .padding(LocalMLXTheme.Spacing.md)
         .frame(width: 350)
         .task {
             await chat.refreshMemorySnapshot()
             await chat.refreshRecentConversations()
+        }
+    }
+
+    @ViewBuilder
+    private var unlockedContent: some View {
+        MenuBarHeader(coordinator: coordinator)
+
+        if library.selectedModel != nil {
+            quickAsk
+        } else {
+            Button("Choose a Model…") {
+                coordinator.selectedSection = .models
+                openMainWindow()
+            }
+            .buttonStyle(.borderedProminent)
+            .frame(maxWidth: .infinity)
+        }
+
+        // With the app lock on, the menu bar shows no chat content.
+        if !appLock.isEnabled {
+            MenuBarReplyCard(chat: chat)
+            MenuBarRecentList(chat: chat) { conversation in
+                coordinator.openConversation(conversation)
+                openMainWindow()
+            }
+        }
+        MenuBarSystemCard(coordinator: coordinator)
+
+        Divider()
+        footer
+    }
+
+    @ViewBuilder
+    private var lockedContent: some View {
+        Label("Local MLX is locked", systemImage: "lock.fill")
+            .font(.headline)
+
+        HStack {
+            Button("Unlock") {
+                let reason = localizedString("Unlock Local MLX", locale: locale)
+                openMainWindow()
+                Task { await appLock.unlock(reason: reason) }
+            }
+            .buttonStyle(.borderedProminent)
+            .disabled(appLock.isAuthenticating)
+
+            Spacer()
+
+            Button("Quit") {
+                NSApplication.shared.terminate(nil)
+            }
         }
     }
 

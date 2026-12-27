@@ -10,6 +10,10 @@ final class NeuralSpeechPlayer {
     private let engine = AVAudioEngine()
     private let node = AVAudioPlayerNode()
     private var task: Task<Void, Never>?
+    private var meter: Task<Void, Never>?
+
+    /// How often the loudness of the queued audio is reported.
+    private static let meterInterval = 0.05
 
     init() {
         engine.attach(node)
@@ -19,6 +23,7 @@ final class NeuralSpeechPlayer {
         _ segments: [SpeechSegment],
         with model: VoiceModel,
         directory: URL,
+        onLevel: @escaping @MainActor @Sendable (Double) -> Void = { _ in },
         completion: @escaping @MainActor (String?) -> Void
     ) {
         stop()
@@ -27,7 +32,9 @@ final class NeuralSpeechPlayer {
             do {
                 let sentences = segments.flatMap { segment in
                     let language = Locale(identifier: "en").localizedString(forLanguageCode: segment.languageCode)
-                    return Self.sentences(in: segment.text).map { (text: $0, language: language) }
+                    return Self.sentences(in: segment.text).map {
+                        (text: $0, language: language, speaker: model.speaker(for: segment.languageCode))
+                    }
                 }
                 for sentence in sentences {
                     try Task.checkCancellation()
@@ -36,10 +43,13 @@ final class NeuralSpeechPlayer {
                     guard UIApplication.shared.applicationState != .background else { break }
                     #endif
                     let audio = try await NeuralVoiceEngine.shared.synthesize(
-                        sentence.text, with: model, directory: directory, language: sentence.language
+                        sentence.text, with: model, directory: directory,
+                        language: model.speakers.isEmpty ? sentence.language : nil,
+                        speaker: sentence.speaker
                     )
                     try Task.checkCancellation()
                     lastBuffer = try schedule(audio.samples, sampleRate: audio.sampleRate) ?? lastBuffer
+                    follow(audio.samples, sampleRate: audio.sampleRate, onLevel: onLevel)
                 }
                 // The voice is only needed to render: playback works from the queued samples.
                 await NeuralVoiceEngine.shared.unload()
@@ -55,8 +65,36 @@ final class NeuralSpeechPlayer {
     func stop() {
         task?.cancel()
         task = nil
+        meter?.cancel()
+        meter = nil
         node.stop()
         engine.stop()
+    }
+
+    /// Reports the loudness of one queued sentence, after the sentences queued before it.
+    private func follow(_ samples: [Float], sampleRate: Double, onLevel: @escaping @MainActor @Sendable (Double) -> Void) {
+        let levels = Self.levels(of: samples, window: Int(sampleRate * Self.meterInterval))
+        let previous = meter
+        meter = Task {
+            await withTaskCancellationHandler { await previous?.value } onCancel: { previous?.cancel() }
+            for level in levels {
+                guard !Task.isCancelled else { return }
+                onLevel(level)
+                try? await Task.sleep(for: .seconds(Self.meterInterval))
+            }
+            if !Task.isCancelled { onLevel(0) }
+        }
+    }
+
+    /// Loudness from 0 to 1 of each window of samples.
+    nonisolated static func levels(of samples: [Float], window: Int) -> [Double] {
+        guard window > 0 else { return [] }
+        return stride(from: 0, to: samples.count, by: window).map { start in
+            let slice = samples[start..<min(start + window, samples.count)]
+            let power = slice.reduce(Float(0)) { $0 + $1 * $1 } / Float(slice.count)
+            let level = Double(power.squareRoot()) * 6
+            return level.isFinite ? min(max(level, 0), 1) : 0
+        }
     }
 
     /// Queues samples and returns a task that ends once they have been heard.

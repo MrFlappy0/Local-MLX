@@ -3,17 +3,26 @@ import SwiftUI
 /// The chat history: pinned chats, projects that open on their own chats, then recent chats.
 extension ContentView {
     var chatSidebar: some View {
-        let conversations = chatViewModel.recentConversations
         let query = sidebarSearch.trimmingCharacters(in: .whitespacesAndNewlines)
-        // A search reads the last message of every chat, so it replaces the sections.
-        let results = query.isEmpty ? [] : SidebarChatLists.matches(conversations, query: query)
+        return SidebarSearchScope(query: query, store: coordinator.conversationStore) { hits, isSearching in
+            chatList(query: query, hits: hits, isSearching: isSearching)
+        }
+    }
+
+    private func chatList(query: String, hits: SidebarSearchHits, isSearching: Bool) -> some View {
+        let conversations = chatViewModel.recentConversations
+        // A search looks through every chat, so it replaces the sections.
+        let results = query.isEmpty
+            ? []
+            : SidebarChatLists.results(conversations, query: query, fullTextMatches: hits.matches)
         let lists = SidebarChatLists(conversations: conversations, createdProjects: createdProjects)
         let list = List {
             if !query.isEmpty {
-                if results.isEmpty {
+                ForEach(results) { chatRow($0, snippet: hits.snippets[$0.id]) }
+                if isSearching {
+                    sidebarPlaceholder("Searching…")
+                } else if results.isEmpty {
                     sidebarPlaceholder("No Matching Conversations")
-                } else {
-                    ForEach(results) { chatRow($0) }
                 }
             } else {
                 if !isCompact {
@@ -219,21 +228,33 @@ extension ContentView {
 
     // MARK: - Chats
 
-    private func chatRow(_ conversation: ConversationSummary, isIndented: Bool = false) -> some View {
+    private func chatRow(
+        _ conversation: ConversationSummary,
+        isIndented: Bool = false,
+        snippet: String? = nil
+    ) -> some View {
         let isActive = conversation.id == chatViewModel.activeConversationID
         return Button {
             coordinator.openConversation(conversation)
             isCompactDrawerPresented = false
         } label: {
             Label {
-                HStack(spacing: 6) {
-                    Text(conversation.title)
-                        .lineLimit(1)
-                    Spacer(minLength: 0)
-                    if conversation.syncConflictOriginalID != nil {
-                        Image(systemName: "exclamationmark.triangle")
-                            .foregroundStyle(.orange)
-                            .accessibilityLabel("Conflict copy")
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: 6) {
+                        Text(conversation.title)
+                            .lineLimit(1)
+                        Spacer(minLength: 0)
+                        if conversation.syncConflictOriginalID != nil {
+                            Image(systemName: "exclamationmark.triangle")
+                                .foregroundStyle(.orange)
+                                .accessibilityLabel("Conflict copy")
+                        }
+                    }
+                    if let snippet {
+                        Text(snippet)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(2)
                     }
                 }
             } icon: {

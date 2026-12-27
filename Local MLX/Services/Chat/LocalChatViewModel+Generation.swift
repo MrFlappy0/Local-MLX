@@ -539,6 +539,9 @@ extension LocalChatViewModel {
     private func effectiveInstruction(for settings: GenerationSettings, message: String) -> String {
         memoriesUsed = isPrivateChat ? [] : MemoryRanker.select(memories, for: message)
         var sections = [currentSystemInstruction, skillContextBudget().addendumText]
+        if repliesAreSpoken {
+            sections.append(SpokenReplyStyle.instruction)
+        }
         sections.append(MemoryExtractor.addendum(for: memoriesUsed))
         if offersWebSearchTool {
             sections.append(LocalToolCallParser.webSearchSystemPrompt())

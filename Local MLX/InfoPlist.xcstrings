@@ -5,21 +5,15 @@
       "comment" : "Bundle display name",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local MLX"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Local MLX"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Local MLX"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
             "value" : "Local MLX"
           }
         },
@@ -29,13 +23,13 @@
             "value" : "Local MLX"
           }
         },
-        "hi" : {
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Local MLX"
           }
         },
-        "ar" : {
+        "hi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Local MLX"
@@ -48,6 +42,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local MLX"
+          }
+        },
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Local MLX"
@@ -59,21 +59,15 @@
       "comment" : "Bundle name",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local MLX"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Local MLX"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Local MLX"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
             "value" : "Local MLX"
           }
         },
@@ -83,13 +77,13 @@
             "value" : "Local MLX"
           }
         },
-        "hi" : {
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Local MLX"
           }
         },
-        "ar" : {
+        "hi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Local MLX"
@@ -106,6 +100,12 @@
             "state" : "translated",
             "value" : "Local MLX"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local MLX"
+          }
         }
       }
     },
@@ -113,22 +113,16 @@
       "comment" : "Privacy - Calendars Full Access Usage Description",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يقرأ Local MLX أحداثك ليتمكن النموذج على جهازك من الإجابة عن جدولك."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Local MLX reads your events so the model on your device can answer about your schedule."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Local MLX lit vos événements pour que le modèle sur votre appareil réponde sur votre agenda."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Local MLX 会读取您的日程事件，以便设备上的模型回答与日程相关的问题。"
           }
         },
         "es" : {
@@ -137,16 +131,16 @@
             "value" : "Local MLX lee tus eventos para que el modelo de tu dispositivo pueda responder sobre tu agenda."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local MLX lit vos événements pour que le modèle sur votre appareil réponde sur votre agenda."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Local MLX आपके इवेंट पढ़ता है ताकि आपके डिवाइस पर मॉडल आपके शेड्यूल के बारे में उत्तर दे सके।"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "يقرأ Local MLX أحداثك ليتمكن النموذج على جهازك من الإجابة عن جدولك."
           }
         },
         "pt-BR" : {
@@ -160,6 +154,12 @@
             "state" : "translated",
             "value" : "Local MLX читает ваши события, чтобы модель на вашем устройстве могла отвечать на вопросы о вашем расписании."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local MLX 会读取您的日程事件，以便设备上的模型回答与日程相关的问题。"
+          }
         }
       }
     },
@@ -170,209 +170,103 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Local MLX uses the camera to take photos that you attach to a message. Photos stay on your device."
+            "value" : "Local MLX uses the camera to take photos and scan documents that you attach to a message. They stay on your device."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Local MLX utilise l’appareil photo pour prendre des photos que vous joignez à un message. Les photos restent sur votre appareil."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Local MLX 会使用相机拍摄您附加到消息中的照片。照片保留在您的设备上。"
+            "value" : "Local MLX utilise l’appareil photo pour prendre des photos et scanner des documents que vous joignez à un message. Ils restent sur votre appareil."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Local MLX usa la cámara para tomar fotos que adjuntas a un mensaje. Las fotos se quedan en tu dispositivo."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Local MLX कैमरे का उपयोग उन फ़ोटो के लिए करता है जिन्हें आप संदेश के साथ जोड़ते हैं। फ़ोटो आपके डिवाइस पर रहती हैं।"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "يستخدم Local MLX الكاميرا لالتقاط الصور التي ترفقها بالرسالة. تبقى الصور على جهازك."
+            "value" : "Local MLX usa la cámara para hacer fotos y escanear documentos que adjuntas a un mensaje. Se quedan en tu dispositivo."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Local MLX usa a câmera para tirar fotos que você anexa a uma mensagem. As fotos ficam no seu dispositivo."
+            "value" : "O Local MLX usa a câmera para tirar fotos e digitalizar documentos que você anexa a uma mensagem. Eles ficam no seu aparelho."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Local MLX использует камеру, чтобы снимать фото, которые вы прикрепляете к сообщению. Фото остаются на вашем устройстве."
-          }
-        }
-      }
-    },
-    "NSMicrophoneUsageDescription" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Local MLX uses the microphone while you dictate a message or talk with the model."
+            "value" : "Local MLX использует камеру, чтобы делать фото и сканировать документы для вложения в сообщение. Они остаются на устройстве."
           }
         },
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Local MLX utilise le microphone pendant la dictée d’un message ou une conversation avec le modèle."
+            "value" : "يستخدم Local MLX الكاميرا لالتقاط صور ومسح مستندات ترفقها برسالة. تبقى على جهازك."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local MLX कैमरे से फ़ोटो लेता और दस्तावेज़ स्कैन करता है जिन्हें आप संदेश में जोड़ते हैं। वे आपके डिवाइस पर रहते हैं।"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "您口述消息或与模型对话时，Local MLX 会使用麦克风。"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Local MLX usa el micrófono mientras dictas un mensaje o hablas con el modelo."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "जब आप संदेश डिक्टेट करते हैं या मॉडल से बात करते हैं, तब Local MLX माइक्रोफ़ोन का उपयोग करता है।"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "يستخدم Local MLX الميكروفون أثناء إملائك للرسالة أو تحدثك مع النموذج."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O Local MLX usa o microfone enquanto você dita uma mensagem ou conversa com o modelo."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Local MLX использует микрофон, пока вы диктуете сообщение или разговариваете с моделью."
+            "value" : "Local MLX 使用相机拍摄照片和扫描文稿，以便附加到消息中。它们只保留在你的设备上。"
           }
         }
       }
     },
-    "NSRemindersFullAccessUsageDescription" : {
-      "comment" : "Privacy - Reminders Full Access Usage Description",
+    "NSFaceIDUsageDescription" : {
+      "comment" : "Privacy - Face ID Usage Description",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Local MLX reads your reminders and adds the ones you confirm. They stay on your device."
+            "value" : "Local MLX uses Face ID to unlock the app when you turn on App Lock."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Local MLX lit vos rappels et ajoute ceux que vous confirmez. Ils restent sur votre appareil."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Local MLX 会读取您的提醒事项，并添加您确认的提醒。这些数据保留在您的设备上。"
+            "value" : "Local MLX utilise Face ID pour déverrouiller l’app quand vous activez le verrouillage."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Local MLX lee tus recordatorios y añade los que confirmes. Se quedan en tu dispositivo."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Local MLX आपके रिमाइंडर पढ़ता है और जिन्हें आप पुष्टि करते हैं उन्हें जोड़ता है। वे आपके डिवाइस पर रहते हैं।"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "يقرأ Local MLX تذكيراتك ويضيف ما تؤكده. تبقى على جهازك."
+            "value" : "Local MLX usa Face ID para desbloquear la app cuando activas el bloqueo."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Local MLX lê seus lembretes e adiciona os que você confirmar. Eles ficam no seu dispositivo."
+            "value" : "O Local MLX usa o Face ID para desbloquear o app quando você ativa o bloqueio."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Local MLX читает ваши напоминания и добавляет те, которые вы подтвердите. Они остаются на вашем устройстве."
-          }
-        }
-      }
-    },
-    "NSSpeechRecognitionUsageDescription" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Local MLX uses on-device speech recognition to turn your voice into text for dictation and voice conversations. Audio isn't sent to a network service."
+            "value" : "Local MLX использует Face ID для разблокировки, если включена блокировка приложения."
           }
         },
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Local MLX utilise la reconnaissance vocale sur l’appareil pour transformer votre voix en texte lors de la dictée et des conversations vocales. L’audio n’est pas envoyé à un service réseau."
+            "value" : "يستخدم Local MLX ‏Face ID لفتح التطبيق عند تشغيل قفل التطبيق."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ऐप लॉक चालू करने पर Local MLX ऐप अनलॉक करने के लिए Face ID इस्तेमाल करता है।"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Local MLX 使用设备端语音识别，在听写和语音对话中将您的语音转为文字。音频不会发送到网络服务。"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Local MLX usa el reconocimiento de voz en el dispositivo para convertir tu voz en texto en el dictado y las conversaciones de voz. El audio no se envía a ningún servicio de red."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Local MLX डिक्टेशन और वॉइस बातचीत में आपकी आवाज़ को टेक्स्ट में बदलने के लिए डिवाइस पर वाक् पहचान का उपयोग करता है। ऑडियो किसी नेटवर्क सेवा को नहीं भेजा जाता।"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "يستخدم Local MLX التعرف على الكلام على الجهاز لتحويل صوتك إلى نص أثناء الإملاء والمحادثات الصوتية. لا يُرسل الصوت إلى أي خدمة شبكة."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O Local MLX usa o reconhecimento de fala no dispositivo para transformar sua voz em texto no ditado e nas conversas por voz. O áudio não é enviado a nenhum serviço de rede."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Local MLX использует распознавание речи на устройстве, чтобы превращать ваш голос в текст при диктовке и голосовых разговорах. Аудио не отправляется в сетевой сервис."
+            "value" : "开启应用锁后，Local MLX 使用面容 ID 解锁应用。"
           }
         }
       }
@@ -385,6 +279,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "يتصل Local MLX بخادم البحث الذي أعددته على شبكتك."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Local MLX connects to the search server you set up on your network."
           }
         },
         "es" : {
@@ -422,11 +322,165 @@
             "state" : "translated",
             "value" : "Local MLX 会连接你在局域网中搭建的搜索服务器。"
           }
+        }
+      }
+    },
+    "NSMicrophoneUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يستخدم Local MLX الميكروفون أثناء إملائك للرسالة أو تحدثك مع النموذج."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local MLX uses the microphone while you dictate a message or talk with the model."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local MLX usa el micrófono mientras dictas un mensaje o hablas con el modelo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local MLX utilise le microphone pendant la dictée d’un message ou une conversation avec le modèle."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जब आप संदेश डिक्टेट करते हैं या मॉडल से बात करते हैं, तब Local MLX माइक्रोफ़ोन का उपयोग करता है।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Local MLX usa o microfone enquanto você dita uma mensagem ou conversa com o modelo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local MLX использует микрофон, пока вы диктуете сообщение или разговариваете с моделью."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您口述消息或与模型对话时，Local MLX 会使用麦克风。"
+          }
+        }
+      }
+    },
+    "NSRemindersFullAccessUsageDescription" : {
+      "comment" : "Privacy - Reminders Full Access Usage Description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يقرأ Local MLX تذكيراتك ويضيف ما تؤكده. تبقى على جهازك."
+          }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Local MLX connects to the search server you set up on your network."
+            "value" : "Local MLX reads your reminders and adds the ones you confirm. They stay on your device."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local MLX lee tus recordatorios y añade los que confirmes. Se quedan en tu dispositivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local MLX lit vos rappels et ajoute ceux que vous confirmez. Ils restent sur votre appareil."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local MLX आपके रिमाइंडर पढ़ता है और जिन्हें आप पुष्टि करते हैं उन्हें जोड़ता है। वे आपके डिवाइस पर रहते हैं।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Local MLX lê seus lembretes e adiciona os que você confirmar. Eles ficam no seu dispositivo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local MLX читает ваши напоминания и добавляет те, которые вы подтвердите. Они остаются на вашем устройстве."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local MLX 会读取您的提醒事项，并添加您确认的提醒。这些数据保留在您的设备上。"
+          }
+        }
+      }
+    },
+    "NSSpeechRecognitionUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يستخدم Local MLX التعرف على الكلام على الجهاز لتحويل صوتك إلى نص أثناء الإملاء والمحادثات الصوتية. لا يُرسل الصوت إلى أي خدمة شبكة."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local MLX uses on-device speech recognition to turn your voice into text for dictation and voice conversations. Audio isn't sent to a network service."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local MLX usa el reconocimiento de voz en el dispositivo para convertir tu voz en texto en el dictado y las conversaciones de voz. El audio no se envía a ningún servicio de red."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local MLX utilise la reconnaissance vocale sur l’appareil pour transformer votre voix en texte lors de la dictée et des conversations vocales. L’audio n’est pas envoyé à un service réseau."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local MLX डिक्टेशन और वॉइस बातचीत में आपकी आवाज़ को टेक्स्ट में बदलने के लिए डिवाइस पर वाक् पहचान का उपयोग करता है। ऑडियो किसी नेटवर्क सेवा को नहीं भेजा जाता।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Local MLX usa o reconhecimento de fala no dispositivo para transformar sua voz em texto no ditado e nas conversas por voz. O áudio não é enviado a nenhum serviço de rede."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local MLX использует распознавание речи на устройстве, чтобы превращать ваш голос в текст при диктовке и голосовых разговорах. Аудио не отправляется в сетевой сервис."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local MLX 使用设备端语音识别，在听写和语音对话中将您的语音转为文字。音频不会发送到网络服务。"
           }
         }
       }

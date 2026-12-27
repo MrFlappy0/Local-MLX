@@ -3,9 +3,27 @@ import SwiftUI
 struct AppearanceSettingsPage: View {
     @AppStorage(LocalMLXPreferenceKeys.appearance) private var appearance = "system"
     @AppStorage(LocalMLXPreferenceKeys.interfaceLanguage) private var interfaceLanguage = "en"
+    @State private var isAvatarStudioPresented = false
 
     var body: some View {
         Form {
+            Section("Avatar") {
+                Button {
+                    isAvatarStudioPresented = true
+                } label: {
+                    HStack(spacing: 12) {
+                        LocalMLXAvatar(size: 44)
+                        Text("Customize Avatar…")
+                        Spacer()
+                        Image(systemName: "chevron.forward")
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(.tertiary)
+                    }
+                    .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+            }
+
             Section("Appearance & Language") {
                 Picker(selection: $appearance) {
                     Text("System").tag("system")
@@ -34,5 +52,6 @@ struct AppearanceSettingsPage: View {
             }
         }
         .formStyle(.grouped)
+        .sheet(isPresented: $isAvatarStudioPresented) { AvatarStudioSheet() }
     }
 }

@@ -2,6 +2,11 @@ import CoreSpotlight
 import Foundation
 import Observation
 import SwiftUI
+#if canImport(UIKit)
+import UIKit
+#elseif canImport(AppKit)
+import AppKit
+#endif
 
 enum LocalMLXHandoff {
     static let conversationActivityType = "com.theonoel.LocalMLX.conversation"
@@ -65,6 +70,25 @@ final class AppCoordinator {
         composerFocusRequestCount += 1
     }
 
+    /// A quick action asked while the app is locked waits here until it is unlocked.
+    private(set) var pendingQuickAction: LocalMLXQuickAction?
+    @ObservationIgnored private(set) var quickActionTask: Task<Void, Never>?
+    @ObservationIgnored private let appLock: AppLock
+
+    /// Replaced by tests, which must not read the real clipboard or bring windows forward.
+    @ObservationIgnored var readClipboard: @MainActor () -> String? = {
+        #if canImport(UIKit)
+        UIPasteboard.general.string
+        #else
+        NSPasteboard.general.string(forType: .string)
+        #endif
+    }
+    @ObservationIgnored var showMainWindow: @MainActor () -> Void = {
+        #if os(macOS)
+        MainWindowPresenter.show()
+        #endif
+    }
+
     let sync: ICloudSyncController
 
     @ObservationIgnored
@@ -73,7 +97,22 @@ final class AppCoordinator {
     @ObservationIgnored
     nonisolated(unsafe) private var newChatNotificationObserver: NSObjectProtocol?
 
+    @ObservationIgnored
+    nonisolated(unsafe) private var quickActionObserver: NSObjectProtocol?
+
+    @ObservationIgnored
+    nonisolated(unsafe) private var defaultsObserver: NSObjectProtocol?
+
+    @ObservationIgnored
+    private var wasAppLockEnabled = UserDefaults.standard.bool(forKey: LocalMLXPreferenceKeys.appLockEnabled)
+
     deinit {
+        if let quickActionObserver {
+            NotificationCenter.default.removeObserver(quickActionObserver)
+        }
+        if let defaultsObserver {
+            NotificationCenter.default.removeObserver(defaultsObserver)
+        }
         if let stopNotificationObserver {
             NotificationCenter.default.removeObserver(stopNotificationObserver)
         }
@@ -90,8 +129,10 @@ final class AppCoordinator {
         localAPIServer: LocalAPIServer = LocalAPIServer(),
         speechInput: OnDeviceSpeechInput = OnDeviceSpeechInput(),
         iCloudSyncService: iCloudConversationSyncService = iCloudConversationSyncService(),
-        dependencies: AppDependencies = .live
+        dependencies: AppDependencies = .live,
+        appLock: AppLock = .shared
     ) {
+        self.appLock = appLock
         let chatViewModel = chatViewModel
             ?? LocalChatViewModel(conversationStore: conversationStore, dependencies: dependencies)
 
@@ -175,6 +216,114 @@ final class AppCoordinator {
             Task { @MainActor [weak self] in
                 await self?.startNewConversation()
             }
+        }
+
+        quickActionObserver = NotificationCenter.default.addObserver(
+            forName: .localMLXQuickActionRequested,
+            object: nil,
+            queue: .main
+        ) { [weak self] notification in
+            guard let action = LocalMLXQuickAction(notification) else { return }
+            Task { @MainActor [weak self] in
+                await self?.performQuickAction(action)
+            }
+        }
+
+        // Turning the app lock on must take the chat titles off the widgets at once.
+        defaultsObserver = NotificationCenter.default.addObserver(
+            forName: UserDefaults.didChangeNotification,
+            object: nil,
+            queue: nil
+        ) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                self?.republishWidgetsIfAppLockChanged()
+            }
+        }
+    }
+
+    private func republishWidgetsIfAppLockChanged() {
+        let isEnabled = UserDefaults.standard.bool(forKey: LocalMLXPreferenceKeys.appLockEnabled)
+        guard isEnabled != wasAppLockEnabled else { return }
+        wasAppLockEnabled = isEnabled
+        chatViewModel.publishWidgetSnapshot()
+    }
+
+    /// A button of a widget or control was tapped. Links never come here: an App Intent does.
+    func performQuickAction(_ action: LocalMLXQuickAction) async {
+        guard !holdIfLocked(action) else { return }
+        isCommandPalettePresented = false
+        isShortcutsHelpPresented = false
+        selectedSection = .chat
+        showMainWindow()
+
+        switch action {
+        case .talk:
+            // At launch the models are still being read, and the conversation needs the chosen one.
+            await waitBriefly { !modelLibrary.isLoading }
+            await waitUntilActive()
+            guard !holdIfLocked(action) else { return }
+            isVoiceConversationPresented = true
+        case .write:
+            isVoiceConversationPresented = false
+            await startNewConversation()
+            await waitUntilActive()
+            // A screen that is only appearing would miss the request for the keyboard.
+            try? await Task.sleep(for: .milliseconds(400))
+            focusComposer()
+        case .summarizeClipboard:
+            isVoiceConversationPresented = false
+            await startNewConversation()
+            // The clipboard can only be read by the app in front.
+            await waitUntilActive()
+            guard !holdIfLocked(action) else { return }
+            putClipboardSummaryInComposer()
+        }
+    }
+
+    /// Nothing is read, shown or run behind the lock screen. The last button tapped wins.
+    private func holdIfLocked(_ action: LocalMLXQuickAction) -> Bool {
+        guard appLock.isLocked else { return false }
+        let isAlreadyWaiting = pendingQuickAction != nil
+        pendingQuickAction = action
+        if !isAlreadyWaiting {
+            quickActionTask = Task { [weak self, appLock] in
+                for await isLocked in Observations({ appLock.isLocked }) where !isLocked {
+                    break
+                }
+                await self?.runPendingQuickAction()
+            }
+        }
+        return true
+    }
+
+    private func runPendingQuickAction() async {
+        guard let action = pendingQuickAction else { return }
+        pendingQuickAction = nil
+        await performQuickAction(action)
+    }
+
+    /// The request waits in the composer: nothing is sent until the person sends it.
+    private func putClipboardSummaryInComposer() {
+        let text = (readClipboard() ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else {
+            chatViewModel.reportError(localizedString("There is no text on the clipboard to summarize."))
+            return
+        }
+        keepAsDraft(QuickTextAction.summarize.prompt(for: String(text.prefix(LocalMLXShareInbox.characterLimit))))
+        focusComposer()
+    }
+
+    private func waitUntilActive() async {
+        #if os(iOS)
+        await waitBriefly { UIApplication.shared.applicationState == .active }
+        #endif
+    }
+
+    /// Waits for `condition`, and gives up after a few seconds.
+    private func waitBriefly(until condition: () -> Bool) async {
+        for _ in 0..<50 {
+            guard !condition() else { return }
+            try? await Task.sleep(for: .milliseconds(100))
         }
     }
 
@@ -272,38 +421,36 @@ final class AppCoordinator {
         selectedSection = .chat
     }
 
+    /// Anything can open a URL: a link only shows a screen or a chat. It never sends a message,
+    /// runs a model or reads the clipboard.
     func handleDeepLink(_ url: URL) {
-        guard url.scheme?.lowercased() == "localmlx" else { return }
-        let host = url.host?.lowercased() ?? ""
-        switch host {
-        case "new-chat":
+        guard let link = LocalMLXDeepLink(url: url) else { return }
+        switch link {
+        case .chat:
+            selectedSection = .chat
+        case .newChat:
             Task { await startNewConversation() }
-        case "models":
+        case .models:
             selectedSection = .models
-        case "documents":
+        case .documents:
             selectedSection = .documents
-        case "history":
+        case .history:
             selectedSection = .history
-        case "settings":
+        case .settings:
             selectedSection = .settings
-        case "conversation":
-            if let idString = url.pathComponents.dropFirst().first,
-               let uuid = UUID(uuidString: idString) {
-                Task {
-                    do {
-                        if let conversation = try await conversationStore.readConversation(id: uuid) {
-                            openConversation(conversation)
-                        } else {
-                            selectedSection = .history
-                        }
-                    } catch {
+        case .conversation(let uuid):
+            Task {
+                do {
+                    if let conversation = try await conversationStore.readConversation(id: uuid) {
+                        openConversation(conversation)
+                    } else {
                         selectedSection = .history
-                        chatViewModel.reportError(Self.unreadableConversationMessage)
                     }
+                } catch {
+                    selectedSection = .history
+                    chatViewModel.reportError(Self.unreadableConversationMessage)
                 }
             }
-        default:
-            selectedSection = .chat
         }
     }
 

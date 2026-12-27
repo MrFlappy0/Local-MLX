@@ -35,7 +35,7 @@ nonisolated final class EndOfSpeechWatcher: Sendable {
         let verdict: EndOfSpeechDetector.Verdict?
     }
 
-    private let state = Mutex((detector: EndOfSpeechDetector(), unreported: 0.0))
+    private let state = Mutex((detector: EndOfSpeechDetector(pause: ReplyPause.current.seconds), unreported: 0.0))
 
     /// A reading about ten times a second, and at once when the turn ends.
     func process(_ buffer: AVAudioPCMBuffer) -> Reading? {

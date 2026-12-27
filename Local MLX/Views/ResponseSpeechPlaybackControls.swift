@@ -9,6 +9,9 @@ final class ResponseSpeechCoordinator {
 
     private(set) var activeMessageID: String?
     private(set) var errorMessage: String?
+    /// How loud the reading is right now, from 0 to 1; the avatar moves with it.
+    private(set) var outputLevel = 0.0
+    @ObservationIgnored private var levelDecay: Task<Void, Never>?
     private let synthesizer = AVSpeechSynthesizer()
     private let delegate = ResponseSpeechPlaybackDelegate()
 
@@ -23,9 +26,29 @@ final class ResponseSpeechCoordinator {
             guard self?.currentUtterance == utterance else { return }
             self?.currentUtterance = nil
             self?.activeMessageID = nil
+            self?.closeMouth()
             self?.releaseAudioSession()
         }
+        delegate.onWord = { [weak self] length in
+            self?.pulse(min(1, 0.35 + Double(length) / 12))
+        }
         synthesizer.delegate = delegate
+    }
+
+    /// Opens the mouth for one word of an Apple voice.
+    private func pulse(_ level: Double) {
+        guard activeMessageID != nil else { return }
+        outputLevel = level
+        levelDecay?.cancel()
+        levelDecay = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(140))
+            if !Task.isCancelled { self?.outputLevel = 0.12 }
+        }
+    }
+
+    private func closeMouth() {
+        levelDecay?.cancel()
+        outputLevel = 0
     }
 
     func toggleSpeaking(id: String, markdownText: String, locale: Locale) {
@@ -70,7 +93,8 @@ final class ResponseSpeechCoordinator {
             player.speak(
                 segments,
                 with: model,
-                directory: VoiceModelStore.shared.directory(for: model)
+                directory: VoiceModelStore.shared.directory(for: model),
+                onLevel: { [weak self] level in self?.outputLevel = level }
             ) { [weak self] failure in
                 if let failure {
                     self?.errorMessage = localizedString("Speech playback could not be started: \(failure)", locale: locale)
@@ -100,6 +124,7 @@ final class ResponseSpeechCoordinator {
         synthesizer.stopSpeaking(at: .immediate)
         player.stop()
         activeMessageID = nil
+        closeMouth()
         // Only when something was being read: the session may otherwise belong to dictation.
         if wasSpeaking { releaseAudioSession() }
         Task { await NeuralVoiceEngine.shared.unload() }
@@ -119,11 +144,26 @@ final class ResponseSpeechCoordinator {
     nonisolated static func plainSpeechText(from markdown: String) -> String {
         var text = markdown
         text = text.replacingOccurrences(of: #"```[\s\S]*?```"#, with: " ", options: .regularExpression)
+        // Table rules, horizontal rules, list bullets and source numbers are noise when heard.
+        text = text.replacingOccurrences(of: #"(?m)^\s*\|?[\s:|-]*-{3,}[\s:|-]*$"#, with: " ", options: .regularExpression)
+        text = text.replacingOccurrences(of: #"(?m)^\s*(?:[-*+•]|>)\s+"#, with: "", options: .regularExpression)
+        text = text.replacingOccurrences(of: "|", with: " ")
+        text = text.replacingOccurrences(of: #"\s?\[\d{1,2}\](?!\()"#, with: "", options: .regularExpression)
         text = text.replacingOccurrences(of: #"`([^`]+)`"#, with: "$1", options: .regularExpression)
         text = text.replacingOccurrences(of: #"!\[[^\]]*\]\([^)]+\)"#, with: "", options: .regularExpression)
         text = text.replacingOccurrences(of: #"\[([^\]]+)\]\([^)]+\)"#, with: "$1", options: .regularExpression)
         text = text.replacingOccurrences(of: #"(?m)^#{1,6}\s*"#, with: "", options: .regularExpression)
+        // An address is read as its site name, not letter by letter.
+        text = text.replacingOccurrences(
+            of: #"https?://(?:www\.)?([^/\s]+)[^\s]*?(?=[.,;:!?)]*(?:\s|$))"#,
+            with: "$1",
+            options: .regularExpression
+        )
         text = text.replacingOccurrences(of: #"[*_~]+"#, with: "", options: .regularExpression)
+        // Voices read emoji by name, which breaks the sentence.
+        text = String(String.UnicodeScalarView(text.unicodeScalars.filter {
+            !$0.properties.isEmojiPresentation && !(0x1F000...0x1FAFF).contains($0.value) && $0.value != 0xFE0F
+        }))
         return text
             .components(separatedBy: .whitespacesAndNewlines)
             .filter { !$0.isEmpty }
@@ -134,6 +174,16 @@ final class ResponseSpeechCoordinator {
 @MainActor
 private final class ResponseSpeechPlaybackDelegate: NSObject, AVSpeechSynthesizerDelegate {
     var onFinish: (@MainActor @Sendable (ObjectIdentifier) -> Void)?
+    var onWord: (@MainActor @Sendable (Int) -> Void)?
+
+    nonisolated func speechSynthesizer(
+        _ synthesizer: AVSpeechSynthesizer,
+        willSpeakRangeOfSpeechString characterRange: NSRange,
+        utterance: AVSpeechUtterance
+    ) {
+        let length = characterRange.length
+        Task { @MainActor [weak self] in self?.onWord?(length) }
+    }
 
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
         let id = ObjectIdentifier(utterance)
