@@ -103,5 +103,6 @@ Un modèle peut se tromper : vérifiez les informations importantes. La vitesse 
 
 ## Screenshots
 
-Raw simulator captures are in `docs/app-store/captures/`: iPhone 1206x2622 and iPad 2064x2752, English
-only. The captioned versions are built in AppScreens.
+Ready to upload, in `docs/app-store/screenshots/` (English): iPhone 6.9" 1320x2868 and iPad 13"
+2064x2752. Raw simulator captures are in `docs/app-store/captures/`. The model list shows other
+companies' logos; review this against App Review guideline 5.2 before submitting.
