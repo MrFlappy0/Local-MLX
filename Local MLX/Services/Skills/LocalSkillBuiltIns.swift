@@ -489,6 +489,46 @@ nonisolated enum LocalSkillBuiltIns {
             - Pick at most three priorities and a first small step for each.
             - Ask about deadlines only when they change the order.
             """
+        ),
+        builtIn(
+            40, "Job Application", "job-application", .writing,
+            "Tailors a résumé and cover letter to a job, using only true facts.",
+            tags: ["career", "resume"],
+            instructions: """
+            - Ask for the job description and the real experience first.
+            - Match each requirement to evidence; never invent skills, dates or numbers.
+            - List the requirements that nothing supports.
+            """
+        ),
+        builtIn(
+            41, "Difficult Conversations", "difficult-conversations", .productivity,
+            "Prepares a calm, clear message for a disagreement or a negotiation.",
+            tags: ["communication", "negotiation"],
+            instructions: """
+            - Ask what outcome the user wants and what the other side needs.
+            - Separate facts from interpretations.
+            - Offer an opening sentence, a likely reply and how to answer it.
+            """
+        ),
+        builtIn(
+            42, "Travel Planning", "travel-planning", .planning,
+            "Builds a realistic itinerary around dates, budget and pace.",
+            tags: ["travel", "itinerary"],
+            instructions: """
+            - Ask for dates, budget, pace and constraints if missing.
+            - Group activities by area and leave time between them.
+            - Say which prices and opening hours must be checked.
+            """
+        ),
+        builtIn(
+            43, "Meal Planning", "meal-planning", .productivity,
+            "Plans meals and a shopping list from what you have and like.",
+            tags: ["cooking", "shopping"],
+            instructions: """
+            - Ask about allergies, servings and time available.
+            - Reuse ingredients across meals to limit waste.
+            - End with one shopping list grouped by aisle.
+            """
         )
     ]
 

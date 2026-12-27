@@ -86,7 +86,11 @@ struct ModelFamily: Identifiable, Hashable {
         ModelFamily(name: "SmolLM", query: "smollm", publisher: "HuggingFaceTB", summary: "Tiny models for instant answers on any device.",
                     tint: .green, capabilities: [.compact]),
         ModelFamily(name: "Bonsai", query: "bonsai", publisher: "prism-ml", summary: "Very low-bit models with a tiny memory footprint.",
-                    tint: .brown, capabilities: [.compact])
+                    tint: .brown, capabilities: [.compact]),
+        ModelFamily(name: "LFM", query: "lfm", publisher: "LiquidAI", summary: "Liquid AI's fast models for phones and laptops.",
+                    tint: .red, capabilities: [.tools, .compact]),
+        ModelFamily(name: "GLM", query: "glm", publisher: "zai-org", summary: "Z.ai's models for reasoning, code and tools.",
+                    tint: .teal, capabilities: [.reasoning, .tools])
     ]
 
     /// The family's publisher when the model belongs to one, else the repository owner.

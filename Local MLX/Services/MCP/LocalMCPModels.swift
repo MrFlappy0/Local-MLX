@@ -112,7 +112,8 @@ nonisolated enum LocalModelToolCallingSupport: String, Equatable, Sendable {
         if lower.contains("qwen1.5") || lower.contains("0.5b") || lower.contains("tinyllama") {
             return .unsupported
         }
-        if lower.contains("qwen3-0.6b") || lower.contains("qwen3-1.7b") || lower.contains("gemma") || lower.contains("phi") {
+        if lower.contains("qwen3-0.6b") || lower.contains("qwen3-1.7b") || lower.contains("qwen3.5-0.8b")
+            || lower.contains("qwen3.5-2b") || lower.contains("lfm2") || lower.contains("gemma") || lower.contains("phi") {
             return .experimental
         }
         if lower.contains("qwen3")
@@ -122,6 +123,8 @@ nonisolated enum LocalModelToolCallingSupport: String, Equatable, Sendable {
             || lower.contains("llama-3.3")
             || lower.contains("mistral")
             || lower.contains("devstral")
+            || lower.contains("ministral")
+            || lower.contains("gpt-oss")
             || lower.contains("command-r") {
             return .supported
         }

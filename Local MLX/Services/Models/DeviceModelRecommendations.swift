@@ -21,14 +21,14 @@ nonisolated enum DeviceModelRecommendations {
         case .iOS:
             if gigabytes < 8 {
                 return [
-                    model("Qwen3-0.6B-4bit", .quickChat, 0.4),
-                    model("gemma-3-1b-it-qat-4bit", .documents, 0.7),
+                    model("Qwen3.5-0.8B-4bit", .quickChat, 0.6),
+                    model("LFM2.5-1.2B-Instruct-4bit", .documents, 0.7),
                     model("Qwen2.5-Coder-1.5B-Instruct-4bit", .coding, 0.9),
                     model("SmolVLM2-500M-Video-Instruct-mlx", .vision, 1.0),
                 ]
             }
             return [
-                model("Llama-3.2-3B-Instruct-4bit", .quickChat, 1.8),
+                model("Qwen3.5-2B-4bit", .quickChat, 1.7),
                 model("Qwen3-4B-4bit", .documents, 2.3),
                 model("Qwen2.5-Coder-1.5B-Instruct-4bit", .coding, 0.9),
                 model("Qwen2.5-VL-3B-Instruct-4bit", .vision, 1.8),
@@ -36,22 +36,22 @@ nonisolated enum DeviceModelRecommendations {
         case .macOS:
             if gigabytes < 16 {
                 return [
-                    model("Llama-3.2-3B-Instruct-4bit", .quickChat, 1.8),
-                    model("Qwen3-4B-4bit", .documents, 2.3),
+                    model("Qwen3.5-4B-4bit", .quickChat, 3.0),
+                    model("Ministral-3-3B-Instruct-2512-4bit", .documents, 2.8),
                     model("Qwen2.5-Coder-1.5B-Instruct-4bit", .coding, 0.9),
-                    model("Qwen2.5-VL-3B-Instruct-4bit", .vision, 1.8),
+                    model("gemma-4-e2b-it-4bit", .vision, 3.6),
                 ]
             }
             if gigabytes < 32 {
                 return [
-                    model("Qwen3-8B-4bit", .quickChat, 4.6),
+                    model("Qwen3.5-9B-4bit", .quickChat, 6.0),
                     model("gemma-3-12b-it-qat-4bit", .documents, 7.5),
                     model("Qwen2.5-Coder-7B-Instruct-4bit", .coding, 4.3),
-                    model("Qwen2.5-VL-7B-Instruct-4bit", .vision, 4.4),
+                    model("gemma-4-e4b-it-4bit", .vision, 5.2),
                 ]
             }
             return [
-                model("Qwen3-30B-A3B-4bit", .quickChat, 17),
+                model("Qwen3.6-35B-A3B-4bit", .quickChat, 20),
                 model("Mistral-Small-3.2-24B-Instruct-2506-4bit", .documents, 14),
                 model("Qwen3-Coder-30B-A3B-Instruct-4bit", .coding, 17),
                 model("gemma-3-27b-it-qat-4bit", .vision, 17),
