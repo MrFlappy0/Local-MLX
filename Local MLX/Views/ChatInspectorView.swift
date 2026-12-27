@@ -203,26 +203,10 @@ struct ChatInspectorView: View {
             .presentationDetents([.height(250)])
         }
         .sheet(isPresented: $isPerformanceDashboardPresented) {
-            PerformanceDashboardSheet(
-                throughputSamples: viewModel.liveThroughputSamples,
-                currentTokensPerSecond: viewModel.liveTokensPerSecond,
-                contextTokenCount: viewModel.contextTokenCount,
-                maxContextTokens: generationSettings.settings.effectiveMaxKVSize ?? 32_768,
-                memorySnapshot: viewModel.gpuMemorySnapshot,
-                hardwareProfile: .current,
-                performanceProfile: generationSettings.settings.performanceProfile,
-                lastMetrics: viewModel.messages.last(where: { $0.role == .assistant })?.generationMetrics,
-                loadDuration: viewModel.lastModelLoadDuration,
-                thermalState: runtimeMonitor.thermalState,
-                canRunBenchmark: viewModel.loadedModelID != nil && !viewModel.isAppleModelLoaded && !isModelBusy,
-                isBenchmarking: viewModel.isBenchmarking,
-                benchmarkProgressText: viewModel.benchmarkProgressText,
-                onRunBenchmark: {
-                    _ = await viewModel.runModelBenchmark(settings: generationSettings.settings)
-                },
-                onRunProfileSuite: {
-                    _ = await viewModel.runReproducibleBenchmarkSuite(settings: generationSettings.settings)
-                }
+            InspectorPerformanceSheet(
+                viewModel: viewModel,
+                generationSettings: generationSettings,
+                thermalState: runtimeMonitor.thermalState
             )
         }
     }
@@ -387,10 +371,41 @@ private struct InspectorLiveTelemetrySection: View {
             memorySnapshot: viewModel.gpuMemorySnapshot,
             hardwareProfile: .current,
             performanceProfile: generationSettings.settings.performanceProfile,
-            lastMetrics: viewModel.messages.last(where: { $0.role == .assistant })?.generationMetrics,
+            lastMetrics: viewModel.lastReplyMetrics,
             loadDuration: viewModel.lastModelLoadDuration,
             thermalState: thermalState,
             onOpenDashboard: onOpenDashboard
+        )
+    }
+}
+
+/// Reads the live values itself, so that they do not redraw the whole inspector.
+private struct InspectorPerformanceSheet: View {
+    let viewModel: LocalChatViewModel
+    let generationSettings: GenerationSettingsStore
+    let thermalState: ProcessInfo.ThermalState
+
+    var body: some View {
+        PerformanceDashboardSheet(
+            throughputSamples: viewModel.liveThroughputSamples,
+            currentTokensPerSecond: viewModel.liveTokensPerSecond,
+            contextTokenCount: viewModel.contextTokenCount,
+            maxContextTokens: generationSettings.settings.effectiveMaxKVSize ?? 32_768,
+            memorySnapshot: viewModel.gpuMemorySnapshot,
+            hardwareProfile: .current,
+            performanceProfile: generationSettings.settings.performanceProfile,
+            lastMetrics: viewModel.lastReplyMetrics,
+            loadDuration: viewModel.lastModelLoadDuration,
+            thermalState: thermalState,
+            canRunBenchmark: viewModel.loadedModelID != nil && !viewModel.isAppleModelLoaded && !viewModel.isBusy,
+            isBenchmarking: viewModel.isBenchmarking,
+            benchmarkProgressText: viewModel.benchmarkProgressText,
+            onRunBenchmark: {
+                _ = await viewModel.runModelBenchmark(settings: generationSettings.settings)
+            },
+            onRunProfileSuite: {
+                _ = await viewModel.runReproducibleBenchmarkSuite(settings: generationSettings.settings)
+            }
         )
     }
 }

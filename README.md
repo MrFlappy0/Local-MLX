@@ -149,6 +149,7 @@ Connect local tools through the **Model Context Protocol (MCP)** with strict san
 - **3 Native On-Device Capabilities**: `PDFKit & Vision OCR`, `Document Workspaces`, and `Speech Input`.
 - **Folder Choice**: File, Markdown, Git and Excel servers read the folder you choose (the app's Documents folder until then), and a server that does not answer shows what it printed.
 - **21 Disabled-by-Default Presets**: files, Git, data, research, productivity and three loopback bridge templates.
+- **Python servers**: inside the app sandbox, macOS blocks the `uvx` presets; the `npx` ones work.
 - **Tokens and Variables**: A stdio server can take environment variables; their values are stored in the Keychain and never exported.
 - **Defense-in-Depth**: On macOS, `stdio` servers are restricted to `npx` and `uvx`. Across macOS and iOS, HTTP/SSE bridges are constrained strictly to `127.0.0.1`, `localhost`, or `[::1]` with redirects blocked and responses capped at **2 MB**. Every single tool invocation requires explicit **Allow Once** or **Decline** confirmation in chat.
 

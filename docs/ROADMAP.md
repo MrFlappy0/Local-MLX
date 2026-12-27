@@ -12,8 +12,7 @@ voice and transcription.
 
 | Change | Why | Effort |
 | --- | --- | --- |
-| Run the catalog servers from inside the sandboxed app, with a chosen folder and a token | Start commands answer outside the sandbox only | S |
-| Redraw the inspector less while a reply streams, and release idle API server caches | Left over from the performance audit | S |
+| Run Python catalog servers on Mac | macOS refuses native code downloaded by a sandboxed app | L |
 
 ## Known limits
 

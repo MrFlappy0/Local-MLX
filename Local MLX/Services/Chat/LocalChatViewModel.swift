@@ -32,11 +32,17 @@ final class LocalChatViewModel {
         var isCancelling = false
     }
 
+    /// Kept apart so that a view showing them is not redrawn by every fragment of a reply.
+    private(set) var lastReplyMetrics: GenerationMetrics?
     var messages: [ChatMessage] = [] {
         didSet {
             let nonEmpty = !messages.isEmpty
             if hasMessages != nonEmpty {
                 hasMessages = nonEmpty
+            }
+            let metrics = messages.last(where: { $0.role == .assistant })?.generationMetrics
+            if lastReplyMetrics != metrics {
+                lastReplyMetrics = metrics
             }
         }
     }

@@ -39452,6 +39452,52 @@
         }
       }
     },
+    "macOS blocks Python servers inside this app's sandbox. Servers started with npx work." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يحظر macOS خوادم Python داخل البيئة المعزولة لهذا التطبيق. أما الخوادم التي تعمل عبر npx فتعمل."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS bloquea los servidores de Python dentro del entorno aislado de esta app. Los servidores iniciados con npx funcionan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS bloque les serveurs Python dans le bac à sable de cette app. Les serveurs lancés avec npx fonctionnent."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS इस ऐप के सैंडबॉक्स में Python सर्वर को रोकता है। npx से शुरू होने वाले सर्वर चलते हैं।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O macOS bloqueia servidores Python no ambiente isolado deste app. Servidores iniciados com npx funcionam."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS блокирует серверы Python в песочнице этого приложения. Серверы, запускаемые через npx, работают."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 会在此应用的沙盒中阻止 Python 服务器。用 npx 启动的服务器可以正常运行。"
+          }
+        }
+      }
+    },
     "Make a draft clearer and smoother" : {
       "localizations" : {
         "ar" : {

@@ -83,6 +83,8 @@ actor LocalChatEngine {
 
     private func trimIdleCache() {
         guard case .idle = operation else { return }
+        // An idle API client pays for its history again rather than hold memory for it.
+        externalSessions.removeAll()
         MLXDeviceGate.clearCache()
     }
 
