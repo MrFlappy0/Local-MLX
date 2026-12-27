@@ -68,6 +68,7 @@ struct MCPIntegrationsView: View {
 
     private var visiblePresets: [LocalMCPServerPreset] {
         LocalMCPServerPreset.allCases.filter { preset in
+            guard preset.isSupportedOnCurrentPlatform else { return false }
             switch selectedFilter {
             case .all: break
             case .enabled: return false

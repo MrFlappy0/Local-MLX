@@ -23,7 +23,7 @@ struct AppDependencies {
             memoryStore: .shared,
             mcpClient: LocalMCPClientService.shared,
             webSearch: WebSearchClient(),
-            automaticWebSearch: { UserDefaults.standard.bool(forKey: WebSearchConfiguration.automaticKey) }
+            automaticWebSearch: { ContentPolicy.searchesWebAutomatically() }
         )
     }
 

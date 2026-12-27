@@ -120,10 +120,8 @@ struct ComposerModelMenu: View {
     }
 
     private var title: Text {
-        if let selectedModel {
-            Text(selectedModel.name)
-        } else if let conversationModelName {
-            Text(conversationModelName)
+        if let name = selectedModel?.name ?? conversationModelName {
+            Text(ContentPolicy.shortModelName(name))
         } else {
             Text("Choose a model")
         }

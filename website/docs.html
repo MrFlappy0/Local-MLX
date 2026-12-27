@@ -176,9 +176,9 @@ tags: [swift, review, quality]
 
         <section id="mcp">
           <h2 data-i18n="docs.mcpH">6. MCP Integrations &amp; Loopback Local API</h2>
-          <p data-i18n="docs.mcpP">Combine 3 native capabilities (PDFKit &amp; Vision OCR, Document Workspaces, Speech Input) with 8 disabled-by-default MCP presets and a local OpenAI-compatible HTTP endpoint.</p>
+          <p data-i18n="docs.mcpP">Combine 3 native capabilities (PDFKit &amp; Vision OCR, Document Workspaces, Speech Input) with 3 disabled-by-default loopback presets and a local OpenAI-compatible HTTP endpoint.</p>
           <ul>
-            <li data-i18n="docs.mcpL1"><strong>MCP Sandboxing</strong>: On macOS, stdio subprocesses allow only <code>npx</code> and <code>uvx</code>. Across macOS and iOS, HTTP/SSE bridges bind strictly to loopback (<code>127.0.0.1</code> / <code>localhost</code> / <code>[::1]</code>) with redirects blocked and a 2 MB response limit.</li>
+            <li data-i18n="docs.mcpL1"><strong>MCP Sandboxing</strong>: The app starts no command. HTTP/SSE bridges bind strictly to loopback (<code>127.0.0.1</code> / <code>localhost</code> / <code>[::1]</code>) with redirects blocked and a 2 MB response limit.</li>
             <li data-i18n="docs.mcpL2"><strong>Mandatory Tool Approval</strong>: Every tool call triggers an inline permission banner requiring explicit Allow Once or Decline confirmation.</li>
             <li data-i18n="docs.mcpL3"><strong>Local API Guardrails</strong>: Binds only to <code>127.0.0.1</code> (configurable port 1–65535) with Keychain Bearer auth, 30 req/min rate limit, single-flight serialization, and a 300-second turn timeout.</li>
           </ul>

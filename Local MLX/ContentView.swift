@@ -13,11 +13,17 @@ struct ContentView: View {
     @Environment(\.locale) private var locale
 
     @State var sidebarSearch = ""
-    @State var selectedProjectFilter: String?
+    @State var expandedProjects: Set<String> = []
+    @State var isPinnedExpanded = true
+    @State var areProjectsExpanded = true
+    @State var projectToDelete: String?
+    /// Projects kept by name, one per line.
+    @AppStorage("localMLX.createdProjects") var createdProjectNames = ""
+    @Environment(\.accessibilityReduceMotion) var reduceMotion
     @State var isCompactDrawerPresented = false
     @State var conversationToRename: ConversationSummary?
     @State var renameDraft = ""
-    @State var conversationForProject: ConversationSummary?
+    @State var projectSheet: ProjectSheetTarget?
     @State var projectDraft = ""
     @State var projectInstructionDraft = ""
     @State var projectSetupDraft = ProjectSetup()
@@ -35,16 +41,13 @@ struct ContentView: View {
     private var localAPIServer: LocalAPIServer { coordinator.localAPIServer }
     private var speechInput: OnDeviceSpeechInput { coordinator.speechInput }
 
-    var availableProjects: [String] {
-        Array(Set(chatViewModel.recentConversations.compactMap(\.normalizedProjectName))).sorted()
-    }
-
     var body: some View {
         Group {
             #if os(iOS)
             IOSRootView(
                 coordinator: coordinator,
                 isDrawerPresented: $isCompactDrawerPresented,
+                search: $sidebarSearch,
                 onNewChat: startNewChat,
                 sidebarContent: { appSidebar },
                 detailContent: { section in detailContent(for: section) }
@@ -115,25 +118,18 @@ struct ContentView: View {
             #endif
             .presentationDetents([.height(220)])
         }
-        .sheet(item: $conversationForProject) { conversation in
+        .sheet(item: $projectSheet) { target in
             ProjectAssignmentSheet(
+                target: target,
                 projects: availableProjects,
                 skills: chatViewModel.installedSkills.filter(\.isEnabled),
                 workspaces: projectWorkspaces,
                 projectDraft: $projectDraft,
                 instructionDraft: $projectInstructionDraft,
                 setupDraft: $projectSetupDraft,
-                onCancel: { conversationForProject = nil },
-                onSave: { nextProject, nextInstruction, nextSetup in
-                    conversationForProject = nil
-                    Task {
-                        await chatViewModel.assignProject(
-                            nextProject,
-                            instruction: nextInstruction,
-                            setup: nextSetup,
-                            for: conversation
-                        )
-                    }
+                onCancel: { projectSheet = nil },
+                onSave: { name, instruction, setup in
+                    saveProject(name, instruction: instruction, setup: setup, for: target)
                 }
             )
             .task {
@@ -143,6 +139,26 @@ struct ContentView: View {
             .frame(minWidth: 420, minHeight: 480)
             #endif
             .presentationDetents([.large])
+        }
+        .confirmationDialog(
+            "Delete this project?",
+            isPresented: Binding(
+                get: { projectToDelete != nil },
+                set: { if !$0 { projectToDelete = nil } }
+            ),
+            titleVisibility: .visible
+        ) {
+            Button("Delete Project", role: .destructive) {
+                if let target = projectToDelete {
+                    projectToDelete = nil
+                    deleteProject(target)
+                }
+            }
+            Button("Cancel", role: .cancel) {
+                projectToDelete = nil
+            }
+        } message: {
+            Text("Its chats are kept. The project's instruction, skills and workspace are removed.")
         }
         .confirmationDialog(
             "Delete this conversation?",

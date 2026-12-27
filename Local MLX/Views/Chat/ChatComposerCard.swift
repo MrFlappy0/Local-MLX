@@ -8,6 +8,7 @@ import UIKit
 #endif
 
 struct ChatComposerCard<Leading: View, Trailing: View>: View {
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Binding var text: String
     let attachments: [DocumentAttachment]
     let isEnabled: Bool
@@ -228,7 +229,8 @@ struct ChatComposerCard<Leading: View, Trailing: View>: View {
                 }
 
                 TextField("Ask Local MLX anything", text: $text, axis: .vertical)
-                    .lineLimit(2...8)
+                    // One line on iPhone, so the empty field leaves room for the chat.
+                    .lineLimit((horizontalSizeClass == .compact ? 1 : 2)...8)
                     .textFieldStyle(.plain)
                     .focused($isMessageFieldFocused)
                     .disabled(!isEnabled)

@@ -5,6 +5,8 @@ struct WebSearchSettingsPage: View {
     @AppStorage(WebSearchConfiguration.providerKey) private var provider = WebSearchProvider.duckDuckGo
     @AppStorage(WebSearchConfiguration.addressKey) private var address = ""
     @AppStorage(WebSearchConfiguration.automaticKey) private var searchesAutomatically = false
+    @AppStorage(ContentPolicy.webSearchConsentKey) private var consentedProvider = ""
+    @State private var isAskingConsent = false
 
     var body: some View {
         Form {
@@ -40,12 +42,29 @@ struct WebSearchSettingsPage: View {
             }
 
             Section {
-                Toggle("Let the model decide when to search", isOn: $searchesAutomatically)
+                Toggle("Let the model decide when to search", isOn: automaticBinding)
             } footer: {
                 Text("The model writes the search words itself, and they are shown with its reply. The globe button next to the message field still searches with every message. Private chats only search with the globe, and the built-in Apple model cannot search on its own.")
             }
         }
         .formStyle(.grouped)
+        .webSearchConsentAlert(isPresented: $isAskingConsent, provider: provider) {
+            searchesAutomatically = true
+        }
+    }
+
+    /// On only once the person agreed to send words to the chosen provider.
+    private var automaticBinding: Binding<Bool> {
+        Binding(
+            get: { searchesAutomatically && consentedProvider == provider.rawValue },
+            set: { isOn in
+                if isOn, consentedProvider != provider.rawValue {
+                    isAskingConsent = true
+                } else {
+                    searchesAutomatically = isOn
+                }
+            }
+        )
     }
 
     private var explanation: Text {

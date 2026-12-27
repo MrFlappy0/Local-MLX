@@ -15,6 +15,7 @@ struct ModelCenterView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var viewModel: ModelCenterViewModel
     @State private var filters = ModelCatalogFilters()
+    @AppStorage(ContentPolicy.showsUnfilteredModelsKey) private var showsUnfiltered = false
     @State private var browseMode: ModelBrowseMode
     @State private var isWide = false
     @State private var selectedModel: ModelCatalogEntry?
@@ -65,7 +66,7 @@ struct ModelCenterView: View {
     }
 
     private var catalog: some View {
-        let items = filters.apply(to: viewModel.models, physicalMemoryBytes: ProcessInfo.processInfo.physicalMemory)
+        let items = filters.apply(to: ContentPolicy.listed(viewModel.models, showsUnfiltered: showsUnfiltered), physicalMemoryBytes: ProcessInfo.processInfo.physicalMemory)
 
         return HStack(spacing: 0) {
             listColumn(items: items)
@@ -308,6 +309,13 @@ struct ModelCenterView: View {
                     selectedModel = model
                     if !isWide { presentedModel = model }
                 }
+            }
+
+            if !showsUnfiltered {
+                Text("Uncensored models are hidden. You can show them in Settings, under Privacy & About.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
             if viewModel.canLoadMore {

@@ -58,7 +58,7 @@ flowchart LR
   Engine --> MLX["mlx-swift-lm (LLMModelFactory & VLMModelFactory)"]
   Chat --> Docs["DocumentWorkspaceStore (PDFKit, Vision OCR, BM25 + NL)"]
   Chat --> Skills["LocalSkillStore (Markdown Only, 12k Char Budget)"]
-  Chat --> MCP["LocalMCPClientService (npx/uvx or 127.0.0.1, Per-Call Approval)"]
+  Chat --> MCP["LocalMCPClientService (127.0.0.1, Per-Call Approval)"]
   UI --> Hub["ModelCenterService (HubCache, Byte-Weighted Progress)"]
   Coord --> Cloud["iCloudConversationSyncService (Opt-In Drive Container)"]
   Engine --> API["LocalAPIServer (127.0.0.1 Loopback, Keychain Auth)"]
@@ -147,11 +147,9 @@ Augment prompts with **39 built-in skills** across **7 categories** (`Developmen
 
 Connect local tools through the **Model Context Protocol (MCP)** with strict sandboxing:
 - **3 Native On-Device Capabilities**: `PDFKit & Vision OCR`, `Document Workspaces`, and `Speech Input`.
-- **Folder Choice**: File, Markdown, Git and Excel servers read the folder you choose (the app's Documents folder until then), and a server that does not answer shows what it printed.
-- **21 Disabled-by-Default Presets**: files, Git, data, research, productivity and three loopback bridge templates.
-- **Python servers**: inside the app sandbox, macOS blocks the `uvx` presets; the `npx` ones work.
-- **Tokens and Variables**: A stdio server can take environment variables; their values are stored in the Keychain and never exported.
-- **Defense-in-Depth**: On macOS, `stdio` servers are restricted to `npx` and `uvx`. Across macOS and iOS, HTTP/SSE bridges are constrained strictly to `127.0.0.1`, `localhost`, or `[::1]` with redirects blocked and responses capped at **2 MB**. Every single tool invocation requires explicit **Allow Once** or **Decline** confirmation in chat.
+- **3 Disabled-by-Default Presets**: loopback bridges to servers you run yourself on this device.
+- **Loopback Only**: HTTP/SSE bridges are limited to `127.0.0.1`, `localhost`, or `[::1]` with redirects blocked and responses capped at **2 MB**. Every tool call needs **Allow Once** or **Decline** in chat.
+- **Command Servers**: releases do not start `npx` or `uvx` servers. They download and run code, which App Store rules 2.4.5 and 2.5.2 forbid. The code remains behind the `LOCALMLX_COMMAND_SERVERS` compilation condition for builds you sign yourself; the Python presets still fail inside the sandbox.
 
 ---
 

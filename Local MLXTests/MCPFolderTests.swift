@@ -42,7 +42,7 @@ struct MCPFolderTests {
         #expect(LocalMCPCommandPolicy.gitExecutable { $0 == "/usr/bin/git" } == nil)
     }
 
-    #if os(macOS)
+    #if os(macOS) && LOCALMLX_COMMAND_SERVERS
     @Test("a server that stops says why")
     func reportsWhatTheServerPrinted() async throws {
         let folder = FileManager.default.temporaryDirectory.appending(path: "MCP-\(UUID().uuidString)")

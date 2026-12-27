@@ -20,6 +20,15 @@ struct MCPIntegrationsTests {
         })
     }
 
+    #if !LOCALMLX_COMMAND_SERVERS
+    @Test("this build offers no server that starts a command")
+    func offersNoCommandServer() {
+        let offered = LocalMCPServerPreset.allCases.filter(\.isSupportedOnCurrentPlatform)
+        #expect(!offered.isEmpty)
+        #expect(offered.allSatisfy { $0.defaultConfiguration.transport == .httpLocalhost })
+    }
+    #endif
+
     @Test("classifies local model tool-calling compatibility conservatively")
     func modelCompatibilityClassification() {
         #expect(LocalModelToolCallingSupport.classify(modelName: "mlx-community/Qwen3-8B-4bit") == .supported)

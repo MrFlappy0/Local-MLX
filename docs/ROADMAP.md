@@ -12,11 +12,11 @@ voice and transcription.
 
 | Change | Why | Effort |
 | --- | --- | --- |
-| Run Python catalog servers on Mac | macOS refuses native code downloaded by a sandboxed app | L |
+| Publish on the App Store | See [APP_STORE.md](APP_STORE.md) | M |
 
 ## Known limits
 
-- iOS cannot start command-based MCP servers. Only servers already listening on the device
-  (127.0.0.1) work there.
+- The app starts no MCP command server (App Store rules 2.4.5 and 2.5.2). Only servers already
+  listening on the device (127.0.0.1) work.
 - Outbound requests are limited to model discovery, downloads and, when the user turns it on, web
   search. Any new network use should stay opt-in and be named on the Privacy page.

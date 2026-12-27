@@ -211,7 +211,7 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
     }
 
     var isSupportedOnCurrentPlatform: Bool {
-        #if os(macOS)
+        #if os(macOS) && LOCALMLX_COMMAND_SERVERS
         return true
         #else
         return !requiresMacOS

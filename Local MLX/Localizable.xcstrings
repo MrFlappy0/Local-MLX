@@ -7497,6 +7497,52 @@
         }
       }
     },
+    "Allow" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سماح"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autoriser"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अनुमति दें"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешить"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许"
+          }
+        }
+      }
+    },
     "Allow Calendar and Reminders access for Local MLX in Settings." : {
       "localizations" : {
         "ar" : {
@@ -8874,6 +8920,52 @@
         }
       }
     },
+    "Are you 18 or older?" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هل عمرك 18 عامًا أو أكثر؟"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Tienes 18 años o más?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avez-vous 18 ans ou plus ?"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "क्या आपकी उम्र 18 साल या उससे ज़्यादा है?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você tem 18 anos ou mais?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вам есть 18 лет?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你是否已年满 18 岁？"
+          }
+        }
+      }
+    },
     "Arguments (space-separated)" : {
       "localizations" : {
         "ar" : {
@@ -9283,52 +9375,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "分配项目"
-          }
-        }
-      }
-    },
-    "Assign the current chat to a new project" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تعيين الدردشة الحالية إلى مشروع جديد"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Asignar el chat actual a un proyecto nuevo"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ranger la discussion actuelle dans un nouveau projet"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "वर्तमान चैट को नए प्रोजेक्ट में असाइन करें"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Atribuir o chat atual a um novo projeto"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Назначить текущий чат новому проекту"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "将当前对话分配到新项目"
           }
         }
       }
@@ -14377,7 +14423,6 @@
       }
     },
     "Clear" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -15183,6 +15228,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "冷"
+          }
+        }
+      }
+    },
+    "Collapsed" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مطوي"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contraído"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replié"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बंद"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recolhido"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Свёрнуто"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已收起"
           }
         }
       }
@@ -19792,6 +19883,52 @@
         }
       }
     },
+    "Delete Project" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حذف المشروع"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar proyecto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer le projet"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रोजेक्ट हटाएँ"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Excluir projeto"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить проект"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除项目"
+          }
+        }
+      }
+    },
     "Delete Skill" : {
       "localizations" : {
         "ar" : {
@@ -19939,6 +20076,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "要删除此对话吗？"
+          }
+        }
+      }
+    },
+    "Delete this project?" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هل تريد حذف هذا المشروع؟"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Eliminar este proyecto?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer ce projet ?"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह प्रोजेक्ट हटाएँ?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Excluir este projeto?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить этот проект?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要删除此项目吗？"
           }
         }
       }
@@ -25002,6 +25185,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "请更详细地展开你的上一个回答。"
+          }
+        }
+      }
+    },
+    "Expanded" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "موسّع"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expandido"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déplié"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "खुला"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expandido"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Развёрнуто"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已展开"
           }
         }
       }
@@ -30931,6 +31160,52 @@
         }
       }
     },
+    "I Am 18 or Older" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عمري 18 عامًا أو أكثر"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tengo 18 años o más"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "J’ai 18 ans ou plus"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मेरी उम्र 18 साल या उससे ज़्यादा है"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tenho 18 anos ou mais"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мне есть 18 лет"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我已年满 18 岁"
+          }
+        }
+      }
+    },
     "IBM's models for documents and tools." : {
       "localizations" : {
         "ar" : {
@@ -34036,6 +34311,52 @@
         }
       }
     },
+    "Its chats are kept. The project's instruction, skills and workspace are removed." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تبقى محادثاته محفوظة. تُحذف تعليمات المشروع ومهاراته ومساحة مستنداته."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sus chats se conservan. Se eliminan la instrucción, las habilidades y el espacio de documentos del proyecto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ses conversations sont conservées. La consigne, les compétences et l’espace de documents du projet sont supprimés."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इसकी चैट बनी रहती हैं। प्रोजेक्ट का निर्देश, स्किल और दस्तावेज़ स्थान हट जाते हैं।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os chats são mantidos. A instrução, as habilidades e o espaço de documentos do projeto são removidos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чаты сохраняются. Инструкция, навыки и рабочая область проекта удаляются."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "对话会保留。项目的指令、技能和文档空间会被删除。"
+          }
+        }
+      }
+    },
     "Keep as Separate Chat" : {
       "localizations" : {
         "ar" : {
@@ -35890,6 +36211,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在聆听…"
+          }
+        }
+      }
+    },
+    "Lists community models whose safety limits were removed. Models you already installed are not affected." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يعرض نماذج المجتمع التي أُزيلت قيود الأمان منها. لا تتأثر النماذج المثبتة لديك."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muestra modelos de la comunidad a los que se han quitado los límites de seguridad. Los modelos ya instalados no cambian."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Affiche les modèles de la communauté dont les limites de sécurité ont été retirées. Vos modèles déjà installés ne changent pas."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "समुदाय के वे मॉडल दिखाता है जिनकी सुरक्षा सीमाएँ हटाई गई हैं। पहले से इंस्टॉल मॉडल पर कोई असर नहीं पड़ता।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lista modelos da comunidade com os limites de segurança removidos. Os modelos já instalados não são afetados."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывает модели сообщества со снятыми защитными ограничениями. На уже установленные модели это не влияет."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "列出已移除安全限制的社区模型。已安装的模型不受影响。"
           }
         }
       }
@@ -39402,98 +39769,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "较低的值会使回答更可预测；较高的值会增加多样性。"
-          }
-        }
-      }
-    },
-    "Mac only" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "على Mac فقط"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Solo en Mac"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mac uniquement"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "केवल Mac"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Somente no Mac"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Только на Mac"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "仅限 Mac"
-          }
-        }
-      }
-    },
-    "macOS blocks Python servers inside this app's sandbox. Servers started with npx work." : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "يحظر macOS خوادم Python داخل البيئة المعزولة لهذا التطبيق. أما الخوادم التي تعمل عبر npx فتعمل."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "macOS bloquea los servidores de Python dentro del entorno aislado de esta app. Los servidores iniciados con npx funcionan."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "macOS bloque les serveurs Python dans le bac à sable de cette app. Les serveurs lancés avec npx fonctionnent."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "macOS इस ऐप के सैंडबॉक्स में Python सर्वर को रोकता है। npx से शुरू होने वाले सर्वर चलते हैं।"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O macOS bloqueia servidores Python no ambiente isolado deste app. Servidores iniciados com npx funcionam."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "macOS блокирует серверы Python в песочнице этого приложения. Серверы, запускаемые через npx, работают."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "macOS 会在此应用的沙盒中阻止 Python 服务器。用 npx 启动的服务器可以正常运行。"
           }
         }
       }
@@ -43636,6 +43911,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "点赞最多"
+          }
+        }
+      }
+    },
+    "Move to Project" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نقل إلى مشروع"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mover a un proyecto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déplacer vers un projet"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रोजेक्ट में ले जाएँ"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mover para um projeto"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переместить в проект"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移到项目"
           }
         }
       }
@@ -51661,6 +51982,52 @@
         }
       }
     },
+    "Project Settings" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إعدادات المشروع"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustes del proyecto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réglages du projet"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रोजेक्ट सेटिंग"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustes do projeto"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Настройки проекта"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "项目设置"
+          }
+        }
+      }
+    },
     "Project Skills" : {
       "localizations" : {
         "ar" : {
@@ -53945,6 +54312,52 @@
         }
       }
     },
+    "Recents" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الأحدث"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recientes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Récents"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हाल के"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recentes"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Недавние"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近"
+          }
+        }
+      }
+    },
     "Recommended" : {
       "localizations" : {
         "ar" : {
@@ -55856,6 +56269,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "回复由您选择的模型生成。"
+          }
+        }
+      }
+    },
+    "Report a Problem" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الإبلاغ عن مشكلة"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Informar de un problema"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signaler un problème"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "समस्या की रिपोर्ट करें"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Relatar um problema"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сообщить о проблеме"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "报告问题"
           }
         }
       }
@@ -59849,6 +60308,52 @@
         }
       }
     },
+    "Search the web?" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هل تريد البحث في الويب؟"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Buscar en la web?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chercher sur le web ?"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वेब पर खोजें?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesquisar na web?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Искать в интернете?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要搜索网页吗？"
+          }
+        }
+      }
+    },
     "Search this workspace" : {
       "localizations" : {
         "ar" : {
@@ -62550,6 +63055,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "显示此回复的下一个版本"
+          }
+        }
+      }
+    },
+    "Show uncensored models (18+)" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إظهار النماذج غير الخاضعة للرقابة (18+)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar modelos sin censura (18+)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher les modèles non censurés (18+)"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बिना सेंसर वाले मॉडल दिखाएँ (18+)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar modelos sem censura (18+)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывать модели без цензуры (18+)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示无审查模型（18+）"
           }
         }
       }
@@ -65273,58 +65824,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stdio MCP 服务器必须使用已批准的 npx 或 uvx 可执行文件。如有需要，请使用其绝对路径。"
-          }
-        }
-      }
-    },
-    "Stdio MCP subprocesses are available only on macOS. Use localhost HTTP on iOS." : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "عمليات MCP الفرعية من نوع stdio متاحة على macOS فقط. على iOS استخدم HTTP عبر localhost."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stdio MCP subprocesses are available only on macOS. Use localhost HTTP on iOS."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los subprocesos MCP stdio solo están disponibles en macOS. En iOS usa HTTP en localhost."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les sous-processus MCP stdio sont disponibles uniquement sur macOS. Utilisez HTTP localhost sur iOS."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stdio MCP उप-प्रक्रियाएँ केवल macOS पर उपलब्ध हैं। iOS पर localhost HTTP उपयोग करें।"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Os subprocessos MCP stdio estão disponíveis apenas no macOS. No iOS, use HTTP em localhost."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Подпроцессы MCP через stdio доступны только в macOS. В iOS используйте HTTP через localhost."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stdio MCP 子进程仅在 macOS 上可用。在 iOS 上请使用 localhost HTTP。"
           }
         }
       }
@@ -73360,6 +73859,52 @@
         }
       }
     },
+    "This server starts a command, which this version of the app cannot do. Use a server listening on 127.0.0.1." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يشغّل هذا الخادم أمرًا، وهو ما لا يستطيع هذا الإصدار من التطبيق فعله. استخدم خادمًا يستمع على 127.0.0.1."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este servidor inicia un comando, algo que esta versión de la app no puede hacer. Usa un servidor que escuche en 127.0.0.1."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce serveur lance une commande, ce que cette version de l’app ne permet pas. Utilisez un serveur qui écoute sur 127.0.0.1."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह सर्वर एक कमांड चलाता है, जो ऐप का यह संस्करण नहीं कर सकता। 127.0.0.1 पर सुनने वाला सर्वर इस्तेमाल करें।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este servidor inicia um comando, o que esta versão do app não faz. Use um servidor que escute em 127.0.0.1."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот сервер запускает команду, что в этой версии приложения невозможно. Используйте сервер, работающий на 127.0.0.1."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此服务器需要启动命令，本版本应用无法执行。请使用监听 127.0.0.1 的服务器。"
+          }
+        }
+      }
+    },
     "This tool isn't available." : {
       "localizations" : {
         "ar" : {
@@ -76410,6 +76955,98 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "工作区不可用"
+          }
+        }
+      }
+    },
+    "Uncensored models are hidden. You can show them in Settings, under Privacy & About." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "النماذج غير الخاضعة للرقابة مخفية. يمكنك إظهارها من الإعدادات ضمن الخصوصية وحول التطبيق."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los modelos sin censura están ocultos. Puedes mostrarlos en Ajustes, en Privacidad y acerca de."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les modèles non censurés sont masqués. Vous pouvez les afficher dans Réglages, Confidentialité et à propos."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बिना सेंसर वाले मॉडल छिपे हैं। इन्हें सेटिंग के निजता और परिचय हिस्से में दिखा सकते हैं।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os modelos sem censura estão ocultos. Você pode exibi-los em Ajustes, em Privacidade e sobre."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модели без цензуры скрыты. Их можно показать в настройках, в разделе о конфиденциальности и приложении."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无审查模型已隐藏。可在设置的“隐私与关于”中显示。"
+          }
+        }
+      }
+    },
+    "Uncensored models can produce offensive or adult content. You are responsible for how you use it." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قد تنتج النماذج غير الخاضعة للرقابة محتوى مسيئًا أو للبالغين. أنت مسؤول عن طريقة استخدامه."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los modelos sin censura pueden generar contenido ofensivo o para adultos. Eres responsable del uso que le des."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les modèles non censurés peuvent produire des contenus choquants ou réservés aux adultes. Vous êtes responsable de leur usage."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बिना सेंसर वाले मॉडल आपत्तिजनक या वयस्क सामग्री बना सकते हैं। उसके उपयोग की ज़िम्मेदारी आपकी है।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modelos sem censura podem gerar conteúdo ofensivo ou adulto. Você é responsável pelo uso que fizer dele."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модели без цензуры могут создавать оскорбительный или взрослый контент. Ответственность за его использование несёте вы."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无审查模型可能生成冒犯性或成人内容。使用方式由你自行负责。"
           }
         }
       }
@@ -81318,6 +81955,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的服务器"
+          }
+        }
+      }
+    },
+    "While web search is on, your messages, or words taken from them, are sent to %@. The pages found are read on this device." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tant que la recherche web est activée, vos messages, ou des mots qui en sont tirés, sont envoyés à %@. Les pages trouvées sont lues sur cet appareil."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mientras la búsqueda web esté activada, tus mensajes, o palabras tomadas de ellos, se envían a %@. Las páginas encontradas se leen en este dispositivo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enquanto a busca na web estiver ativada, suas mensagens, ou palavras tiradas delas, são enviadas para %@. As páginas encontradas são lidas neste dispositivo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пока включён поиск в интернете, ваши сообщения или слова из них отправляются в %@. Найденные страницы читаются на этом устройстве."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أثناء تشغيل البحث في الويب، تُرسل رسائلك أو كلمات مأخوذة منها إلى %@. تُقرأ الصفحات التي يُعثر عليها على هذا الجهاز."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वेब खोज चालू रहने पर आपके संदेश, या उनसे लिए गए शब्द, %@ को भेजे जाते हैं। मिले पेज इसी डिवाइस पर पढ़े जाते हैं।"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开启网页搜索后，你的消息或从中提取的词语会发送给 %@。找到的网页在本设备上读取。"
           }
         }
       }

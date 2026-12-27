@@ -62,16 +62,12 @@ private struct MCPCatalogRow: View {
                 Image(systemName: "checkmark.circle.fill")
                     .foregroundStyle(LocalMLXTheme.successTint)
                     .accessibilityLabel("Added")
-            } else if preset.isSupportedOnCurrentPlatform {
+            } else {
                 Button("Add", action: onAdd)
                     .buttonStyle(.bordered)
                     #if os(macOS)
                     .controlSize(.small)
                     #endif
-            } else {
-                Text("Mac only")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
             }
         }
     }

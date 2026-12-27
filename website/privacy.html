@@ -143,7 +143,7 @@
             <li data-i18n="pol.netL1"><strong>Hugging Face Catalog &amp; Downloads</strong>: Browsing metadata and downloading safetensors model snapshots to your local cache.</li>
             <li data-i18n="pol.netL2"><strong>GitHub Skill Import</strong>: Fetching a user-specified raw Markdown file up to 512 KB with HTTP redirects disabled.</li>
             <li data-i18n="pol.netL3"><strong>Local MCP Bridges &amp; API Server</strong>: Strictly bounded to loopback hosts (<code>127.0.0.1</code>, <code>localhost</code>, <code>[::1]</code>).</li>
-            <li data-i18n="pol.netL4"><strong>Web Search (off until you turn it on)</strong>: Search words go to DuckDuckGo or Wikipedia, or to the SearXNG server, Brave Search or Tavily account you configure, and the device downloads the pages it reads.</li>
+            <li data-i18n="pol.netL4"><strong>Web Search (off until you turn it on and agree)</strong>: Your messages, or words taken from them, go to DuckDuckGo or Wikipedia, or to the SearXNG server, Brave Search or Tavily account you configure, and the device downloads the pages it reads.</li>
           </ul>
         </section>
 
@@ -151,7 +151,7 @@
           <h2 data-i18n="pol.secH">4. Security Controls for Skills, MCP &amp; Sandbox</h2>
           <ul>
             <li data-i18n="pol.secL1"><strong>Skills Center</strong>: Imports inspect Markdown text only, reject ZIP symlinks and path traversal, and strip executable scripts without ever running them.</li>
-            <li data-i18n="pol.secL2"><strong>MCP Integrations</strong>: All presets default to disabled; macOS stdio commands require <code>npx</code> or <code>uvx</code>; every tool invocation requires one-time user approval.</li>
+            <li data-i18n="pol.secL2"><strong>MCP Integrations</strong>: All presets default to disabled; only servers on this device are reached; every tool invocation requires one-time user approval.</li>
             <li data-i18n="pol.secL3"><strong>Widget &amp; App Sandbox</strong>: Primary app and WidgetKit targets run inside Apple App Sandbox sharing App Group <code>group.com.theonoel.LocalMLX</code> only for read-only widget telemetry and intent triggers.</li>
           </ul>
         </section>

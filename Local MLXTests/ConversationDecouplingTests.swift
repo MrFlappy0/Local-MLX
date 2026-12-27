@@ -407,7 +407,8 @@ struct ConversationDecouplingTests {
         viewModel.queueRestore(conv2)
         viewModel.queueRestore(conv3)
 
-        try await Task.sleep(for: .milliseconds(80))
+        // Waiting for the last switch itself: a fixed delay fails when the whole suite runs.
+        await viewModel.openConversationTask?.value
 
         #expect(viewModel.activeConversationID == conv3.id)
         #expect(viewModel.currentConversationTitle == "Third")

@@ -7,7 +7,7 @@ Local MLX is built for local-first AI execution on Apple Silicon. Inference, ret
 1. **On-Device Inference & Document Processing**
    - MLX model execution (`LLMModelFactory`, `VLMModelFactory`), Metal memory management, PDFKit extraction, Vision OCR, BM25 + `NaturalLanguage` document retrieval, and on-device Speech recognition run locally.
    - Conversation text, system prompts, attached images, and Document Workspaces are never sent to telemetry, analytics, or third-party inference APIs.
-   - Network traffic occurs only for user-initiated Hugging Face model catalog searches/downloads, explicit GitHub raw Markdown skill imports, user-configured local MCP loopback bridges (`127.0.0.1` / `localhost` / `[::1]`), optional Apple iCloud Drive synchronization when explicitly enabled, and web search when explicitly turned on (DuckDuckGo or Wikipedia, or the user's SearXNG server, Brave Search or Tavily key, plus the pages that are read).
+   - Network traffic occurs only for user-initiated Hugging Face model catalog searches/downloads, explicit GitHub raw Markdown skill imports, user-configured local MCP loopback bridges (`127.0.0.1` / `localhost` / `[::1]`), optional Apple iCloud Drive synchronization when explicitly enabled, and web search when explicitly turned on and agreed to for that provider (DuckDuckGo or Wikipedia, or the user's SearXNG server, Brave Search or Tavily key, plus the pages that are read).
 
 2. **Opt-In Private iCloud Drive Sync (`iCloud.com.theonoel.LocalMLX`)**
    - Sync is opt-in (disabled until enabled by the user) and uses Apple's private iCloud Drive ubiquity container `iCloud.com.theonoel.LocalMLX`.
@@ -22,9 +22,8 @@ Local MLX is built for local-first AI execution on Apple Silicon. Inference, ret
    - See [docs/SKILLS.md](docs/SKILLS.md) for the complete specification.
 
 4. **MCP & Loopback Integrations (`LocalMCPClientService`)**
-   - All **21** built-in MCP server presets start **disabled by default**.
-   - Environment variable values given to a server are kept in the Keychain, never written to configurations or exports, and redacted from server errors; names that could hijack the process (`PATH`, `DYLD_*`, `NODE_OPTIONS`…) are refused.
-   - On macOS, `stdio` subprocess execution is restricted to approved `npx` or `uvx` executables. On iOS/iPadOS, subprocess spawning is disabled.
+   - All **3** built-in MCP server presets are loopback bridges and start **disabled by default**.
+   - Releases start no subprocess. `stdio` servers exist only in builds compiled with `LOCALMLX_COMMAND_SERVERS`; they are then restricted to `npx` or `uvx`, their environment values are kept in the Keychain and redacted from errors, and names that could hijack the process (`PATH`, `DYLD_*`, `NODE_OPTIONS`…) are refused.
    - HTTP/SSE transports across macOS and iOS are restricted strictly to `127.0.0.1`, `localhost`, or `[::1]` with HTTP redirects blocked and a **2 MB** response cap.
    - Tool outputs are treated as untrusted data, and every tool call requires explicit one-time user approval (`Allow Once` or `Decline`).
 

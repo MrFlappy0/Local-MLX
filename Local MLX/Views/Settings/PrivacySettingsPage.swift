@@ -2,6 +2,8 @@ import SwiftUI
 
 struct PrivacySettingsPage: View {
     @AppStorage(SpotlightIndexer.enabledKey) private var spotlightEnabled = false
+    @AppStorage(ContentPolicy.showsUnfilteredModelsKey) private var showsUnfiltered = false
+    @State private var isConfirmingAge = false
 
     var body: some View {
         let appVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
@@ -33,6 +35,12 @@ struct PrivacySettingsPage: View {
                 Text("Only chat titles are indexed, on this device. Messages are never indexed.")
             }
 
+            Section {
+                Toggle("Show uncensored models (18+)", isOn: unfilteredBinding)
+            } footer: {
+                Text("Lists community models whose safety limits were removed. Models you already installed are not affected.")
+            }
+
             #if os(macOS)
             Section("Keyboard Shortcuts") {
                 LabeledContent("New Conversation", value: "⌘N")
@@ -52,8 +60,32 @@ struct PrivacySettingsPage: View {
                             .labelStyle(.settingsRow)
                     }
                 }
+                Link(destination: ContentPolicy.reportURL) {
+                    Label("Report a Problem", systemImage: "exclamationmark.bubble")
+                        .labelStyle(.settingsRow)
+                }
             }
         }
         .formStyle(.grouped)
+        .alert("Are you 18 or older?", isPresented: $isConfirmingAge) {
+            Button("I Am 18 or Older") { showsUnfiltered = true }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Uncensored models can produce offensive or adult content. You are responsible for how you use it.")
+        }
+    }
+
+    /// Turning the list on asks for the age first; turning it off asks nothing.
+    private var unfilteredBinding: Binding<Bool> {
+        Binding(
+            get: { showsUnfiltered },
+            set: { isOn in
+                if isOn {
+                    isConfirmingAge = true
+                } else {
+                    showsUnfiltered = false
+                }
+            }
+        )
     }
 }

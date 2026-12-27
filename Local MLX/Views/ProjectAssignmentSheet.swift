@@ -4,6 +4,7 @@ import SwiftUI
 /// instruction, default skills and document workspace.
 /// Saving is delegated to `onSave`, dismissal to `onCancel`.
 struct ProjectAssignmentSheet: View {
+    var target = ProjectSheetTarget.create
     let projects: [String]
     let skills: [LocalSkill]
     /// Nil while the workspaces are being read.
@@ -24,7 +25,9 @@ struct ProjectAssignmentSheet: View {
                 TextField("Project name", text: $projectDraft)
                     .textFieldStyle(.roundedBorder)
                     .accessibilityLabel("Project name")
-                if !projects.isEmpty {
+                    // Renaming would leave the chats under the old name.
+                    .disabled(isEditing)
+                if isAssigning, !projects.isEmpty {
                     Section("Existing Projects") {
                         ForEach(projects, id: \.self) { project in
                             Button(project) {
@@ -63,7 +66,7 @@ struct ProjectAssignmentSheet: View {
                 }
             }
             .formStyle(.grouped)
-            .localizedNavigationTitle("Assign Project")
+            .localizedNavigationTitle(title)
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
@@ -75,6 +78,8 @@ struct ProjectAssignmentSheet: View {
                     Button("Save") {
                         onSave(projectDraft, instructionDraft, setupDraft)
                     }
+                    // Saving a chat with no name takes it out of its project; a new project needs one.
+                    .disabled(!isAssigning && projectDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
             }
         }
@@ -90,6 +95,22 @@ struct ProjectAssignmentSheet: View {
                   setupDraft == loadedSetup
             else { return }
             load(name)
+        }
+    }
+
+    private var isAssigning: Bool {
+        if case .assign = target { true } else { false }
+    }
+
+    private var isEditing: Bool {
+        if case .edit = target { true } else { false }
+    }
+
+    private var title: String.LocalizationValue {
+        switch target {
+        case .assign: "Assign Project"
+        case .create: "New Project"
+        case .edit: "Project Settings"
         }
     }
 
@@ -130,6 +151,7 @@ struct ProjectAssignmentSheet: View {
     @Previewable @State var instruction = "Réponds en français, avec des références."
     @Previewable @State var setup = ProjectSetup()
     ProjectAssignmentSheet(
+        target: .create,
         projects: ["Thèse", "Voyage"],
         skills: Array(LocalSkillBuiltIns.all.prefix(3)),
         workspaces: [DocumentWorkspace(name: "Articles")],
@@ -147,6 +169,7 @@ struct ProjectAssignmentSheet: View {
     @Previewable @State var instruction = ""
     @Previewable @State var setup = ProjectSetup()
     ProjectAssignmentSheet(
+        target: .create,
         projects: [],
         skills: [],
         workspaces: [],
@@ -164,6 +187,7 @@ struct ProjectAssignmentSheet: View {
     @Previewable @State var instruction = "Réponds en français, avec des références."
     @Previewable @State var setup = ProjectSetup(workspaceID: UUID())
     ProjectAssignmentSheet(
+        target: .create,
         projects: ["Thèse", "Voyage"],
         skills: Array(LocalSkillBuiltIns.all.prefix(3)),
         workspaces: [],

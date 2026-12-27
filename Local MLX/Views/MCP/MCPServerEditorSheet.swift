@@ -30,7 +30,7 @@ struct MCPServerEditorSheet: View {
         self.onSave = onSave
         self.onCancel = onCancel
         _name = State(initialValue: initialServer?.name ?? "")
-        #if os(macOS)
+        #if os(macOS) && LOCALMLX_COMMAND_SERVERS
         _transport = State(initialValue: initialServer?.transport ?? .stdio)
         #else
         _transport = State(initialValue: .httpLocalhost)
@@ -63,7 +63,7 @@ struct MCPServerEditorSheet: View {
                 Section("Server Configuration") {
                     TextField("Name", text: $name)
                     Picker("Transport", selection: $transport) {
-                        #if os(macOS)
+                        #if os(macOS) && LOCALMLX_COMMAND_SERVERS
                         Text("Local stdio subprocess").tag(LocalMCPTransport.stdio)
                         #endif
                         Text("Localhost HTTP / SSE").tag(LocalMCPTransport.httpLocalhost)

@@ -7,6 +7,7 @@ import WidgetKit
 struct IOSRootView<DetailContent: View, SidebarContent: View>: View {
     @Bindable var coordinator: AppCoordinator
     @Binding var isDrawerPresented: Bool
+    @Binding var search: String
     let onNewChat: () -> Void
     @ViewBuilder let sidebarContent: () -> SidebarContent
     @ViewBuilder let detailContent: (AppSection?) -> DetailContent
@@ -15,6 +16,7 @@ struct IOSRootView<DetailContent: View, SidebarContent: View>: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var settingsPath: [SettingsDestination] = []
+    @FocusState private var isSearchFocused: Bool
 
     private var chatViewModel: LocalChatViewModel { coordinator.chatViewModel }
 
@@ -154,60 +156,71 @@ struct IOSRootView<DetailContent: View, SidebarContent: View>: View {
 
     private var drawer: some View {
         VStack(spacing: 0) {
-            HStack {
-                Text("Local MLX")
-                    .font(.title2.weight(.bold))
-                Spacer()
-                Button {
-                    setDrawer(false)
-                    coordinator.settingsCategory = .general
-                    coordinator.selectedSection = .settings
-                } label: {
-                    Image(systemName: "gearshape")
-                        .frame(width: 28, height: 28)
-                }
-                .buttonStyle(.glass)
-                .buttonBorderShape(.circle)
-                .tint(.primary)
-                .accessibilityLabel("Settings")
-            }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 8)
+            Text("Local MLX")
+                .font(.title.weight(.bold))
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 20)
+                .padding(.vertical, 8)
 
             sidebarContent()
                 .scrollContentBackground(.hidden)
 
-            HStack {
-                Button {
-                    setDrawer(false)
-                    coordinator.isCommandPalettePresented = true
-                } label: {
-                    Image(systemName: "magnifyingglass")
-                        .font(.title3)
-                        .frame(width: 36, height: 36)
-                }
-                .buttonStyle(.glass)
-                .buttonBorderShape(.circle)
-                .tint(.primary)
-                .accessibilityLabel("Command Palette")
-
-                Spacer()
-
-                Button {
-                    setDrawer(false)
-                    onNewChat()
-                } label: {
-                    Image(systemName: "square.and.pencil")
-                        .font(.title3)
-                        .frame(width: 36, height: 36)
-                }
-                .buttonStyle(.glassProminent)
-                .buttonBorderShape(.circle)
-                .accessibilityLabel("New Chat")
-            }
-            .padding(.horizontal, 24)
-            .padding(.vertical, 8)
+            drawerBar
         }
+        .onChange(of: isDrawerPresented) { _, isPresented in
+            if !isPresented { isSearchFocused = false }
+        }
+    }
+
+    /// Settings, search and a new chat, within reach of the thumb.
+    private var drawerBar: some View {
+        HStack(spacing: 10) {
+            Button {
+                setDrawer(false)
+                coordinator.settingsCategory = .general
+                coordinator.selectedSection = .settings
+            } label: {
+                Image(systemName: "gearshape")
+                    .font(.title3)
+                    .frame(width: 32, height: 32)
+            }
+            .buttonStyle(.glass)
+            .buttonBorderShape(.circle)
+            .tint(.primary)
+            .accessibilityLabel("Settings")
+
+            HStack(spacing: 6) {
+                Image(systemName: "magnifyingglass")
+                    .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
+                TextField("Search", text: $search)
+                    .focused($isSearchFocused)
+                    .submitLabel(.search)
+                if !search.isEmpty {
+                    Button("Clear", systemImage: "xmark.circle.fill") { search = "" }
+                        .labelStyle(.iconOnly)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .padding(.horizontal, 14)
+            .frame(minHeight: 46)
+            .glassEffect(.regular.interactive(), in: .capsule)
+
+            Button {
+                setDrawer(false)
+                search = ""
+                onNewChat()
+            } label: {
+                Image(systemName: "square.and.pencil")
+                    .font(.title3)
+                    .frame(width: 32, height: 32)
+            }
+            .buttonStyle(.glassProminent)
+            .buttonBorderShape(.circle)
+            .accessibilityLabel("New Chat")
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
     }
 
     private var settingsSheet: some View {

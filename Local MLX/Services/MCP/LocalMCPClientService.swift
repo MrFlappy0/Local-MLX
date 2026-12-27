@@ -75,7 +75,7 @@ actor LocalMCPClientService: LocalMCPServing {
     private let httpSession: URLSession
     private var httpSessionIDs: [UUID: String] = [:]
     private var initializedHTTPServers: Set<UUID> = []
-    #if os(macOS)
+    #if os(macOS) && LOCALMLX_COMMAND_SERVERS
     private var stdioSessions: [UUID: PersistentStdioMCPSession] = [:]
     #endif
 
@@ -262,7 +262,7 @@ actor LocalMCPClientService: LocalMCPServing {
         removeSecrets(named: Set(previousNames).subtracting(config.environmentNames), serverID: config.id)
         httpSessionIDs.removeValue(forKey: config.id)
         initializedHTTPServers.remove(config.id)
-        #if os(macOS)
+        #if os(macOS) && LOCALMLX_COMMAND_SERVERS
         if let existingSession = stdioSessions.removeValue(forKey: config.id) {
             await existingSession.invalidate()
         }
@@ -279,7 +279,7 @@ actor LocalMCPClientService: LocalMCPServing {
         removeSecrets(named: Set(names), serverID: id)
         httpSessionIDs.removeValue(forKey: id)
         initializedHTTPServers.remove(id)
-        #if os(macOS)
+        #if os(macOS) && LOCALMLX_COMMAND_SERVERS
         if let existingSession = stdioSessions.removeValue(forKey: id) {
             await existingSession.invalidate()
         }
@@ -297,7 +297,7 @@ actor LocalMCPClientService: LocalMCPServing {
         }
     }
 
-    #if os(macOS)
+    #if os(macOS) && LOCALMLX_COMMAND_SERVERS
     private func environmentValues(for server: LocalMCPServerConfiguration) throws -> [String: String] {
         try LocalMCPEnvironmentPolicy.validate(server.environmentNames)
         var values: [String: String] = [:]
@@ -375,7 +375,7 @@ actor LocalMCPClientService: LocalMCPServing {
             }
 
         case .stdio:
-            #if os(macOS)
+            #if os(macOS) && LOCALMLX_COMMAND_SERVERS
             let paramsData = try JSONSerialization.data(withJSONObject: params, options: [])
             let signature = [server.commandOrURL, server.arguments.joined(separator: "\u{0}"),
                              server.environmentNames.joined(separator: "\u{0}")].joined(separator: "|")
@@ -406,7 +406,7 @@ actor LocalMCPClientService: LocalMCPServing {
                 throw error
             }
             #else
-            throw LocalMCPError.stdioUnavailableOnMobile
+            throw LocalMCPError.commandServersUnavailable
             #endif
         }
     }
@@ -516,7 +516,7 @@ nonisolated enum LocalMCPError: LocalizedError, Equatable, Sendable {
     case responseTooLarge
     case serverDisabled
     case confirmationRequired
-    case stdioUnavailableOnMobile
+    case commandServersUnavailable
     case invalidResponse
     case httpStatus(Int)
     case serverError(String)
@@ -544,8 +544,8 @@ nonisolated enum LocalMCPError: LocalizedError, Equatable, Sendable {
             localizedString("Enable this local MCP server before invoking its tools.")
         case .confirmationRequired:
             localizedString("Explicit confirmation is required before running an MCP tool.")
-        case .stdioUnavailableOnMobile:
-            localizedString("Stdio MCP subprocesses are available only on macOS. Use localhost HTTP on iOS.")
+        case .commandServersUnavailable:
+            localizedString("This server starts a command, which this version of the app cannot do. Use a server listening on 127.0.0.1.")
         case .invalidResponse:
             localizedString("The local MCP server returned an invalid JSON-RPC payload.")
         case .httpStatus(let code):

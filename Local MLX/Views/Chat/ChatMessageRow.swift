@@ -2,6 +2,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct ChatMessageRow: View, Equatable {
+    @Environment(\.openURL) private var openURL
     let message: ChatMessage
     let displayModelName: String
     let isGenerating: Bool
@@ -464,6 +465,7 @@ struct ChatMessageRow: View, Equatable {
             }
             Button("Export as PDF", systemImage: "doc.richtext") { exportReply(as: .pdf) }
             Button("Export as Word", systemImage: "doc.text") { exportReply(as: .word) }
+            Button("Report a Problem", systemImage: "exclamationmark.bubble") { openURL(ContentPolicy.reportURL) }
         }
         if canBranch, !message.content.isEmpty {
             Button("Branch in New Chat", systemImage: "arrow.triangle.branch", action: onBranch)

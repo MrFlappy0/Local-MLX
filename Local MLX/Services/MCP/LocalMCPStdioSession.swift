@@ -1,7 +1,7 @@
 import Foundation
 import os
 
-#if os(macOS)
+#if os(macOS) && LOCALMLX_COMMAND_SERVERS
 actor PersistentStdioMCPSession {
     private static let maxLineBufferBytes = 2_097_152
     private static let maxStderrBytes = 16_384
@@ -146,14 +146,9 @@ actor PersistentStdioMCPSession {
             environment["GIT_PYTHON_GIT_EXECUTABLE"] = LocalMCPCommandPolicy.gitExecutable()
         }
         environment.merge(variables.filter { LocalMCPEnvironmentPolicy.accepts($0.key) }) { _, given in given }
-        let folderArguments = try argumentsWithFolderAccess()
-        let nodeArguments = LocalMCPNodeLauncher.arguments(command: command, arguments: folderArguments)
-        if nodeArguments != nil {
-            environment[LocalMCPNodeLauncher.finderVariable] = LocalMCPNodeLauncher.finderScript
-        }
         let proc = Process()
         proc.executableURL = executableURL
-        proc.arguments = nodeArguments ?? folderArguments
+        proc.arguments = try argumentsWithFolderAccess()
         proc.environment = environment
 
         let inPipe = Pipe()
@@ -314,13 +309,7 @@ actor PersistentStdioMCPSession {
             .map { $0.trimmingCharacters(in: .whitespaces) }
             .filter { !$0.isEmpty }
             .suffix(Self.shownStderrLines)
-        var message = [redactor.errorText(reason)]
-        // uv's Python packages hold native code, which macOS does not let a sandboxed app load.
-        if URL(filePath: command).lastPathComponent == "uvx",
-           lines.contains(where: { $0.contains("Operation not permitted") || $0.contains("disallowed by system policy") }) {
-            message.append(localizedString("macOS blocks Python servers inside this app's sandbox. Servers started with npx work."))
-        }
-        return .serverError((message + lines).joined(separator: "\n"))
+        return .serverError(([redactor.errorText(reason)] + lines).joined(separator: "\n"))
     }
 
     private func handleTermination(processID: ObjectIdentifier, status: Int32) {

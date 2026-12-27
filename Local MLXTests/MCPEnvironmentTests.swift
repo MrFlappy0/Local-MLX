@@ -153,7 +153,7 @@ struct MCPEnvironmentTests {
         #expect(redactor.errorText("bad \(Self.token)") == "bad <REDACTED>")
     }
 
-    #if os(macOS)
+    #if os(macOS) && LOCALMLX_COMMAND_SERVERS
     @Test("a server is not started while a value is missing")
     func requiresValues() async throws {
         try await withClient { client, _, _ in
