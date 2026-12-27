@@ -16,6 +16,10 @@ struct VoiceSettingsPage: View {
     var body: some View {
         Form {
             Section {
+                SettingsPageHeader(.voice, detail: "Spoken language, reading voice and voice conversations.")
+            }
+
+            Section {
                 Picker("Spoken Language", selection: $spokenLanguage) {
                     // The language's name does not fit beside it with very large text.
                     Group {

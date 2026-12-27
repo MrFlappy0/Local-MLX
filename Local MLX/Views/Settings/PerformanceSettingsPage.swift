@@ -13,6 +13,10 @@ struct PerformanceSettingsPage: View {
 
     var body: some View {
         Form {
+            Section {
+                SettingsPageHeader(.performance, detail: "Speed and memory of the model running on this device.")
+            }
+
             if let benchmarkHistoryError {
                 Section {
                     LocalMLXInlineNotice(

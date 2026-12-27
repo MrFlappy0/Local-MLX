@@ -20,19 +20,9 @@ struct GenerationSettingsView: View {
     var body: some View {
         let scrollContent = ScrollView {
             VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.lg) {
-                LocalMLXPageHeader(
-                    "Generation",
-                    subtitle: "Adjust default sampling, response length, and optional advanced MLX engine parameters.",
-                    statusTitle: "Applied to new replies",
-                    statusSymbol: "checkmark.circle",
-                    statusTint: LocalMLXTheme.successTint
-                ) {
-                    Button("Reset Defaults") {
-                        store.update(.default)
-                    }
-                    .buttonStyle(.bordered)
-                    .controlSize(.small)
-                }
+                SettingsPageHeader(.chatAndGeneration, detail: "How the model writes: creativity, length and reasoning. Applies to new replies.")
+                    .padding(12)
+                    .localMLXSurface(cornerRadius: LocalMLXTheme.cardCornerRadius)
 
                 settingsCard(
                     "Essentials",
@@ -91,13 +81,20 @@ struct GenerationSettingsView: View {
                     }
                     .padding(.top, 14)
                 }
+
+                Button("Reset Defaults", systemImage: "arrow.counterclockwise") {
+                    store.update(.default)
+                }
+                .buttonStyle(.bordered)
+                .frame(maxWidth: .infinity)
             }
             .frame(maxWidth: LocalMLXTheme.contentWidth, alignment: .leading)
-            .padding(28)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 20)
             .frame(maxWidth: .infinity, alignment: .top)
         }
         .scrollIndicators(.hidden)
-        .background(LocalMLXTheme.canvasBackground)
+        .background(LocalMLXTheme.groupedBackground)
         .tint(LocalMLXTheme.accent)
 
         Group {

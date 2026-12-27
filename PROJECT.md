@@ -3,7 +3,7 @@
 ## Faits (mis à jour automatiquement à chaque session)
 <!-- auto:start -->
 - Xcode : Local MLX.xcodeproj
-- Schémas partagés : Local MLX, Local MLX Preview
+- Schémas partagés : Local MLX, Local MLX Preview, Local MLX UI Tests
 - Site : website/ (source unique, publication GitHub Pages)
 - Graphe : graphify-out/GRAPH_REPORT.md disponible
 - Règles projet : .claude/rules/swift.md

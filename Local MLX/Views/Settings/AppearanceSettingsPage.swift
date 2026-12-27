@@ -7,6 +7,10 @@ struct AppearanceSettingsPage: View {
 
     var body: some View {
         Form {
+            Section {
+                SettingsPageHeader(.appearance, detail: "Your companion, the theme and the language.")
+            }
+
             Section("Avatar") {
                 Button {
                     isAvatarStudioPresented = true

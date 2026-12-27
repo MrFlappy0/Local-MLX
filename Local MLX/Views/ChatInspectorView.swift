@@ -260,7 +260,7 @@ struct ChatInspectorView: View {
                     Divider()
                     HStack(spacing: 10) {
                         if let genTPS = bench.generationTokensPerSecond {
-                            Label("\(genTPS, format: .number.precision(.fractionLength(1))) tok/s", systemImage: "bolt.fill")
+                            Label("\(genTPS, format: .number.precision(.fractionLength(1)).locale(locale)) tok/s", systemImage: "bolt.fill")
                         }
                         if let ttft = bench.timeToFirstToken {
                             Label("TTFT \(ttft, format: .number.precision(.fractionLength(2))) s", systemImage: "clock")

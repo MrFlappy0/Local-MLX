@@ -26,6 +26,10 @@ struct MemorySettingsPage: View {
     var body: some View {
         Form {
             Section {
+                SettingsPageHeader(.memory, detail: "What the assistant remembers from one chat to the next.")
+            }
+
+            Section {
                 Toggle("Use memory in chats", isOn: $isEnabled)
                 Toggle("Notice important facts automatically", isOn: $autoCapture)
                     .disabled(!isEnabled)

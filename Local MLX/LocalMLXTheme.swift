@@ -90,6 +90,8 @@ enum LocalMLXTheme {
 
     /// Plain white canvas in light mode, neutral graphite in dark mode.
     static let canvasBackground = adaptive(light: (1.0, 1.0, 1.0), dark: (0.11, 0.11, 0.12))
+    /// Behind grouped settings, so their cards stand out from the page.
+    static let groupedBackground = adaptive(light: (0.949, 0.949, 0.969), dark: (0.11, 0.11, 0.12))
     /// Raised surfaces (composer, cards, menus).
     static let cardBackground = adaptive(light: (1.0, 1.0, 1.0), dark: (0.16, 0.16, 0.17))
 

@@ -8,7 +8,8 @@ private struct ReadableScrollWidth: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .contentMargins(.horizontal, margin, for: .scrollContent)
+            // nil keeps the platform's own inset: zero would stretch grouped cards to the screen edges.
+            .contentMargins(.horizontal, margin > 0 ? margin : nil, for: .scrollContent)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .onGeometryChange(for: CGFloat.self) { max(($0.size.width - width) / 2, 0) } action: {
                 margin = $0

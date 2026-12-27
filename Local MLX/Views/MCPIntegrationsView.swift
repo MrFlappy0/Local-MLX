@@ -84,6 +84,12 @@ struct MCPIntegrationsView: View {
 
     var body: some View {
         let formContent = Form {
+            if isEmbeddedInSettings {
+                Section {
+                    SettingsPageHeader(.mcp, detail: "Tools the model may use while it answers. Each one is off until you add it.")
+                }
+            }
+
             Section {
                 filterBar
             }

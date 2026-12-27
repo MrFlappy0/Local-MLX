@@ -74,7 +74,7 @@ struct AppSettingsView: View {
             }
         }
         .scrollContentBackground(.hidden)
-        .background(LocalMLXTheme.canvasBackground)
+        .background(LocalMLXTheme.groupedBackground)
         .tint(LocalMLXTheme.accent)
         .onChange(of: settingsSearch) { _, _ in
             if let firstMatch = filteredCategories.first, !filteredCategories.contains(selectedCategory) {
@@ -190,13 +190,7 @@ struct AppSettingsView: View {
     private var settingsDetailView: some View {
         switch selectedCategory {
         case .general:
-            GeneralSettingsPage(
-                coordinator: coordinator,
-                onOpenModels: onOpenModels,
-                onOpenHistory: onOpenHistory,
-                onOpenGeneration: onOpenGeneration,
-                onOpenLocalAPI: onOpenLocalAPI
-            )
+            GeneralSettingsPage(coordinator: coordinator, onOpenHistory: onOpenHistory)
         case .appearance:
             AppearanceSettingsPage()
         case .chatAndGeneration:
@@ -212,6 +206,7 @@ struct AppSettingsView: View {
             )
         case .storage:
             StorageSettingsPage(
+                library: coordinator?.modelLibrary,
                 huggingFaceCacheBytes: huggingFaceCacheBytes,
                 huggingFaceCachePath: huggingFaceCachePath,
                 isClearingHFCache: isClearingHFCache,

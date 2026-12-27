@@ -1,6 +1,10 @@
+#if os(macOS)
+import AppKit
+#endif
 import SwiftUI
 
 struct StorageSettingsPage: View {
+    let library: LocalModelLibrary?
     let huggingFaceCacheBytes: Int64?
     let huggingFaceCachePath: String?
     let isClearingHFCache: Bool
@@ -9,8 +13,44 @@ struct StorageSettingsPage: View {
     @Binding var isClearHFCacheConfirmationPresented: Bool
     let onOpenHistory: () -> Void
 
+    @State private var installedModelBytes: Int64?
+
     var body: some View {
         Form {
+            Section {
+                SettingsPageHeader(.storage, detail: "What downloads and backups take up on this device.")
+            }
+
+            if let library {
+                Section("On This Device") {
+                    LabeledContent {
+                        Text(verbatim: library.models.count.formatted())
+                    } label: {
+                        Label("Installed models", systemImage: "square.stack.3d.up")
+                            .labelStyle(.settingsRow)
+                    }
+                    LabeledContent {
+                        if let installedModelBytes {
+                            Text(formattedBytes(installedModelBytes, style: .file))
+                                .monospacedDigit()
+                        } else {
+                            Text("Calculating…")
+                                .foregroundStyle(.secondary)
+                        }
+                    } label: {
+                        Label("Space used by models", systemImage: "internaldrive")
+                            .labelStyle(.settingsRow)
+                    }
+                }
+                .task(id: library.models) {
+                    var total: Int64 = 0
+                    for model in library.models {
+                        total += await library.storageDetails(for: model)?.byteCount ?? 0
+                    }
+                    installedModelBytes = total
+                }
+            }
+
             Section("Local Libraries") {
                 SettingsNavigationRow(title: "Manage History & Backups…", symbol: "clock.arrow.circlepath", action: onOpenHistory)
             }
@@ -30,16 +70,10 @@ struct StorageSettingsPage: View {
                 }
                 #if os(macOS)
                 if let path = huggingFaceCachePath {
-                    LabeledContent {
-                        Text(path)
-                            .font(.caption.monospaced())
-                            .lineLimit(2)
-                            .truncationMode(.middle)
-                            .textSelection(.enabled)
-                    } label: {
-                        Label("Location", systemImage: "folder")
-                            .labelStyle(.settingsRow)
+                    SettingsNavigationRow(title: "Show in Finder", symbol: "folder") {
+                        NSWorkspace.shared.activateFileViewerSelecting([URL(filePath: path, directoryHint: .isDirectory)])
                     }
+                    .help(path)
                 }
                 #endif
                 Button("Clear Download Cache…", role: .destructive) {

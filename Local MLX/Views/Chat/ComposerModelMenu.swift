@@ -50,7 +50,7 @@ struct ComposerModelMenu: View {
                 } else if !isModelLoaded, selectedModel != nil, !isLoadingModel {
                     Button("Load Model", systemImage: "arrow.down.circle", action: onLoadModel)
                 }
-                Toggle(isOn: Binding(get: { isThinkingEnabled }, set: { _ in onToggleThinking() })) {
+                Toggle(isOn: Binding(get: { isThinkingEnabled && !isAppleModelSelected }, set: { _ in onToggleThinking() })) {
                     Label("Thinking", systemImage: "sparkles")
                 }
                 .disabled(isAppleModelSelected)

@@ -2206,15 +2206,39 @@
           }
         },
         "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld conversaciones en este dispositivo"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld conversación en este dispositivo"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld conversaciones en este dispositivo"
+                }
+              }
+            }
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld conversations sur cet appareil"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld conversation sur cet appareil"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld conversations sur cet appareil"
+                }
+              }
+            }
           }
         },
         "hi" : {
@@ -2224,9 +2248,21 @@
           }
         },
         "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld conversas neste dispositivo"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld conversa neste dispositivo"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld conversas neste dispositivo"
+                }
+              }
+            }
           }
         },
         "ru" : {
@@ -2239,6 +2275,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此设备上有 %lld 个对话"
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld conversation on this device"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld conversations on this device"
+                }
+              }
+            }
           }
         }
       }
@@ -2771,10 +2825,22 @@
     },
     "%lld of %lld" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld من %2$lld"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$lld of %2$lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld de %2$lld"
           }
         },
         "fr" : {
@@ -2783,10 +2849,10 @@
             "value" : "%1$lld sur %2$lld"
           }
         },
-        "es" : {
+        "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld de %2$lld"
+            "value" : "%2$lld में से %1$lld"
           }
         },
         "pt-BR" : {
@@ -2799,18 +2865,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld из %2$lld"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld من %2$lld"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%2$lld में से %1$lld"
           }
         },
         "zh-Hans" : {
@@ -4567,16 +4621,28 @@
     },
     "A light tap when a reply starts and ends." : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une petite vibration au début et à la fin d’une réponse."
+            "value" : "اهتزاز خفيف عند بدء الرد وانتهائه."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un toque suave al empezar y terminar una respuesta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une petite vibration au début et à la fin d’une réponse."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जवाब शुरू और खत्म होने पर हल्का कंपन।"
           }
         },
         "pt-BR" : {
@@ -4589,18 +4655,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Лёгкая вибрация в начале и конце ответа."
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "اهتزاز خفيف عند بدء الرد وانتهائه."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "जवाब शुरू और खत्म होने पर हल्का कंपन।"
           }
         },
         "zh-Hans" : {
@@ -4955,16 +5009,28 @@
     },
     "About %@ GB" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Environ %@ Go"
+            "value" : "حوالي %@ غ.ب"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unos %@ GB"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Environ %@ Go"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लगभग %@ GB"
           }
         },
         "pt-BR" : {
@@ -4979,18 +5045,6 @@
             "value" : "Около %@ ГБ"
           }
         },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "حوالي %@ غ.ب"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "लगभग %@ GB"
-          }
-        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5001,16 +5055,28 @@
     },
     "About %@ left" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Environ %@ restant"
+            "value" : "يتبقى حوالي %@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quedan unos %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Environ %@ restant"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लगभग %@ बाकी"
           }
         },
         "pt-BR" : {
@@ -5023,18 +5089,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Осталось около %@"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "يتبقى حوالي %@"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "लगभग %@ बाकी"
           }
         },
         "zh-Hans" : {
@@ -5185,16 +5239,28 @@
     },
     "Accessory" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Accessoire"
+            "value" : "إكسسوار"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Accesorio"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accessoire"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "एक्सेसरी"
           }
         },
         "pt-BR" : {
@@ -5207,18 +5273,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Аксессуар"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "إكسسوار"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "एक्सेसरी"
           }
         },
         "zh-Hans" : {
@@ -6623,6 +6677,7 @@
       }
     },
     "Adjust default sampling, response length, and optional advanced MLX engine parameters." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -7724,16 +7779,28 @@
     },
     "Allow camera access for Local MLX in Settings to scan a document." : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Autorisez l’appareil photo pour Local MLX dans Réglages pour scanner un document."
+            "value" : "اسمح لـ Local MLX باستخدام الكاميرا من الإعدادات لمسح مستند."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Permite que Local MLX use la cámara en Ajustes para escanear un documento."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autorisez l’appareil photo pour Local MLX dans Réglages pour scanner un document."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दस्तावेज़ स्कैन करने के लिए सेटिंग में Local MLX को कैमरा इस्तेमाल करने दें।"
           }
         },
         "pt-BR" : {
@@ -7746,18 +7813,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Разрешите Local MLX доступ к камере в настройках, чтобы сканировать документ."
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "اسمح لـ Local MLX باستخدام الكاميرا من الإعدادات لمسح مستند."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "दस्तावेज़ स्कैन करने के लिए सेटिंग में Local MLX को कैमरा इस्तेमाल करने दें।"
           }
         },
         "zh-Hans" : {
@@ -7868,16 +7923,28 @@
     },
     "Allowed. You can change this in your device's settings." : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Autorisé. Vous pouvez le modifier dans les réglages de votre appareil."
+            "value" : "مسموح. يمكنك تغيير ذلك من إعدادات جهازك."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Permitido. Puedes cambiarlo en los ajustes del dispositivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autorisé. Vous pouvez le modifier dans les réglages de votre appareil."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अनुमति है। इसे अपने डिवाइस की सेटिंग में बदल सकते हैं।"
           }
         },
         "pt-BR" : {
@@ -7890,18 +7957,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Разрешено. Это можно изменить в настройках устройства."
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "مسموح. يمكنك تغيير ذلك من إعدادات جهازك."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "अनुमति है। इसे अपने डिवाइस की सेटिंग में बदल सकते हैं।"
           }
         },
         "zh-Hans" : {
@@ -8222,16 +8277,28 @@
     },
     "Antenna" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Antenne"
+            "value" : "هوائي"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Antena"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antenne"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "एंटीना"
           }
         },
         "pt-BR" : {
@@ -8244,18 +8311,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Антенна"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "هوائي"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "एंटीना"
           }
         },
         "zh-Hans" : {
@@ -8458,16 +8513,28 @@
     },
     "App Lock" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verrouillage de l’app"
+            "value" : "قفل التطبيق"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bloqueo de la app"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verrouillage de l’app"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ऐप लॉक"
           }
         },
         "pt-BR" : {
@@ -8482,18 +8549,6 @@
             "value" : "Блокировка приложения"
           }
         },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "قفل التطبيق"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ऐप लॉक"
-          }
-        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8504,16 +8559,28 @@
     },
     "App Lock Unavailable" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verrouillage indisponible"
+            "value" : "قفل التطبيق غير متاح"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bloqueo no disponible"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verrouillage indisponible"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ऐप लॉक उपलब्ध नहीं"
           }
         },
         "pt-BR" : {
@@ -8526,18 +8593,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Блокировка недоступна"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "قفل التطبيق غير متاح"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ऐप लॉक उपलब्ध नहीं"
           }
         },
         "zh-Hans" : {
@@ -9028,6 +9083,7 @@
       }
     },
     "Applied to new replies" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -10449,16 +10505,28 @@
     },
     "Avatar" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avatar"
+            "value" : "الصورة الرمزية"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avatar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avatar"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अवतार"
           }
         },
         "pt-BR" : {
@@ -10471,18 +10539,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Аватар"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "الصورة الرمزية"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "अवतार"
           }
         },
         "zh-Hans" : {
@@ -11394,16 +11450,28 @@
     },
     "Bolt" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Éclair"
+            "value" : "برق"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rayo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Éclair"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बिजली"
           }
         },
         "pt-BR" : {
@@ -11418,18 +11486,6 @@
             "value" : "Молния"
           }
         },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "برق"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "बिजली"
-          }
-        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11440,16 +11496,28 @@
     },
     "Bottom" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bas"
+            "value" : "الأسفل"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abajo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bas"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नीचे"
           }
         },
         "pt-BR" : {
@@ -11464,18 +11532,6 @@
             "value" : "Низ"
           }
         },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "الأسفل"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "नीचे"
-          }
-        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11486,16 +11542,28 @@
     },
     "Bow Tie" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nœud papillon"
+            "value" : "ربطة فراشة"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pajarita"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nœud papillon"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बो टाई"
           }
         },
         "pt-BR" : {
@@ -11508,18 +11576,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Бабочка"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ربطة فراشة"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "बो टाई"
           }
         },
         "zh-Hans" : {
@@ -12372,16 +12428,28 @@
     },
     "Calendar" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Calendrier"
+            "value" : "التقويم"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Calendario"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calendrier"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कैलेंडर"
           }
         },
         "pt-BR" : {
@@ -12394,18 +12462,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Календарь"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "التقويم"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "कैलेंडर"
           }
         },
         "zh-Hans" : {
@@ -12609,16 +12665,28 @@
     },
     "Cancel Download" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Annuler le téléchargement"
+            "value" : "إلغاء التنزيل"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cancelar descarga"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuler le téléchargement"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "डाउनलोड रद्द करें"
           }
         },
         "pt-BR" : {
@@ -12631,18 +12699,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Отменить загрузку"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "إلغاء التنزيل"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "डाउनलोड रद्द करें"
           }
         },
         "zh-Hans" : {
@@ -12904,16 +12960,28 @@
     },
     "Capsule" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Capsule"
+            "value" : "كبسولة"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cápsula"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Capsule"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कैप्सूल"
           }
         },
         "pt-BR" : {
@@ -12928,18 +12996,6 @@
             "value" : "Капсула"
           }
         },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "كبسولة"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "कैप्सूल"
-          }
-        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12950,16 +13006,28 @@
     },
     "Cat" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chat"
+            "value" : "قطة"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gato"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chat"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बिल्ली"
           }
         },
         "pt-BR" : {
@@ -12972,18 +13040,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Кошка"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "قطة"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "बिल्ली"
           }
         },
         "zh-Hans" : {
@@ -13134,16 +13190,28 @@
     },
     "Charging up…" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Je fais le plein…"
+            "value" : "جارٍ الشحن…"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cargando energía…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je fais le plein…"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ऊर्जा भर रही है…"
           }
         },
         "pt-BR" : {
@@ -13156,18 +13224,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Заряжаюсь…"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "جارٍ الشحن…"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ऊर्जा भर रही है…"
           }
         },
         "zh-Hans" : {
@@ -13384,16 +13440,28 @@
     },
     "Chat with Apple Intelligence Now" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Discuter avec Apple Intelligence maintenant"
+            "value" : "الدردشة مع Apple Intelligence الآن"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chatear ya con Apple Intelligence"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discuter avec Apple Intelligence maintenant"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अभी Apple Intelligence से बात करें"
           }
         },
         "pt-BR" : {
@@ -13406,18 +13474,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Начать чат с Apple Intelligence"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "الدردشة مع Apple Intelligence الآن"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "अभी Apple Intelligence से बात करें"
           }
         },
         "zh-Hans" : {
@@ -14783,16 +14839,28 @@
     },
     "Choose Another in the Catalog" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En choisir un autre dans le catalogue"
+            "value" : "اختيار نموذج آخر من الكتالوج"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Elegir otro en el catálogo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En choisir un autre dans le catalogue"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कैटलॉग में से कोई और चुनें"
           }
         },
         "pt-BR" : {
@@ -14805,18 +14873,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выбрать другую в каталоге"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "اختيار نموذج آخر من الكتالوج"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "कैटलॉग में से कोई और चुनें"
           }
         },
         "zh-Hans" : {
@@ -16198,16 +16254,28 @@
     },
     "Color set %lld" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Palette %lld"
+            "value" : "مجموعة الألوان %lld"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Paleta %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palette %lld"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रंग सेट %lld"
           }
         },
         "pt-BR" : {
@@ -16220,18 +16288,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Набор цветов %lld"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "مجموعة الألوان %lld"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "रंग सेट %lld"
           }
         },
         "zh-Hans" : {
@@ -17023,6 +17079,7 @@
       }
     },
     "Connect local editors, scripts, and CLI tools to the model loaded in Local MLX over 127.0.0.1." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -17652,16 +17709,28 @@
     },
     "Continue in Background" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Continuer en arrière-plan"
+            "value" : "المتابعة في الخلفية"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Continuar en segundo plano"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuer en arrière-plan"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बैकग्राउंड में जारी रखें"
           }
         },
         "pt-BR" : {
@@ -17674,18 +17743,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Продолжить в фоне"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "المتابعة في الخلفية"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "बैकग्राउंड में जारी रखें"
           }
         },
         "zh-Hans" : {
@@ -18196,6 +18253,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "对话指令已更新。"
+          }
+        }
+      }
+    },
+    "Conversation length, and the largest model this device may load." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "طول المحادثات وأكبر نموذج يمكن لهذا الجهاز تحميله."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La longitud de las conversaciones y el modelo más grande que este dispositivo puede cargar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La longueur des conversations et le plus gros modèle que cet appareil peut charger."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बातचीत की लंबाई और सबसे बड़ा मॉडल जो यह डिवाइस लोड कर सकता है।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O tamanho das conversas e o maior modelo que este aparelho pode carregar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Длина разговоров и самая большая модель, которую может загрузить это устройство."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "对话长度，以及此设备可载入的最大模型。"
           }
         }
       }
@@ -19871,16 +19974,28 @@
     },
     "Crown" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Couronne"
+            "value" : "تاج"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Corona"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couronne"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मुकुट"
           }
         },
         "pt-BR" : {
@@ -19893,18 +20008,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Корона"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تاج"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "मुकुट"
           }
         },
         "zh-Hans" : {
@@ -20381,16 +20484,28 @@
     },
     "Customize Avatar…" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Personnaliser l’avatar…"
+            "value" : "تخصيص الصورة الرمزية…"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Personalizar avatar…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personnaliser l’avatar…"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अवतार बदलें…"
           }
         },
         "pt-BR" : {
@@ -20403,18 +20518,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Настроить аватар…"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تخصيص الصورة الرمزية…"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "अवतार बदलें…"
           }
         },
         "zh-Hans" : {
@@ -22527,16 +22630,28 @@
     },
     "Double" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Double"
+            "value" : "مزدوج"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Doble"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Double"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दोहरा"
           }
         },
         "pt-BR" : {
@@ -22549,18 +22664,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Двойная"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "مزدوج"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "दोहरा"
           }
         },
         "zh-Hans" : {
@@ -22626,10 +22729,22 @@
     },
     "Download %@ (%@ GB)" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تنزيل %@ (%@ غ.ب)"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Download %1$@ (%2$@ GB)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descargar %@ (%@ GB)"
           }
         },
         "fr" : {
@@ -22638,10 +22753,10 @@
             "value" : "Télécharger %@ (%@ Go)"
           }
         },
-        "es" : {
+        "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Descargar %@ (%@ GB)"
+            "value" : "%@ डाउनलोड करें (%@ GB)"
           }
         },
         "pt-BR" : {
@@ -22654,18 +22769,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Загрузить %@ (%@ ГБ)"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تنزيل %@ (%@ غ.ب)"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ डाउनलोड करें (%@ GB)"
           }
         },
         "zh-Hans" : {
@@ -23478,16 +23581,28 @@
     },
     "Downloading model" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Téléchargement du modèle"
+            "value" : "جارٍ تنزيل النموذج"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Descargando modelo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Téléchargement du modèle"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मॉडल डाउनलोड हो रहा है"
           }
         },
         "pt-BR" : {
@@ -23500,18 +23615,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Загрузка модели"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "جارٍ تنزيل النموذج"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "मॉडल डाउनलोड हो रहा है"
           }
         },
         "zh-Hans" : {
@@ -23872,16 +23975,28 @@
     },
     "Ears" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oreilles"
+            "value" : "الأذنان"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Orejas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oreilles"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कान"
           }
         },
         "pt-BR" : {
@@ -23894,18 +24009,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Уши"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "الأذنان"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "कान"
           }
         },
         "zh-Hans" : {
@@ -26245,6 +26348,52 @@
         }
       }
     },
+    "Everything runs on this device. Here is what can leave it, and when." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل شيء يعمل على هذا الجهاز. إليك ما يمكن أن يغادره ومتى."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo se ejecuta en este dispositivo. Esto es lo que puede salir de él y cuándo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout s’exécute sur cet appareil. Voici ce qui peut en sortir, et quand."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सब कुछ इसी डिवाइस पर चलता है। यहाँ देखें कि क्या बाहर जा सकता है और कब।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tudo roda neste aparelho. Veja o que pode sair dele, e quando."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Всё работает на этом устройстве. Вот что может его покинуть и когда."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一切都在此设备上运行。以下是可能离开设备的内容及时机。"
+          }
+        }
+      }
+    },
     "Executable (e.g. npx or uvx)" : {
       "localizations" : {
         "ar" : {
@@ -26639,16 +26788,28 @@
     },
     "Explain what a closure is, with a short example." : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Explique ce qu’est une closure, avec un petit exemple."
+            "value" : "اشرح ما هو الإغلاق (closure) مع مثال قصير."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Explica qué es un closure, con un ejemplo corto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Explique ce qu’est une closure, avec un petit exemple."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "एक छोटे उदाहरण के साथ बताओ कि closure क्या है।"
           }
         },
         "pt-BR" : {
@@ -26661,18 +26822,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Объясни, что такое замыкание, на коротком примере."
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "اشرح ما هو الإغلاق (closure) مع مثال قصير."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "एक छोटे उदाहरण के साथ बताओ कि closure क्या है।"
           }
         },
         "zh-Hans" : {
@@ -27557,16 +27706,28 @@
     },
     "Eyes" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yeux"
+            "value" : "العينان"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ojos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeux"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आँखें"
           }
         },
         "pt-BR" : {
@@ -27579,18 +27740,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Глаза"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "العينان"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "आँखें"
           }
         },
         "zh-Hans" : {
@@ -28899,16 +29048,28 @@
     },
     "Find in Conversation" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rechercher dans la conversation"
+            "value" : "البحث في المحادثة"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Buscar en la conversación"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechercher dans la conversation"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बातचीत में खोजें"
           }
         },
         "pt-BR" : {
@@ -28921,18 +29082,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Найти в разговоре"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "البحث في المحادثة"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "बातचीत में खोजें"
           }
         },
         "zh-Hans" : {
@@ -29356,6 +29505,7 @@
       }
     },
     "Focus Composer" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -29547,16 +29697,28 @@
     },
     "For a more natural voice, download an enhanced voice in your device's Accessibility settings." : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pour une voix plus naturelle, téléchargez une voix améliorée dans les réglages d’accessibilité de votre appareil."
+            "value" : "للحصول على صوت أكثر طبيعية، نزّل صوتًا محسّنًا من إعدادات تسهيلات الاستخدام في جهازك."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Para una voz más natural, descarga una voz mejorada en los ajustes de Accesibilidad del dispositivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour une voix plus naturelle, téléchargez une voix améliorée dans les réglages d’accessibilité de votre appareil."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ज़्यादा स्वाभाविक आवाज़ के लिए, डिवाइस की सुलभता सेटिंग से बेहतर आवाज़ डाउनलोड करें।"
           }
         },
         "pt-BR" : {
@@ -29569,18 +29731,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Для более естественного голоса загрузите улучшенный голос в настройках универсального доступа."
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "للحصول على صوت أكثر طبيعية، نزّل صوتًا محسّنًا من إعدادات تسهيلات الاستخدام في جهازك."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ज़्यादा स्वाभाविक आवाज़ के लिए, डिवाइस की सुलभता सेटिंग से बेहतर आवाज़ डाउनलोड करें।"
           }
         },
         "zh-Hans" : {
@@ -30524,6 +30674,7 @@
       }
     },
     "Generation Defaults…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -31180,16 +31331,28 @@
     },
     "Give me three ideas for a relaxing evening." : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Donne-moi trois idées pour une soirée détente."
+            "value" : "أعطني ثلاث أفكار لأمسية هادئة."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dame tres ideas para una noche relajante."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Donne-moi trois idées pour une soirée détente."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आरामदेह शाम के लिए तीन सुझाव दो।"
           }
         },
         "pt-BR" : {
@@ -31202,18 +31365,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Предложи три идеи для спокойного вечера."
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "أعطني ثلاث أفكار لأمسية هادئة."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "आरामदेह शाम के लिए तीन सुझाव दो।"
           }
         },
         "zh-Hans" : {
@@ -31272,16 +31423,28 @@
     },
     "Glasses" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lunettes"
+            "value" : "نظارة"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gafas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lunettes"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "चश्मा"
           }
         },
         "pt-BR" : {
@@ -31296,18 +31459,6 @@
             "value" : "Очки"
           }
         },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "نظارة"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "चश्मा"
-          }
-        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -31318,16 +31469,28 @@
     },
     "Glow" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lueur"
+            "value" : "توهّج"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Brillo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lueur"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "चमक"
           }
         },
         "pt-BR" : {
@@ -31340,18 +31503,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Свечение"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "توهّج"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "चमक"
           }
         },
         "zh-Hans" : {
@@ -31851,16 +32002,28 @@
     },
     "Happy" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Joyeux"
+            "value" : "سعيد"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Feliz"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Joyeux"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "खुश"
           }
         },
         "pt-BR" : {
@@ -31875,18 +32038,6 @@
             "value" : "Весёлые"
           }
         },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "سعيد"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "खुश"
-          }
-        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -31897,16 +32048,28 @@
     },
     "Head" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tête"
+            "value" : "الرأس"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cabeza"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tête"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सिर"
           }
         },
         "pt-BR" : {
@@ -31921,18 +32084,6 @@
             "value" : "Голова"
           }
         },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "الرأس"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "सिर"
-          }
-        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -31943,16 +32094,28 @@
     },
     "Headphones" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Casque"
+            "value" : "سماعات"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Auriculares"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Casque"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हेडफ़ोन"
           }
         },
         "pt-BR" : {
@@ -31967,18 +32130,6 @@
             "value" : "Наушники"
           }
         },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "سماعات"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "हेडफ़ोन"
-          }
-        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -31989,16 +32140,28 @@
     },
     "Hello! I live on your device." : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bonjour ! J’habite sur votre appareil."
+            "value" : "مرحبًا! أنا أعيش على جهازك."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "¡Hola! Vivo en tu dispositivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bonjour ! J’habite sur votre appareil."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नमस्ते! मैं आपके डिवाइस पर रहता हूँ।"
           }
         },
         "pt-BR" : {
@@ -32011,18 +32174,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Привет! Я живу на вашем устройстве."
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "مرحبًا! أنا أعيش على جهازك."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "नमस्ते! मैं आपके डिवाइस पर रहता हूँ।"
           }
         },
         "zh-Hans" : {
@@ -32388,16 +32539,28 @@
     },
     "How do you summarize a long report well?" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Comment bien résumer un long rapport ?"
+            "value" : "كيف ألخّص تقريرًا طويلًا بشكل جيد؟"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Cómo resumir bien un informe largo?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comment bien résumer un long rapport ?"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लंबी रिपोर्ट का अच्छा सारांश कैसे बनाएँ?"
           }
         },
         "pt-BR" : {
@@ -32412,22 +32575,102 @@
             "value" : "Как хорошо пересказать длинный отчёт?"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "怎样把一份长报告总结好？"
+          }
+        }
+      }
+    },
+    "How Local MLX behaves on this device." : {
+      "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "كيف ألخّص تقريرًا طويلًا بشكل جيد؟"
+            "value" : "كيف يعمل Local MLX على هذا الجهاز."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cómo se comporta Local MLX en este dispositivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le comportement de Local MLX sur cet appareil."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "लंबी रिपोर्ट का अच्छा सारांश कैसे बनाएँ?"
+            "value" : "इस डिवाइस पर Local MLX कैसे काम करता है।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como o Local MLX se comporta neste aparelho."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Как Local MLX ведёт себя на этом устройстве."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "怎样把一份长报告总结好？"
+            "value" : "Local MLX 在此设备上的行为方式。"
+          }
+        }
+      }
+    },
+    "How the model writes: creativity, length and reasoning. Applies to new replies." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "طريقة كتابة النموذج: الإبداع والطول والتفكير. تُطبَّق على الردود الجديدة."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cómo escribe el modelo: creatividad, longitud y razonamiento. Se aplica a las nuevas respuestas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La façon d’écrire du modèle : créativité, longueur et raisonnement. S’applique aux nouvelles réponses."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मॉडल कैसे लिखता है: रचनात्मकता, लंबाई और तर्क। नए जवाबों पर लागू।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como o modelo escreve: criatividade, tamanho e raciocínio. Vale para as novas respostas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Как пишет модель: креативность, длина и рассуждения. Действует для новых ответов."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型的写作方式：创意、长度与推理。应用于新回复。"
           }
         }
       }
@@ -33007,16 +33250,28 @@
     },
     "I'll suggest a model that suits this device." : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Je vous propose un modèle adapté à cet appareil."
+            "value" : "سأقترح نموذجًا يناسب هذا الجهاز."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Te sugiero un modelo adecuado para este dispositivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je vous propose un modèle adapté à cet appareil."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मैं इस डिवाइस के लायक मॉडल सुझाऊँगा।"
           }
         },
         "pt-BR" : {
@@ -33031,18 +33286,6 @@
             "value" : "Я предложу модель, подходящую этому устройству."
           }
         },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "سأقترح نموذجًا يناسب هذا الجهاز."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "मैं इस डिवाइस के लायक मॉडल सुझाऊँगा।"
-          }
-        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -33053,16 +33296,28 @@
     },
     "I'm ready!" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Je suis prêt !"
+            "value" : "أنا جاهز!"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "¡Estoy listo!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je suis prêt !"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मैं तैयार हूँ!"
           }
         },
         "pt-BR" : {
@@ -33075,18 +33330,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Я готов!"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "أنا جاهز!"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "मैं तैयार हूँ!"
           }
         },
         "zh-Hans" : {
@@ -33975,16 +34218,28 @@
     },
     "Images" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Images"
+            "value" : "الصور"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Imágenes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Images"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "चित्र"
           }
         },
         "pt-BR" : {
@@ -33997,18 +34252,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Изображения"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "الصور"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "चित्र"
           }
         },
         "zh-Hans" : {
@@ -35659,6 +35902,52 @@
         }
       }
     },
+    "Installed models" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "النماذج المثبّتة"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modelos instalados"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modèles installés"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इंस्टॉल किए गए मॉडल"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modelos instalados"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Установленные модели"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已安装的模型"
+          }
+        }
+      }
+    },
     "Installed Models" : {
       "localizations" : {
         "ar" : {
@@ -36251,16 +36540,28 @@
     },
     "It is downloaded once, then works offline." : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il se télécharge une seule fois, puis fonctionne hors ligne."
+            "value" : "يُنزَّل مرة واحدة ثم يعمل دون اتصال."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se descarga una vez y luego funciona sin conexión."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il se télécharge une seule fois, puis fonctionne hors ligne."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "एक बार डाउनलोड होता है, फिर ऑफ़लाइन चलता है।"
           }
         },
         "pt-BR" : {
@@ -36273,18 +36574,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Загружается один раз, затем работает без сети."
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "يُنزَّل مرة واحدة ثم يعمل دون اتصال."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "एक बार डाउनलोड होता है, फिर ऑफ़लाइन चलता है।"
           }
         },
         "zh-Hans" : {
@@ -37437,6 +37726,52 @@
         }
       }
     },
+    "Lets the model look things up. Nothing is searched until you turn it on." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتيح للنموذج البحث عن المعلومات. لا يجري أي بحث حتى تشغّله."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permite que el modelo busque información. No se busca nada hasta que lo actives."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laisse le modèle chercher des informations. Rien n’est recherché tant que vous ne l’activez pas."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मॉडल को जानकारी खोजने देता है। चालू करने तक कुछ नहीं खोजा जाता।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permite que o modelo pesquise informações. Nada é pesquisado até você ativar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Позволяет модели искать информацию. Пока вы это не включите, поиск не ведётся."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "让模型查找资料。开启之前不会进行任何搜索。"
+          }
+        }
+      }
+    },
     "Lets the model search the web and read the results, without an API key." : {
       "localizations" : {
         "ar" : {
@@ -37991,16 +38326,28 @@
     },
     "Line" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trait"
+            "value" : "خط"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Línea"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trait"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रेखा"
           }
         },
         "pt-BR" : {
@@ -38013,18 +38360,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Линия"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "خط"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "रेखा"
           }
         },
         "zh-Hans" : {
@@ -40620,16 +40955,28 @@
     },
     "Local MLX is locked" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Local MLX est verrouillé"
+            "value" : "Local MLX مقفل"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Local MLX está bloqueado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local MLX est verrouillé"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local MLX लॉक है"
           }
         },
         "pt-BR" : {
@@ -40642,18 +40989,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Local MLX заблокирован"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Local MLX مقفل"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Local MLX लॉक है"
           }
         },
         "zh-Hans" : {
@@ -41170,6 +41505,7 @@
       }
     },
     "Location" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -41217,16 +41553,28 @@
     },
     "Long Pause" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pause longue"
+            "value" : "توقف طويل"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pausa larga"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause longue"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लंबा विराम"
           }
         },
         "pt-BR" : {
@@ -41239,18 +41587,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Долгая пауза"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "توقف طويل"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "लंबा विराम"
           }
         },
         "zh-Hans" : {
@@ -41603,6 +41939,7 @@
       }
     },
     "Loopback Local API…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -42004,16 +42341,28 @@
     },
     "Make me yours" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Faites-moi à votre goût"
+            "value" : "اجعلني على ذوقك"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hazme a tu gusto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faites-moi à votre goût"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मुझे अपने जैसा बनाएँ"
           }
         },
         "pt-BR" : {
@@ -42026,18 +42375,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Настройте меня под себя"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "اجعلني على ذوقك"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "मुझे अपने जैसा बनाएँ"
           }
         },
         "zh-Hans" : {
@@ -42095,6 +42432,7 @@
       }
     },
     "Manage Installed Models…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -43055,16 +43393,28 @@
     },
     "Meet your companion" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Faire connaissance"
+            "value" : "تعرّف على رفيقك"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Conoce a tu compañero"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faire connaissance"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अपने साथी से मिलें"
           }
         },
         "pt-BR" : {
@@ -43077,18 +43427,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Познакомиться"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تعرّف على رفيقك"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "अपने साथी से मिलें"
           }
         },
         "zh-Hans" : {
@@ -43639,16 +43977,28 @@
     },
     "Microphone" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Microphone"
+            "value" : "الميكروفون"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Micrófono"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Microphone"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "माइक्रोफ़ोन"
           }
         },
         "pt-BR" : {
@@ -43661,18 +44011,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Микрофон"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "الميكروفون"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "माइक्रोफ़ोन"
           }
         },
         "zh-Hans" : {
@@ -46089,16 +46427,28 @@
     },
     "Mouth" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bouche"
+            "value" : "الفم"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Boca"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bouche"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मुँह"
           }
         },
         "pt-BR" : {
@@ -46111,18 +46461,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Рот"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "الفم"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "मुँह"
           }
         },
         "zh-Hans" : {
@@ -47020,16 +47358,28 @@
     },
     "Next Match" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Résultat suivant"
+            "value" : "النتيجة التالية"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Coincidencia siguiente"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Résultat suivant"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अगला मिलान"
           }
         },
         "pt-BR" : {
@@ -47042,18 +47392,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Следующее совпадение"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "النتيجة التالية"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "अगला मिलान"
           }
         },
         "zh-Hans" : {
@@ -48510,16 +48848,28 @@
     },
     "No readable text was found in the scan. Try again with more light and the page flat." : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucun texte lisible dans le scan. Réessayez avec plus de lumière et la page bien à plat."
+            "value" : "لم يُعثر على نص مقروء. أعد المحاولة بإضاءة أفضل والصفحة مستوية."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se encontró texto legible. Inténtalo con más luz y la página plana."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun texte lisible dans le scan. Réessayez avec plus de lumière et la page bien à plat."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "स्कैन में पढ़ने लायक टेक्स्ट नहीं मिला। ज़्यादा रोशनी में पन्ना सीधा रखकर फिर कोशिश करें।"
           }
         },
         "pt-BR" : {
@@ -48532,18 +48882,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Текст на скане не распознан. Добавьте света и расправьте страницу."
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "لم يُعثر على نص مقروء. أعد المحاولة بإضاءة أفضل والصفحة مستوية."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "स्कैन में पढ़ने लायक टेक्स्ट नहीं मिला। ज़्यादा रोशनी में पन्ना सीधा रखकर फिर कोशिश करें।"
           }
         },
         "zh-Hans" : {
@@ -48609,16 +48947,28 @@
     },
     "No Results" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucun résultat"
+            "value" : "لا توجد نتائج"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sin resultados"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun résultat"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई नतीजा नहीं"
           }
         },
         "pt-BR" : {
@@ -48631,18 +48981,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Нет результатов"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "لا توجد نتائج"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "कोई नतीजा नहीं"
           }
         },
         "zh-Hans" : {
@@ -48904,16 +49242,28 @@
     },
     "None" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucun"
+            "value" : "بلا"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ninguno"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई नहीं"
           }
         },
         "pt-BR" : {
@@ -48926,18 +49276,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Нет"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "بلا"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "कोई नहीं"
           }
         },
         "zh-Hans" : {
@@ -48996,16 +49334,28 @@
     },
     "Normal Pause" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pause normale"
+            "value" : "توقف عادي"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pausa normal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause normale"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सामान्य विराम"
           }
         },
         "pt-BR" : {
@@ -49018,18 +49368,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Обычная пауза"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "توقف عادي"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "सामान्य विराम"
           }
         },
         "zh-Hans" : {
@@ -49238,16 +49576,28 @@
     },
     "Nothing is allowed until you switch it on. What I read stays on this device." : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rien n’est autorisé tant que vous ne l’activez pas. Ce que je lis reste sur cet appareil."
+            "value" : "لا يُسمح بشيء حتى تفعّله. ما أقرؤه يبقى على هذا الجهاز."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se permite nada hasta que lo actives. Lo que leo se queda en este dispositivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien n’est autorisé tant que vous ne l’activez pas. Ce que je lis reste sur cet appareil."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जब तक आप चालू न करें, कुछ भी अनुमत नहीं। मैं जो पढ़ता हूँ, वह इसी डिवाइस पर रहता है।"
           }
         },
         "pt-BR" : {
@@ -49260,18 +49610,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ничего не разрешено, пока вы не включите. Прочитанное остаётся на устройстве."
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "لا يُسمح بشيء حتى تفعّله. ما أقرؤه يبقى على هذا الجهاز."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "जब तक आप चालू न करें, कुछ भी अनुमत नहीं। मैं जो पढ़ता हूँ, वह इसी डिवाइस पर रहता है।"
           }
         },
         "zh-Hans" : {
@@ -49838,6 +50176,52 @@
         }
       }
     },
+    "On This Device" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "على هذا الجهاز"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En este dispositivo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur cet appareil"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस डिवाइस पर"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neste aparelho"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На этом устройстве"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在此设备上"
+          }
+        }
+      }
+    },
     "On-device speech recognition failed: %@" : {
       "localizations" : {
         "ar" : {
@@ -49944,16 +50328,28 @@
     },
     "One model and we're ready" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un modèle et nous y sommes"
+            "value" : "نموذج واحد ونصبح جاهزين"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un modelo y listo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un modèle et nous y sommes"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बस एक मॉडल और हम तैयार"
           }
         },
         "pt-BR" : {
@@ -49966,18 +50362,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Осталась одна модель"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "نموذج واحد ونصبح جاهزين"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "बस एक मॉडल और हम तैयार"
           }
         },
         "zh-Hans" : {
@@ -53930,16 +54314,28 @@
     },
     "Previous Match" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Résultat précédent"
+            "value" : "النتيجة السابقة"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Coincidencia anterior"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Résultat précédent"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पिछला मिलान"
           }
         },
         "pt-BR" : {
@@ -53952,18 +54348,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Предыдущее совпадение"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "النتيجة السابقة"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "पिछला मिलान"
           }
         },
         "zh-Hans" : {
@@ -56223,16 +56607,28 @@
     },
     "Reading Scan…" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lecture du scan…"
+            "value" : "جارٍ قراءة المسح…"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Leyendo el escaneo…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lecture du scan…"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "स्कैन पढ़ा जा रहा है…"
           }
         },
         "pt-BR" : {
@@ -56245,18 +56641,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Читаю скан…"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "جارٍ قراءة المسح…"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "स्कैन पढ़ा जा रहा है…"
           }
         },
         "zh-Hans" : {
@@ -57855,16 +58239,28 @@
     },
     "Reminders" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rappels"
+            "value" : "التذكيرات"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Recordatorios"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rappels"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रिमाइंडर"
           }
         },
         "pt-BR" : {
@@ -57877,18 +58273,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Напоминания"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "التذكيرات"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "रिमाइंडर"
           }
         },
         "zh-Hans" : {
@@ -58956,16 +59340,28 @@
     },
     "Reply After a Pause" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Répondre après une pause"
+            "value" : "الرد بعد توقف"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Responder tras una pausa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Répondre après une pause"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "विराम के बाद जवाब"
           }
         },
         "pt-BR" : {
@@ -58978,18 +59374,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Отвечать после паузы"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "الرد بعد توقف"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "विराम के बाद जवाब"
           }
         },
         "zh-Hans" : {
@@ -59199,16 +59583,28 @@
     },
     "Requires Face ID, Touch ID or your device password at launch and after you leave Local MLX. While on, chats are kept out of Spotlight, the menu bar and Quick Ask." : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Demande Face ID, Touch ID ou le code de l’appareil à l’ouverture et au retour dans Local MLX. Tant qu’il est activé, les conversations n’apparaissent ni dans Spotlight, ni dans la barre des menus, ni dans la question rapide."
+            "value" : "يطلب Face ID أو Touch ID أو رمز الجهاز عند الفتح وعند العودة إلى Local MLX. وأثناء تشغيله لا تظهر المحادثات في Spotlight ولا في شريط القوائم ولا في السؤال السريع."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pide Face ID, Touch ID o la contraseña del dispositivo al abrir y al volver a Local MLX. Mientras esté activo, los chats no aparecen en Spotlight, la barra de menús ni Pregunta rápida."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demande Face ID, Touch ID ou le code de l’appareil à l’ouverture et au retour dans Local MLX. Tant qu’il est activé, les conversations n’apparaissent ni dans Spotlight, ni dans la barre des menus, ni dans la question rapide."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local MLX खोलने और वापस आने पर Face ID, Touch ID या डिवाइस पासकोड माँगता है। चालू रहने पर चैट Spotlight, मेन्यू बार और क्विक आस्क में नहीं दिखतीं।"
           }
         },
         "pt-BR" : {
@@ -59221,18 +59617,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Запрашивает Face ID, Touch ID или пароль устройства при запуске и возврате в Local MLX. Пока включено, чаты не показываются в Spotlight, строке меню и быстром вопросе."
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "يطلب Face ID أو Touch ID أو رمز الجهاز عند الفتح وعند العودة إلى Local MLX. وأثناء تشغيله لا تظهر المحادثات في Spotlight ولا في شريط القوائم ولا في السؤال السريع."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Local MLX खोलने और वापस आने पर Face ID, Touch ID या डिवाइस पासकोड माँगता है। चालू रहने पर चैट Spotlight, मेन्यू बार और क्विक आस्क में नहीं दिखतीं।"
           }
         },
         "zh-Hans" : {
@@ -60281,6 +60665,52 @@
         }
       }
     },
+    "Reusable instructions that teach the assistant how to do a task." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعليمات قابلة لإعادة الاستخدام تعلّم المساعد كيفية أداء مهمة."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instrucciones reutilizables que enseñan al asistente a hacer una tarea."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des consignes réutilisables qui apprennent à l’assistant à faire une tâche."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दोबारा काम आने वाले निर्देश जो सहायक को काम करना सिखाते हैं।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instruções reutilizáveis que ensinam o assistente a fazer uma tarefa."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Многоразовые инструкции, которые учат ассистента выполнять задачу."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可重复使用的指令，教助手完成任务。"
+          }
+        }
+      }
+    },
     "Reused KV-cache tokens" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -60788,16 +61218,28 @@
     },
     "Round" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rond"
+            "value" : "دائري"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Redondo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rond"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "गोल"
           }
         },
         "pt-BR" : {
@@ -60810,18 +61252,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Круглая"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "دائري"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "गोल"
           }
         },
         "zh-Hans" : {
@@ -61278,6 +61708,7 @@
       }
     },
     "Running" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -62329,16 +62760,28 @@
     },
     "Scan Document…" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scanner un document…"
+            "value" : "مسح مستند…"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Escanear documento…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scanner un document…"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दस्तावेज़ स्कैन करें…"
           }
         },
         "pt-BR" : {
@@ -62351,18 +62794,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сканировать документ…"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "مسح مستند…"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "दस्तावेज़ स्कैन करें…"
           }
         },
         "zh-Hans" : {
@@ -63793,16 +64224,28 @@
     },
     "Searching…" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recherche…"
+            "value" : "جارٍ البحث…"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Buscando…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recherche…"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "खोज जारी…"
           }
         },
         "pt-BR" : {
@@ -63815,18 +64258,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Поиск…"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "جارٍ البحث…"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "खोज जारी…"
           }
         },
         "zh-Hans" : {
@@ -65174,16 +65605,28 @@
     },
     "Set a passcode or password on this device before turning on App Lock." : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Définissez un code ou un mot de passe sur cet appareil avant d’activer le verrouillage."
+            "value" : "عيّن رمز دخول أو كلمة سر على هذا الجهاز قبل تشغيل القفل."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Configura un código o una contraseña en este dispositivo antes de activar el bloqueo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Définissez un code ou un mot de passe sur cet appareil avant d’activer le verrouillage."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ऐप लॉक चालू करने से पहले इस डिवाइस पर पासकोड या पासवर्ड लगाएँ।"
           }
         },
         "pt-BR" : {
@@ -65198,18 +65641,6 @@
             "value" : "Сначала задайте код или пароль на этом устройстве."
           }
         },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "عيّن رمز دخول أو كلمة سر على هذا الجهاز قبل تشغيل القفل."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ऐप लॉक चालू करने से पहले इस डिवाइस पर पासकोड या पासवर्ड लगाएँ।"
-          }
-        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -65220,16 +65651,28 @@
     },
     "Set a passcode or password on this device to unlock Local MLX." : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Définissez un code ou un mot de passe sur cet appareil pour déverrouiller Local MLX."
+            "value" : "عيّن رمز دخول أو كلمة سر على هذا الجهاز لفتح Local MLX."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Configura un código o una contraseña en este dispositivo para desbloquear Local MLX."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Définissez un code ou un mot de passe sur cet appareil pour déverrouiller Local MLX."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local MLX अनलॉक करने के लिए इस डिवाइस पर पासकोड या पासवर्ड लगाएँ।"
           }
         },
         "pt-BR" : {
@@ -65242,18 +65685,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Задайте код или пароль на устройстве, чтобы разблокировать Local MLX."
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "عيّن رمز دخول أو كلمة سر على هذا الجهاز لفتح Local MLX."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Local MLX अनलॉक करने के लिए इस डिवाइस पर पासकोड या पासवर्ड लगाएँ।"
           }
         },
         "zh-Hans" : {
@@ -65566,16 +65997,28 @@
     },
     "Short Pause" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pause courte"
+            "value" : "توقف قصير"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pausa corta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause courte"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "छोटा विराम"
           }
         },
         "pt-BR" : {
@@ -65588,18 +66031,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Короткая пауза"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "توقف قصير"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "छोटा विराम"
           }
         },
         "zh-Hans" : {
@@ -65698,6 +66129,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "显示所有对话"
+          }
+        }
+      }
+    },
+    "Show in Finder" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إظهار في Finder"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar en el Finder"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher dans le Finder"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finder में दिखाएँ"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar no Finder"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать в Finder"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在访达中显示"
           }
         }
       }
@@ -66449,16 +66926,28 @@
     },
     "Single" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Simple"
+            "value" : "مفرد"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Simple"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Simple"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "एक"
           }
         },
         "pt-BR" : {
@@ -66471,18 +66960,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Одна"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "مفرد"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "एक"
           }
         },
         "zh-Hans" : {
@@ -66922,16 +67399,28 @@
     },
     "Skip" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Passer"
+            "value" : "تخطي"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Omitir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passer"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "छोड़ें"
           }
         },
         "pt-BR" : {
@@ -66944,18 +67433,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Пропустить"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تخطي"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "छोड़ें"
           }
         },
         "zh-Hans" : {
@@ -67224,16 +67701,28 @@
     },
     "Smile" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sourire"
+            "value" : "ابتسامة"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sonrisa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sourire"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मुस्कान"
           }
         },
         "pt-BR" : {
@@ -67246,18 +67735,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Улыбка"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ابتسامة"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "मुस्कान"
           }
         },
         "zh-Hans" : {
@@ -67316,16 +67793,28 @@
     },
     "Soft" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Doux"
+            "value" : "ناعم"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Suave"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doux"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मुलायम"
           }
         },
         "pt-BR" : {
@@ -67338,18 +67827,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Мягкая"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ناعم"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "मुलायम"
           }
         },
         "zh-Hans" : {
@@ -67615,6 +68092,52 @@
         }
       }
     },
+    "Space used by models" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المساحة التي تشغلها النماذج"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espacio usado por los modelos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Place prise par les modèles"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मॉडल की इस्तेमाल की गई जगह"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espaço usado pelos modelos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Занято моделями"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型占用空间"
+          }
+        }
+      }
+    },
     "Speaking…" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -67827,16 +68350,28 @@
     },
     "Speech Recognition" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reconnaissance vocale"
+            "value" : "التعرّف على الكلام"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reconocimiento de voz"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reconnaissance vocale"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वाणी पहचान"
           }
         },
         "pt-BR" : {
@@ -67849,18 +68384,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Распознавание речи"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "التعرّف على الكلام"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "वाणी पहचान"
           }
         },
         "zh-Hans" : {
@@ -68027,6 +68550,52 @@
         }
       }
     },
+    "Speed and memory of the model running on this device." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سرعة وذاكرة النموذج الذي يعمل على هذا الجهاز."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Velocidad y memoria del modelo que se ejecuta en este dispositivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La vitesse et la mémoire du modèle qui tourne sur cet appareil."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस डिवाइस पर चल रहे मॉडल की गति और मेमोरी।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Velocidade e memória do modelo em execução neste aparelho."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скорость и память модели, работающей на этом устройстве."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此设备上运行模型的速度与内存。"
+          }
+        }
+      }
+    },
     "Spoken Language" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -68080,18 +68649,76 @@
         }
       }
     },
-    "Spotlight search is off while App Lock is on." : {
+    "Spoken language, reading voice and voice conversations." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لغة الكلام وصوت القراءة والمحادثات الصوتية."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idioma hablado, voz de lectura y conversaciones de voz."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La recherche Spotlight est désactivée tant que le verrouillage est actif."
+            "value" : "Langue parlée, voix de lecture et conversations vocales."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बोली जाने वाली भाषा, पढ़ने की आवाज़ और आवाज़ वाली बातचीत।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idioma falado, voz de leitura e conversas por voz."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Язык речи, голос чтения и голосовые разговоры."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "口语语言、朗读语音和语音对话。"
+          }
+        }
+      }
+    },
+    "Spotlight search is off while App Lock is on." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بحث Spotlight متوقف أثناء تشغيل قفل التطبيق."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "La búsqueda en Spotlight está desactivada mientras el bloqueo esté activo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La recherche Spotlight est désactivée tant que le verrouillage est actif."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ऐप लॉक चालू रहने पर Spotlight खोज बंद रहती है।"
           }
         },
         "pt-BR" : {
@@ -68106,18 +68733,6 @@
             "value" : "Поиск в Spotlight отключён, пока включена блокировка."
           }
         },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "بحث Spotlight متوقف أثناء تشغيل قفل التطبيق."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ऐप लॉक चालू रहने पर Spotlight खोज बंद रहती है।"
-          }
-        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -68128,16 +68743,28 @@
     },
     "Square" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carré"
+            "value" : "مربع"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cuadrado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carré"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "चौकोर"
           }
         },
         "pt-BR" : {
@@ -68150,18 +68777,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Квадратная"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "مربع"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "चौकोर"
           }
         },
         "zh-Hans" : {
@@ -68484,16 +69099,28 @@
     },
     "Start Chatting" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Commencer à discuter"
+            "value" : "ابدأ الدردشة"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Empezar a chatear"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commencer à discuter"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बातचीत शुरू करें"
           }
         },
         "pt-BR" : {
@@ -68506,18 +69133,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Начать общение"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ابدأ الدردشة"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "बातचीत शुरू करें"
           }
         },
         "zh-Hans" : {
@@ -68837,16 +69452,28 @@
     },
     "Start Voice Conversation" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Démarrer une conversation vocale"
+            "value" : "بدء محادثة صوتية"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Iniciar conversación de voz"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Démarrer une conversation vocale"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आवाज़ में बातचीत शुरू करें"
           }
         },
         "pt-BR" : {
@@ -68859,18 +69486,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Начать голосовой разговор"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "بدء محادثة صوتية"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "आवाज़ में बातचीत शुरू करें"
           }
         },
         "zh-Hans" : {
@@ -69949,6 +70564,7 @@
       }
     },
     "Stopped" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -70726,16 +71342,28 @@
     },
     "Summarize Clipboard" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Résumer le presse-papiers"
+            "value" : "تلخيص الحافظة"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Resumir el portapapeles"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Résumer le presse-papiers"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "क्लिपबोर्ड का सारांश"
           }
         },
         "pt-BR" : {
@@ -70748,18 +71376,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Пересказать буфер обмена"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تلخيص الحافظة"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "क्लिपबोर्ड का सारांश"
           }
         },
         "zh-Hans" : {
@@ -71199,16 +71815,28 @@
     },
     "Surprise Me" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Surprenez-moi"
+            "value" : "فاجئني"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sorpréndeme"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Surprenez-moi"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मुझे चौंकाओ"
           }
         },
         "pt-BR" : {
@@ -71221,18 +71849,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Удиви меня"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "فاجئني"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "मुझे चौंकाओ"
           }
         },
         "zh-Hans" : {
@@ -74653,16 +75269,28 @@
     },
     "The scanned pages could not be read." : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les pages scannées n’ont pas pu être lues."
+            "value" : "تعذّرت قراءة الصفحات الممسوحة."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se pudieron leer las páginas escaneadas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les pages scannées n’ont pas pu être lues."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "स्कैन किए गए पन्ने पढ़े नहीं जा सके।"
           }
         },
         "pt-BR" : {
@@ -74675,18 +75303,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не удалось прочитать отсканированные страницы."
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تعذّرت قراءة الصفحات الممسوحة."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "स्कैन किए गए पन्ने पढ़े नहीं जा सके।"
           }
         },
         "zh-Hans" : {
@@ -75176,16 +75792,28 @@
     },
     "There is no text on the clipboard to summarize." : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le presse-papiers ne contient aucun texte à résumer."
+            "value" : "لا يوجد نص في الحافظة لتلخيصه."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "No hay texto en el portapapeles para resumir."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le presse-papiers ne contient aucun texte à résumer."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "क्लिपबोर्ड में सारांश के लिए कोई टेक्स्ट नहीं है।"
           }
         },
         "pt-BR" : {
@@ -75198,18 +75826,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "В буфере обмена нет текста для пересказа."
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "لا يوجد نص في الحافظة لتلخيصه."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "क्लिपबोर्ड में सारांश के लिए कोई टेक्स्ट नहीं है।"
           }
         },
         "zh-Hans" : {
@@ -76944,6 +77560,52 @@
         }
       }
     },
+    "This is a hard limit. Discover suggests smaller models that stay comfortable." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هذا حد صارم. يقترح «اكتشاف» نماذج أصغر تعمل بأريحية."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es un límite estricto. Descubrir sugiere modelos más pequeños que van con soltura."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C’est une limite stricte. Découvrir propose des modèles plus petits, qui restent confortables."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह पक्की सीमा है। डिस्कवर छोटे मॉडल सुझाता है जो आराम से चलते हैं।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "É um limite rígido. Descobrir sugere modelos menores, que rodam com folga."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это жёсткий предел. «Обзор» предлагает модели поменьше, с запасом по памяти."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这是硬性上限。“发现”会推荐运行更轻松的较小模型。"
+          }
+        }
+      }
+    },
     "This is how your replies will sound." : {
       "localizations" : {
         "ar" : {
@@ -77407,16 +78069,28 @@
     },
     "This model isn't available in the catalog right now." : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce modèle n’est pas disponible dans le catalogue pour le moment."
+            "value" : "هذا النموذج غير متاح في الكتالوج حاليًا."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Este modelo no está disponible en el catálogo ahora mismo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce modèle n’est pas disponible dans le catalogue pour le moment."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह मॉडल अभी कैटलॉग में उपलब्ध नहीं है।"
           }
         },
         "pt-BR" : {
@@ -77429,18 +78103,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Эта модель сейчас недоступна в каталоге."
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "هذا النموذج غير متاح في الكتالوج حاليًا."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "यह मॉडल अभी कैटलॉग में उपलब्ध नहीं है।"
           }
         },
         "zh-Hans" : {
@@ -78246,16 +78908,28 @@
     },
     "To answer questions about your schedule." : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pour répondre aux questions sur votre agenda."
+            "value" : "للإجابة عن أسئلتك حول مواعيدك."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Para responder preguntas sobre tu agenda."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour répondre aux questions sur votre agenda."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके कार्यक्रम से जुड़े सवालों के जवाब देने के लिए।"
           }
         },
         "pt-BR" : {
@@ -78270,18 +78944,6 @@
             "value" : "Чтобы отвечать на вопросы о вашем расписании."
           }
         },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "للإجابة عن أسئلتك حول مواعيدك."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "आपके कार्यक्रम से जुड़े सवालों के जवाब देने के लिए।"
-          }
-        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -78292,16 +78954,28 @@
     },
     "To bring in a note, use Share in the Notes app and choose Local MLX." : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pour importer une note, utilisez Partager dans l’app Notes et choisissez Local MLX."
+            "value" : "لإضافة ملاحظة، استخدم المشاركة في تطبيق الملاحظات واختر Local MLX."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Para traer una nota, usa Compartir en la app Notas y elige Local MLX."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour importer une note, utilisez Partager dans l’app Notes et choisissez Local MLX."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई नोट लाने के लिए Notes ऐप में शेयर दबाएँ और Local MLX चुनें।"
           }
         },
         "pt-BR" : {
@@ -78316,18 +78990,6 @@
             "value" : "Чтобы добавить заметку, нажмите «Поделиться» в Заметках и выберите Local MLX."
           }
         },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "لإضافة ملاحظة، استخدم المشاركة في تطبيق الملاحظات واختر Local MLX."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "कोई नोट लाने के लिए Notes ऐप में शेयर दबाएँ और Local MLX चुनें।"
-          }
-        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -78338,16 +79000,28 @@
     },
     "To list reminders and add the ones you confirm." : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pour lister vos rappels et ajouter ceux que vous confirmez."
+            "value" : "لعرض التذكيرات وإضافة ما تؤكده منها."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Para listar recordatorios y añadir los que confirmes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour lister vos rappels et ajouter ceux que vous confirmez."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रिमाइंडर दिखाने और आपकी पुष्टि वाले जोड़ने के लिए।"
           }
         },
         "pt-BR" : {
@@ -78362,18 +79036,6 @@
             "value" : "Чтобы показывать напоминания и добавлять подтверждённые вами."
           }
         },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "لعرض التذكيرات وإضافة ما تؤكده منها."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "रिमाइंडर दिखाने और आपकी पुष्टि वाले जोड़ने के लिए।"
-          }
-        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -78384,16 +79046,28 @@
     },
     "To talk with me and dictate messages." : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pour me parler et dicter des messages."
+            "value" : "للتحدث معي وإملاء الرسائل."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Para hablar conmigo y dictar mensajes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour me parler et dicter des messages."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मुझसे बात करने और संदेश बोलकर लिखने के लिए।"
           }
         },
         "pt-BR" : {
@@ -78408,18 +79082,6 @@
             "value" : "Чтобы разговаривать со мной и диктовать сообщения."
           }
         },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "للتحدث معي وإملاء الرسائل."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "मुझसे बात करने और संदेश बोलकर लिखने के लिए।"
-          }
-        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -78430,16 +79092,28 @@
     },
     "To turn your voice into text, on this device." : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pour transformer votre voix en texte, sur cet appareil."
+            "value" : "لتحويل صوتك إلى نص على هذا الجهاز."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Para convertir tu voz en texto, en este dispositivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour transformer votre voix en texte, sur cet appareil."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपकी आवाज़ को इसी डिवाइस पर टेक्स्ट में बदलने के लिए।"
           }
         },
         "pt-BR" : {
@@ -78452,18 +79126,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Чтобы превращать речь в текст на этом устройстве."
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "لتحويل صوتك إلى نص على هذا الجهاز."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "आपकी आवाज़ को इसी डिवाइस पर टेक्स्ट में बदलने के लिए।"
           }
         },
         "zh-Hans" : {
@@ -79129,6 +79791,52 @@
         }
       }
     },
+    "Tools the model may use while it answers. Each one is off until you add it." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أدوات يمكن للنموذج استخدامها أثناء الرد. كل أداة معطلة حتى تضيفها."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herramientas que el modelo puede usar al responder. Cada una está desactivada hasta que la añades."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les outils que le modèle peut utiliser pour répondre. Chacun est inactif tant que vous ne l’ajoutez pas."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जवाब देते समय मॉडल के काम आने वाले टूल। जोड़ने तक हर टूल बंद रहता है।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ferramentas que o modelo pode usar ao responder. Cada uma fica desligada até você adicionar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Инструменты, которые модель может использовать при ответе. Каждый выключен, пока вы его не добавите."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型回答时可使用的工具。添加之前均处于关闭状态。"
+          }
+        }
+      }
+    },
     "Tools work with downloaded models. The built-in Apple model cannot call them." : {
       "localizations" : {
         "ar" : {
@@ -79177,16 +79885,28 @@
     },
     "Top" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Haut"
+            "value" : "الأعلى"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Arriba"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haut"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ऊपर"
           }
         },
         "pt-BR" : {
@@ -79199,18 +79919,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Верх"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "الأعلى"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ऊपर"
           }
         },
         "zh-Hans" : {
@@ -80881,16 +81589,28 @@
     },
     "Turn off App Lock" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Désactiver le verrouillage"
+            "value" : "إيقاف قفل التطبيق"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Desactivar el bloqueo de la app"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désactiver le verrouillage"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ऐप लॉक बंद करें"
           }
         },
         "pt-BR" : {
@@ -80905,18 +81625,6 @@
             "value" : "Выключить блокировку приложения"
           }
         },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "إيقاف قفل التطبيق"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ऐप लॉक बंद करें"
-          }
-        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -80927,16 +81635,28 @@
     },
     "Turn on App Lock" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Activer le verrouillage"
+            "value" : "تشغيل قفل التطبيق"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Activar el bloqueo de la app"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activer le verrouillage"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ऐप लॉक चालू करें"
           }
         },
         "pt-BR" : {
@@ -80949,18 +81669,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Включить блокировку приложения"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تشغيل قفل التطبيق"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ऐप लॉक चालू करें"
           }
         },
         "zh-Hans" : {
@@ -81071,16 +81779,28 @@
     },
     "Turned off in your device's settings." : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Désactivé dans les réglages de votre appareil."
+            "value" : "متوقف من إعدادات جهازك."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Desactivado en los ajustes del dispositivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désactivé dans les réglages de votre appareil."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "डिवाइस की सेटिंग में बंद है।"
           }
         },
         "pt-BR" : {
@@ -81093,18 +81813,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Отключено в настройках устройства."
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "متوقف من إعدادات جهازك."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "डिवाइस की सेटिंग में बंद है।"
           }
         },
         "zh-Hans" : {
@@ -82138,16 +82846,28 @@
     },
     "Unlock" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Déverrouiller"
+            "value" : "فتح القفل"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Desbloquear"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déverrouiller"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अनलॉक करें"
           }
         },
         "pt-BR" : {
@@ -82162,18 +82882,6 @@
             "value" : "Разблокировать"
           }
         },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "فتح القفل"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "अनलॉक करें"
-          }
-        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -82184,16 +82892,28 @@
     },
     "Unlock Local MLX" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Déverrouiller Local MLX"
+            "value" : "فتح قفل Local MLX"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Desbloquear Local MLX"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déverrouiller Local MLX"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local MLX अनलॉक करें"
           }
         },
         "pt-BR" : {
@@ -82206,18 +82926,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Разблокировать Local MLX"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "فتح قفل Local MLX"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Local MLX अनलॉक करें"
           }
         },
         "zh-Hans" : {
@@ -83263,6 +83971,52 @@
         }
       }
     },
+    "Use the loaded model from your editor, scripts and command-line tools on this device." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "استخدم النموذج المحمّل من محررك وسكربتاتك وأدوات سطر الأوامر على هذا الجهاز."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa el modelo cargado desde tu editor, tus scripts y herramientas de línea de comandos en este dispositivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilisez le modèle chargé depuis votre éditeur, vos scripts et vos outils en ligne de commande sur cet appareil."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लोड किए गए मॉडल को इस डिवाइस पर अपने एडिटर, स्क्रिप्ट और कमांड-लाइन टूल से इस्तेमाल करें।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use o modelo carregado no seu editor, scripts e ferramentas de linha de comando neste aparelho."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Используйте загруженную модель из редактора, скриптов и инструментов командной строки на этом устройстве."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在此设备上通过编辑器、脚本和命令行工具使用已载入的模型。"
+          }
+        }
+      }
+    },
     "Use the same seed to make sampling repeatable for the same model and prompt." : {
       "localizations" : {
         "ar" : {
@@ -84066,16 +84820,28 @@
     },
     "Vibrations" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vibrations"
+            "value" : "الاهتزازات"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vibraciones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vibrations"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कंपन"
           }
         },
         "pt-BR" : {
@@ -84088,18 +84854,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Вибрация"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "الاهتزازات"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "कंपन"
           }
         },
         "zh-Hans" : {
@@ -84419,16 +85173,28 @@
     },
     "Visor" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Visière"
+            "value" : "الواقي"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Visor"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visière"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वाइज़र"
           }
         },
         "pt-BR" : {
@@ -84441,18 +85207,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Визор"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "الواقي"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "वाइज़र"
           }
         },
         "zh-Hans" : {
@@ -85140,16 +85894,28 @@
     },
     "What can you tell me about a photo I attach?" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Que peux-tu me dire sur une photo que je joins ?"
+            "value" : "ماذا يمكنك أن تخبرني عن صورة أرفقها؟"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Qué puedes contarme de una foto que adjunte?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Que peux-tu me dire sur une photo que je joins ?"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मेरी जोड़ी हुई फ़ोटो के बारे में तुम क्या बता सकते हो?"
           }
         },
         "pt-BR" : {
@@ -85164,18 +85930,6 @@
             "value" : "Что ты можешь рассказать о фото, которое я приложу?"
           }
         },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ماذا يمكنك أن تخبرني عن صورة أرفقها؟"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "मेरी जोड़ी हुई फ़ोटो के बारे में तुम क्या बता सकते हो?"
-          }
-        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -85184,18 +85938,76 @@
         }
       }
     },
-    "What shall we do first?" : {
+    "What downloads and backups take up on this device." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المساحة التي تشغلها التنزيلات والنسخ الاحتياطية على هذا الجهاز."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que ocupan las descargas y las copias de seguridad en este dispositivo."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Que faisons-nous en premier ?"
+            "value" : "La place prise par les téléchargements et les sauvegardes sur cet appareil."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस डिवाइस पर डाउनलोड और बैकअप कितनी जगह लेते हैं।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O espaço ocupado por downloads e backups neste aparelho."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сколько места занимают загрузки и резервные копии на этом устройстве."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下载内容和备份在此设备上占用的空间。"
+          }
+        }
+      }
+    },
+    "What shall we do first?" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ماذا نفعل أولًا؟"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Qué hacemos primero?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Que faisons-nous en premier ?"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सबसे पहले क्या करें?"
           }
         },
         "pt-BR" : {
@@ -85210,22 +86022,56 @@
             "value" : "С чего начнём?"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我们先做什么？"
+          }
+        }
+      }
+    },
+    "What the assistant remembers from one chat to the next." : {
+      "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ماذا نفعل أولًا؟"
+            "value" : "ما يتذكره المساعد من محادثة إلى أخرى."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que el asistente recuerda de un chat a otro."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce que l’assistant retient d’une conversation à l’autre."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "सबसे पहले क्या करें?"
+            "value" : "सहायक एक बातचीत से दूसरी तक क्या याद रखता है।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que o assistente lembra de uma conversa para outra."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Что ассистент помнит от чата к чату."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "我们先做什么？"
+            "value" : "助手在不同对话间记住的内容。"
           }
         }
       }
@@ -85762,6 +86608,7 @@
       }
     },
     "Workspaces & Shortcuts" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -86012,16 +86859,28 @@
     },
     "You can change all of this later in Settings." : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tout cela se modifie plus tard dans Réglages."
+            "value" : "يمكنك تغيير كل هذا لاحقًا من الإعدادات."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Puedes cambiar todo esto más tarde en Ajustes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout cela se modifie plus tard dans Réglages."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह सब बाद में सेटिंग में बदल सकते हैं।"
           }
         },
         "pt-BR" : {
@@ -86034,18 +86893,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Всё это можно изменить позже в настройках."
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "يمكنك تغيير كل هذا لاحقًا من الإعدادات."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "यह सब बाद में सेटिंग में बदल सकते हैं।"
           }
         },
         "zh-Hans" : {
@@ -86110,16 +86957,28 @@
     },
     "You can leave this screen: the download carries on." : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vous pouvez quitter cet écran : le téléchargement continue."
+            "value" : "يمكنك مغادرة هذه الشاشة، وسيستمر التنزيل."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Puedes salir de esta pantalla: la descarga continúa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous pouvez quitter cet écran : le téléchargement continue."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आप इस स्क्रीन से जा सकते हैं: डाउनलोड चलता रहेगा।"
           }
         },
         "pt-BR" : {
@@ -86132,18 +86991,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Можно уйти с этого экрана: загрузка продолжится."
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "يمكنك مغادرة هذه الشاشة، وسيستمر التنزيل."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "आप इस स्क्रीन से जा सकते हैं: डाउनलोड चलता रहेगा।"
           }
         },
         "zh-Hans" : {
@@ -86202,16 +87049,28 @@
     },
     "Your Avatar" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre avatar"
+            "value" : "صورتك الرمزية"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu avatar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre avatar"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपका अवतार"
           }
         },
         "pt-BR" : {
@@ -86226,18 +87085,6 @@
             "value" : "Ваш аватар"
           }
         },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "صورتك الرمزية"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "आपका अवतार"
-          }
-        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -86248,16 +87095,28 @@
     },
     "Your choices" : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vos choix"
+            "value" : "اختياراتك"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tus opciones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos choix"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपकी पसंद"
           }
         },
         "pt-BR" : {
@@ -86272,22 +87131,56 @@
             "value" : "Ваш выбор"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的选择"
+          }
+        }
+      }
+    },
+    "Your companion, the theme and the language." : {
+      "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "اختياراتك"
+            "value" : "رفيقك والمظهر واللغة."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu compañero, el tema y el idioma."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre compagnon, le thème et la langue."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "आपकी पसंद"
+            "value" : "आपका साथी, थीम और भाषा।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu companheiro, o tema e o idioma."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваш компаньон, тема и язык."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的选择"
+            "value" : "你的伙伴、主题和语言。"
           }
         }
       }
@@ -86347,16 +87240,28 @@
     },
     "Your conversations and documents stay here. Touch the screen or move the pointer: I'm watching." : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vos conversations et vos documents restent ici. Touchez l’écran ou bougez le pointeur : je vous suis."
+            "value" : "محادثاتك ومستنداتك تبقى هنا. المس الشاشة أو حرّك المؤشر، فأنا أتابعك."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tus conversaciones y documentos se quedan aquí. Toca la pantalla o mueve el puntero: te sigo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos conversations et vos documents restent ici. Touchez l’écran ou bougez le pointeur : je vous suis."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपकी बातचीत और दस्तावेज़ यहीं रहते हैं। स्क्रीन छुएँ या पॉइंटर हिलाएँ: मैं देख रहा हूँ।"
           }
         },
         "pt-BR" : {
@@ -86369,18 +87274,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ваши разговоры и документы остаются здесь. Коснитесь экрана или подвигайте указателем: я слежу."
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "محادثاتك ومستنداتك تبقى هنا. المس الشاشة أو حرّك المؤشر، فأنا أتابعك."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "आपकी बातचीत और दस्तावेज़ यहीं रहते हैं। स्क्रीन छुएँ या पॉइंटर हिलाएँ: मैं देख रहा हूँ।"
           }
         },
         "zh-Hans" : {
@@ -86573,16 +87466,28 @@
     },
     "Your first question is waiting. Send it, or write your own." : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre première question vous attend. Envoyez-la ou écrivez la vôtre."
+            "value" : "سؤالك الأول بانتظارك. أرسله أو اكتب سؤالك."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu primera pregunta te espera. Envíala o escribe la tuya."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre première question vous attend. Envoyez-la ou écrivez la vôtre."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपका पहला सवाल तैयार है। भेजें या अपना लिखें।"
           }
         },
         "pt-BR" : {
@@ -86595,18 +87500,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Первый вопрос уже готов. Отправьте его или напишите свой."
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "سؤالك الأول بانتظارك. أرسله أو اكتب سؤالك."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "आपका पहला सवाल तैयार है। भेजें या अपना लिखें।"
           }
         },
         "zh-Hans" : {
@@ -86718,16 +87611,28 @@
     },
     "Your model is ready." : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre modèle est prêt."
+            "value" : "نموذجك جاهز."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu modelo está listo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre modèle est prêt."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपका मॉडल तैयार है।"
           }
         },
         "pt-BR" : {
@@ -86740,18 +87645,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ваша модель готова."
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "نموذجك جاهز."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "आपका मॉडल तैयार है।"
           }
         },
         "zh-Hans" : {

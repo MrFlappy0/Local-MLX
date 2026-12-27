@@ -153,6 +153,7 @@ struct OnboardingPreferencesStep: View {
             Toggle(isOn: $hapticsEnabled) {
                 label("Vibrations", "A light tap when a reply starts and ends.", "iphone.radiowaves.left.and.right")
             }
+            .tint(LocalMLXTheme.accent)
             .padding(.vertical, 10)
             Divider()
             #endif

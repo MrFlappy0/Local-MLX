@@ -14,6 +14,10 @@ struct ModelDefaultsSettingsPage: View {
 
     var body: some View {
         Form {
+            Section {
+                SettingsPageHeader(.modelDefaults, detail: "Conversation length, and the largest model this device may load.")
+            }
+
             if let coordinator {
                 Section {
                     Picker("Context window limit", selection: contextSelection(coordinator)) {
@@ -55,7 +59,10 @@ struct ModelDefaultsSettingsPage: View {
                 Text("Model loading guardrails")
             } footer: {
                 if let limit = guardrail.maximumWeightBytes(customGigabytes: customGigabytes) {
-                    Text("Largest model allowed on this device: \(formattedBytes(limit, style: .memory)).")
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Largest model allowed on this device: \(formattedBytes(limit, style: .memory)).")
+                        Text("This is a hard limit. Discover suggests smaller models that stay comfortable.")
+                    }
                 } else {
                     Text("Loading models beyond your memory may freeze the system or close the app.")
                 }

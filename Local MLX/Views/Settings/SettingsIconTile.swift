@@ -3,14 +3,15 @@ import SwiftUI
 /// The coloured tile that makes each settings destination recognisable at a glance.
 struct SettingsIconTile: View {
     let destination: SettingsDestination
+    var scale: CGFloat = 1
     @ScaledMetric(relativeTo: .body) private var side: CGFloat = 28
 
     var body: some View {
         Image(systemName: destination.symbol)
-            .font(.system(size: side * 0.52, weight: .semibold))
+            .font(.system(size: side * scale * 0.52, weight: .semibold))
             .foregroundStyle(.white)
-            .frame(width: side, height: side)
-            .background(destination.tint.gradient, in: .rect(cornerRadius: side * 0.28))
+            .frame(width: side * scale, height: side * scale)
+            .background(destination.tint.gradient, in: .rect(cornerRadius: side * scale * 0.28))
             .accessibilityHidden(true)
     }
 }

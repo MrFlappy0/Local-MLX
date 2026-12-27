@@ -56,13 +56,17 @@ struct ICloudSettingsPage: View {
 
             if let sync, !sync.history.isEmpty {
                 Section("Recent activity") {
-                    ForEach(sync.history) { record in
+                    ForEach(sync.history.prefix(5)) { record in
                         LabeledContent {
                             Text(record.date, format: .dateTime.month(.abbreviated).day().hour().minute())
                                 .font(LocalMLXTheme.Typography.metadata)
                                 .foregroundStyle(.secondary)
                         } label: {
-                            Text(verbatim: ICloudSyncController.describe(record))
+                            Label(
+                                ICloudSyncController.describe(record),
+                                systemImage: record.imported > 0 ? "arrow.down.circle" : record.uploaded > 0 ? "arrow.up.circle" : "checkmark.circle"
+                            )
+                            .labelStyle(.settingsRow)
                         }
                     }
                 }

@@ -295,6 +295,10 @@ struct SkillsCenterView: View {
     var embeddedListLayout: some View {
         Form {
             Section {
+                SettingsPageHeader(.skills, detail: "Reusable instructions that teach the assistant how to do a task.")
+            }
+
+            Section {
                 skillsFilterBar
             }
             .listSectionSeparator(.hidden, edges: .top)

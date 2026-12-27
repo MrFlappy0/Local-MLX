@@ -12,6 +12,10 @@ struct PrivacySettingsPage: View {
         let appVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
         let buildNumber = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"
         return Form {
+            Section {
+                SettingsPageHeader(.privacy, detail: "Everything runs on this device. Here is what can leave it, and when.")
+            }
+
             Section("Privacy & Security Guarantees") {
                 Label {
                     Text("Inference, document extraction, OCR, and BM25/NaturalLanguage retrieval run locally on Apple Silicon. Hugging Face is contacted only when browsing or downloading models. The optional Local API binds strictly to 127.0.0.1 with a bearer token.")
@@ -55,16 +59,6 @@ struct PrivacySettingsPage: View {
             } footer: {
                 Text("Lists community models whose safety limits were removed. Models you already installed are not affected.")
             }
-
-            #if os(macOS)
-            Section("Keyboard Shortcuts") {
-                LabeledContent("New Conversation", value: "⌘N")
-                LabeledContent("Command Palette", value: "⌘K")
-                LabeledContent("Focus Composer", value: "⌘L")
-                LabeledContent("Toggle Inspector", value: "⌘I")
-                LabeledContent("Stop Generation", value: "⌘.")
-            }
-            #endif
 
             Section("About Local MLX") {
                 LabeledContent("Version", value: "\(appVersion) (\(buildNumber))")

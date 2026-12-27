@@ -2,10 +2,7 @@ import SwiftUI
 
 struct GeneralSettingsPage: View {
     let coordinator: AppCoordinator?
-    let onOpenModels: () -> Void
     let onOpenHistory: () -> Void
-    let onOpenGeneration: () -> Void
-    let onOpenLocalAPI: () -> Void
 
     @AppStorage(LocalMLXPreferenceKeys.showMenuBarExtra) private var showMenuBarExtra = true
     #if os(macOS)
@@ -16,6 +13,10 @@ struct GeneralSettingsPage: View {
 
     var body: some View {
         Form {
+            Section {
+                SettingsPageHeader(.general, detail: "How Local MLX behaves on this device.")
+            }
+
             #if DEBUG
             Section {
                 DebugPerformanceBanner()
@@ -61,11 +62,8 @@ struct GeneralSettingsPage: View {
             }
             #endif
 
-            Section("Workspaces & Shortcuts") {
-                SettingsNavigationRow(title: "Manage Installed Models…", symbol: "square.stack.3d.up", action: onOpenModels)
+            Section {
                 SettingsNavigationRow(title: "Conversation History & Backups…", symbol: "clock.arrow.circlepath", action: onOpenHistory)
-                SettingsNavigationRow(title: "Generation Defaults…", symbol: "slider.horizontal.3", action: onOpenGeneration)
-                SettingsNavigationRow(title: "Loopback Local API…", symbol: "network", action: onOpenLocalAPI)
             }
 
             if let coordinator {

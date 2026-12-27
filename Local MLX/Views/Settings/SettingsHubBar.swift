@@ -7,7 +7,7 @@ extension View {
         categories: [SettingsCategory]? = nil,
         onSelect: @escaping (SettingsDestination) -> Void
     ) -> some View {
-        safeAreaInset(edge: .top, spacing: 0) {
+        let bar = Group {
             if let current, let hub = SettingsHub.containing(current) {
                 // A settings window has no workspaces, only pages.
                 let destinations = categories.map { listed in
@@ -18,6 +18,19 @@ extension View {
                 }
             }
         }
+        #if os(macOS)
+        // Stacked rather than floating: AppKit split views ignore the safe area, and the chips
+        // ended up on top of their first rows.
+        let isSettingsPage = if case .category = current { true } else { false }
+        return VStack(spacing: 0) {
+            bar
+            frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .background(isSettingsPage ? LocalMLXTheme.groupedBackground : LocalMLXTheme.canvasBackground)
+        #else
+        // A bar rather than an inset: the page keeps its own background and blurs under the chips.
+        return safeAreaBar(edge: .top, spacing: 0) { bar }
+        #endif
     }
 }
 
@@ -43,6 +56,5 @@ private struct SettingsHubBar: View {
             .padding(.vertical, 8)
         }
         .scrollIndicators(.hidden)
-        .background(.bar)
     }
 }

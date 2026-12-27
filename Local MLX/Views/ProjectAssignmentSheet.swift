@@ -23,7 +23,6 @@ struct ProjectAssignmentSheet: View {
         NavigationStack {
             Form {
                 TextField("Project name", text: $projectDraft)
-                    .textFieldStyle(.roundedBorder)
                     .accessibilityLabel("Project name")
                     // Renaming would leave the chats under the old name.
                     .disabled(isEditing)

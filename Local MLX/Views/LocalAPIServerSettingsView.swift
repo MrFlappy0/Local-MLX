@@ -11,13 +11,9 @@ struct LocalAPIServerSettingsView: View {
     var body: some View {
         let scrollContent = ScrollView {
             VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.lg) {
-                LocalMLXPageHeader(
-                    "Local API",
-                    subtitle: "Connect local editors, scripts, and CLI tools to the model loaded in Local MLX over 127.0.0.1.",
-                    statusTitle: server.isRunning ? "Running" : "Stopped",
-                    statusSymbol: server.isRunning ? "checkmark.circle.fill" : "pause.circle",
-                    statusTint: server.isRunning ? LocalMLXTheme.successTint : .secondary
-                )
+                SettingsPageHeader(.localAPI, detail: "Use the loaded model from your editor, scripts and command-line tools on this device.")
+                    .padding(12)
+                    .localMLXSurface(cornerRadius: LocalMLXTheme.cardCornerRadius)
 
                 connectionCard
                 securityCard
@@ -25,12 +21,12 @@ struct LocalAPIServerSettingsView: View {
                 routesCard
             }
             .frame(maxWidth: LocalMLXTheme.contentWidth, alignment: .leading)
-            .padding(.horizontal, 28)
-            .padding(.vertical, 24)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 20)
             .frame(maxWidth: .infinity, alignment: .top)
         }
         .scrollIndicators(.hidden)
-        .background(LocalMLXTheme.canvasBackground)
+        .background(LocalMLXTheme.groupedBackground)
         .tint(LocalMLXTheme.accent)
 
         Group {

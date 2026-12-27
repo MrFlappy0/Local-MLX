@@ -11,6 +11,10 @@ struct WebSearchSettingsPage: View {
     var body: some View {
         Form {
             Section {
+                SettingsPageHeader(.webSearch, detail: "Lets the model look things up. Nothing is searched until you turn it on.")
+            }
+
+            Section {
                 Picker("Search Provider", selection: $provider) {
                     ForEach(WebSearchProvider.allCases) { provider in
                         Text(verbatim: provider.name).tag(provider)

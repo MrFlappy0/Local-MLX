@@ -7,7 +7,7 @@ struct SettingsLabelStyle: LabelStyle {
     func makeBody(configuration: Configuration) -> some View {
         HStack(spacing: 8) {
             configuration.icon
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.tint)
                 .frame(width: iconWidth)
                 .accessibilityHidden(true)
             configuration.title
