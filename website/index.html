@@ -1,130 +1,23 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Local MLX | Private AI that runs on your iPhone, iPad and Mac</title>
 <meta name="description" content="Local MLX runs open AI models on your Apple device with MLX. No account, no tracking, and it works offline once a model is downloaded.">
-<meta property="og:title" content="Local MLX: private AI on your own device">
-<meta property="og:description" content="Open models running on iPhone, iPad and Mac. Free and open source.">
+<meta property="og:title" content="Local MLX | Private AI that runs on your iPhone, iPad and Mac">
+<meta property="og:description" content="Local MLX runs open AI models on your Apple device with MLX. No account, no tracking, and it works offline once a model is downloaded.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://localmlx.mrflappy.com/website/">
-<meta property="og:image" content="https://localmlx.mrflappy.com/website/assets/logo-robot.png">
-<meta name="twitter:card" content="summary">
-<link rel="icon" type="image/png" href="assets/logo-robot.png">
-<link rel="stylesheet" href="styles.css">
-<script src="site.js" defer></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Local MLX","operatingSystem":"macOS 27, iOS 27, iPadOS 27","applicationCategory":"ProductivityApplication","license":"https://opensource.org/license/mit","url":"https://localmlx.mrflappy.com/website/"}</script>
+<meta property="og:image" content="https://localmlx.mrflappy.com/website/assets/readme-banner.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link  rel="icon" type="image/png" href="assets/logo-robot.png">
+<script>try{const t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch{}</script>
+  <script type="module" crossorigin src="./assets/build/main-UzMKZLYZ.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/build/main-C5Etu0ub.css">
 </head>
-<body>
-<a class="skip" href="#main" data-fr="Aller au contenu">Skip to content</a>
-<header class="bar"><div class="wrap bar-in">
-  <a class="brand" href="index.html"><img src="assets/logo-robot.png" alt="" width="28" height="28">Local MLX</a>
-  <nav aria-label="Main"><ul>
-    <li><a href="#features" data-fr="Fonctions">Features</a></li>
-    <li><a href="#models" data-fr="Modèles">Models</a></li>
-    <li><a href="#privacy" data-fr="Confidentialité">Privacy</a></li>
-    <li><a href="#faq">FAQ</a></li>
-    <li><a href="docs.html">Docs</a></li>
-  </ul></nav>
-  <div class="ctl"><button type="button" id="lang" aria-label="Passer en français">FR</button><button type="button" id="theme" aria-label="Switch light or dark theme">◐</button></div>
-</div></header>
-
-<main id="main">
-<section class="hero wrap">
-  <div class="hero-copy">
-    <h1 data-fr="Une IA qui reste sur votre appareil.">AI that stays on your device.</h1>
-    <p class="lede" data-fr="Local MLX fait tourner des modèles ouverts sur iPhone, iPad et Mac. Téléchargez-en un, puis discutez, même sans connexion.">Local MLX runs open models on iPhone, iPad and Mac. Download one, then chat with it, even without a connection.</p>
-    <p class="actions"><a class="btn" href="#get" data-fr="Obtenir l'application">Get the app</a><a class="btn ghost" href="https://github.com/MrFlappy0/Local-MLX" data-fr="Voir le code">View the source</a></p>
-    <p class="note" data-fr="Gratuit et open source (MIT). Aucun compte.">Free and open source (MIT). No account.</p>
-  </div>
-  <div class="stage">
-    <div class="dev pad"><img src="assets/shot-ipad-chat.jpg" width="1200" height="1600" alt="Local MLX on iPad showing a weekly Swift study plan written on device"></div>
-    <div class="dev phone"><img src="assets/shot-iphone-chat.jpg" width="640" height="1391" alt="Local MLX on iPhone showing a three day Kyoto plan"></div>
-  </div>
-</section>
-
-<section id="features" class="wrap">
-  <article class="feature">
-    <div><h2 data-fr="Des réponses générées sur place.">Answers made on your device.</h2>
-    <p data-fr="Les réponses sont générées sur l'appareil, avec un modèle MLX ou Apple Intelligence quand il est disponible. Vitesse et nombre de jetons s'affichent sous chaque réponse.">Replies are generated on the device, by an MLX model or by Apple Intelligence where available. Speed and token count sit under each answer.</p>
-    <ul class="ticks"><li data-fr="Discussion privée, non enregistrée">Private chats that are not saved</li><li data-fr="Dictée et lecture à voix haute">Dictation and read aloud</li><li data-fr="Verrouillage par Face ID, Touch ID ou code">Lock with Face ID, Touch ID or passcode</li></ul></div>
-    <div class="dev phone"><img loading="lazy" src="assets/shot-iphone-chat.jpg" width="640" height="1391" alt="A generated answer with its token count and speed"></div>
-  </article>
-  <article class="feature flip">
-    <div><h2 data-fr="Des modèles choisis pour votre machine.">Models that suit your hardware.</h2>
-    <p data-fr="Parcourez les modèles MLX de Hugging Face. L'application indique la taille et si le modèle devrait tenir en mémoire, avant le téléchargement.">Browse MLX models on Hugging Face. The app shows the size, and whether a model is likely to fit in memory, before you download it.</p>
-    <ul class="ticks"><li data-fr="Familles : Qwen, Gemma, Llama, Mistral et d'autres">Qwen, Gemma, Llama, Mistral and more</li><li data-fr="Modèles texte et vision">Text and vision models</li><li data-fr="Import d'un dossier de modèle">Import your own model folder</li></ul></div>
-    <div class="dev pad"><img loading="lazy" src="assets/shot-ipad-models.jpg" width="1200" height="1600" alt="Model details on iPad with download size and memory estimate"></div>
-  </article>
-  <article class="feature">
-    <div><h2 data-fr="Apprenez-lui votre façon de travailler.">Teach it how you work.</h2>
-    <p data-fr="Les Skills sont des instructions réutilisables pour relire du code, rédiger, planifier ou traduire. Ce sont des fichiers texte : aucun script n'est exécuté.">Skills are reusable instructions for reviewing code, writing, planning or translating. They are text files: no script is ever run.</p></div>
-    <div class="dev phone"><img loading="lazy" src="assets/shot-iphone-skills.jpg" width="640" height="1391" alt="The list of built-in Skills with switches"></div>
-  </article>
-</section>
-
-<section id="models" class="band"><div class="wrap">
-  <h2 data-fr="Quel modèle pour votre appareil ?">Which model for your device?</h2>
-  <p data-fr="Voici les suggestions que l'application propose selon la mémoire disponible.">These are the suggestions the app makes for each amount of memory.</p>
-  <div class="seg" role="group" aria-label="Device memory">
-    <button type="button" data-tier="0" aria-pressed="false" data-fr="iPhone / iPad &lt; 8 Go">iPhone / iPad &lt; 8 GB</button>
-    <button type="button" data-tier="1" aria-pressed="true" data-fr="iPhone / iPad 8 Go et plus">iPhone / iPad 8 GB+</button>
-    <button type="button" data-tier="2" aria-pressed="false" data-fr="Mac &lt; 16 Go">Mac &lt; 16 GB</button>
-    <button type="button" data-tier="3" aria-pressed="false" data-fr="Mac de 16 à 31 Go">Mac 16 to 31 GB</button>
-    <button type="button" data-tier="4" aria-pressed="false" data-fr="Mac 32 Go et plus">Mac 32 GB+</button>
-  </div>
-  <ul class="fit" id="fit" aria-live="polite"></ul>
-  <noscript><p>Enable JavaScript to compare the suggestions.</p></noscript>
-  <p class="note" data-fr="Tailles approximatives. Les performances dépendent de l'appareil.">Sizes are approximate. Speed depends on your device.</p>
-</div></section>
-
-<section class="wrap">
-  <h2 data-fr="Trois étapes">Three steps to your first answer</h2>
-  <ol class="steps">
-    <li><h3 data-fr="Choisissez un modèle">Pick a model</h3><p data-fr="Prenez une suggestion ou cherchez la vôtre. Cette étape utilise Internet.">Take a suggestion or search for your own. This step uses the internet.</p></li>
-    <li><h3 data-fr="Discutez">Chat</h3><p data-fr="La génération se fait sur l'appareil, en ligne ou non.">Generation happens on the device, online or not.</p></li>
-    <li><h3 data-fr="Ajoutez vos fichiers">Add your files</h3><p data-fr="PDF, texte, photos ou pages numérisées, lus sur l'appareil, avec les passages sources.">PDFs, text, photos or scanned pages, read on device, with the source passages shown.</p></li>
-  </ol>
-  <h2 data-fr="Et aussi">Also inside</h2>
-  <dl class="also">
-    <div><dt data-fr="Projets">Projects</dt><dd data-fr="Instructions et documents propres à chaque sujet.">Instructions and documents kept per subject.</dd></div>
-    <div><dt data-fr="Recherche web">Web search</dt><dd data-fr="Désactivée tant que vous ne l'autorisez pas.">Off until you turn it on and agree.</dd></div>
-    <div><dt>iCloud Drive</dt><dd data-fr="Synchronisation des conversations, en option.">Optional sync of your conversations.</dd></div>
-    <div><dt>Widgets</dt><dd data-fr="Widgets, activités en direct et partage depuis d'autres apps.">Widgets, Live Activities and sharing from other apps.</dd></div>
-    <div><dt>Export</dt><dd data-fr="Une réponse ou une discussion en PDF, Word ou Markdown.">A reply or a whole chat to PDF, Word or Markdown.</dd></div>
-    <div><dt data-fr="Pour développeurs">For developers</dt><dd data-fr="API locale compatible OpenAI et outils MCP approuvés à chaque appel.">A local OpenAI-compatible API, and MCP tools you approve call by call.</dd></div>
-  </dl>
-</section>
-
-<section id="privacy" class="band"><div class="wrap">
-  <h2 data-fr="Ce qui reste, ce qui sort">What stays, and what leaves</h2>
-  <div class="two">
-    <div class="stays"><h3 data-fr="Reste sur l'appareil">Stays on your device</h3><ul class="ticks"><li data-fr="Vos messages et les réponses">Your messages and the replies</li><li data-fr="Vos documents, l'OCR et la dictée">Your documents, OCR and dictation</li><li data-fr="Les modèles téléchargés">Downloaded models</li><li data-fr="Les clés, dans le trousseau">Keys, in the Keychain</li></ul></div>
-    <div><h3 data-fr="Utilise Internet, à votre demande">Uses the internet, when you ask</h3><ul class="plain"><li data-fr="Recherche et téléchargement de modèles sur Hugging Face">Finding and downloading models on Hugging Face</li><li data-fr="Recherche web, après votre accord">Web search, after you agree</li><li data-fr="Synchronisation iCloud Drive, si activée">iCloud Drive sync, if you enable it</li><li data-fr="Import d'une Skill depuis GitHub">Importing a Skill from GitHub</li></ul></div>
-  </div>
-  <p><a href="privacy.html" data-fr="Lire la politique de confidentialité">Read the privacy policy</a></p>
-</div></section>
-
-<section id="get" class="wrap get">
-  <h2 data-fr="Obtenir Local MLX">Get Local MLX</h2>
-  <p data-fr="L'application n'est pas encore sur l'App Store. Vous pouvez la compiler avec Xcode 27.3 pour macOS 27 ou iOS et iPadOS 27.">The app is not on the App Store yet. You can build it with Xcode 27.3 for macOS 27, iOS 27 and iPadOS 27.</p>
-  <pre><code>git clone https://github.com/MrFlappy0/Local-MLX.git
-open "Local-MLX/Local MLX.xcodeproj"</code></pre>
-</section>
-
-<section id="faq" class="wrap">
-  <h2 data-fr="Questions fréquentes">Questions</h2>
-  <details><summary data-fr="Fonctionne-t-elle sans Internet ?">Does it work offline?</summary><p data-fr="Oui, une fois le modèle téléchargé. La recherche web et le téléchargement demandent une connexion.">Yes, once a model is downloaded. Web search and downloads need a connection.</p></details>
-  <details><summary data-fr="Faut-il un compte ?">Do I need an account?</summary><p data-fr="Non.">No.</p></details>
-  <details><summary data-fr="Quels appareils ?">Which devices run it?</summary><p data-fr="Les appareils Apple sous macOS 27, iOS 27 ou iPadOS 27. La taille des modèles utilisables dépend de la mémoire.">Apple devices on macOS 27, iOS 27 or iPadOS 27. The largest usable model depends on memory.</p></details>
-  <details><summary data-fr="Les réponses sont-elles fiables ?">Can I trust the answers?</summary><p data-fr="Les modèles peuvent se tromper. Vérifiez les informations importantes.">Models can be wrong. Check anything important.</p></details>
-</section>
-</main>
-
-<footer class="foot"><div class="wrap foot-in">
-  <span>© Théo Noël. MIT License.</span>
-  <span><a href="docs.html">Docs</a> <a href="privacy.html" data-fr="Confidentialité">Privacy</a> <a href="https://github.com/MrFlappy0/Local-MLX/issues" data-fr="Assistance">Support</a></span>
-</div></footer>
+<body data-page="home">
+<div id="root"></div>
+<noscript><p style="padding:2rem">Local MLX runs open AI models on your Apple device. This site needs JavaScript. Source and documentation: <a href="https://github.com/MrFlappy0/Local-MLX">github.com/MrFlappy0/Local-MLX</a></p></noscript>
 </body>
 </html>
