@@ -44,17 +44,17 @@ struct ChatComposerCard<Leading: View, Trailing: View>: View {
     private let trailingAccessory: Trailing
 
     @Environment(\.locale) var locale
-    @FocusState private var isMessageFieldFocused: Bool
-    @State private var isAttachmentImporterPresented = false
+    @FocusState var isMessageFieldFocused: Bool
+    @State var isAttachmentImporterPresented = false
     @State private var selectedSuggestionIndex = 0
-    @State private var isCommandPopupDismissed = false
+    @State var isCommandPopupDismissed = false
     @State private var isDropTargeted = false
     /// The voice button takes the place of Stop: a late click on Stop must not start the microphone.
-    @State private var isStopJustReplaced = false
-    @State private var isPhotosPickerPresented = false
+    @State var isStopJustReplaced = false
+    @State var isPhotosPickerPresented = false
     @State private var photoSelection: [PhotosPickerItem] = []
-    @State private var isWorkspacePresented = false
-    @State private var isTranscriptionPresented = false
+    @State var isWorkspacePresented = false
+    @State var isTranscriptionPresented = false
     #if os(iOS)
     @State private var isCameraPresented = false
     @State private var isCameraAccessAlertPresented = false
@@ -121,16 +121,16 @@ struct ChatComposerCard<Leading: View, Trailing: View>: View {
         self.trailingAccessory = trailingAccessory()
     }
 
-    private var canSend: Bool {
+    var canSend: Bool {
         isEnabled && !isGenerating && !isVoiceInputActive && !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
-    private var offersVoiceConversation: Bool {
+    var offersVoiceConversation: Bool {
         onVoiceConversation != nil && isEnabled && !isEditing && !isVoiceInputActive
             && attachments.isEmpty && text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
-    private var remainingAttachmentSlots: Int {
+    var remainingAttachmentSlots: Int {
         max(ChatImageSource.maximumAttachments - attachments.count, 0)
     }
 
@@ -145,7 +145,7 @@ struct ChatComposerCard<Leading: View, Trailing: View>: View {
 
     @ScaledMetric(relativeTo: .body) private var typeScale: CGFloat = 1
 
-    private var iconButtonSize: CGFloat {
+    var iconButtonSize: CGFloat {
         #if os(iOS)
         let base: CGFloat = 40
         #else
@@ -287,160 +287,17 @@ struct ChatComposerCard<Leading: View, Trailing: View>: View {
                     .accessibilityHint("Enter a message or slash command for the selected local model.")
 
                 HStack(spacing: controlSpacing) {
-                    Menu {
-                        Button("Choose Files…", systemImage: "doc.badge.plus") {
-                            isAttachmentImporterPresented = true
-                        }
-                        Button("Photo Library…", systemImage: "photo") {
-                            isPhotosPickerPresented = true
-                        }
-                        .disabled(remainingAttachmentSlots == 0)
-                        #if os(iOS)
-                        if ChatCameraPicker.isCameraAvailable {
-                            Button("Take Photo…", systemImage: "camera") {
-                                presentCamera()
-                            }
-                            .disabled(remainingAttachmentSlots == 0)
-                        }
-                        #endif
-                        Button("Paste Image", systemImage: "photo.on.rectangle") {
-                            pasteImageFromClipboard()
-                        }
-                        if onAddTranscript != nil {
-                            Button("Transcribe Audio…", systemImage: "waveform.badge.magnifyingglass") {
-                                isTranscriptionPresented = true
-                            }
-                        }
-                        if onUseWorkspace != nil {
-                            Button("Document Workspaces", systemImage: "folder") {
-                                isWorkspacePresented = true
-                            }
-                        }
-
-                        Divider()
-
-                        Button("Slash Commands", systemImage: "apple.terminal") {
-                            if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                                text = "/"
-                            } else if !text.hasPrefix("/") {
-                                text = "/\(text)"
-                            }
-                            isCommandPopupDismissed = false
-                            isMessageFieldFocused = true
-                        }
-
-                        if let onSavePrompt {
-                            Menu("Saved Prompts", systemImage: "bookmark") {
-                                ForEach(savedPrompts) { prompt in
-                                    Button(prompt.title) {
-                                        onChoosePrompt(PromptVariables.draft(
-                                            applying: prompt.content,
-                                            to: text,
-                                            clipboard: LocalMLXClipboard.paste,
-                                            locale: locale
-                                        ))
-                                        isMessageFieldFocused = true
-                                    }
-                                }
-                                Section("Placeholders: {selection} is the message field, {clipboard}, {date}") {
-                                    Button("Save Message as Prompt", systemImage: "plus") { onSavePrompt(text) }
-                                        .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                                }
-                            }
-                        }
-
-                        Menu("Prompt Templates", systemImage: "text.quote") {
-                            ForEach(ChatPromptCategory.allCases) { category in
-                                Menu(category.title) {
-                                    ForEach(ChatPromptTemplate.allCases.filter { $0.category == category }) { template in
-                                        Button(template.title, systemImage: template.symbol) {
-                                            onChoosePrompt(template.prompt)
-                                            isMessageFieldFocused = true
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    } label: {
-                        Image(systemName: "plus")
-                            .font(.body.weight(.medium))
-                            .foregroundStyle(.secondary)
-                            .frame(width: iconButtonSize, height: iconButtonSize)
-                            .localMLXTouchTarget()
-                    }
-                    .menuOrder(.fixed)
-                    .menuStyle(.borderlessButton)
-                    .menuIndicator(.hidden)
-                    .tint(.primary)
-                    #if os(macOS)
-                    .contentShape(Circle())
-                    #endif
-                    .disabled(!isEnabled)
-                    .help("Add files, photos, commands or prompt templates")
-                    .accessibilityLabel("Add to Message")
+                    addMenu
 
                     leadingAccessory
 
                     Spacer(minLength: 4)
 
+                    // The model name takes the free room before the space beside it does.
                     trailingAccessory
+                        .layoutPriority(1)
 
-                    if let onVoiceInput {
-                        Button { onVoiceInput($text) } label: {
-                            Image(systemName: isVoiceInputActive ? "waveform" : "mic")
-                                .font(.body.weight(.medium))
-                                .frame(width: iconButtonSize, height: iconButtonSize)
-                                .background(isVoiceInputActive ? Color.orange.opacity(0.18) : .clear, in: Circle())
-                                .foregroundStyle(isVoiceInputActive ? .orange : .secondary)
-                                .localMLXTouchTarget()
-                        }
-                        .buttonStyle(.plain)
-                        #if os(macOS)
-                        .contentShape(Circle())
-                        #endif
-                        .disabled(!isEnabled)
-                        .accessibilityLabel(isVoiceInputActive ? "Stop Dictation" : "Dictate a message")
-                        .accessibilityValue(isVoiceInputActive ? "Listening" : "Not listening")
-                        .help(isVoiceInputActive ? "Stop Dictation" : "Dictate a message")
-                    }
-
-                    if isGenerating {
-                        Button(action: onStop) {
-                            Image(systemName: "stop.fill")
-                                .font(.subheadline.weight(.semibold))
-                                .frame(width: iconButtonSize, height: iconButtonSize)
-                        }
-                        .buttonStyle(.borderedProminent)
-                        .buttonBorderShape(.circle)
-                        .tint(.red)
-                        .help("Stop Generation")
-                        .accessibilityLabel("Stop Generation")
-                    } else if offersVoiceConversation, let onVoiceConversation {
-                        Button(action: onVoiceConversation) {
-                            Image(systemName: "waveform")
-                                .font(.subheadline.weight(.semibold))
-                                .frame(width: iconButtonSize, height: iconButtonSize)
-                        }
-                        .buttonStyle(.borderedProminent)
-                        .buttonBorderShape(.circle)
-                        .tint(LocalMLXTheme.accent)
-                        .disabled(isStopJustReplaced)
-                        .help("Start a voice conversation")
-                        .accessibilityLabel("Start a voice conversation")
-                    } else {
-                        Button(action: handleSubmit) {
-                            Image(systemName: "arrow.up")
-                                .font(.subheadline.weight(.semibold))
-                                .frame(width: iconButtonSize, height: iconButtonSize)
-                        }
-                        .buttonStyle(.borderedProminent)
-                        .buttonBorderShape(.circle)
-                        .tint(LocalMLXTheme.accent)
-                        .disabled(!canSend)
-                        .accessibilityLabel("Send Message")
-                        .accessibilityHint("Sends the message to the selected local model.")
-                        .keyboardShortcut(.return, modifiers: .command)
-                    }
+                    actionButtons
                 }
             }
             .padding(.horizontal, 14)
@@ -530,7 +387,7 @@ struct ChatComposerCard<Leading: View, Trailing: View>: View {
         }
     }
 
-    private func handleSubmit() {
+    func handleSubmit() {
         guard canSend else { return }
 
         if isCommandPopupVisible, !slashSuggestions.isEmpty {
@@ -604,7 +461,7 @@ struct ChatComposerCard<Leading: View, Trailing: View>: View {
     }
 
     #if os(iOS)
-    private func presentCamera() {
+    func presentCamera() {
         Task {
             if await ChatCameraPicker.requestAccess() {
                 isCameraPresented = true

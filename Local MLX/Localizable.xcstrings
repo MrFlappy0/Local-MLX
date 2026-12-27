@@ -2485,58 +2485,6 @@
         }
       }
     },
-    "%lld local models" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld نموذج محلي"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld local models"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld modelos locales"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld modèles locaux"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld स्थानीय मॉडल"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld modelos locais"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Локальных моделей: %lld"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld 个本地模型"
-          }
-        }
-      }
-    },
     "%lld MB" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4095,58 +4043,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "1 小时"
-          }
-        }
-      }
-    },
-    "1 local model" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "نموذج محلي واحد"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 local model"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 modelo local"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 modèle local"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 स्थानीय मॉडल"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 modelo local"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 локальная модель"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 个本地模型"
           }
         }
       }
@@ -39969,52 +39865,6 @@
         }
       }
     },
-    "Manage local MLX models on this device, inspect storage details, or add a new model." : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "أدر نماذج MLX المحلية على هذا الجهاز، وافحص تفاصيل التخزين، أو أضف نموذجًا جديدًا."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gestiona los modelos MLX locales de este dispositivo, revisa los detalles de almacenamiento o añade un modelo nuevo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gérez les modèles MLX locaux sur cet appareil, consultez le stockage ou ajoutez un modèle."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "इस डिवाइस पर स्थानीय MLX मॉडल प्रबंधित करें, संग्रहण विवरण देखें या नया मॉडल जोड़ें।"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gerencie os modelos MLX locais neste dispositivo, veja detalhes de armazenamento ou adicione um novo modelo."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Управляйте локальными моделями MLX на этом устройстве, смотрите сведения о хранилище или добавьте новую модель."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在此设备上管理本地 MLX 模型、查看存储详情或添加新模型。"
-          }
-        }
-      }
-    },
     "Manage Models" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -43465,52 +43315,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "模型"
-          }
-        }
-      }
-    },
-    "Models & Storage" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "النماذج والتخزين"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modelos y almacenamiento"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modèles et stockage"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "मॉडल और संग्रहण"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modelos e armazenamento"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Модели и хранилище"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "模型与存储"
           }
         }
       }
@@ -66627,6 +66431,52 @@
         }
       }
     },
+    "Storage" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stockage"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Almacenamiento"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Armazenamento"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Хранилище"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التخزين"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "स्टोरेज"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "存储"
+          }
+        }
+      }
+    },
     "Strict" : {
       "localizations" : {
         "ar" : {
@@ -72693,16 +72543,28 @@
     },
     "This device has no graphics processor that can run downloaded models. The iOS Simulator cannot run them: use an iPhone, iPad or Mac." : {
       "localizations" : {
-        "fr" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cet appareil n’a pas de processeur graphique capable d’exécuter les modèles téléchargés. Le simulateur iOS ne peut pas les exécuter : utilisez un iPhone, un iPad ou un Mac."
+            "value" : "لا يحتوي هذا الجهاز على معالج رسوميات يمكنه تشغيل النماذج المنزّلة. لا يستطيع محاكي iOS تشغيلها: استخدم iPhone أو iPad أو Mac."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Este dispositivo no tiene un procesador gráfico capaz de ejecutar los modelos descargados. El simulador de iOS no puede ejecutarlos: usa un iPhone, iPad o Mac."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet appareil n’a pas de processeur graphique capable d’exécuter les modèles téléchargés. Le simulateur iOS ne peut pas les exécuter : utilisez un iPhone, un iPad ou un Mac."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस डिवाइस में डाउनलोड किए गए मॉडल चलाने लायक ग्राफ़िक्स प्रोसेसर नहीं है। iOS सिम्युलेटर उन्हें नहीं चला सकता: iPhone, iPad या Mac इस्तेमाल करें।"
           }
         },
         "pt-BR" : {
@@ -72715,18 +72577,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "В этом устройстве нет графического процессора, способного запускать загруженные модели. Симулятор iOS не может их запускать: используйте iPhone, iPad или Mac."
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "لا يحتوي هذا الجهاز على معالج رسوميات يمكنه تشغيل النماذج المنزّلة. لا يستطيع محاكي iOS تشغيلها: استخدم iPhone أو iPad أو Mac."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "इस डिवाइस में डाउनलोड किए गए मॉडल चलाने लायक ग्राफ़िक्स प्रोसेसर नहीं है। iOS सिम्युलेटर उन्हें नहीं चला सकता: iPhone, iPad या Mac इस्तेमाल करें।"
           }
         },
         "zh-Hans" : {
@@ -73401,10 +73251,22 @@
     },
     "This model (%@) is larger than the memory this device can give the app (%@). Choose a smaller model." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هذا النموذج (%1$@) أكبر من الذاكرة التي يمكن لهذا الجهاز منحها للتطبيق (%2$@). اختر نموذجًا أصغر."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "This model (%1$@) is larger than the memory this device can give the app (%2$@). Choose a smaller model."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este modelo (%1$@) supera la memoria que este dispositivo puede dar a la app (%2$@). Elige un modelo más pequeño."
           }
         },
         "fr" : {
@@ -73413,10 +73275,10 @@
             "value" : "Ce modèle (%1$@) dépasse la mémoire que cet appareil peut donner à l’app (%2$@). Choisissez un modèle plus petit."
           }
         },
-        "es" : {
+        "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este modelo (%1$@) supera la memoria que este dispositivo puede dar a la app (%2$@). Elige un modelo más pequeño."
+            "value" : "यह मॉडल (%1$@) उस मेमरी से बड़ा है जो यह डिवाइस ऐप को दे सकता है (%2$@)। कोई छोटा मॉडल चुनें।"
           }
         },
         "pt-BR" : {
@@ -73429,18 +73291,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Эта модель (%1$@) больше памяти, которую устройство может выделить приложению (%2$@). Выберите модель поменьше."
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "هذا النموذج (%1$@) أكبر من الذاكرة التي يمكن لهذا الجهاز منحها للتطبيق (%2$@). اختر نموذجًا أصغر."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "यह मॉडल (%1$@) उस मेमरी से बड़ा है जो यह डिवाइस ऐप को दे सकता है (%2$@)। कोई छोटा मॉडल चुनें।"
           }
         },
         "zh-Hans" : {

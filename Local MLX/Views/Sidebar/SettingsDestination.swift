@@ -55,6 +55,9 @@ struct SettingsGroup: Identifiable {
     }
 
     static let all: [SettingsGroup] = [
+        SettingsGroup(id: "models", title: "Local Models", destinations: [
+            .section(.discover), .section(.models), .category(.storage), .category(.modelDefaults)
+        ]),
         SettingsGroup(id: "app", title: "App", destinations: [
             .category(.general), .category(.appearance), .category(.performance),
             .category(.iCloud), .category(.privacy)
@@ -64,9 +67,6 @@ struct SettingsGroup: Identifiable {
         ]),
         SettingsGroup(id: "integrations", title: "Integrations", destinations: [
             .category(.webSearch), .category(.mcp), .category(.localAPI)
-        ]),
-        SettingsGroup(id: "models", title: "Local Models", destinations: [
-            .section(.discover), .section(.models), .category(.storage), .category(.modelDefaults)
         ])
     ]
 }

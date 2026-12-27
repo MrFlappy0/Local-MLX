@@ -15,6 +15,13 @@ struct ContentPolicyTests {
         #expect(ContentPolicy.isUnfiltered(repositoryID: repositoryID, tags: tags))
     }
 
+    @Test("a narrow screen also drops the chat suffix")
+    func dropsChatSuffixWhenAsked() {
+        #expect(ContentPolicy.shortModelName("mlx-community/gemma-3-270m-it-4bit", dropsChatSuffix: true) == "gemma-3-270m")
+        #expect(ContentPolicy.shortModelName("a/Llama-3.2-3B-Instruct-4bit", dropsChatSuffix: true) == "Llama-3.2-3B")
+        #expect(ContentPolicy.shortModelName("a/Granite-item-4bit", dropsChatSuffix: true) == "Granite-item")
+    }
+
     @Test("ordinary models stay listed")
     func keepsOrdinaryModels() {
         #expect(!ContentPolicy.isUnfiltered(repositoryID: "mlx-community/Qwen3-8B-4bit", tags: ["mlx", "conversational"]))

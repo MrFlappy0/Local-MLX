@@ -59,45 +59,6 @@ struct ModelLibraryView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.md) {
                 if !library.models.isEmpty {
-                    LocalMLXPageHeader(
-                        "Models",
-                        subtitle: "Manage local MLX models on this device, inspect storage details, or add a new model.",
-                        statusTitle: library.models.count == 1
-                            ? LocalizedStringKey("1 local model")
-                            : LocalizedStringKey("\(library.models.count) local models"),
-                        statusSymbol: "cpu"
-                    ) {
-                        LocalMLXFlowLayout(spacing: 8, lineSpacing: 6) {
-                            Button {
-                                openCatalog()
-                            } label: {
-                                Label("Discover Models", systemImage: "globe")
-                            }
-                            .buttonStyle(.borderedProminent)
-                            .tint(LocalMLXTheme.accent)
-                            .controlSize(.small)
-                            .disabled(isLibraryBusy)
-
-                            Button {
-                                isSetupGuidePresented = true
-                            } label: {
-                                Label("Help Me Choose", systemImage: "wand.and.stars")
-                            }
-                            .buttonStyle(.bordered)
-                            .controlSize(.small)
-                            .disabled(isLibraryBusy)
-
-                            Button {
-                                isImporterPresented = true
-                            } label: {
-                                Label("Import Folder…", systemImage: "square.and.arrow.down")
-                            }
-                            .buttonStyle(.bordered)
-                            .controlSize(.small)
-                            .disabled(isLibraryBusy)
-                        }
-                    }
-
                     ModelLibraryFilterBar(searchText: $searchText, kindFilter: $kindFilter)
                 }
 
@@ -130,6 +91,12 @@ struct ModelLibraryView: View {
                 } else {
                     modelList
                 }
+
+                if !library.isLoading, !library.models.isEmpty {
+                    browseButton
+                        .frame(maxWidth: .infinity)
+                        .padding(.top, LocalMLXTheme.Spacing.sm)
+                }
             }
             .padding(.horizontal, horizontalSizeClass == .compact ? LocalMLXTheme.Spacing.lg : LocalMLXTheme.Spacing.xl)
             .padding(.vertical, 20)
@@ -140,13 +107,6 @@ struct ModelLibraryView: View {
         .background(LocalMLXTheme.canvasBackground)
         .localizedNavigationTitle("Models")
         .toolbar {
-            ToolbarItem(placement: .automatic) {
-                Button(action: openCatalog) {
-                    Label("Discover", systemImage: "globe")
-                }
-                .help("Browse and filter Hugging Face MLX models")
-            }
-
             ToolbarItem(placement: .primaryAction) {
                 Menu {
                     Button("Help Me Choose", systemImage: "sparkles.rectangle.stack") {

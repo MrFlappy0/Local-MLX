@@ -215,7 +215,6 @@ struct AppSettingsView: View {
                 cacheNoticeTone: cacheNoticeTone,
                 cacheNotice: $cacheNotice,
                 isClearHFCacheConfirmationPresented: $isClearHFCacheConfirmationPresented,
-                onOpenModels: onOpenModels,
                 onOpenHistory: onOpenHistory
             )
         case .modelDefaults:

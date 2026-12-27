@@ -76,7 +76,7 @@ struct ComposerModelMenu: View {
                 title
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
-                    .truncationMode(.middle)
+                    .truncationMode(.tail)
                 // No room on iPhone; the speed is already shown under each reply.
                 if horizontalSizeClass != .compact, let liveTokensPerSecond, liveTokensPerSecond > 0 {
                     Text("\(liveTokensPerSecond.formatted(.number.precision(.fractionLength(1)).locale(locale))) tok/s")
@@ -84,8 +84,9 @@ struct ComposerModelMenu: View {
                         .monospacedDigit()
                 }
             }
-            .font(.subheadline.weight(.medium))
-            .padding(.horizontal, 12)
+            // A smaller face on iPhone: the name has about half the row.
+            .font(horizontalSizeClass == .compact ? .footnote.weight(.medium) : .subheadline.weight(.medium))
+            .padding(.horizontal, horizontalSizeClass == .compact ? 8 : 12)
             .padding(.vertical, 7)
             .background(LocalMLXTheme.subtleFill, in: Capsule())
             .localMLXTouchTarget()
@@ -121,7 +122,7 @@ struct ComposerModelMenu: View {
 
     private var title: Text {
         if let name = selectedModel?.name ?? conversationModelName {
-            Text(ContentPolicy.shortModelName(name))
+            Text(ContentPolicy.shortModelName(name, dropsChatSuffix: horizontalSizeClass == .compact))
         } else {
             Text("Choose a model")
         }

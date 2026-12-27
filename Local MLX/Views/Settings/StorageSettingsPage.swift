@@ -7,13 +7,11 @@ struct StorageSettingsPage: View {
     let cacheNoticeTone: LocalMLXNoticeTone
     @Binding var cacheNotice: String?
     @Binding var isClearHFCacheConfirmationPresented: Bool
-    let onOpenModels: () -> Void
     let onOpenHistory: () -> Void
 
     var body: some View {
         Form {
             Section("Local Libraries") {
-                SettingsNavigationRow(title: "Manage Installed Models…", symbol: "square.stack.3d.up", action: onOpenModels)
                 SettingsNavigationRow(title: "Manage History & Backups…", symbol: "clock.arrow.circlepath", action: onOpenHistory)
             }
 
@@ -30,6 +28,7 @@ struct StorageSettingsPage: View {
                     Label("Cached Download Data", systemImage: "internaldrive")
                         .labelStyle(.settingsRow)
                 }
+                #if os(macOS)
                 if let path = huggingFaceCachePath {
                     LabeledContent {
                         Text(path)
@@ -42,6 +41,7 @@ struct StorageSettingsPage: View {
                             .labelStyle(.settingsRow)
                     }
                 }
+                #endif
                 Button("Clear Download Cache…", role: .destructive) {
                     isClearHFCacheConfirmationPresented = true
                 }

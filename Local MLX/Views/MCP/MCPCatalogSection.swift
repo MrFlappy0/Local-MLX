@@ -34,7 +34,7 @@ private struct MCPCatalogRow: View {
                 HStack(spacing: 4) {
                     Text(preset.displayTitle)
                         .font(.subheadline.weight(.medium))
-                        .lineLimit(1)
+                        .lineLimit(2)
                     if preset.usesInternet {
                         Image(systemName: "globe")
                             .font(.caption2)

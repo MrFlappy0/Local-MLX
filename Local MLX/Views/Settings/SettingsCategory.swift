@@ -24,7 +24,7 @@ enum SettingsCategory: String, CaseIterable, Hashable, Identifiable {
         case .appearance: "Appearance"
         case .chatAndGeneration: "Chat & Generation"
         case .performance: "Runtime"
-        case .storage: "Models & Storage"
+        case .storage: "Storage"
         case .modelDefaults: "Model Defaults"
         case .iCloud: "iCloud Sync"
         case .skills: "Skills"
@@ -43,7 +43,7 @@ enum SettingsCategory: String, CaseIterable, Hashable, Identifiable {
         case .appearance: localizedString("Appearance", locale: locale)
         case .chatAndGeneration: localizedString("Chat & Generation", locale: locale)
         case .performance: localizedString("Runtime", locale: locale)
-        case .storage: localizedString("Models & Storage", locale: locale)
+        case .storage: localizedString("Storage", locale: locale)
         case .modelDefaults: localizedString("Model Defaults", locale: locale)
         case .iCloud: localizedString("iCloud Sync", locale: locale)
         case .skills: localizedString("Skills", locale: locale)

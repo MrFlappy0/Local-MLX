@@ -21,6 +21,11 @@ extension ContentView {
                         .disabled(cannotStartChat)
                 }
 
+                sidebarRow("Models", symbol: "square.stack.3d.up") {
+                    coordinator.selectedSection = .models
+                    isCompactDrawerPresented = false
+                }
+
                 if !lists.pinned.isEmpty {
                     Section(isExpanded: $isPinnedExpanded) {
                         ForEach(lists.pinned) { chatRow($0) }
@@ -64,7 +69,8 @@ extension ContentView {
         // The iPhone drawer has its own search field and buttons at the bottom.
         return Group {
             if isCompact {
-                list
+                // The drawer has its own title: no second top margin under it.
+                list.contentMargins(.top, 0, for: .scrollContent)
             } else {
                 list
                     .searchable(text: $sidebarSearch, placement: .sidebar, prompt: "Search")

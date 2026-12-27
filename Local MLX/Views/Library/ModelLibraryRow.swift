@@ -56,15 +56,24 @@ struct ModelLibraryRow: View {
             }
     }
 
+    private var publisher: String? {
+        let parts = model.name.split(separator: "/")
+        return parts.count > 1 ? String(parts[0]) : nil
+    }
+
     /// Name on one line, one quiet facts line beneath it.
     private var modelDetails: some View {
         VStack(alignment: .leading, spacing: 3) {
-            Text(model.name)
+            Text(ContentPolicy.shortModelName(model.name))
                 .font(.body.weight(.semibold))
                 .lineLimit(1)
                 .truncationMode(.middle)
 
             LocalMLXFlowLayout(spacing: 6, lineSpacing: 2) {
+                if let publisher {
+                    Text(verbatim: publisher)
+                    Text("·").accessibilityHidden(true)
+                }
                 Text(model.kind == .vision ? "Vision Model" : "Text Model")
                 if let quantizationBits = storageDetails?.quantizationBits {
                     Text("·").accessibilityHidden(true)

@@ -98,33 +98,33 @@ struct SkillsCenterView: View {
             } else {
                 splitWorkspaceLayout
                     .localizedNavigationTitle("Skills")
-                    .searchable(text: $searchText, prompt: "Search skills, tags, or descriptions")
-                    .toolbar {
-                        ToolbarItemGroup(placement: .automatic) {
-                            Menu {
-                                Button {
-                                    isImporterPresented = true
-                                } label: {
-                                    Label("Import File, Folder, or ZIP…", systemImage: "square.and.arrow.down")
-                                }
-                                Button {
-                                    gitHubURLDraft = ""
-                                    gitHubImportError = nil
-                                    isGitHubImportPresented = true
-                                } label: {
-                                    Label("Import from GitHub URL…", systemImage: "link")
-                                }
-                            } label: {
-                                Label("Import Skill", systemImage: "square.and.arrow.down")
-                            }
-
-                            Button {
-                                isNewSkillSheetPresented = true
-                            } label: {
-                                Label("New Skill", systemImage: "plus")
-                            }
-                        }
+            }
+        }
+        .searchable(text: $searchText, prompt: "Search skills, tags, or descriptions")
+        .toolbar {
+            ToolbarItemGroup(placement: .primaryAction) {
+                Menu {
+                    Button {
+                        isImporterPresented = true
+                    } label: {
+                        Label("Import File, Folder, or ZIP…", systemImage: "square.and.arrow.down")
                     }
+                    Button {
+                        gitHubURLDraft = ""
+                        gitHubImportError = nil
+                        isGitHubImportPresented = true
+                    } label: {
+                        Label("Import from GitHub URL…", systemImage: "link")
+                    }
+                } label: {
+                    Label("Import Skill", systemImage: "square.and.arrow.down")
+                }
+
+                Button {
+                    isNewSkillSheetPresented = true
+                } label: {
+                    Label("New Skill", systemImage: "plus")
+                }
             }
         }
         .task {
@@ -292,85 +292,12 @@ struct SkillsCenterView: View {
         }
     }
 
-    private var skillSearchField: some View {
-        HStack(spacing: 8) {
-            Image(systemName: "magnifyingglass")
-                .foregroundStyle(.secondary)
-                .accessibilityHidden(true)
-            TextField("Search skills, tags, or descriptions", text: $searchText)
-                .textFieldStyle(.plain)
-                .accessibilityLabel("Search skills, tags, or descriptions")
-            if !searchText.isEmpty {
-                Button {
-                    searchText = ""
-                } label: {
-                    Image(systemName: "xmark.circle.fill")
-                        .foregroundStyle(.secondary)
-                        .localMLXTouchTarget()
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Clear search")
-            }
-        }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
-        .localMLXGlass(in: Capsule(), interactive: true)
-    }
-
-    @ViewBuilder
-    private var skillActionButtons: some View {
-        Menu {
-            Button {
-                isImporterPresented = true
-            } label: {
-                Label("Import File, Folder, or ZIP…", systemImage: "square.and.arrow.down")
-            }
-            Button {
-                gitHubURLDraft = ""
-                gitHubImportError = nil
-                isGitHubImportPresented = true
-            } label: {
-                Label("Import from GitHub URL…", systemImage: "link")
-            }
-        } label: {
-            Label("Import Skill", systemImage: "square.and.arrow.down")
-        }
-        .buttonStyle(.bordered)
-        .controlSize(.small)
-
-        Button {
-            isNewSkillSheetPresented = true
-        } label: {
-            Label("New Skill", systemImage: "plus")
-        }
-        .buttonStyle(.bordered)
-        .controlSize(.small)
-    }
-
     var embeddedListLayout: some View {
         Form {
             Section {
-                // Narrow screens put the search field above the actions instead of truncating both.
-                #if os(iOS)
-                VStack(alignment: .leading, spacing: 10) {
-                    skillSearchField
-                    HStack(spacing: 10) { skillActionButtons }
-                }
-                #else
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 10) {
-                        skillSearchField
-                            .frame(minWidth: 260)
-                        skillActionButtons
-                    }
-                    VStack(alignment: .leading, spacing: 10) {
-                        skillSearchField
-                        HStack(spacing: 10) { skillActionButtons }
-                    }
-                }
-                #endif
                 skillsFilterBar
             }
+            .listSectionSeparator(.hidden, edges: .top)
 
             if let errorMessage {
                 Section {
@@ -416,6 +343,8 @@ struct SkillsCenterView: View {
             }
         }
         .formStyle(.grouped)
+        // The filters sit right under the title.
+        .contentMargins(.top, 4, for: .scrollContent)
     }
 
 }

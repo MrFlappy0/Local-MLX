@@ -85,29 +85,9 @@ struct MCPIntegrationsView: View {
     var body: some View {
         let formContent = Form {
             Section {
-                #if os(macOS)
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 10) {
-                        searchField
-                            .frame(minWidth: 260)
-                        actionButtons
-                    }
-                    VStack(alignment: .leading, spacing: 10) {
-                        searchField
-                        HStack(spacing: 10) { actionButtons }
-                    }
-                }
-                #else
-                VStack(alignment: .leading, spacing: 10) {
-                    searchField
-                    // A Form lays a plain Label out as a list row, which stretches this one.
-                    HStack(spacing: 10) { actionButtons }
-                        .labelStyle(.titleAndIcon)
-                        .buttonStyle(.bordered)
-                }
-                #endif
                 filterBar
             }
+            .listSectionSeparator(.hidden, edges: .top)
 
             if let errorMessage {
                 Section {
@@ -155,6 +135,8 @@ struct MCPIntegrationsView: View {
             securitySection
         }
         .formStyle(.grouped)
+        // The filters sit right under the title.
+        .contentMargins(.top, 4, for: .scrollContent)
 
         Group {
             if isEmbeddedInSettings {
@@ -163,6 +145,10 @@ struct MCPIntegrationsView: View {
                 formContent
                     .localizedNavigationTitle("MCP & Integrations")
             }
+        }
+        .searchable(text: $searchText, prompt: "Filter integrations…")
+        .toolbar {
+            ToolbarItemGroup(placement: .primaryAction) { actionButtons }
         }
         .task {
             if servers.isEmpty {
@@ -262,18 +248,6 @@ struct MCPIntegrationsView: View {
         }
     }
 
-    private var searchField: some View {
-        HStack(spacing: LocalMLXTheme.Spacing.sm) {
-            Image(systemName: "magnifyingglass")
-                .foregroundStyle(.secondary)
-                .accessibilityHidden(true)
-            TextField("Filter integrations…", text: $searchText, prompt: Text("Filter integrations…"))
-                .textFieldStyle(.plain)
-                .labelsHidden()
-                .accessibilityLabel("Filter integrations…")
-        }
-    }
-
     @ViewBuilder
     private var actionButtons: some View {
         Menu {
@@ -287,15 +261,12 @@ struct MCPIntegrationsView: View {
         } label: {
             Label("Configuration", systemImage: "square.and.arrow.down")
         }
-        .fixedSize()
 
         Button {
             isAddSheetPresented = true
         } label: {
             Label("Add Server", systemImage: "plus")
         }
-        .buttonStyle(.borderedProminent)
-        .tint(LocalMLXTheme.accent)
     }
 
     private var filterBar: some View {
@@ -371,7 +342,7 @@ struct MCPIntegrationsView: View {
     private var compatibilityText: some View {
         if let selectedModelName {
             let support = LocalModelToolCallingSupport.classify(modelName: selectedModelName)
-            Text("\(selectedModelName): \(support.displayTitle)")
+            Text("\(ContentPolicy.shortModelName(selectedModelName)): \(support.displayTitle)")
                 .foregroundStyle(supportColor(support))
         } else {
             Text("Local tool-calling reliability depends on the active model's training and chat template. Unverified or small models may emit malformed tool calls.")
