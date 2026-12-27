@@ -1,121 +1,113 @@
 import { useEffect, useRef, useState } from "react";
-import { REPO, store, useLang, useT } from "./Shell.jsx";
-import { DEFAULT_ROBOT, LOOKS, Robot } from "./Robot.jsx";
+import { REPO, useLang, useT } from "./Shell.jsx";
 import skills from "./skills.json";
 
-const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const useFr = () => (useLang() === "fr" ? 1 : 0);
 
-/* ---------- Hero: the robot and a scripted chat ---------- */
+/* ---------- Hero ---------- */
 
-const DEMO = [
-  [["Plan three days in Kyoto", "Prépare trois jours à Kyoto"],
-   ["Day 1: Higashiyama and Kiyomizu-dera. Day 2: Arashiyama early, then Kinkaku-ji. Day 3: Fushimi Inari at sunrise and Gion in the evening.",
-    "Jour 1 : Higashiyama et Kiyomizu-dera. Jour 2 : Arashiyama tôt, puis Kinkaku-ji. Jour 3 : Fushimi Inari au lever du soleil et Gion le soir."]],
-  [["Explain actors in Swift", "Explique les actors en Swift"],
-   ["An actor protects its own state: only one task touches it at a time, and you use await to get in. No locks to manage.",
-    "Un actor protège son propre état : une seule tâche y touche à la fois, et on y entre avec await. Aucun verrou à gérer."]],
-  [["Make this email kinder", "Rends cet e-mail plus aimable"],
-   ["“Thanks for your patience! Could you send the figures by Thursday? That would help me a lot.”",
-    "« Merci pour votre patience ! Pourriez-vous envoyer les chiffres d'ici jeudi ? Cela m'aiderait beaucoup. »"]],
-];
-
-function Hero({ robot }) {
+function Hero() {
   const t = useT();
-  const lang = useLang() === "fr" ? 1 : 0;
-  const [asked, setAsked] = useState(null);
-  const [shown, setShown] = useState(0);
-  const [thinking, setThinking] = useState(false);
-  const [offline, setOffline] = useState(false);
-  const answer = asked === null ? "" : DEMO[asked][1][lang];
+  const stage = useRef(null);
 
+  // The devices settle into place as the page scrolls: 0 at the top, 1 once scrolled.
   useEffect(() => {
-    if (asked === null) return undefined;
-    setShown(0);
-    setThinking(true);
-    let timer = setTimeout(function step() {
-      setThinking(false);
-      setShown((n) => (calm() ? answer.length : n + 2));
-      timer = setTimeout(step, 28);
-    }, 900);
-    return () => clearTimeout(timer);
-  }, [asked, lang]);
-
-  const typing = asked !== null && !thinking && shown < answer.length;
-  const mood = thinking ? "thinking" : typing ? "speaking" : "idle";
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+    let frame = 0;
+    const update = () => { frame = 0; stage.current?.style.setProperty("--p", Math.min(1, scrollY / 420).toFixed(3)); };
+    const onScroll = () => { frame ||= requestAnimationFrame(update); };
+    update();
+    addEventListener("scroll", onScroll, { passive: true });
+    return () => { removeEventListener("scroll", onScroll); cancelAnimationFrame(frame); };
+  }, []);
 
   return (
     <section className="hero">
-      <div className="hero-copy">
-        <h1>{t("AI that stays on your device.", "Une IA qui reste sur votre appareil.")}</h1>
-        <p className="lede">{t("Local MLX runs open models on iPhone, iPad and Mac. Download one, then talk to it, even without a connection.",
-          "Local MLX fait tourner des modèles ouverts sur iPhone, iPad et Mac. Téléchargez-en un, puis parlez-lui, même sans connexion.")}</p>
-        <div className="actions">
-          <a className="btn" href="#get">{t("Get the app", "Obtenir l'application")}</a>
-          <a className="btn ghost" href={REPO}>{t("View the source", "Voir le code")}</a>
-        </div>
-        <p className="muted">{t("Free and open source (MIT). No account.", "Gratuit et open source (MIT). Aucun compte.")}</p>
-      </div>
-
-      <div className="console" id="try">
-        <div className="console-top">
-          <span className={offline ? "net off" : "net"}>{offline ? t("Offline", "Hors ligne") : t("Online", "En ligne")}</span>
-          <label className="switch">
-            <input type="checkbox" checked={offline} onChange={(e) => setOffline(e.target.checked)} />
-            <span>{t("Airplane mode", "Mode avion")}</span>
-          </label>
-        </div>
-        <Robot size={230} mood={mood} robot={robot} />
-        <div className="talk" aria-live="polite">
-          {asked === null
-            ? <p className="muted">{t("Ask me something. Then turn on airplane mode and ask again.", "Demandez-moi quelque chose. Puis activez le mode avion et recommencez.")}</p>
-            : <>
-                <p className="me">{DEMO[asked][0][lang]}</p>
-                <p className="it">{thinking ? <span className="dots"><i /><i /><i /></span> : answer.slice(0, shown)}</p>
-              </>}
-        </div>
-        <div className="chips">
-          {DEMO.map(([q], i) => <button type="button" key={q[0]} onClick={() => { setAsked(null); requestAnimationFrame(() => setAsked(i)); }}>{q[lang]}</button>)}
-        </div>
-        <p className="fine">{t("Scripted demo: no model runs in this page. In the app, a downloaded model writes the answer on your device.",
-          "Démo scénarisée : aucun modèle ne tourne dans cette page. Dans l'application, un modèle téléchargé écrit la réponse sur votre appareil.")}</p>
+      <h1>{t("AI that stays", "Une IA qui reste")}<br />{t("on your device.", "sur votre appareil.")}</h1>
+      <p className="lede">{t("Open models running on your iPhone, iPad and Mac. No account, and no connection needed once a model is downloaded.",
+        "Des modèles ouverts sur votre iPhone, iPad et Mac. Sans compte, et sans connexion une fois le modèle téléchargé.")}</p>
+      <p className="actions">
+        <a className="btn" href="#get">{t("Get the app", "Obtenir l'application")}</a>
+        <a className="more" href={REPO}>{t("View the source on GitHub", "Voir le code sur GitHub")}</a>
+      </p>
+      <div className="trio" ref={stage}>
+        <div className="phone side left"><img src="assets/shot-iphone-models.jpg" width="640" height="1391" alt={t("Model suggestions on iPhone", "Suggestions de modèles sur iPhone")} /></div>
+        <div className="phone mid"><img src="assets/shot-iphone-chat.jpg" width="640" height="1391" alt={t("A chat answered on iPhone", "Une discussion sur iPhone")} /></div>
+        <div className="phone side right"><img src="assets/shot-iphone-skills.jpg" width="640" height="1391" alt={t("Built-in Skills on iPhone", "Les Skills intégrées sur iPhone")} /></div>
       </div>
     </section>
   );
 }
 
-/* ---------- Where your words go ---------- */
+/* ---------- Tour: the text scrolls, the screen follows ---------- */
 
-function Flow() {
-  const t = useT();
-  const [local, setLocal] = useState(true);
+const STEPS = [
+  ["shot-ipad-chat.jpg", ["Answers written on the device.", "Des réponses écrites sur l'appareil."],
+    ["An MLX model, or Apple Intelligence where available, writes each reply. Token count and speed sit under every answer.",
+     "Un modèle MLX, ou Apple Intelligence quand il est disponible, rédige chaque réponse. Nombre de jetons et vitesse s'affichent dessous."]],
+  ["shot-ipad-models.jpg", ["Know before you download.", "Sachez avant de télécharger."],
+    ["Browse MLX models on Hugging Face. See the size, and whether a model is likely to fit in memory.",
+     "Parcourez les modèles MLX de Hugging Face. Voyez la taille, et si le modèle devrait tenir en mémoire."]],
+  ["shot-iphone-skills.jpg", ["Teach it how you work.", "Apprenez-lui votre façon de travailler."],
+    ["Skills are reusable instructions for code, writing and planning. They are text: no script ever runs.",
+     "Les Skills sont des instructions réutilisables pour le code, la rédaction et la planification. Du texte : aucun script n'est exécuté."]],
+];
+
+function Tour() {
+  const fr = useFr();
+  const [on, setOn] = useState(0);
+  const root = useRef(null);
+  useEffect(() => {
+    const seen = new IntersectionObserver((entries) => entries.forEach((e) => e.isIntersecting && setOn(+e.target.dataset.i)), { rootMargin: "-45% 0px -45% 0px" });
+    root.current.querySelectorAll("[data-i]").forEach((el) => seen.observe(el));
+    return () => seen.disconnect();
+  }, []);
   return (
-    <section className="block reveal">
-      <h2>{t("Where do your words go?", "Où vont vos mots ?")}</h2>
-      <div className="seg" role="group">
-        <button type="button" aria-pressed={!local} onClick={() => setLocal(false)}>{t("A cloud assistant", "Un assistant en ligne")}</button>
-        <button type="button" aria-pressed={local} onClick={() => setLocal(true)}>Local MLX</button>
+    <section className="tour" id="tour" ref={root}>
+      <div className="tour-text">
+        {STEPS.map(([file, title, text], i) => (
+          <article key={file} data-i={i} className={on === i ? "on" : ""}>
+            <h2>{title[fr]}</h2>
+            <p>{text[fr]}</p>
+            <img className="inline-shot" loading="lazy" src={`assets/${file}`} width={file.includes("ipad") ? 1200 : 640} height={file.includes("ipad") ? 1600 : 1391} alt={title[fr]} />
+          </article>
+        ))}
       </div>
-      <svg className={local ? "flow local" : "flow"} viewBox="0 0 800 240" role="img"
-        aria-label={local ? t("Your message goes to the model on your device and back.", "Votre message va au modèle sur votre appareil et revient.")
-          : t("Your message leaves your device for a company's server.", "Votre message quitte votre appareil vers le serveur d'une entreprise.")}>
-        <rect x="20" y="30" width="360" height="180" rx="28" className="device" />
-        <text x="200" y="65">{t("Your device", "Votre appareil")}</text>
-        <rect x="60" y="100" width="110" height="70" rx="16" className="node" /><text x="115" y="141">{t("You", "Vous")}</text>
-        <rect x="230" y="100" width="110" height="70" rx="16" className="node model" /><text x="285" y="141">{local ? t("Model", "Modèle") : "App"}</text>
-        <rect x="620" y="85" width="160" height="100" rx="20" className="server" /><text x="700" y="141">{t("Server", "Serveur")}</text>
-        <path d="M170 122H230" className="wire on" /><path d="M230 148H170" className="wire on back" />
-        <path d="M340 122C470 60 520 60 620 115" className="wire out" /><path d="M620 155C520 210 470 210 340 148" className="wire out back" />
-      </svg>
-      <p className="center">{local
-        ? t("Messages and documents are processed on your device. The internet is used to download models, and for the options you turn on.",
-            "Messages et documents sont traités sur votre appareil. Internet sert à télécharger les modèles, et aux options que vous activez.")
-        : t("With a cloud assistant, each message travels to a server that answers it.",
-            "Avec un assistant en ligne, chaque message part vers un serveur qui y répond.")}</p>
+      <div className="tour-view" aria-hidden="true">
+        {STEPS.map(([file], i) => (
+          <img key={file} src={`assets/${file}`} alt="" className={`${file.includes("ipad") ? "pad" : "phone-shot"} ${on === i ? "on" : ""}`} />
+        ))}
+      </div>
     </section>
   );
 }
 
-/* ---------- Model picker (mirrors DeviceModelRecommendations.swift) ---------- */
+/* ---------- Privacy ---------- */
+
+const STAYS = [["Your messages and the replies", "Vos messages et les réponses"], ["Your documents, OCR and dictation", "Vos documents, l'OCR et la dictée"],
+  ["Downloaded models", "Les modèles téléchargés"], ["Keys, in the Keychain", "Les clés, dans le trousseau"]];
+const LEAVES = [["Finding and downloading models on Hugging Face", "La recherche et le téléchargement de modèles sur Hugging Face"],
+  ["Web search, after you agree", "La recherche web, après votre accord"], ["iCloud Drive sync, if you enable it", "La synchronisation iCloud Drive, si activée"],
+  ["Importing a Skill from GitHub", "L'import d'une Skill depuis GitHub"]];
+
+function Privacy() {
+  const t = useT();
+  const fr = useFr();
+  return (
+    <section className="private">
+      <div className="wrap">
+        <h2>{t("Private by design.", "Privé par conception.")}</h2>
+        <div className="two">
+          <div><h3>{t("Stays on your device", "Reste sur votre appareil")}</h3><ul>{STAYS.map((x) => <li key={x[0]}>{x[fr]}</li>)}</ul></div>
+          <div><h3>{t("Uses the internet, when you ask", "Utilise Internet, à votre demande")}</h3><ul>{LEAVES.map((x) => <li key={x[0]}>{x[fr]}</li>)}</ul></div>
+        </div>
+        <a className="more" href="privacy.html">{t("Read the privacy policy", "Lire la politique de confidentialité")}</a>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- Models (mirrors DeviceModelRecommendations.swift) ---------- */
 
 const USES = [["Quick chat", "Discussion"], ["Documents", "Documents"], ["Coding", "Code"], ["Images", "Images"]];
 const TIERS = [
@@ -126,72 +118,30 @@ const TIERS = [
   [["Mac with 32 GB or more", "Mac de 32 Go ou plus"], [["Qwen3-30B-A3B-4bit", 17], ["Mistral-Small-3.2-24B-Instruct-2506-4bit", 14], ["Qwen3-Coder-30B-A3B-Instruct-4bit", 17], ["gemma-3-27b-it-qat-4bit", 17]]],
 ];
 
+const SHORT = [["iPhone, iPad < 8 GB", "iPhone, iPad < 8 Go"], ["iPhone, iPad 8 GB+", "iPhone, iPad 8 Go +"], ["Mac < 16 GB", "Mac < 16 Go"], ["Mac 16–31 GB", "Mac 16–31 Go"], ["Mac 32 GB+", "Mac 32 Go +"]];
+
 function Models() {
   const t = useT();
-  const lang = useLang() === "fr" ? 1 : 0;
+  const fr = useFr();
   const [tier, setTier] = useState(1);
   const [name, models] = TIERS[tier];
   return (
-    <section className="block reveal" id="models">
-      <h2>{t("Slide to your device.", "Glissez jusqu'à votre appareil.")}</h2>
-      <p className="center">{t("These are the models the app suggests for each amount of memory.", "Voici les modèles que l'application suggère selon la mémoire.")}</p>
-      <input className="range" type="range" min="0" max="4" value={tier} onChange={(e) => setTier(+e.target.value)}
-        aria-label={t("Device memory", "Mémoire de l'appareil")} aria-valuetext={name[lang]} />
-      <p className="tier">{name[lang]}</p>
-      <ul className="fit" aria-live="polite">
-        {models.map(([model, size], i) => (
-          <li key={i} className="tilt">
-            <span>{USES[i][lang]}</span>
-            <strong>{model}</strong>
-            <span className="meter"><i style={{ width: `${Math.max(4, (size / 17) * 100)}%` }} /></span>
-            <span>{t(`about ${size} GB`, `environ ${String(size).replace(".", ",")} Go`)}</span>
-          </li>
-        ))}
-      </ul>
-      <p className="fine center">{t("Sizes are approximate. Speed depends on your device.", "Tailles approximatives. La vitesse dépend de l'appareil.")}</p>
-    </section>
-  );
-}
-
-/* ---------- Robot studio ---------- */
-
-const PARTS = [
-  ["look", ["Colours", "Couleurs"], Object.keys(LOOKS)],
-  ["head", ["Head", "Tête"], ["soft", "round", "square"]],
-  ["ears", ["Ears", "Oreilles"], ["capsule", "round", "cat", "none"]],
-  ["antenna", ["Antenna", "Antenne"], ["single", "double", "bolt", "none"]],
-  ["extra", ["Accessory", "Accessoire"], ["none", "glasses", "headphones", "crown"]],
-];
-const NAMES = {
-  standard: "Original", sunset: "Crépuscule", forest: "Forêt", ice: "Glace", graphite: "Graphite", soft: "Douce", round: "Ronde", square: "Carrée",
-  capsule: "Capsules", cat: "Chat", none: "Aucun", single: "Simple", double: "Double", bolt: "Éclair", glasses: "Lunettes", headphones: "Casque", crown: "Couronne",
-};
-
-function Studio({ robot, setRobot }) {
-  const t = useT();
-  const lang = useLang();
-  const label = (value) => (lang === "fr" ? NAMES[value] : value[0].toUpperCase() + value.slice(1));
-  const shuffle = () => setRobot(Object.fromEntries(PARTS.map(([key, , values]) => [key, values[Math.floor(Math.random() * values.length)]])));
-  return (
-    <section className="block studio reveal" id="studio">
-      <div className="stage"><Robot size={340} robot={robot} mood="idle" /></div>
-      <div>
-        <h2>{t("Make it yours.", "Faites-en le vôtre.")}</h2>
-        <p>{t("The app lets you dress your companion. Try it here: your choice follows you across this site.",
-          "L'application permet d'habiller votre compagnon. Essayez ici : votre choix vous suit sur ce site.")}</p>
-        {PARTS.map(([key, title, values]) => (
-          <fieldset key={key}>
-            <legend>{title[lang === "fr" ? 1 : 0]}</legend>
-            {values.map((value) => (
-              <button type="button" key={value} aria-pressed={robot[key] === value} onClick={() => setRobot({ ...robot, [key]: value })}>
-                {key === "look" && <i style={{ background: `linear-gradient(135deg, ${LOOKS[value].top}, ${LOOKS[value].bottom})` }} />}
-                {label(value)}
-              </button>
-            ))}
-          </fieldset>
-        ))}
-        <button type="button" className="btn ghost" onClick={shuffle}>{t("Surprise me", "Surprenez-moi")}</button>
+    <section className="wrap section" id="models">
+      <h2>{t("A model that fits your device.", "Un modèle adapté à votre appareil.")}</h2>
+      <p className="sub">{t("The suggestions the app makes for each amount of memory.", "Les suggestions de l'application selon la mémoire.")}</p>
+      <div className="seg" role="group" aria-label={t("Device memory", "Mémoire de l'appareil")}>
+        {SHORT.map((label, i) => <button type="button" key={label[0]} aria-pressed={tier === i} onClick={() => setTier(i)}>{label[fr]}</button>)}
       </div>
+      <table className="models" aria-live="polite">
+        <caption className="sr">{name[fr]}</caption>
+        <thead><tr><th>{t("For", "Pour")}</th><th>{t("Model", "Modèle")}</th><th>{t("Size", "Taille")}</th></tr></thead>
+        <tbody>
+          {models.map(([model, size], i) => (
+            <tr key={i}><td>{USES[i][fr]}</td><th scope="row">{model}</th><td>{t(`${size} GB`, `${String(size).replace(".", ",")} Go`)}</td></tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="fine">{t("Sizes are approximate. Speed depends on your device.", "Tailles approximatives. La vitesse dépend de l'appareil.")}</p>
     </section>
   );
 }
@@ -205,62 +155,19 @@ const CATEGORIES = {
 
 function Skills() {
   const t = useT();
-  const lang = useLang() === "fr" ? 1 : 0;
-  const [category, setCategory] = useState("all");
-  const [picked, setPicked] = useState(0);
+  const fr = useFr();
+  const [category, setCategory] = useState("development");
   const list = skills.filter(([, , c]) => category === "all" || c === category);
-  const [name, summary] = skills[picked];
   return (
-    <section className="block reveal">
-      <h2>{t(`${skills.length} Skills built in.`, `${skills.length} Skills intégrées.`)}</h2>
-      <p className="center">{t("Reusable instructions that teach the assistant a task. They are text: no script ever runs.",
-        "Des instructions réutilisables qui apprennent une tâche à l'assistant. Ce sont des textes : aucun script n'est exécuté.")}</p>
+    <section className="wrap section">
+      <h2>{t(`${skills.length} Skills, built in.`, `${skills.length} Skills intégrées.`)}</h2>
+      <p className="sub">{t("Pick one for the task at hand, or import your own.", "Choisissez celle qu'il vous faut, ou importez la vôtre.")}</p>
       <div className="seg" role="group">
-        {Object.entries(CATEGORIES).map(([key, label]) => <button type="button" key={key} aria-pressed={category === key} onClick={() => setCategory(key)}>{label[lang]}</button>)}
+        {Object.entries(CATEGORIES).map(([key, label]) => <button type="button" key={key} aria-pressed={category === key} onClick={() => setCategory(key)}>{label[fr]}</button>)}
       </div>
-      <p className="picked" aria-live="polite"><strong>{name}</strong> <span lang="en">{summary}</span></p>
-      <ul className="cloud" key={category}>
-        {list.map((skill, i) => {
-          const index = skills.indexOf(skill);
-          return <li key={skill[0]} style={{ "--i": i }}><button type="button" aria-pressed={index === picked} onClick={() => setPicked(index)} onPointerEnter={() => setPicked(index)}>{skill[0]}</button></li>;
-        })}
-      </ul>
-    </section>
-  );
-}
-
-/* ---------- Real screens ---------- */
-
-const SCREENS = [
-  ["shot-ipad-chat.jpg", 1200, 1600, ["Chat", "Discussion"], ["Replies are written on the device, with token count and speed under each one.", "Les réponses sont écrites sur l'appareil, avec le nombre de jetons et la vitesse sous chacune."]],
-  ["shot-ipad-models.jpg", 1200, 1600, ["Models", "Modèles"], ["See the size, and whether a model is likely to fit in memory, before you download it.", "Voyez la taille, et si un modèle devrait tenir en mémoire, avant de le télécharger."]],
-  ["shot-iphone-chat.jpg", 640, 1391, ["On iPhone", "Sur iPhone"], ["The same app in your pocket, with branches, private chats and dictation.", "La même application dans votre poche, avec branches, discussions privées et dictée."]],
-  ["shot-iphone-skills.jpg", 640, 1391, ["Skills", "Skills"], ["Switch Skills on for the task at hand.", "Activez les Skills pour la tâche du moment."]],
-];
-
-function Screens() {
-  const t = useT();
-  const lang = useLang() === "fr" ? 1 : 0;
-  const [on, setOn] = useState(0);
-  const frame = useRef(null);
-  const tilt = (e) => {
-    if (calm()) return;
-    const box = e.currentTarget.getBoundingClientRect();
-    frame.current.style.transform = `rotateY(${((e.clientX - box.left) / box.width - 0.5) * 18}deg) rotateX(${(0.5 - (e.clientY - box.top) / box.height) * 12}deg)`;
-  };
-  const [file, width, height, , text] = SCREENS[on];
-  return (
-    <section className="block reveal">
-      <h2>{t("The real app.", "La vraie application.")}</h2>
-      <div className="seg" role="group">
-        {SCREENS.map(([f, , , label], i) => <button type="button" key={f} aria-pressed={on === i} onClick={() => setOn(i)}>{label[lang]}</button>)}
-      </div>
-      <div className="screen" onPointerMove={tilt} onPointerLeave={() => { frame.current.style.transform = ""; }}>
-        <div ref={frame} className={width === 640 ? "frame phone" : "frame"}>
-          <img key={file} src={`assets/${file}`} width={width} height={height} alt={text[lang]} />
-        </div>
-      </div>
-      <p className="center">{text[lang]}</p>
+      <dl className="rows">
+        {list.map(([name, summary]) => <div key={name}><dt lang="en">{name}</dt><dd lang="en">{summary}</dd></div>)}
+      </dl>
     </section>
   );
 }
@@ -289,45 +196,42 @@ const CLONE = `git clone ${REPO}.git\nopen "Local-MLX/Local MLX.xcodeproj"`;
 
 function Rest() {
   const t = useT();
-  const lang = useLang() === "fr" ? 1 : 0;
+  const fr = useFr();
   const [copied, setCopied] = useState(false);
   const copy = () => navigator.clipboard?.writeText(CLONE).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1800); });
   return (
     <>
-      <section className="block reveal">
-        <h2>{t("Also inside.", "Et aussi.")}</h2>
-        <dl className="also">{ALSO.map(([name, text]) => <div key={name[0]} className="tilt"><dt>{name[lang]}</dt><dd>{text[lang]}</dd></div>)}</dl>
+      <section className="wrap section">
+        <h2>{t("Also in the app.", "Aussi dans l'application.")}</h2>
+        <dl className="rows">{ALSO.map(([name, text]) => <div key={name[0]}><dt>{name[fr]}</dt><dd>{text[fr]}</dd></div>)}</dl>
       </section>
-      <section className="block get reveal" id="get">
-        <h2>{t("Get Local MLX.", "Obtenir Local MLX.")}</h2>
-        <p className="center">{t("The app is not on the App Store yet. You can build it with Xcode 27.3 for macOS 27, iOS 27 and iPadOS 27.",
-          "L'application n'est pas encore sur l'App Store. Vous pouvez la compiler avec Xcode 27.3 pour macOS 27, iOS 27 et iPadOS 27.")}</p>
-        <div className="code">
-          <pre><code>{CLONE}</code></pre>
-          <button type="button" onClick={copy}>{copied ? t("Copied", "Copié") : t("Copy", "Copier")}</button>
+      <section className="get" id="get">
+        <div className="wrap">
+          <h2>{t("Get Local MLX.", "Obtenir Local MLX.")}</h2>
+          <p className="sub">{t("Free and open source. It is not on the App Store yet: build it with Xcode 27.3 for macOS 27, iOS 27 and iPadOS 27.",
+            "Gratuit et open source. Pas encore sur l'App Store : compilez-la avec Xcode 27.3 pour macOS 27, iOS 27 et iPadOS 27.")}</p>
+          <div className="code">
+            <pre><code>{CLONE}</code></pre>
+            <button type="button" onClick={copy}>{copied ? t("Copied", "Copié") : t("Copy", "Copier")}</button>
+          </div>
         </div>
       </section>
-      <section className="block narrow reveal">
-        <h2>{t("Questions.", "Questions.")}</h2>
-        {FAQ.map(([q, a]) => <details key={q[0]}><summary>{q[lang]}</summary><p>{a[lang]}</p></details>)}
+      <section className="wrap section narrow">
+        <h2>{t("Questions and answers.", "Questions et réponses.")}</h2>
+        {FAQ.map(([q, a]) => <details key={q[0]}><summary>{q[fr]}</summary><p>{a[fr]}</p></details>)}
       </section>
     </>
   );
 }
 
 export function Home() {
-  const [robot, setRobot] = useState(() => {
-    try { return { ...DEFAULT_ROBOT, ...JSON.parse(store.get("robot") ?? "{}") }; } catch { return DEFAULT_ROBOT; }
-  });
-  useEffect(() => { store.set("robot", JSON.stringify(robot)); }, [robot]);
   return (
     <>
-      <Hero robot={robot} />
-      <Flow />
-      <Screens />
+      <Hero />
+      <Tour />
+      <Privacy />
       <Models />
       <Skills />
-      <Studio robot={robot} setRobot={setRobot} />
       <Rest />
     </>
   );
