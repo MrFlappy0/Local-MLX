@@ -6,8 +6,16 @@
 |---|---|
 | Product page header | `header-3840x1646.png` |
 | Search results | `search-results-3840x2560.png` |
-| iPhone 6.9" screenshots, in this order | `screenshots/iphone-01-chat.png`, `-02-models`, `-03-skills` |
-| iPad 13" screenshots, in this order | `screenshots/ipad-01-chat.png`, `-02-models`, `-03-skills` |
+| iPhone screenshots | the folder whose size the slot asks for, see below |
+| iPad 13" screenshots | `screenshots/ipad-13-2064x2752/` |
+
+Upload in the order of the file numbers. iPhone folders:
+
+- `screenshots/iphone-6.3-1206x2622/`: iPhone with Dynamic Island, medium display (required).
+- `screenshots/iphone-6.5-1284x2778/`: iPhone 6.5" display.
+- `screenshots/iphone-6.9-1320x2868/`: iPhone 6.9" display, large.
+
+"File dimensions are invalid" means the slot expects another of these folders.
 
 ## Name (30)
 
