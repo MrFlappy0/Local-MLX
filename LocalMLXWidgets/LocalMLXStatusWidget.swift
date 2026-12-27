@@ -95,10 +95,7 @@ struct LocalMLXStatusWidgetView: View {
 
     private func header(showsModel: Bool) -> some View {
         HStack(spacing: 6) {
-            Image(systemName: "cpu.fill")
-                .foregroundStyle(LocalMLXWidgetStyle.accent)
-                .widgetAccentable()
-                .accessibilityHidden(true)
+            WidgetBrandMark(size: 18)
             Text(entry.listTitle)
                 .privacySensitive(entry.source == .project)
                 .lineLimit(1)

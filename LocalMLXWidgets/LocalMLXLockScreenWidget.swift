@@ -20,8 +20,11 @@ private struct LockScreenWidgetView: View {
                 Label("New Chat", systemImage: "square.and.pencil")
             default:
                 VStack(alignment: .leading, spacing: 2) {
-                    Label("Local MLX", systemImage: "cpu.fill")
-                        .font(.headline)
+                    HStack(spacing: 5) {
+                        WidgetBrandMark(size: 18)
+                        Text("Local MLX")
+                    }
+                    .font(.headline)
                     // No chat title here: the Lock Screen is readable by anyone.
                     Text(entry.snapshot?.activeModelName ?? String(localized: "Select a local model"))
                         .font(.caption)

@@ -105,10 +105,6 @@ flowchart LR
 
 Saved conversations, message branches (`< 1 / 2 >`), attachments, pinned flags, projects, and custom instructions load instantaneously without allocating Metal GPU memory when browsing history. Models activate on demand only when generating or regenerating a reply, with inline recovery banners whenever a referenced model is unloaded or not installed on the current device.
 
-<div align="center">
-  <img src="website/assets/preview-unloaded-conversation.png" alt="Unloaded Conversation view in Local MLX showing instant readable history and inline model status" width="840" />
-</div>
-
 - **Adaptive Multi-Platform Shell**: Resizable `NavigationSplitView` sidebar and toggleable `ChatInspectorView` on macOS and iPadOS; compact `TabView`, drawer sheet, and touch-sized controls on iPhone.
 - **16 Interactive Slash Commands**: `/offthink`, `/onthink`, `/new`, `/clear`, `/model`, `/discover`, `/bench`, `/unload`, `/system`, `/skill`, `/temp`, `/profile` (`auto`, `energy`, `balanced`, `max`, `low`), `/keepalive`, `/export`, `/inspector`, and `/help`.
 - **Reusable Prompts & Exports**: Saved prompts fill in `{selection}` (the message field), `{clipboard}` and `{date}`. A reply or a whole chat exports to PDF, Word or Markdown.
@@ -124,15 +120,7 @@ Saved conversations, message branches (`< 1 / 2 >`), attachments, pinned flags, 
 
 Browse and filter MLX-compatible repositories by architecture, quantization format, parameter count, and device RAM headroom before downloading.
 
-<div align="center">
-  <img src="website/assets/preview-model-catalog.png" alt="Model Catalog row displaying size, RAM fit estimate, speed estimate, and active file progress" width="840" />
-</div>
-
 - **Sub-1% Precision & Smooth ETA**: Byte-weighted transfer aggregation displays fractional progress below `1%` (`0.3% · 15.9 MB / 4.62 GB`) instead of showing `0%`, paired with smoothed transfer speed, `HubCache` cancel/retry support, and discrete download stages (`Preparing`, `Resolving Files`, `Downloading`, `Verifying`, `Installing`).
-
-<div align="center">
-  <img src="website/assets/preview-download-progress.png" alt="Download Progress Stages comparing early fractional percentage and multi-shard safetensors download" width="840" />
-</div>
 
 > [!IMPORTANT]
 > Pre-download checks verify Hugging Face metadata (`config.json`, tokenizer, and `.safetensors` weights) and present hardware RAM fit strictly as planning estimates. Local MLX never claims a model is loadable until MLX loads it on-device.
@@ -142,10 +130,6 @@ Browse and filter MLX-compatible repositories by architecture, quantization form
 ### 3. Apple Silicon MLX Engine & Swift Charts Telemetry
 
 Run live **Swift Charts** telemetry alongside every session and inspect exact decode, prefill, latency, memory, and thermal metrics across hardware profiles.
-
-<div align="center">
-  <img src="website/assets/preview-telemetry.png" alt="Performance & Telemetry sheet showing Apple M5 Pro stats, live decode curve, unified memory breakdown, and Benchmark History" width="840" />
-</div>
 
 - **5 Adaptive Performance Profiles**: `Automatic`, `Energy Efficient`, `Balanced`, `Maximum Performance`, and `Low Memory`—resolving dynamically from physical memory (`ProcessInfo.processInfo.physicalMemory`), Metal working set limits, P-core count, thermal state (`Nominal`, `Fair`, `Serious`, `Critical`), and Low Power Mode.
 - **Deterministic Benchmarking**: Run a single quick check or the full **5-Profile Suite** (`Decode (tok/s)`, `Prefill (tok/s)`, `TTFT (ms)`), compare historical runs by build mode (`Debug` vs `Release`) and cache state (`Warm` vs `Cold`), and export clean **JSON** or **CSV** reports.
@@ -166,10 +150,6 @@ Every extracted passage and vector stays strictly inside local app storage.
 ### 5. Native Skills Center (Zero Script Execution)
 
 Augment prompts with **43 built-in skills** across **7 categories** (`Development`, `Writing`, `Research`, `Analysis`, `Planning`, `Productivity`, `Custom`), or import custom skills from single Markdown files, local folders, `.zip` archives, or GitHub URLs.
-
-<div align="center">
-  <img src="website/assets/preview-skills-center.png" alt="Skills Center listing built-in skills, category filters, estimated token budget, and Markdown instructions" width="840" />
-</div>
 
 - **Strict Budget Control**: Active skills share a **12,000-character (~3,000-token)** context budget cap.
 - **Security Hardening**: ZIP archives are pre-scanned for symlinks, path traversal, **5 MiB** total size, and **60** max entries before extracting allowed reference files (`.md`, `.markdown`, `.txt`, `.json`, `.yaml`, `.yml`). GitHub imports block HTTP redirects and cap files at **512 KB**. Executable scripts are surfaced as ignored and **never executed** ([docs/SKILLS.md](docs/SKILLS.md)).

@@ -150,3 +150,22 @@ extension LocalMLXWidgetSnapshot {
         )
     }
 }
+
+/// The avatar as the widgets' logo. Tinted and Lock Screen rendering keep only opacity, so the
+/// drawing's brightness becomes its opacity there and the face stays readable.
+struct WidgetBrandMark: View {
+    let size: CGFloat
+    @Environment(\.widgetRenderingMode) private var renderingMode
+
+    var body: some View {
+        if renderingMode == .fullColor {
+            LocalMLXAvatar(size: size)
+        } else {
+            Color.primary
+                .frame(width: size, height: size)
+                .mask { LocalMLXAvatar(size: size).luminanceToAlpha() }
+                .widgetAccentable()
+                .accessibilityHidden(true)
+        }
+    }
+}
