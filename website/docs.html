@@ -90,7 +90,7 @@
                 <tr><td><code>/keepalive</code></td><td><code>5m | 30m | never</code></td><td data-fr="Régler le délai avant déchargement automatique">Set auto-unload idle timer</td></tr>
                 <tr><td><code>/bench</code></td><td>—</td><td data-fr="Lancer un benchmark rapide de débit et mémoire">Run quick speed and memory benchmark on active model</td></tr>
                 <tr><td><code>/inspector</code></td><td>—</td><td data-fr="Afficher ou masquer l’inspecteur télémétrique">Toggle Chat Inspector telemetry panel</td></tr>
-                <tr><td><code>/export</code></td><td>—</td><td data-fr="Exporter la conversation active au format Markdown">Export active transcript to Markdown</td></tr>
+                <tr><td><code>/export</code></td><td><code>pdf | word</code></td><td data-fr="Exporter la conversation active en Markdown (par défaut), PDF ou Word">Export the conversation as Markdown (default), PDF or Word</td></tr>
                 <tr><td><code>/unload</code></td><td>—</td><td data-fr="Libérer les poids du modèle de la mémoire Metal">Release loaded model weights from Metal memory</td></tr>
                 <tr><td><code>/new</code> / <code>/clear</code></td><td>—</td><td data-fr="Créer une nouvelle discussion ou réinitialiser le tour">Start a fresh conversation or reset active turn state</td></tr>
                 <tr><td><code>/help</code></td><td>—</td><td data-fr="Afficher l’aide interactive des commandes slash">Display interactive slash command reference</td></tr>
@@ -148,8 +148,8 @@ tags: [swift, review, quality]
 
         <section id="benchmarks">
           <h2 data-fr="7. Benchmarks et compilation depuis les sources">7. Benchmarks &amp; Building From Source</h2>
-          <p data-fr="Exécutez les 138 tests Swift Testing (18 suites) sur macOS ou vérifiez la compilation Simulateur iOS sous Xcode 27.3 :">Run the 138 Swift Testing cases (18 suites) on macOS or verify the iOS Simulator build from Terminal with Xcode 27.3:</p>
-<pre><code># macOS Unit &amp; Integration Tests (138 @Test across 18 @Suite)
+          <p data-fr="Exécutez les tests Swift Testing sur macOS ou vérifiez la compilation Simulateur iOS sous Xcode 27.3 :">Run the Swift Testing suite on macOS or verify the iOS Simulator build from Terminal with Xcode 27.3:</p>
+<pre><code># macOS Unit &amp; Integration Tests
 xcodebuild test \
   -project "Local MLX.xcodeproj" \
   -scheme "Local MLX" \

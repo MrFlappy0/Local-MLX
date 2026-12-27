@@ -13,7 +13,7 @@
   </p>
 
   <p>
-    <a href="https://mrflappy0.github.io/Local-MLX/">Website</a> ·
+    <a href="https://localmlx.mrflappy.com/website/">Website</a> ·
     <a href="docs/SKILLS.md">Skills Spec</a> ·
     <a href="docs/BENCHMARKS.md">Benchmarks</a> ·
     <a href="SECURITY.md">Security</a> ·

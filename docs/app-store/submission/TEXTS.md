@@ -128,3 +128,11 @@ Web search is off by default and asks for consent before sending anything.
   users can choose to show unfiltered models.
 - App Privacy: the privacy manifest declares no collected data and no tracking.
 - Screenshots and images are English only.
+
+## App previews (video)
+
+Upload to the iPhone slot (886×1920, H.264, 30 fps, about 16 s, silent track), in this order:
+
+1. `previews/preview-01-chat.mp4`
+2. `previews/preview-02-models.mp4`
+3. `previews/preview-03-skills.mp4`
