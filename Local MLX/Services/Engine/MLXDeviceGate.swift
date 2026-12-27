@@ -1,15 +1,26 @@
 import Foundation
 import MLX
+import Metal
 
-/// Gate for direct MLX `Memory` and `GPU` calls. The iOS Simulator has no Metal
-/// compute device, and touching one there crashes in `mlx::core::metal::Device`,
-/// so those calls return neutral values on the Simulator and run unchanged on devices.
+/// Gate for everything that starts MLX: model loading and the `Memory` and `GPU` calls. The iOS
+/// Simulator has no Metal compute device, and touching one there crashes in
+/// `mlx::core::metal::Device`, so nothing reaches MLX without this check.
 nonisolated enum MLXDeviceGate {
-    static var hasMetalDevice: Bool {
+    static let hasMetalDevice: Bool = {
         #if targetEnvironment(simulator)
         false
         #else
-        true
+        MTLCreateSystemDefaultDevice() != nil
+        #endif
+    }()
+
+    /// What iOS still grants this app before stopping it. Nil where there is no such limit.
+    static var availableProcessMemoryBytes: Int64? {
+        #if os(iOS) && !targetEnvironment(simulator)
+        let bytes = os_proc_available_memory()
+        return bytes > 0 ? Int64(bytes) : nil
+        #else
+        nil
         #endif
     }
 

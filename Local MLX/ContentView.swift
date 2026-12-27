@@ -85,9 +85,6 @@ struct ContentView: View {
                     coordinator.isFirstLaunchPresentationPresented = false
                 }
             )
-            #if os(macOS)
-            .frame(minWidth: 680, minHeight: 600)
-            #endif
         }
         .sheet(item: $conversationToRename) { conversation in
             NavigationStack {
@@ -178,11 +175,8 @@ struct ContentView: View {
                 conversationToDelete = nil
             }
         }
-        .onAppear {
-            guard !hasCompletedFirstLaunchPresentation else { return }
-            coordinator.isFirstLaunchPresentationPresented = true
-        }
         .task {
+            await presentFirstLaunchIfNeeded()
             coordinator.takeSharedText()
             await coordinator.startupSync()
         }
@@ -249,6 +243,16 @@ struct ContentView: View {
             .hidden()
         }
         #endif
+    }
+
+    /// A sheet presented while a Mac window is still laying itself out for the first time can raise
+    /// an AppKit exception, so this waits for the window. Tests host the app and need no sheet.
+    private func presentFirstLaunchIfNeeded() async {
+        guard !hasCompletedFirstLaunchPresentation,
+              ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil
+        else { return }
+        try? await Task.sleep(for: .milliseconds(200))
+        coordinator.isFirstLaunchPresentationPresented = true
     }
 
     private var activeHandoffConversation: HandoffConversationPayload? {

@@ -248,7 +248,8 @@ nonisolated struct LocalDocumentExtractor: Sendable {
 
     private static func ocrText(for page: PDFPage) -> String? {
         let bounds = page.bounds(for: .mediaBox)
-        guard bounds.width > 0, bounds.height > 0 else { return nil }
+        // A damaged page can report an endless size, which cannot become a number of pixels.
+        guard bounds.width > 0, bounds.height > 0, bounds.width.isFinite, bounds.height.isFinite else { return nil }
         let maxSide: CGFloat = 1600
         let scale = min(maxSide / max(bounds.width, bounds.height), 2.0)
         let width = max(Int(bounds.width * scale), 1)

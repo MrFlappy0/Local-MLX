@@ -184,6 +184,10 @@ actor LocalChatEngine {
         guard case .idle = operation else {
             throw LocalChatEngineError.operationInProgress
         }
+        // MLX does not throw when it finds no GPU: it crashes.
+        guard MLXDeviceGate.hasMetalDevice else {
+            throw LocalChatEngineError.unsupportedDevice
+        }
 
         operation = .loading
         defer { operation = .idle }
@@ -201,6 +205,14 @@ actor LocalChatEngine {
         isSessionCacheDirty = false
         MLXDeviceGate.clearCache()
         applyMemoryPolicy(for: performanceProfile)
+
+        // Measured after the previous model was released. Loading past it gets the app stopped.
+        if let available = MLXDeviceGate.availableProcessMemoryBytes {
+            let weights = ModelLoadingGuardrail.weightBytes(at: directoryURL)
+            if weights >= available {
+                throw LocalChatEngineError.notEnoughMemory(weightBytes: weights, availableBytes: available)
+            }
+        }
 
         let clock = ContinuousClock()
         let loadStartedAt = clock.now

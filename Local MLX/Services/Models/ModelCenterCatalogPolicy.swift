@@ -78,7 +78,7 @@ nonisolated enum ModelCenterCatalogPolicy {
             guard !values.isEmpty, values.allSatisfy({ ($0.sizeBytes ?? -1) >= 0 }) else {
                 return nil
             }
-            return values.reduce(Int64.zero) { $0 + ($1.sizeBytes ?? 0) }
+            return values.reduce(Int64.zero) { saturatingSum($0, $1.sizeBytes ?? 0) }
         }
 
         return ModelFileSizeEstimate(
@@ -86,6 +86,17 @@ nonisolated enum ModelCenterCatalogPolicy {
             weightBytes: exactTotal(weights),
             fileSizes: fileSizes
         )
+    }
+
+    /// Sizes come from repository files anyone can write: converting or adding them must not overflow.
+    static func saturatingBytes(_ value: Double) -> Int64 {
+        guard value > 0 else { return 0 }
+        return value < Double(Int64.max) ? Int64(value) : .max
+    }
+
+    static func saturatingSum(_ lhs: Int64, _ rhs: Int64) -> Int64 {
+        let (sum, overflows) = lhs.addingReportingOverflow(rhs)
+        return overflows ? .max : sum
     }
 
     static let estimateContextTokens: Int64 = 4_096
@@ -96,10 +107,10 @@ nonisolated enum ModelCenterCatalogPolicy {
     static func estimatedRequiredRAMBytes(weightBytes: Int64?, kvCacheBytesPerToken: Int64? = nil) -> Int64? {
         guard let weightBytes, weightBytes > 0 else { return nil }
         guard let kvCacheBytesPerToken, kvCacheBytesPerToken > 0 else {
-            return Int64(Double(weightBytes) * 1.5)
+            return saturatingBytes(Double(weightBytes) * 1.5)
         }
         let cache = Double(kvCacheBytesPerToken) * Double(estimateContextTokens)
-        return Int64(Double(weightBytes) * 1.15 + cache + runtimeOverheadBytes)
+        return saturatingBytes(Double(weightBytes) * 1.15 + cache + runtimeOverheadBytes)
     }
 
     /// Repositories that ship weights but cannot hold a conversation.
@@ -357,7 +368,7 @@ nonisolated enum ModelCenterCatalogPolicy {
         }
 
         let bytes = Double(layerCount) * Double(keyValueHeads) * Double(headDimension) * 4
-        guard bytes.isFinite, bytes > 0, bytes <= Double(Int64.max) else { return nil }
+        guard bytes.isFinite, bytes > 0, bytes < Double(Int64.max) else { return nil }
         return Int64(bytes)
     }
 

@@ -40,7 +40,7 @@ struct FirstLaunchPresentationView: View {
         .padding(28)
         .background(LocalMLXTheme.canvasBackground)
         #if os(macOS)
-        .frame(minWidth: 560, idealWidth: 720, maxWidth: 820, minHeight: 540, idealHeight: 620)
+        .frame(minWidth: 680, idealWidth: 720, maxWidth: 820, minHeight: 600, idealHeight: 620)
         #endif
     }
 

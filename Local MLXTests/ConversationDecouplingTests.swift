@@ -256,7 +256,7 @@ struct ConversationDecouplingTests {
         )
 
         coordinator.openConversation(conversation)
-        try await Task.sleep(for: .milliseconds(50))
+        await viewModel.openConversationTask?.value
 
         #expect(coordinator.selectedSection == .chat)
         #expect(viewModel.errorMessage == nil)
@@ -290,7 +290,7 @@ struct ConversationDecouplingTests {
         )
 
         coordinator.openConversation(syncedConversation)
-        try await Task.sleep(for: .milliseconds(50))
+        await viewModel.openConversationTask?.value
 
         #expect(coordinator.selectedSection == .chat)
         #expect(viewModel.hasOpenConversation)

@@ -347,7 +347,7 @@ actor iCloudConversationSyncService {
             return versioned.deletedAtByID
         }
         if let legacyIDs = try? JSONDecoder().decode([UUID].self, from: data) {
-            return Dictionary(uniqueKeysWithValues: legacyIDs.map { ($0, Date.distantFuture) })
+            return Dictionary(legacyIDs.map { ($0, Date.distantFuture) }, uniquingKeysWith: { first, _ in first })
         }
         throw iCloudSyncError.remoteMetadataUnreadable
     }

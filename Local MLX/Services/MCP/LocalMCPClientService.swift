@@ -1,7 +1,7 @@
 import Foundation
 import os
 
-private final class LoopbackNoRedirectDelegate: NSObject, URLSessionTaskDelegate, Sendable {
+private nonisolated final class LoopbackNoRedirectDelegate: NSObject, URLSessionTaskDelegate, Sendable {
     func urlSession(
         _ session: URLSession,
         task: URLSessionTask,

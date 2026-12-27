@@ -22,6 +22,8 @@ nonisolated enum LocalChatEngineUpdate: Sendable {
 }
 
 nonisolated enum LocalChatEngineError: LocalizedError, Sendable {
+    case unsupportedDevice
+    case notEnoughMemory(weightBytes: Int64, availableBytes: Int64)
     case modelNotLoaded
     case operationInProgress
     case invalidVisionImage
@@ -32,6 +34,10 @@ nonisolated enum LocalChatEngineError: LocalizedError, Sendable {
 
     var errorDescription: String? {
         switch self {
+        case .unsupportedDevice:
+            localizedString("This device has no graphics processor that can run downloaded models. The iOS Simulator cannot run them: use an iPhone, iPad or Mac.")
+        case .notEnoughMemory(let weightBytes, let availableBytes):
+            localizedString("This model (\(formattedBytes(weightBytes, style: .memory))) is larger than the memory this device can give the app (\(formattedBytes(availableBytes, style: .memory))). Choose a smaller model.")
         case .modelNotLoaded:
             localizedString("Load a local model before starting a conversation.")
         case .operationInProgress:

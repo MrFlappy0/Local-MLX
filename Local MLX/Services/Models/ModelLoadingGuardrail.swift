@@ -53,6 +53,10 @@ nonisolated enum ModelLoadingGuardrail: String, CaseIterable, Identifiable, Send
 
     /// A message explaining why the model at `directoryURL` must not be loaded, if it must not.
     static func refusal(forModelAt directoryURL: URL, defaults: UserDefaults = .standard) -> String? {
+        // Said before the chat is saved and the previous model released.
+        guard MLXDeviceGate.hasMetalDevice else {
+            return LocalChatEngineError.unsupportedDevice.errorDescription
+        }
         let guardrail = defaults.string(forKey: LocalMLXPreferenceKeys.modelLoadingGuardrail)
             .flatMap(ModelLoadingGuardrail.init(rawValue:)) ?? defaultGuardrail
         let storedCustom = defaults.integer(forKey: LocalMLXPreferenceKeys.guardrailCustomGigabytes)

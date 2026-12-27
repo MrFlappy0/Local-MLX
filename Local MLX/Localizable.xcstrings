@@ -72691,6 +72691,52 @@
         }
       }
     },
+    "This device has no graphics processor that can run downloaded models. The iOS Simulator cannot run them: use an iPhone, iPad or Mac." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet appareil n’a pas de processeur graphique capable d’exécuter les modèles téléchargés. Le simulateur iOS ne peut pas les exécuter : utilisez un iPhone, un iPad ou un Mac."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo no tiene un procesador gráfico capaz de ejecutar los modelos descargados. El simulador de iOS no puede ejecutarlos: usa un iPhone, iPad o Mac."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo não tem um processador gráfico capaz de executar os modelos baixados. O Simulador do iOS não consegue executá-los: use um iPhone, iPad ou Mac."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В этом устройстве нет графического процессора, способного запускать загруженные модели. Симулятор iOS не может их запускать: используйте iPhone, iPad или Mac."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يحتوي هذا الجهاز على معالج رسوميات يمكنه تشغيل النماذج المنزّلة. لا يستطيع محاكي iOS تشغيلها: استخدم iPhone أو iPad أو Mac."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस डिवाइस में डाउनलोड किए गए मॉडल चलाने लायक ग्राफ़िक्स प्रोसेसर नहीं है। iOS सिम्युलेटर उन्हें नहीं चला सकता: iPhone, iPad या Mac इस्तेमाल करें।"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此设备没有可运行下载模型的图形处理器。iOS 模拟器无法运行这些模型：请使用 iPhone、iPad 或 Mac。"
+          }
+        }
+      }
+    },
     "This document was truncated at the local extraction limit." : {
       "localizations" : {
         "ar" : {
@@ -73349,6 +73395,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此模型 (%1$@) 超出您的加载上限 (%2$@)。请选择较小的模型，或在“设置”中更改防护限制。"
+          }
+        }
+      }
+    },
+    "This model (%@) is larger than the memory this device can give the app (%@). Choose a smaller model." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "This model (%1$@) is larger than the memory this device can give the app (%2$@). Choose a smaller model."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce modèle (%1$@) dépasse la mémoire que cet appareil peut donner à l’app (%2$@). Choisissez un modèle plus petit."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este modelo (%1$@) supera la memoria que este dispositivo puede dar a la app (%2$@). Elige un modelo más pequeño."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este modelo (%1$@) é maior que a memória que este dispositivo pode dar ao app (%2$@). Escolha um modelo menor."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эта модель (%1$@) больше памяти, которую устройство может выделить приложению (%2$@). Выберите модель поменьше."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هذا النموذج (%1$@) أكبر من الذاكرة التي يمكن لهذا الجهاز منحها للتطبيق (%2$@). اختر نموذجًا أصغر."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह मॉडल (%1$@) उस मेमरी से बड़ा है जो यह डिवाइस ऐप को दे सकता है (%2$@)। कोई छोटा मॉडल चुनें।"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此模型（%1$@）超出了本设备可分配给应用的内存（%2$@）。请选择更小的模型。"
           }
         }
       }
@@ -80837,6 +80935,52 @@
         }
       }
     },
+    "While web search is on, your messages, or words taken from them, are sent to %@. The pages found are read on this device." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أثناء تشغيل البحث في الويب، تُرسل رسائلك أو كلمات مأخوذة منها إلى %@. تُقرأ الصفحات التي يُعثر عليها على هذا الجهاز."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mientras la búsqueda web esté activada, tus mensajes, o palabras tomadas de ellos, se envían a %@. Las páginas encontradas se leen en este dispositivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tant que la recherche web est activée, vos messages, ou des mots qui en sont tirés, sont envoyés à %@. Les pages trouvées sont lues sur cet appareil."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वेब खोज चालू रहने पर आपके संदेश, या उनसे लिए गए शब्द, %@ को भेजे जाते हैं। मिले पेज इसी डिवाइस पर पढ़े जाते हैं।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enquanto a busca na web estiver ativada, suas mensagens, ou palavras tiradas delas, são enviadas para %@. As páginas encontradas são lidas neste dispositivo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пока включён поиск в интернете, ваши сообщения или слова из них отправляются в %@. Найденные страницы читаются на этом устройстве."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开启网页搜索后，你的消息或从中提取的词语会发送给 %@。找到的网页在本设备上读取。"
+          }
+        }
+      }
+    },
     "Work & Projects" : {
       "localizations" : {
         "ar" : {
@@ -81955,52 +82099,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的服务器"
-          }
-        }
-      }
-    },
-    "While web search is on, your messages, or words taken from them, are sent to %@. The pages found are read on this device." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tant que la recherche web est activée, vos messages, ou des mots qui en sont tirés, sont envoyés à %@. Les pages trouvées sont lues sur cet appareil."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mientras la búsqueda web esté activada, tus mensajes, o palabras tomadas de ellos, se envían a %@. Las páginas encontradas se leen en este dispositivo."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enquanto a busca na web estiver ativada, suas mensagens, ou palavras tiradas delas, são enviadas para %@. As páginas encontradas são lidas neste dispositivo."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Пока включён поиск в интернете, ваши сообщения или слова из них отправляются в %@. Найденные страницы читаются на этом устройстве."
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "أثناء تشغيل البحث في الويب، تُرسل رسائلك أو كلمات مأخوذة منها إلى %@. تُقرأ الصفحات التي يُعثر عليها على هذا الجهاز."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "वेब खोज चालू रहने पर आपके संदेश, या उनसे लिए गए शब्द, %@ को भेजे जाते हैं। मिले पेज इसी डिवाइस पर पढ़े जाते हैं।"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "开启网页搜索后，你的消息或从中提取的词语会发送给 %@。找到的网页在本设备上读取。"
           }
         }
       }

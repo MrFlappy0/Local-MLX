@@ -36,10 +36,10 @@ extension LocalDocumentWorkspaceStore {
                 documentFrequency[term, default: 0] += 1
             }
         }
-        let inverseFrequencies = Dictionary(uniqueKeysWithValues: terms.map { term in
+        let inverseFrequencies = Dictionary(terms.map { term in
             let frequency = Double(documentFrequency[term, default: 0])
             return (term, log(1 + (Double(chunks.count) - frequency + 0.5) / (frequency + 0.5)))
-        })
+        }, uniquingKeysWith: { first, _ in first })
         // What a passage of average length holding every query word once would score.
         let fullScore = inverseFrequencies.values.reduce(0, +)
 
@@ -83,7 +83,7 @@ extension LocalDocumentWorkspaceStore {
             lexicalScores[entry.position] = entry.score
         }
         let semanticRanks = Dictionary(
-            uniqueKeysWithValues: semantic.enumerated().map { ($0.element, $0.offset + 1) }
+            semantic.enumerated().map { ($0.element, $0.offset + 1) }, uniquingKeysWith: min
         )
 
         let ranked = Set(lexicalRanks.keys).union(semanticRanks.keys)
@@ -273,7 +273,7 @@ extension LocalDocumentWorkspaceStore {
         let hits = search(in: workspace, terms: terms, queryText: query, maximumResults: maximumResults)
         guard !hits.isEmpty else { return [] }
 
-        let documentsByID = Dictionary(uniqueKeysWithValues: workspace.documents.map { ($0.id, $0) })
+        let documentsByID = Dictionary(workspace.documents.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         var orderedIDs = [UUID]()
         var segmentsByID = [UUID: [DocumentTextSegment]]()
         for hit in hits {

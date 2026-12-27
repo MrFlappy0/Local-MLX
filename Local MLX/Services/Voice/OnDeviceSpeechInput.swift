@@ -307,7 +307,7 @@ final class OnDeviceSpeechInput {
         let sessionID = UUID()
         let watcher = endsOnSilence ? EndOfSpeechWatcher() : nil
         do {
-            try inputNode.installAudioTap(onBus: 0, bufferSize: 1_024, format: inputFormat) { [weak self] buffer, _ in
+            try inputNode.installAudioTap(onBus: 0, bufferSize: 1_024, format: inputFormat) { @Sendable [weak self] buffer, _ in
                 if let pcmBuffer = Self.makePCMBuffer(from: buffer) {
                     requestBox.append(pcmBuffer)
                     if let reading = watcher?.process(pcmBuffer) {
@@ -339,7 +339,7 @@ final class OnDeviceSpeechInput {
         recognitionRequest = request
         state = .listening
         watchAudioRouteChanges()
-        recognitionTask = activeRecognizer.recognitionTask(with: request) { [weak self] result, error in
+        recognitionTask = activeRecognizer.recognitionTask(with: request) { @Sendable [weak self] result, error in
             let text = result?.bestTranscription.formattedString
             let isFinal = result?.isFinal ?? false
             let errorMessage = error?.localizedDescription
@@ -388,7 +388,7 @@ final class OnDeviceSpeechInput {
             let audio = RecordedSamples()
             let watcher = endsOnSilence ? EndOfSpeechWatcher() : nil
             inputNode.removeTap(onBus: 0)
-            try inputNode.installAudioTap(onBus: 0, bufferSize: 1_024, format: inputFormat) { [weak self] buffer, _ in
+            try inputNode.installAudioTap(onBus: 0, bufferSize: 1_024, format: inputFormat) { @Sendable [weak self] buffer, _ in
                 if let pcmBuffer = Self.makePCMBuffer(from: buffer) {
                     audio.append(pcmBuffer)
                     if let reading = watcher?.process(pcmBuffer) {

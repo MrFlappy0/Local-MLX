@@ -75,7 +75,8 @@ extension LocalConversationStore {
         try Self.validateBackupConversations(archive.conversations)
 
         let snapshot = try load(in: rootURL)
-        var existingByID = Dictionary(uniqueKeysWithValues: snapshot.conversations.map { ($0.id, $0) })
+        // iCloud can leave two files for one chat: a duplicate must not stop the app.
+            var existingByID = Dictionary(snapshot.conversations.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         var existingTitles = Set(snapshot.conversations.map { $0.title.folding(options: [.caseInsensitive], locale: .current) })
         var candidates: [LocalConversation] = []
         var replacements: [LocalConversation] = []

@@ -54,10 +54,10 @@ struct IOSRootView<DetailContent: View, SidebarContent: View>: View {
                 coordinator.speechInput.cancelListening()
                 coordinator.comparison.cancel()
                 // Asks for the few seconds needed to stop cleanly.
-                let task = UIApplication.shared.beginBackgroundTask()
+                let assertion = BackgroundAssertion("Background transition")
                 Task {
                     await chatViewModel.handleBackgroundTransition()
-                    UIApplication.shared.endBackgroundTask(task)
+                    assertion.end()
                 }
                 WidgetCenter.shared.reloadAllTimelines()
             case .active:

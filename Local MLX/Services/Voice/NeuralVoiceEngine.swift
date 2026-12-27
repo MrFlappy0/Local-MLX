@@ -22,9 +22,13 @@ private nonisolated struct VoiceBox: @unchecked Sendable {
 
 nonisolated enum NeuralVoiceError: LocalizedError {
     case modelNotInstalled
+    case unsupportedDevice
 
     var errorDescription: String? {
-        localizedString("This voice model is no longer installed.")
+        switch self {
+        case .modelNotInstalled: localizedString("This voice model is no longer installed.")
+        case .unsupportedDevice: LocalChatEngineError.unsupportedDevice.errorDescription
+        }
     }
 }
 
@@ -76,6 +80,7 @@ actor NeuralVoiceEngine {
         if let voice, voice.id == model.id {
             loaded = voice.model
         } else {
+            guard MLXDeviceGate.hasMetalDevice else { throw NeuralVoiceError.unsupportedDevice }
             voice = nil
             loaded = try await TTS.loadModel(modelRepo: model.repository, cache: HubCache(cacheDirectory: directory))
             voice = (model.id, loaded)
@@ -107,6 +112,7 @@ actor NeuralVoiceEngine {
 
     private func loadTranscriber(_ model: VoiceModel, directory: URL) async throws -> any STTGenerationModel {
         if let transcriber, transcriber.id == model.id { return transcriber.model }
+        guard MLXDeviceGate.hasMetalDevice else { throw NeuralVoiceError.unsupportedDevice }
         transcriber = nil
         let cache = HubCache(cacheDirectory: directory)
         let loaded: any STTGenerationModel = switch model.transcriber {

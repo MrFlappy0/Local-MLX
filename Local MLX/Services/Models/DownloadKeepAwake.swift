@@ -6,18 +6,16 @@ import UIKit
 /// little extra time if the app is sent to the background. No effect on macOS.
 struct DownloadKeepAwake {
     #if os(iOS)
-    private let backgroundTask: UIBackgroundTaskIdentifier
+    private let assertion: BackgroundAssertion
 
     init() {
         UIApplication.shared.isIdleTimerDisabled = true
-        backgroundTask = UIApplication.shared.beginBackgroundTask(withName: "Model Download")
+        assertion = BackgroundAssertion("Model Download")
     }
 
     func end() {
         UIApplication.shared.isIdleTimerDisabled = false
-        if backgroundTask != .invalid {
-            UIApplication.shared.endBackgroundTask(backgroundTask)
-        }
+        assertion.end()
     }
     #else
     func end() {}
