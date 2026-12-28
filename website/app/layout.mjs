@@ -3,7 +3,7 @@ import { escapeHtml } from "./data.mjs";
 export const SITE = "https://localmlx.mrflappy.com";
 export const REPO = "https://github.com/MrFlappy0/Local-MLX";
 /** Donation page on an external platform (https). Empty: no button, no donation text. */
-export const DONATE_URL = "";
+export const DONATE_URL = "https://github.com/sponsors/MrFlappy0";
 
 /** Both languages side by side; CSS shows the active one. */
 export const t = (en, fr) => `<span lang="en">${en}</span><span lang="fr">${fr}</span>`;
@@ -81,7 +81,7 @@ ${body}
 <div class="wrap">
 <nav aria-label="Footer" data-fr-label="Pied de page">
 ${links(FOOT)}
-<a href="${REPO}">GitHub</a>${DONATE_URL ? `\n<a href="${escapeHtml(DONATE_URL)}">${t("Buy me a coffee", "Offrir un café")}</a>` : ""}
+<a href="${REPO}">GitHub</a>${DONATE_URL ? `\n<a href="${escapeHtml(DONATE_URL)}">${t("Sponsor on GitHub", "Soutenir sur GitHub")}</a>` : ""}
 </nav>
 <p>© 2026 Local MLX</p>
 </div>
