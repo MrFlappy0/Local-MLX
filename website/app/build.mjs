@@ -1,6 +1,6 @@
 // Builds pages/*.html into website/ (the folder GitHub Pages already serves).
 import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { layout, SITE } from "./layout.mjs";
+import { DONATE_URL, layout, SITE } from "./layout.mjs";
 import { escapeHtml, modelsTables, skillsList, skillsDrift } from "./data.mjs";
 
 const here = (path) => new URL(path, import.meta.url);
@@ -38,6 +38,8 @@ for (const file of pages) {
   const base = file === "404.html" ? "/website/" : "";
   const body = source
     .slice(match[0].length)
+    .replace(/<!--donate-->\n([\s\S]*?)<!--\/donate-->\n/g, DONATE_URL ? "$1" : "")
+    .replaceAll("{{donateUrl}}", escapeHtml(DONATE_URL))
     .replace(/\{\{(license|models|skills|skillsDrift|skillCount)\}\}/g, (_, key) => tokens[key]())
     .replaceAll("{{base}}", base);
   const html = layout({ meta, body, base });
