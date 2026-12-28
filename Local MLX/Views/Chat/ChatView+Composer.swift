@@ -133,7 +133,8 @@ extension ChatView {
             isDisabled: library.isLoading || viewModel.isBusy,
             isModelLoaded: library.selectedModel.map { viewModel.loadedModelID == $0.id } ?? false,
             isLoadingModel: viewModel.isLoadingModel,
-            liveTokensPerSecond: viewModel.liveTokensPerSecond,
+            // The speed of a finished reply is shown under it.
+            liveTokensPerSecond: viewModel.isGenerating ? viewModel.liveTokensPerSecond : nil,
             isThinkingEnabled: generationSettings.settings.enableThinking,
             onToggleThinking: {
                 let nextValue = !generationSettings.settings.enableThinking

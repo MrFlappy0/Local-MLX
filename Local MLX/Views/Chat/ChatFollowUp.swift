@@ -18,15 +18,6 @@ enum ChatFollowUp: CaseIterable, Identifiable {
         }
     }
 
-    var symbol: String {
-        switch self {
-        case .shorter: "arrow.down.right.and.arrow.up.left"
-        case .moreDetail: "text.append"
-        case .simpler: "lightbulb"
-        case .example: "list.bullet.rectangle"
-        }
-    }
-
     var prompt: String {
         switch self {
         case .shorter: localizedString("Rewrite your last answer, much shorter.")
@@ -41,25 +32,27 @@ struct ChatFollowUpBar: View {
     let onChoose: (ChatFollowUp) -> Void
 
     var body: some View {
-        LocalMLXFlowLayout(spacing: 8, lineSpacing: 8) {
-            ForEach(ChatFollowUp.allCases) { followUp in
-                Button {
-                    onChoose(followUp)
-                } label: {
-                    Label(followUp.title, systemImage: followUp.symbol)
-                        .font(.caption)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 6)
-                        .background(LocalMLXTheme.cardBackground, in: Capsule())
-                        .overlay {
-                            Capsule().strokeBorder(LocalMLXTheme.outline, lineWidth: 1)
-                        }
-                        .contentShape(Capsule())
-                        .localMLXTouchTarget()
+        // One quiet line, scrolling when it does not fit.
+        ScrollView(.horizontal) {
+            HStack(spacing: LocalMLXTheme.Spacing.sm) {
+                ForEach(ChatFollowUp.allCases) { followUp in
+                    Button {
+                        onChoose(followUp)
+                    } label: {
+                        Text(followUp.title)
+                            .font(.caption)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 6)
+                            .background(LocalMLXTheme.subtleFill, in: Capsule())
+                            .contentShape(Capsule())
+                            .localMLXTouchTarget()
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(.secondary)
                 }
-                .buttonStyle(.plain)
-                .foregroundStyle(.secondary)
             }
         }
+        .scrollIndicators(.hidden)
+        .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
     }
 }

@@ -203,19 +203,6 @@ struct ResponseSpeechPlaybackControls: View {
     @State private var controlID = UUID().uuidString
     private let coordinator = ResponseSpeechCoordinator.shared
 
-    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-
-    private struct SpeechLabelStyle: LabelStyle {
-        let isIconOnly: Bool
-
-        func makeBody(configuration: Configuration) -> some View {
-            HStack(spacing: 6) {
-                configuration.icon
-                if !isIconOnly { configuration.title }
-            }
-        }
-    }
-
     private var isSpeaking: Bool {
         coordinator.activeMessageID == controlID
     }
@@ -228,11 +215,11 @@ struct ResponseSpeechPlaybackControls: View {
                 isSpeaking ? "Stop Reading" : "Read Response",
                 systemImage: isSpeaking ? "stop.fill" : "speaker.wave.2"
             )
-            // Icon only on iPhone so the reply actions stay on one line.
-            .labelStyle(SpeechLabelStyle(isIconOnly: horizontalSizeClass == .compact))
+            .labelStyle(.iconOnly)
             .localMLXTouchTarget()
         }
         .buttonStyle(.borderless)
+        .help(isSpeaking ? "Stop Reading" : "Read Response")
         .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !isSpeaking)
         .onChange(of: text) {
             coordinator.stop(id: controlID)

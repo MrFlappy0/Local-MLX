@@ -183,7 +183,7 @@ struct ChatHomeHero: View {
             PointerFollowingAvatar(size: 104)
                 .background {
                     Circle()
-                        .fill(LocalMLXTheme.accent.opacity(0.18))
+                        .fill(LocalMLXTheme.accent.opacity(0.08))
                         .blur(radius: 48)
                         .scaleEffect(1.5)
                         .accessibilityHidden(true)
@@ -251,7 +251,7 @@ struct ChatSuggestionChips: View {
 
     private func chip(_ title: Text, symbol: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Label { title } icon: { Image(systemName: symbol).foregroundStyle(LocalMLXTheme.accent) }
+            Label { title } icon: { Image(systemName: symbol).foregroundStyle(.secondary) }
                 .font(.subheadline.weight(.medium))
                 .padding(.horizontal, 14)
                 .padding(.vertical, 9)

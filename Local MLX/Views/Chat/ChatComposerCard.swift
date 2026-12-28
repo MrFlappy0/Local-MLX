@@ -232,8 +232,8 @@ struct ChatComposerCard<Leading: View, Trailing: View>: View {
                 }
 
                 TextField("Ask Local MLX anything", text: $text, axis: .vertical)
-                    // One line on iPhone, so the empty field leaves room for the chat.
-                    .lineLimit((horizontalSizeClass == .compact ? 1 : 2)...8)
+                    // One line while empty, so the field leaves room for the chat.
+                    .lineLimit(1...8)
                     .textFieldStyle(.plain)
                     .focused($isMessageFieldFocused)
                     .disabled(!isEnabled)
@@ -308,18 +308,14 @@ struct ChatComposerCard<Leading: View, Trailing: View>: View {
             // Not interactive: the card is a container, and interactive glass tracks
             // touches across its whole area, under the menus opened from it.
             .localMLXFloatingGlass()
-            .shadow(
-                color: isMessageFieldFocused ? LocalMLXTheme.accent.opacity(0.16) : LocalMLXTheme.cardShadow,
-                radius: 18,
-                y: 6
-            )
+            .shadow(color: LocalMLXTheme.cardShadow, radius: 18, y: 6)
             .overlay {
                 if isDropTargeted {
                     RoundedRectangle(cornerRadius: ChatStyle.composerCornerRadius, style: .continuous)
                         .strokeBorder(LocalMLXTheme.accent, style: StrokeStyle(lineWidth: 2, dash: [6, 4]))
                 } else if isMessageFieldFocused {
                     RoundedRectangle(cornerRadius: ChatStyle.composerCornerRadius, style: .continuous)
-                        .strokeBorder(LocalMLXTheme.accentOutline, lineWidth: 1.25)
+                        .strokeBorder(LocalMLXTheme.accentOutline, lineWidth: 1)
                 }
             }
             .onDrop(of: [.fileURL, .image, .pdf, .plainText], isTargeted: $isDropTargeted) { providers in

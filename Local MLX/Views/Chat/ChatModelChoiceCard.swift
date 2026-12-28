@@ -66,6 +66,7 @@ struct ChatModelChoiceCard: View {
             installedMenu
             Button("Browse Models", action: onBrowseModels)
                 .buttonStyle(.borderless)
+                .foregroundStyle(LocalMLXTheme.accent)
                 .localMLXTouchTarget()
         } else {
             if installedModels.isEmpty {

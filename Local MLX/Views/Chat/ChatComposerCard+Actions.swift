@@ -54,7 +54,8 @@ extension ChatComposerCard {
             }
             .buttonStyle(.borderedProminent)
             .buttonBorderShape(.circle)
-            .tint(LocalMLXTheme.accent)
+            // Grey until there is something to send, so it does not read as ready.
+            .tint(canSend ? LocalMLXTheme.accent : .secondary)
             .disabled(!canSend)
             .accessibilityLabel("Send Message")
             .accessibilityHint("Sends the message to the selected local model.")

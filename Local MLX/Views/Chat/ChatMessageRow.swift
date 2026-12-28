@@ -296,8 +296,8 @@ struct ChatMessageRow: View, Equatable {
                 .strokeBorder(
                     isBeingEdited
                         ? LocalMLXTheme.accent
-                        : (message.role == .user ? LocalMLXTheme.outline : Color.clear),
-                    lineWidth: isBeingEdited ? 1.5 : 1
+                        : Color.clear,
+                    lineWidth: 1.5
                 )
         }
         .sheet(item: $selectedCitation) { citation in
@@ -334,7 +334,7 @@ struct ChatMessageRow: View, Equatable {
             .help("Edit this question and branch the conversation from here.")
             .accessibilityHint("Edit this question and branch the conversation from here.")
         } else if canEdit || canRegenerate || (message.role == .assistant && !message.content.isEmpty && !isGenerating) {
-            LocalMLXFlowLayout(spacing: 12, lineSpacing: 6) {
+            LocalMLXFlowLayout(spacing: actionSpacing, lineSpacing: 6) {
                 if message.role == .assistant, message.versionCount > 1, canSwitchVersion {
                     HStack(spacing: 4) {
                         let currentIdx = (message.activeVersionIndex ?? (message.versionCount - 1))
@@ -439,8 +439,19 @@ struct ChatMessageRow: View, Equatable {
             .font(.caption)
             .foregroundStyle(.secondary)
             .padding(.top, 2)
+            // The first touch target is wider than its icon: keep the icon on the text's edge.
+            .padding(.leading, actionInset)
         }
     }
+
+    #if os(iOS)
+    // The 44 pt targets already space the icons.
+    private var actionSpacing: CGFloat { 0 }
+    private var actionInset: CGFloat { -14 }
+    #else
+    private var actionSpacing: CGFloat { 12 }
+    private var actionInset: CGFloat { 0 }
+    #endif
 
     private var hasFinishedReply: Bool {
         message.role == .assistant && !message.content.isEmpty && !isGenerating
@@ -515,8 +526,8 @@ struct ChatMessageRow: View, Equatable {
     /// A quiet model attribution above the reply, in place of an avatar badge.
     private var messageHeader: some View {
         HStack(spacing: 7) {
-            ModelFamilyIcon(repositoryID: displayModelName, size: 22)
-            Text(displayModelName)
+            ModelFamilyIcon(repositoryID: displayModelName, size: 18)
+            Text(ContentPolicy.shortModelName(displayModelName, dropsChatSuffix: false))
                 .font(LocalMLXTheme.Typography.metadata.weight(.medium))
                 .foregroundStyle(.secondary)
                 .lineLimit(1)

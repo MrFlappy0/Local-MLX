@@ -75,11 +75,6 @@ struct ComposerModelMenu: View {
                 } else if let name = selectedModel?.name ?? conversationModelName {
                     ModelFamilyIcon(repositoryID: name, size: 18)
                 }
-                // On iPhone the family icon is enough; the name needs the room.
-                if !isLoadingModel, !isAppleModelSelected, horizontalSizeClass != .compact, isModelLoaded || (selectedModel == nil && conversationModelName == nil) {
-                    Image(systemName: isModelLoaded ? "checkmark.circle.fill" : "cpu")
-                        .foregroundStyle(isModelLoaded ? LocalMLXTheme.successTint : .secondary)
-                }
                 if !showsOnlyIcon {
                     title
                         .lineLimit(1)
@@ -91,6 +86,12 @@ struct ComposerModelMenu: View {
                     Text("\(liveTokensPerSecond.formatted(.number.precision(.fractionLength(1)).locale(locale))) tok/s")
                         .foregroundStyle(.secondary)
                         .monospacedDigit()
+                }
+                if horizontalSizeClass != .compact {
+                    Image(systemName: "chevron.up.chevron.down")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .accessibilityHidden(true)
                 }
             }
             // A smaller face on iPhone: the name has about half the row.
