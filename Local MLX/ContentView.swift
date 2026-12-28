@@ -58,7 +58,8 @@ struct ContentView: View {
                 sidebarContent: { appSidebar },
                 detailContent: { section in
                     detailContent(for: section)
-                        .settingsHubBar(currentSettingsDestination, onSelect: openSettings)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .background(detailBackground)
                 }
             )
             #endif
@@ -256,6 +257,17 @@ struct ContentView: View {
             title: chatViewModel.currentConversationTitle
         )
     }
+
+    #if os(macOS)
+    /// Settings pages sit on the grouped background, chat and workspaces on the canvas.
+    private var detailBackground: Color {
+        if case .category = currentSettingsDestination {
+            LocalMLXTheme.groupedBackground
+        } else {
+            LocalMLXTheme.canvasBackground
+        }
+    }
+    #endif
 
     @ViewBuilder
     private func detailContent(for section: AppSection?) -> some View {

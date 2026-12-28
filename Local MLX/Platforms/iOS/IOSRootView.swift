@@ -226,13 +226,17 @@ struct IOSRootView<DetailContent: View, SidebarContent: View>: View {
     private var settingsSheet: some View {
         NavigationStack(path: $settingsPath) {
             List {
-                ForEach(SettingsHub.all) { hub in
-                    NavigationLink(value: hub.destinations[0]) {
-                        Label {
-                            Text(hub.title)
-                        } icon: {
-                            SettingsIconTile(destination: hub.destinations[0])
-                                .foregroundStyle(.primary)
+                ForEach(SettingsGroup.all) { group in
+                    Section(group.title) {
+                        ForEach(group.destinations) { destination in
+                            NavigationLink(value: destination) {
+                                Label {
+                                    Text(destination.title)
+                                } icon: {
+                                    SettingsIconTile(destination: destination)
+                                        .foregroundStyle(.primary)
+                                }
+                            }
                         }
                     }
                 }
@@ -250,7 +254,6 @@ struct IOSRootView<DetailContent: View, SidebarContent: View>: View {
             }
             .navigationDestination(for: SettingsDestination.self) { destination in
                 settingsPage(destination)
-                    .settingsHubBar(destination) { settingsPath = [$0] }
             }
         }
         .onAppear { syncSettingsPath() }
@@ -299,19 +302,6 @@ struct IOSRootView<DetailContent: View, SidebarContent: View>: View {
                 .navigationTitle("Local MLX")
         } detail: {
             detailContent(coordinator.selectedSection)
-                .settingsHubBar(
-                    SettingsDestination.current(
-                        section: coordinator.selectedSection, category: coordinator.settingsCategory
-                    )
-                ) { destination in
-                    switch destination {
-                    case .category(let category):
-                        coordinator.settingsCategory = category
-                        coordinator.selectedSection = .settings
-                    case .section(let section):
-                        coordinator.selectedSection = section
-                    }
-                }
         }
         .navigationSplitViewStyle(.balanced)
     }

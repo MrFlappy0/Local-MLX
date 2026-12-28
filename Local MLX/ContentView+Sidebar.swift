@@ -27,13 +27,17 @@ extension ContentView {
 
     private var settingsSidebar: some View {
         List {
-            sidebarAction("App", symbol: "arrow.left") {
+            sidebarAction("Chat", symbol: "arrow.left") {
                 coordinator.selectedSection = .chat
             }
             .help("Back to the chat")
 
-            ForEach(SettingsHub.all) { hub in
-                settingsRow(hub)
+            ForEach(SettingsGroup.all) { group in
+                Section {
+                    ForEach(group.destinations) { settingsRow($0) }
+                } header: {
+                    sidebarGroupHeader(group.title)
+                }
             }
         }
         .listStyle(.sidebar)
@@ -75,15 +79,15 @@ extension ContentView {
         }
     }
 
-    private func settingsRow(_ hub: SettingsHub) -> some View {
-        let isSelected = currentSettingsDestination.map(hub.destinations.contains) ?? false
+    private func settingsRow(_ destination: SettingsDestination) -> some View {
+        let isSelected = currentSettingsDestination == destination
         return Button {
-            if !isSelected { openSettings(hub.destinations[0]) }
+            if !isSelected { openSettings(destination) }
         } label: {
             Label {
-                Text(hub.title)
+                Text(destination.title)
             } icon: {
-                SettingsIconTile(destination: hub.destinations[0])
+                SettingsIconTile(destination: destination)
                     .foregroundStyle(isSelected ? Color.white : Color.primary)
             }
                 .foregroundStyle(isSelected ? Color.white : Color.primary)
