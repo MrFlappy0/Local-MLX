@@ -113,14 +113,14 @@ struct OnboardingGoalStep: View {
             .padding(8)
             .background(
                 isSelected ? Color.accentColor.opacity(0.14) : Color.secondary.opacity(0.08),
-                in: .rect(cornerRadius: 20)
+                in: .rect(cornerRadius: LocalMLXTheme.Radius.card)
             )
             .overlay {
-                RoundedRectangle(cornerRadius: 20)
+                RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.card)
                     .strokeBorder(isSelected ? Color.accentColor : .clear, lineWidth: 2)
             }
             .scaleEffect(isSelected && !reduceMotion ? 1.03 : 1)
-            .contentShape(.rect(cornerRadius: 20))
+            .contentShape(.rect(cornerRadius: LocalMLXTheme.Radius.card))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])

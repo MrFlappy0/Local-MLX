@@ -232,6 +232,7 @@ struct IOSRootView<DetailContent: View, SidebarContent: View>: View {
                             Text(hub.title)
                         } icon: {
                             SettingsIconTile(destination: hub.destinations[0])
+                                .foregroundStyle(.primary)
                         }
                     }
                 }

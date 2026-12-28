@@ -133,10 +133,10 @@ struct AudioTranscriptionSheet: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(
             isDropTargeted ? LocalMLXTheme.accent.opacity(0.1) : .clear,
-            in: RoundedRectangle(cornerRadius: 18, style: .continuous)
+            in: RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.card, style: .continuous)
         )
         .overlay {
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
+            RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.card, style: .continuous)
                 .strokeBorder(
                     isDropTargeted ? LocalMLXTheme.accent : LocalMLXTheme.outline,
                     style: StrokeStyle(lineWidth: 1.5, dash: [7, 6])
@@ -154,7 +154,7 @@ struct AudioTranscriptionSheet: View {
                 .font(.title2)
                 .foregroundStyle(LocalMLXTheme.accent)
                 .frame(width: 44, height: 44)
-                .background(LocalMLXTheme.accent.opacity(0.14), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .background(LocalMLXTheme.accent.opacity(0.14), in: RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.control, style: .continuous))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: transcription.fileName)
@@ -169,8 +169,8 @@ struct AudioTranscriptionSheet: View {
             Spacer(minLength: 0)
         }
         .padding(12)
-        .background(LocalMLXTheme.cardBackground, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay { RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(LocalMLXTheme.outline) }
+        .background(LocalMLXTheme.cardBackground, in: RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.card, style: .continuous))
+        .overlay { RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.card, style: .continuous).strokeBorder(LocalMLXTheme.outline) }
     }
 
     private var fileDetails: String {
@@ -194,8 +194,8 @@ struct AudioTranscriptionSheet: View {
             }
         }
         .padding(14)
-        .background(LocalMLXTheme.cardBackground, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay { RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(LocalMLXTheme.outline) }
+        .background(LocalMLXTheme.cardBackground, in: RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.card, style: .continuous))
+        .overlay { RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.card, style: .continuous).strokeBorder(LocalMLXTheme.outline) }
     }
 
     private var languagePicker: some View {
@@ -215,7 +215,7 @@ struct AudioTranscriptionSheet: View {
                 .padding(14)
         }
         .defaultScrollAnchor(transcription.phase == .working ? .bottom : .top)
-        .background(LocalMLXTheme.subtleFill, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(LocalMLXTheme.subtleFill, in: RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.card, style: .continuous))
     }
 
     private var actionBar: some View {

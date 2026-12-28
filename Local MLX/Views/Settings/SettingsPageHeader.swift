@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The card that opens a settings page: its coloured tile, its name and what it is for.
+/// The heading that opens a settings page: its symbol, its name and what it is for.
 struct SettingsPageHeader: View {
     private let destination: SettingsDestination
     private let detail: LocalizedStringKey

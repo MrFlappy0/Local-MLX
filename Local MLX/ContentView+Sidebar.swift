@@ -84,6 +84,7 @@ extension ContentView {
                 Text(hub.title)
             } icon: {
                 SettingsIconTile(destination: hub.destinations[0])
+                    .foregroundStyle(isSelected ? Color.white : Color.primary)
             }
                 .foregroundStyle(isSelected ? Color.white : Color.primary)
                 .padding(.leading, 4)

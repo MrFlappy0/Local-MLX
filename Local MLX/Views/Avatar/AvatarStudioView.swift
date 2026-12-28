@@ -103,10 +103,10 @@ struct AvatarStudio: View {
                                 .padding(6)
                                 .background(
                                     isSelected ? Color.accentColor.opacity(0.16) : Color.secondary.opacity(0.08),
-                                    in: .rect(cornerRadius: 14)
+                                    in: .rect(cornerRadius: LocalMLXTheme.Radius.control)
                                 )
                                 .overlay {
-                                    RoundedRectangle(cornerRadius: 14)
+                                    RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.control)
                                         .strokeBorder(isSelected ? Color.accentColor : .clear, lineWidth: 2)
                                 }
                         }

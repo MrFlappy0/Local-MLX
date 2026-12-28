@@ -52,7 +52,7 @@ struct ModelFamilyIcon: View {
 
     private var monogram: some View {
         ZStack {
-            Rectangle().fill((family?.tint ?? LocalMLXTheme.accent).gradient)
+            Rectangle().fill(LocalMLXTheme.raisedSurface)
             if let initial = family?.name.first {
                 Text(verbatim: String(initial).uppercased())
                     .font(.system(size: size * 0.5, weight: .bold, design: .rounded))
@@ -61,7 +61,7 @@ struct ModelFamilyIcon: View {
                     .font(.system(size: size * 0.46, weight: .semibold))
             }
         }
-        .foregroundStyle(.white)
+        .foregroundStyle(.secondary)
     }
 }
 
@@ -77,10 +77,10 @@ struct ModelCapabilityBadge: View {
             }
         }
         .font(.caption2.weight(.semibold))
-        .foregroundStyle(capability.tint)
+        .foregroundStyle(.primary.opacity(0.75))
         .padding(.horizontal, showsTitle ? 7 : 4)
         .padding(.vertical, 3)
-        .background(capability.tint.opacity(0.14), in: Capsule())
+        .background(LocalMLXTheme.subtleFill, in: Capsule())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(capability.title))
     }

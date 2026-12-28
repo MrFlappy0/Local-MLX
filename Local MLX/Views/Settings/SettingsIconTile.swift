@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The coloured tile that makes each settings destination recognisable at a glance.
+/// The monochrome symbol of a settings destination. Large sizes sit on a quiet tile.
 struct SettingsIconTile: View {
     let destination: SettingsDestination
     var scale: CGFloat = 1
@@ -9,36 +9,8 @@ struct SettingsIconTile: View {
     var body: some View {
         Image(systemName: destination.symbol)
             .font(.system(size: side * scale * 0.52, weight: .semibold))
-            .foregroundStyle(.white)
             .frame(width: side * scale, height: side * scale)
-            .background(destination.tint.gradient, in: .rect(cornerRadius: side * scale * 0.28))
+            .background(scale > 1 ? LocalMLXTheme.subtleFill : .clear, in: .rect(cornerRadius: LocalMLXTheme.Radius.card))
             .accessibilityHidden(true)
-    }
-}
-
-extension SettingsDestination {
-    var tint: Color {
-        switch self {
-        case .category(let category):
-            switch category {
-            case .general, .modelDefaults: .gray
-            case .appearance: .pink
-            case .chatAndGeneration: .blue
-            case .performance: .orange
-            case .storage: .brown
-            case .iCloud: .cyan
-            case .skills: .purple
-            case .voice: .orange
-            case .memory: .indigo
-            case .webSearch: .cyan
-            case .mcp: .teal
-            case .localAPI: .green
-            case .privacy: .blue
-            }
-        case .section(.discover): .orange
-        case .section(.models): .purple
-        case .section(.documents): .mint
-        case .section: .gray
-        }
     }
 }

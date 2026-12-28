@@ -26,16 +26,6 @@ struct ModelFamily: Identifiable, Hashable {
             case .compact: "bolt.fill"
             }
         }
-
-        var tint: Color {
-            switch self {
-            case .recommended: .orange
-            case .reasoning: .purple
-            case .tools: .blue
-            case .vision: .teal
-            case .compact: .green
-            }
-        }
     }
 
     let name: String
@@ -43,7 +33,6 @@ struct ModelFamily: Identifiable, Hashable {
     /// Hugging Face account of the original publisher; its avatar is the family icon.
     let publisher: String
     let summary: LocalizedStringResource
-    let tint: Color
     let capabilities: [Capability]
 
     var id: String { query }
@@ -68,29 +57,29 @@ struct ModelFamily: Identifiable, Hashable {
 
     static let featured: [ModelFamily] = [
         ModelFamily(name: "Qwen", query: "qwen", publisher: "Qwen", summary: "Versatile multilingual models in many sizes.",
-                    tint: .indigo, capabilities: [.recommended, .reasoning, .tools]),
+                    capabilities: [.recommended, .reasoning, .tools]),
         ModelFamily(name: "Gemma", query: "gemma", publisher: "google", summary: "Google's efficient models, strong on small devices.",
-                    tint: .blue, capabilities: [.recommended, .vision, .compact]),
+                    capabilities: [.recommended, .vision, .compact]),
         ModelFamily(name: "gpt-oss", query: "gpt-oss", publisher: "openai", summary: "OpenAI's open-weights reasoning models.",
-                    tint: .mint, capabilities: [.reasoning, .tools]),
+                    capabilities: [.reasoning, .tools]),
         ModelFamily(name: "Llama", query: "llama", publisher: "meta-llama", summary: "Meta's widely supported general-purpose models.",
-                    tint: .cyan, capabilities: [.tools, .vision]),
+                    capabilities: [.tools, .vision]),
         ModelFamily(name: "Mistral", query: "mistral", publisher: "mistralai", summary: "Fast European models for chat and code.",
-                    tint: .orange, capabilities: [.tools]),
+                    capabilities: [.tools]),
         ModelFamily(name: "DeepSeek", query: "deepseek", publisher: "deepseek-ai", summary: "Step-by-step reasoning and coding.",
-                    tint: .purple, capabilities: [.reasoning]),
+                    capabilities: [.reasoning]),
         ModelFamily(name: "Phi", query: "phi", publisher: "microsoft", summary: "Microsoft's small models that punch above their size.",
-                    tint: .pink, capabilities: [.reasoning, .compact]),
+                    capabilities: [.reasoning, .compact]),
         ModelFamily(name: "Granite", query: "granite", publisher: "ibm-granite", summary: "IBM's models for documents and tools.",
-                    tint: .gray, capabilities: [.tools, .compact]),
+                    capabilities: [.tools, .compact]),
         ModelFamily(name: "SmolLM", query: "smollm", publisher: "HuggingFaceTB", summary: "Tiny models for instant answers on any device.",
-                    tint: .green, capabilities: [.compact]),
+                    capabilities: [.compact]),
         ModelFamily(name: "Bonsai", query: "bonsai", publisher: "prism-ml", summary: "Very low-bit models with a tiny memory footprint.",
-                    tint: .brown, capabilities: [.compact]),
+                    capabilities: [.compact]),
         ModelFamily(name: "LFM", query: "lfm", publisher: "LiquidAI", summary: "Liquid AI's fast models for phones and laptops.",
-                    tint: .red, capabilities: [.tools, .compact]),
+                    capabilities: [.tools, .compact]),
         ModelFamily(name: "GLM", query: "glm", publisher: "zai-org", summary: "Z.ai's models for reasoning, code and tools.",
-                    tint: .teal, capabilities: [.reasoning, .tools])
+                    capabilities: [.reasoning, .tools])
     ]
 
     /// The family's publisher when the model belongs to one, else the repository owner.
