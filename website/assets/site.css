@@ -97,23 +97,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .route { grid-template-columns: 1.5rem 1fr; }
 }
 
-/* Tour */
-.tour { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4rem; }
-.step { min-height: 70vh; display: flex; flex-direction: column; justify-content: center; }
-.step p { color: var(--muted); max-width: 28rem; }
-.step img { display: none; }
-.tour-view { position: sticky; top: 6rem; height: calc(100vh - 8rem); display: grid; place-items: center; }
-.tour-view img { grid-area: 1 / 1; max-height: calc(100vh - 9rem); width: auto; border-radius: 1.5rem; border: 6px solid #05060f; opacity: 0; transform: translateY(1rem); transition: opacity 0.4s, transform 0.4s; }
-.tour-view img.on { opacity: 1; transform: none; }
-html:not(.js) .tour-view, html:not(.js) .seg { display: none; }
-html:not(.js) .step img { display: block; }
-@media (max-width: 52rem) {
-  .tour { grid-template-columns: 1fr; gap: 0; }
-  .tour-view { display: none; }
-  .step { min-height: 0; padding-block: 2rem; }
-  .step img { display: block; width: min(22rem, 100%); margin: 1.5rem auto 0; border-radius: 1.5rem; border: 5px solid #05060f; }
-}
-
 .seg { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-block: 2rem 1.5rem; }
 .seg button, .seg label { min-height: 2.75rem; padding: 0.4rem 1.1rem; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); }
 .seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }

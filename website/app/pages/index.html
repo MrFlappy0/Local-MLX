@@ -1,5 +1,6 @@
 <!--{"title":"Local MLX | Private AI that runs on your iPhone, iPad and Mac","titleFr":"Local MLX | Une IA privée sur votre iPhone, iPad et Mac","description":"Local MLX runs open AI models on your Apple device with MLX. No account, no tracking, and it works offline once a model is downloaded."}-->
-<section class="wrap hero">
+<section class="night hero-stage">
+<div class="wrap hero">
 <div class="hero-copy">
 <h1><span lang="en">AI that stays on your device.</span><span lang="fr">Une IA qui reste sur votre appareil.</span></h1>
 <p class="lede"><span lang="en">Open models running on your iPhone, iPad and Mac. No account, and no connection needed once a model is downloaded.</span><span lang="fr">Des modèles ouverts sur votre iPhone, iPad et Mac. Sans compte, et sans connexion une fois le modèle téléchargé.</span></p>
@@ -9,8 +10,30 @@
 </p>
 </div>
 <div class="hero-devices">
+<span class="pulse" aria-hidden="true"></span><span class="pulse" aria-hidden="true"></span><span class="pulse" aria-hidden="true"></span>
 <div class="phone back"><img src="assets/shot-iphone-models.jpg" width="640" height="1391" alt="Model suggestions on iPhone" data-fr-alt="Modèles suggérés sur iPhone"></div>
-<div class="phone front"><img src="assets/shot-iphone-chat.jpg" width="640" height="1391" alt="A three-day travel plan answered on iPhone" data-fr-alt="Un voyage de trois jours planifié sur iPhone" fetchpriority="high"></div>
+<div class="phone front"><div class="screen"><img src="assets/shot-iphone-chat.jpg" width="640" height="1391" alt="A three-day travel plan answered on iPhone" data-fr-alt="Un voyage de trois jours planifié sur iPhone" fetchpriority="high"><span class="cover" aria-hidden="true"></span></div></div>
+<p class="chip" aria-hidden="true"><i></i><span lang="en">On device</span><span lang="fr">Sur l’appareil</span></p>
+</div>
+</div>
+</section>
+
+<section class="night offline" id="offline" aria-labelledby="offline-title">
+<div class="wrap offline-stage">
+<div class="offline-text">
+<h2 id="offline-title"><span lang="en">Works with the network off.</span><span lang="fr">Fonctionne réseau coupé.</span></h2>
+<ol class="beats">
+<li class="beat"><h3><span lang="en">Download a model once.</span><span lang="fr">Un seul téléchargement.</span></h3><p><span lang="en">It comes from Hugging Face, over your connection, when you ask for it.</span><span lang="fr">Le modèle vient de Hugging Face, par votre connexion, quand vous le demandez.</span></p></li>
+<li class="beat"><h3><span lang="en">Then cut the network.</span><span lang="fr">Puis coupez le réseau.</span></h3><p><span lang="en">Airplane mode or no signal: a downloaded model keeps working.</span><span lang="fr">Mode Avion ou aucun signal : un modèle téléchargé continue de fonctionner.</span></p></li>
+<li class="beat"><h3><span lang="en">The reply is written here.</span><span lang="fr">La réponse s’écrit ici.</span></h3><p><span lang="en">An MLX model, or Apple Intelligence where available, generates it on the device.</span><span lang="fr">Un modèle MLX, ou Apple Intelligence quand il est disponible, la génère sur l’appareil.</span></p></li>
+</ol>
+</div>
+<div class="orbit">
+<svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="ring-track" cx="50" cy="50" r="48"/><circle class="ring-shut" cx="50" cy="50" r="48" pathLength="1"/></svg>
+<span class="packets" aria-hidden="true"><i style="--a:0deg"></i><i style="--a:30deg"></i><i style="--a:60deg"></i><i style="--a:90deg"></i><i style="--a:120deg"></i><i style="--a:150deg"></i><i style="--a:180deg"></i><i style="--a:210deg"></i><i style="--a:240deg"></i><i style="--a:270deg"></i><i style="--a:300deg"></i><i style="--a:330deg"></i></span>
+<div class="phone solo"><div class="screen"><img src="assets/shot-iphone-chat.jpg" width="640" height="1391" alt="A three-day travel plan answered on iPhone" data-fr-alt="Un voyage de trois jours planifié sur iPhone" loading="lazy"><span class="cover" aria-hidden="true"></span></div></div>
+<p class="chip offline-chip" aria-hidden="true"><i></i><span lang="en">Offline</span><span lang="fr">Hors ligne</span></p>
+</div>
 </div>
 </section>
 
@@ -38,16 +61,20 @@
 <p><a href="privacy.html"><span lang="en">Read the privacy policy</span><span lang="fr">Lire la politique de confidentialité</span></a></p>
 </section>
 
-<section id="tour" class="wrap tour" aria-label="The app" data-fr-label="L'application">
-<div>
-<article class="step"><h2><span lang="en">Answers written on the device.</span><span lang="fr">Des réponses écrites sur l'appareil.</span></h2><p><span lang="en">An MLX model, or Apple Intelligence where available, writes each reply. Token count and speed sit under every answer.</span><span lang="fr">Un modèle MLX, ou Apple Intelligence quand il est disponible, rédige chaque réponse. Le nombre de jetons et la vitesse s'affichent dessous.</span></p><img src="assets/shot-ipad-chat.jpg" width="1200" height="1600" loading="lazy" alt="A chat on iPad" data-fr-alt="Une discussion sur iPad"></article>
-<article class="step"><h2><span lang="en">Know before you download.</span><span lang="fr">Sachez avant de télécharger.</span></h2><p><span lang="en">Browse MLX models on Hugging Face. See the size, and whether a model is likely to fit in memory.</span><span lang="fr">Parcourez les modèles MLX de Hugging Face. Voyez la taille, et si le modèle devrait tenir en mémoire.</span></p><img src="assets/shot-ipad-models.jpg" width="1200" height="1600" loading="lazy" alt="Model details on iPad with size and estimated memory" data-fr-alt="Fiche d'un modèle sur iPad, avec taille et mémoire estimée"></article>
-<article class="step"><h2><span lang="en">Teach it how you work.</span><span lang="fr">Apprenez-lui votre façon de travailler.</span></h2><p><span lang="en">Skills are reusable instructions for code, writing and planning. They are text: no script ever runs.</span><span lang="fr">Les Skills sont des instructions réutilisables pour le code, la rédaction et la planification. Du texte : aucun script n'est exécuté.</span></p><img src="assets/shot-iphone-skills.jpg" width="640" height="1391" loading="lazy" alt="Built-in Skills on iPhone" data-fr-alt="Skills intégrés sur iPhone"></article>
+<section id="tour" class="gallery" aria-label="The app" data-fr-label="L'application">
+<div class="track">
+<article class="shot"><div class="shot-text"><h2><span lang="en">Answers written on the device.</span><span lang="fr">Des réponses écrites sur l'appareil.</span></h2><p><span lang="en">An MLX model, or Apple Intelligence where available, writes each reply. Token count and speed sit under every answer.</span><span lang="fr">Un modèle MLX, ou Apple Intelligence quand il est disponible, rédige chaque réponse. Le nombre de jetons et la vitesse s'affichent dessous.</span></p></div><img src="assets/shot-ipad-chat.jpg" width="1200" height="1600" loading="lazy" alt="A chat on iPad" data-fr-alt="Une discussion sur iPad"></article>
+<article class="shot"><div class="shot-text"><h2><span lang="en">Know before you download.</span><span lang="fr">Sachez avant de télécharger.</span></h2><p><span lang="en">Browse MLX models on Hugging Face. See the size, and whether a model is likely to fit in memory.</span><span lang="fr">Parcourez les modèles MLX de Hugging Face. Voyez la taille, et si le modèle devrait tenir en mémoire.</span></p></div><img src="assets/shot-ipad-models.jpg" width="1200" height="1600" loading="lazy" alt="Model details on iPad with size and estimated memory" data-fr-alt="Fiche d'un modèle sur iPad, avec taille et mémoire estimée"></article>
+<article class="shot"><div class="shot-text"><h2><span lang="en">A shortlist for your device.</span><span lang="fr">Une sélection pour votre appareil.</span></h2><p><span lang="en">The app suggests models for chat, documents, code and images.</span><span lang="fr">L’application propose des modèles pour discuter, analyser, coder et lire des images.</span></p></div><img src="assets/shot-iphone-models.jpg" width="640" height="1391" loading="lazy" alt="Recommended models on iPhone" data-fr-alt="Modèles recommandés sur iPhone"></article>
+<article class="shot"><div class="shot-text"><h2><span lang="en">Teach it how you work.</span><span lang="fr">Apprenez-lui votre façon de travailler.</span></h2><p><span lang="en">Skills are reusable instructions for code, writing and planning. They are text: no script ever runs.</span><span lang="fr">Les Skills sont des instructions réutilisables pour le code, la rédaction et la planification. Du texte : aucun script n'est exécuté.</span></p></div><img src="assets/shot-iphone-skills.jpg" width="640" height="1391" loading="lazy" alt="Built-in Skills on iPhone" data-fr-alt="Skills intégrés sur iPhone"></article>
 </div>
-<div class="tour-view" aria-hidden="true">
-<img src="assets/shot-ipad-chat.jpg" width="1200" height="1600" loading="lazy" alt="">
-<img src="assets/shot-ipad-models.jpg" width="1200" height="1600" loading="lazy" alt="">
-<img src="assets/shot-iphone-skills.jpg" width="640" height="1391" loading="lazy" alt="">
+</section>
+
+<section class="night reel-stage section" id="reel" aria-labelledby="reel-title">
+<div class="wrap reel">
+<div><h2 id="reel-title"><span lang="en">Twelve seconds of Local MLX.</span><span lang="fr">Local MLX en douze secondes.</span></h2>
+<p class="sub"><span lang="en">Real screens: a reply, the model catalogue and the built-in Skills. No sound.</span><span lang="fr">De vrais écrans : une réponse, le catalogue de modèles et les Skills intégrées. Sans son.</span></p></div>
+<video controls playsinline preload="none" width="720" height="1280" poster="assets/media/reel-poster.jpg" aria-label="Local MLX product reel, silent" data-fr-label="Vidéo de présentation de Local MLX, sans son"><source src="assets/media/reel.mp4" type="video/mp4"></video>
 </div>
 </section>
 
@@ -58,9 +85,11 @@
 <p class="fine"><span lang="en">Download sizes are approximate. Speed depends on your device.</span><span lang="fr">Tailles de téléchargement approximatives. La vitesse dépend de l'appareil.</span></p>
 </section>
 
+<div class="drift" aria-hidden="true">{{skillsDrift}}</div>
+
 <section class="wrap section split">
 <div>
-<h2><span lang="en">{{skillCount}} Skills, built in.</span><span lang="fr">{{skillCount}} Skills intégrées.</span></h2>
+<h2><span lang="en"><b class="count">{{skillCount}}</b> Skills, built in.</span><span lang="fr"><b class="count">{{skillCount}}</b> Skills intégrées.</span></h2>
 <p class="sub"><span lang="en">Pick one for the task at hand, or import your own.</span><span lang="fr">Choisissez celle qu'il vous faut, ou importez la vôtre.</span></p>
 </div>
 <div>

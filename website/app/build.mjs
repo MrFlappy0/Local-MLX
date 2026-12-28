@@ -1,7 +1,7 @@
 // Builds pages/*.html into website/ (the folder GitHub Pages already serves).
 import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { layout, SITE } from "./layout.mjs";
-import { escapeHtml, modelsTables, skillsList } from "./data.mjs";
+import { escapeHtml, modelsTables, skillsList, skillsDrift } from "./data.mjs";
 
 const here = (path) => new URL(path, import.meta.url);
 const read = (path) => readFileSync(here(path), "utf8");
@@ -23,6 +23,7 @@ const tokens = {
   license: () => escapeHtml(read("../../LICENSE")),
   models: modelsTables,
   skills: skillsList,
+  skillsDrift,
   skillCount: () => JSON.parse(read("data/skills.json")).length,
 };
 
@@ -37,7 +38,7 @@ for (const file of pages) {
   const base = file === "404.html" ? "/website/" : "";
   const body = source
     .slice(match[0].length)
-    .replace(/\{\{(license|models|skills|skillCount)\}\}/g, (_, key) => tokens[key]())
+    .replace(/\{\{(license|models|skills|skillsDrift|skillCount)\}\}/g, (_, key) => tokens[key]())
     .replaceAll("{{base}}", base);
   const html = layout({ meta, body, base });
   // GitHub Pages only reads 404.html at the root of the site.

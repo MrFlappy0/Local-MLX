@@ -84,33 +84,4 @@
     const query = new URLSearchParams({ title: `[${data.get("kind")}] ${data.get("title")}`, body: data.get("body") });
     location.href = `https://github.com/MrFlappy0/Local-MLX/issues/new?${query}`;
   });
-
-  /* Motion. Content is fully visible without it. */
-  const { gsap, ScrollTrigger } = window;
-  if (!gsap || !ScrollTrigger) return;
-  gsap.registerPlugin(ScrollTrigger);
-  gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
-    if ($(".hero")) {
-      gsap.timeline({ defaults: { ease: "power3.out" } })
-        .from(".hero-copy > *", { y: 24, autoAlpha: 0, duration: 0.7, stagger: 0.09 })
-        .from(".hero-devices .phone", { y: 80, rotation: 0, autoAlpha: 0, duration: 1.1, stagger: 0.12 }, "-=0.6");
-      gsap.to(".hero-devices .back", { yPercent: -10, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
-    }
-    if ($(".boundary")) {
-      gsap.from(".stays li", { x: -18, autoAlpha: 0, stagger: 0.08, duration: 0.5, scrollTrigger: { trigger: ".boundary", start: "top 70%", once: true } });
-    }
-    if ($(".tiers")) {
-      gsap.from(".gauge", { scaleX: 0, duration: 0.8, ease: "power2.out", stagger: 0.04, scrollTrigger: { trigger: ".tiers", start: "top 80%", once: true } });
-    }
-  });
-
-  /* Tour: the text scrolls, the screen follows (wide screens only) */
-  const steps = $$(".step");
-  if (steps.length) {
-    const show = (index) => $$(".tour-view img").forEach((img, i) => img.classList.toggle("on", i === index));
-    steps.forEach((step, i) =>
-      ScrollTrigger.create({ trigger: step, start: "top 55%", end: "bottom 55%", onToggle: (self) => self.isActive && show(i) }),
-    );
-    show(0);
-  }
 })();

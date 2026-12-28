@@ -36,6 +36,15 @@ const CATEGORIES = [
   ["analysis", "Analysis", "Analyse"], ["planning", "Planning", "Planification"], ["productivity", "Productivity", "Productivité"],
 ];
 
+/** Two decorative rows of the real Skill names, duplicated so the drift never shows an edge. */
+export function skillsDrift() {
+  const names = JSON.parse(readFileSync(new URL("data/skills.json", import.meta.url), "utf8")).map(([name]) => escapeHtml(name));
+  const half = Math.ceil(names.length / 2);
+  return [names.slice(0, half), names.slice(half)]
+    .map((row) => `<p class="keep" lang="en">${[...row, ...row].map((name) => `<span>${name}</span>`).join("")}</p>`)
+    .join("");
+}
+
 export function skillsList() {
   const skills = JSON.parse(readFileSync(new URL("data/skills.json", import.meta.url), "utf8"));
   return CATEGORIES.map(([key, en, fr]) => {

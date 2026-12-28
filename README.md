@@ -1,6 +1,8 @@
 <div align="center">
 
-<a href="https://localmlx.mrflappy.com/website/"><img src="website/assets/readme-banner.jpg" alt="Local MLX: AI that stays on your device" width="100%" /></a>
+<a href="https://localmlx.mrflappy.com/website/"><img src="website/assets/media/banner.jpg" alt="Local MLX: AI that stays on your device" width="100%" /></a>
+
+<p align="center"><a href="website/assets/media/reel.mp4">Watch the 12-second reel</a> (real screens, no sound)</p>
 
 <h1><img src="website/assets/logo-robot.png" alt="" width="44" height="44" align="center" /> Local MLX</h1>
 

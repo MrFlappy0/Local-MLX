@@ -46,14 +46,16 @@ ${file === "404.html" ? '<meta name="robots" content="noindex">' : `<link rel="c
 <meta property="og:description" content="${escapeHtml(description)}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="${url}">
-<meta property="og:image" content="${SITE}/website/assets/readme-banner.jpg">
+<meta property="og:image" content="${SITE}/website/assets/media/banner.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="${base}assets/logo-robot.png">
 <link rel="preload" href="${base}assets/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${base}assets/site.css">
+<link rel="stylesheet" href="${base}assets/motion.css">
 <script src="${base}assets/prefs.js"></script>
 <script defer src="${base}assets/vendor/gsap.min.js"></script>
 <script defer src="${base}assets/vendor/ScrollTrigger.min.js"></script>
+<script defer src="${base}assets/motion.js"></script>
 <script defer src="${base}assets/site.js"></script>
 </head>
 <body>

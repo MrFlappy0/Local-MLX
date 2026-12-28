@@ -1,0 +1,18 @@
+/* Shared look. Every size is in --u (1% of the output width); colours and font come from brand.js. */
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{overflow:hidden;background:var(--bg)}
+#stage{position:relative;width:var(--w);height:var(--h);overflow:hidden;background:var(--bg);color:var(--ink);font-family:Brand,"Helvetica Neue",sans-serif}
+.layer{position:absolute;inset:0}
+.blob{position:absolute;border-radius:50%;filter:blur(calc(var(--u)*9));opacity:.34}
+.grid{position:absolute;inset:-20%;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:calc(var(--u)*9) calc(var(--u)*9);mask-image:radial-gradient(circle,#000 10%,transparent 62%);opacity:.35}
+.grain{position:absolute;inset:0;opacity:.07;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.title{font-weight:750;letter-spacing:-.035em;line-height:1.02;font-size:calc(var(--u)*10.5);text-align:center}
+.sub{font-size:calc(var(--u)*4.2);line-height:1.35;color:var(--muted);text-align:center}
+.word{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .04em .12em;margin-bottom:-.12em}
+.word>i{display:inline-block;font-style:normal}
+.hl{color:var(--accent)}
+.phone{position:absolute;border-radius:13%/6%;background:linear-gradient(145deg,#6b6f80,#15161c 22%,#0b0c10 75%,#4a4e5e);box-shadow:0 calc(var(--u)*6) calc(var(--u)*12) #0009,0 0 calc(var(--u)*14) color-mix(in srgb,var(--accent) 22%,transparent)}
+.phone img{display:block;width:100%;border-radius:11.5%/5.3%}
+.phone::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(115deg,transparent 35%,#ffffff1f var(--shine,48%),transparent calc(var(--shine,48%) + 12%))}
+.chip{position:absolute;white-space:nowrap;padding:.7em 1.1em;border-radius:99px;font-size:calc(var(--u)*3.4);font-weight:650;background:color-mix(in srgb,var(--surface) 82%,transparent);border:1px solid var(--line);box-shadow:0 calc(var(--u)*2) calc(var(--u)*5) #0007}
+.chip::before{content:"";display:inline-block;width:.55em;height:.55em;border-radius:50%;margin-right:.55em;background:var(--local)}
