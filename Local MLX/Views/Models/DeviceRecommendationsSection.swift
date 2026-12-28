@@ -35,26 +35,22 @@ struct DeviceRecommendationsSection: View {
         Button {
             onSelect(recommendation)
         } label: {
-            HStack(spacing: 12) {
-                ModelFamilyIcon(repositoryID: recommendation.id, size: 32)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: recommendation.name)
-                        .font(.subheadline.weight(.medium))
-                        .lineLimit(1)
-                        .truncationMode(.middle)
-                    Text("\(recommendation.useCase.title) · about \(recommendation.approximateGigabytes, format: .number.precision(.fractionLength(0...1))) GB")
-                        .font(.caption)
+            ModelRow(repositoryID: recommendation.id, title: recommendation.name, iconSize: 32) {
+                Text("\(recommendation.useCase.title) · about \(recommendation.approximateGigabytes, format: .number.precision(.fractionLength(0...1))) GB")
+                    .foregroundStyle(.secondary)
+            } accessory: {
+                if installedNames.contains(recommendation.id) {
+                    Image(systemName: "checkmark.circle.fill")
                         .foregroundStyle(.secondary)
+                        .accessibilityLabel("Installed")
+                } else {
+                    Image(systemName: "chevron.forward")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.tertiary)
+                        .accessibilityHidden(true)
                 }
-                Spacer(minLength: 8)
-                Image(systemName: installedNames.contains(recommendation.id) ? "checkmark.circle.fill" : "chevron.forward")
-                    .foregroundStyle(installedNames.contains(recommendation.id) ? Color.green : Color.secondary)
-                    .accessibilityLabel(installedNames.contains(recommendation.id) ? Text("Installed") : Text(verbatim: ""))
             }
-            .padding(10)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .localMLXSurface(cornerRadius: LocalMLXTheme.mediumCornerRadius)
-            .contentShape(Rectangle())
+            .padding(.vertical, 6)
         }
         .buttonStyle(.plain)
     }

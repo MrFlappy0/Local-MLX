@@ -126,7 +126,7 @@ struct ModelCenterView: View {
     private func listColumn(items: [ModelCatalogEntry]) -> some View {
         VStack(spacing: LocalMLXTheme.Spacing.sm) {
             VStack(spacing: LocalMLXTheme.Spacing.sm) {
-                searchField
+                filterBar
                 Picker("Browse", selection: $browseMode) {
                     Text("Families").tag(ModelBrowseMode.families)
                     Text("All Models").tag(ModelBrowseMode.models)
@@ -160,35 +160,18 @@ struct ModelCenterView: View {
         }
     }
 
-    private var searchField: some View {
+    private var filterBar: some View {
         @Bindable var viewModel = viewModel
 
-        return HStack(spacing: 8) {
-            Image(systemName: "magnifyingglass")
-                .foregroundStyle(.secondary)
-            TextField(
-                viewModel.kind == .vision ? "Search MLX vision models" : "Search MLX text models",
-                text: $viewModel.searchText
-            )
-            .textFieldStyle(.plain)
-            .autocorrectionDisabled()
-            .onSubmit { viewModel.search() }
-
-            if !viewModel.searchText.isEmpty {
-                Button {
-                    viewModel.searchText = ""
-                } label: {
-                    Image(systemName: "xmark.circle.fill")
-                        .foregroundStyle(.secondary)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Clear Search")
-            }
+        return ModelFilterBar(
+            searchText: $viewModel.searchText,
+            prompt: viewModel.kind == .vision ? "Search MLX vision models" : "Search MLX text models",
+            isFiltering: filters.isFiltering || !viewModel.selectedOrganization.isEmpty,
+            onSubmit: { viewModel.search() }
+        ) {
+            catalogFilters
         }
         .disabled(viewModel.downloadingModelID != nil)
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
-        .localMLXGlass(in: Capsule(), interactive: true)
     }
 
     private func resultsHeader(count: Int) -> some View {
@@ -201,20 +184,15 @@ struct ModelCenterView: View {
                     .accessibilityLabel("Checking sizes…")
             }
             Spacer()
-            if filters.isFiltering || !viewModel.selectedOrganization.isEmpty {
-                Button("Reset Filters") { resetFilters() }
-                    .buttonStyle(.borderless)
-            }
-            filterMenu
         }
         .font(.caption)
         .foregroundStyle(.secondary)
     }
 
-    private var filterMenu: some View {
+    private var catalogFilters: some View {
         @Bindable var viewModel = viewModel
 
-        return Menu {
+        return Group {
             Picker("Model Type", selection: $viewModel.kind) {
                 Text("Text").tag(LocalModelKind.text)
                 Text("Vision").tag(LocalModelKind.vision)
@@ -239,17 +217,11 @@ struct ModelCenterView: View {
                 ForEach([4.0, 8, 16, 32], id: \.self) { Text("≤ \(Int($0)) GB").tag($0) }
             }
             Toggle("Fits est. RAM (\(physicalMemoryLabel))", isOn: $filters.onlyFitsMemory)
-        } label: {
-            Label("Filter and Sort", systemImage: "line.3.horizontal.decrease.circle")
-                .labelStyle(.iconOnly)
-                .font(.body)
-                .localMLXTouchTarget()
+            if filters.isFiltering || !viewModel.selectedOrganization.isEmpty {
+                Divider()
+                Button("Reset Filters", systemImage: "arrow.counterclockwise") { resetFilters() }
+            }
         }
-        .pickerStyle(.menu)
-        .menuStyle(.borderlessButton)
-        .menuIndicator(.hidden)
-        .fixedSize()
-        .disabled(viewModel.downloadingModelID != nil)
     }
 
     @ViewBuilder

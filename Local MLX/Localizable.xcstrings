@@ -88243,6 +88243,26 @@
           }
         }
       }
+    },
+    "Technical Details" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Détails techniques"
+          }
+        }
+      }
+    },
+    "Filters active" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filtres actifs"
+          }
+        }
+      }
     }
   },
   "version" : "1.3"

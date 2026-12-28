@@ -20,6 +20,7 @@ struct ModelCatalogDetailView: View {
 
     @State private var readme: String?
     @State private var isLoadingReadme = false
+    @State private var showsTechnicalDetails = false
 
     var body: some View {
         ScrollView {
@@ -67,7 +68,7 @@ struct ModelCatalogDetailView: View {
                     }
                 }
             }
-            LocalMLXFlowLayout(spacing: 8, lineSpacing: 8) {
+            LocalMLXFlowLayout(spacing: 14, lineSpacing: 6) {
                 if let downloads = model.downloads {
                     statistic(downloads.formatted(.number.notation(.compactName).locale(locale)), symbol: "arrow.down.circle", label: "Downloads")
                 }
@@ -86,11 +87,8 @@ struct ModelCatalogDetailView: View {
 
     private func statistic(_ value: String, symbol: String, label: LocalizedStringKey) -> some View {
         Label(value, systemImage: symbol)
-            .font(.caption.weight(.medium))
+            .font(.caption)
             .foregroundStyle(.secondary)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 5)
-            .background(LocalMLXTheme.subtleFill, in: Capsule())
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(label))
             .accessibilityValue(value)
@@ -237,7 +235,7 @@ struct ModelCatalogDetailView: View {
     private var detailsCard: some View {
         card("Details") {
             if !model.capabilities.isEmpty {
-                LocalMLXFlowLayout(spacing: 6, lineSpacing: 6) {
+                LocalMLXFlowLayout(spacing: 12, lineSpacing: 4) {
                     ForEach(model.capabilities) { ModelCapabilityBadge(capability: $0) }
                 }
             }
@@ -246,10 +244,6 @@ struct ModelCatalogDetailView: View {
                 if let parameters = model.parameterCount {
                     detailRow("Parameters", ModelCenterCatalogPolicy.formattedParameterCount(parameters))
                 }
-                if let architecture = model.architecture {
-                    detailRow("Architecture", architecture)
-                }
-                detailRow("Formats", ModelCenterCatalogPolicy.fileFormatSummary(for: model.downloadFiles))
                 if let requiredRAM = ModelCenterCatalogPolicy.estimatedRequiredRAMBytes(
                     weightBytes: model.estimatedWeightBytes,
                     kvCacheBytesPerToken: model.estimatedKVCacheBytesPerToken
@@ -262,36 +256,51 @@ struct ModelCatalogDetailView: View {
                 ) {
                     detailRow("Minimum Mac memory", formattedBytes(Int64(gigabytes) << 30, style: .memory))
                 }
-                if let mixture = model.mixtureOfExperts {
-                    detailRow("Experts", expertSummary(mixture))
-                }
-                if let tokensPerSecond = AppleSiliconHardwareProfile.estimatedDecodeTokensPerSecond(weightBytes: model.estimatedWeightBytes) {
-                    let formatted = tokensPerSecond.formatted(.number.precision(.fractionLength(0)).locale(locale))
-                    detailRow("Estimated decode ceiling", "~\(formatted) tok/s (\(AppleSiliconHardwareProfile.current.chipName))")
-                }
                 if let context = ModelCenterCatalogPolicy.estimatedContextTokens(for: model) {
                     detailRow("Estimated usable context", "\(context.formatted()) tokens")
                 }
                 if let maximum = model.maximumContextTokens {
                     detailRow("Model max context", "\(maximum.formatted()) tokens")
                 }
-                if !model.languages.isEmpty {
-                    detailRow("Languages", model.languages.joined(separator: ", "))
-                }
-                if !model.baseModels.isEmpty {
-                    detailRow("Base models", baseModelNames)
-                }
-                detailRow("Revision", model.revision)
             }
-            if model.mixtureOfExperts != nil {
-                Text("Mixture of experts: only some experts compute each token, but every weight still loads into memory.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+            DisclosureGroup("Technical Details", isExpanded: $showsTechnicalDetails) {
+                technicalDetails
             }
+            .font(.subheadline.weight(.medium))
             Text("Repository checks verify config.json, tokenizer, and safetensors weights. They cannot promise that MLX will load this model cleanly until loading runs on this device.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
+    }
+
+    private var technicalDetails: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if let architecture = model.architecture {
+                detailRow("Architecture", architecture)
+            }
+            detailRow("Formats", ModelCenterCatalogPolicy.fileFormatSummary(for: model.downloadFiles))
+            if let mixture = model.mixtureOfExperts {
+                detailRow("Experts", expertSummary(mixture))
+            }
+            if let tokensPerSecond = AppleSiliconHardwareProfile.estimatedDecodeTokensPerSecond(weightBytes: model.estimatedWeightBytes) {
+                let formatted = tokensPerSecond.formatted(.number.precision(.fractionLength(0)).locale(locale))
+                detailRow("Estimated decode ceiling", "~\(formatted) tok/s (\(AppleSiliconHardwareProfile.current.chipName))")
+            }
+            if !model.languages.isEmpty {
+                detailRow("Languages", model.languages.joined(separator: ", "))
+            }
+            if !model.baseModels.isEmpty {
+                detailRow("Base models", baseModelNames)
+            }
+            detailRow("Revision", model.revision)
+            if model.mixtureOfExperts != nil {
+                Text("Mixture of experts: only some experts compute each token, but every weight still loads into memory.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .padding(.top, LocalMLXTheme.Spacing.sm)
+            }
+        }
+        .fontWeight(.regular)
     }
 
     private func expertSummary(_ mixture: MixtureOfExperts) -> String {

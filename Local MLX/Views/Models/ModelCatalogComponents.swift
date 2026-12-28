@@ -68,6 +68,7 @@ struct ModelFamilyIcon: View {
 struct ModelCapabilityBadge: View {
     let capability: ModelFamily.Capability
     var showsTitle = true
+    var isOnAccent = false
 
     var body: some View {
         HStack(spacing: 3) {
@@ -77,10 +78,7 @@ struct ModelCapabilityBadge: View {
             }
         }
         .font(.caption2.weight(.semibold))
-        .foregroundStyle(.primary.opacity(0.75))
-        .padding(.horizontal, showsTitle ? 7 : 4)
-        .padding(.vertical, 3)
-        .background(LocalMLXTheme.subtleFill, in: Capsule())
+        .foregroundStyle(isOnAccent ? AnyShapeStyle(.white.opacity(0.85)) : AnyShapeStyle(.secondary))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(capability.title))
     }
@@ -159,7 +157,7 @@ struct ModelFamilyRow: View {
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.leading)
-                    LocalMLXFlowLayout(spacing: 5, lineSpacing: 5) {
+                    LocalMLXFlowLayout(spacing: 10, lineSpacing: 4) {
                         ForEach(family.capabilities) { ModelCapabilityBadge(capability: $0) }
                     }
                 }

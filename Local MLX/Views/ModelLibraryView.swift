@@ -59,7 +59,15 @@ struct ModelLibraryView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.md) {
                 if !library.models.isEmpty {
-                    ModelLibraryFilterBar(searchText: $searchText, kindFilter: $kindFilter)
+                    ModelFilterBar(
+                        searchText: $searchText,
+                        prompt: "Filter installed models…",
+                        isFiltering: kindFilter != .all
+                    ) {
+                        Picker("Model Type", selection: $kindFilter) {
+                            ForEach(LibraryKindFilter.allCases) { Text($0.title).tag($0) }
+                        }
+                    }
                 }
 
                 if let errorMessage = library.errorMessage, !library.models.isEmpty {
