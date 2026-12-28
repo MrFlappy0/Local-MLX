@@ -1,23 +1,80 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Contact and Support | Local MLX</title>
-<meta name="description" content="Get help, report a bug or report a security issue.">
-<meta property="og:title" content="Contact and Support | Local MLX">
-<meta property="og:description" content="Get help, report a bug or report a security issue.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title data-fr="Contact et assistance | Local MLX">Contact and support | Local MLX</title>
+<meta name="description" content="Questions and bug reports go through GitHub. Security problems are reported privately.">
+<link rel="canonical" href="https://localmlx.mrflappy.com/website/contact.html">
+<meta property="og:title" content="Contact and support | Local MLX">
+<meta property="og:description" content="Questions and bug reports go through GitHub. Security problems are reported privately.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://localmlx.mrflappy.com/website/contact.html">
 <meta property="og:image" content="https://localmlx.mrflappy.com/website/assets/readme-banner.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<link  rel="icon" type="image/png" href="assets/logo-robot.png">
-<script>try{const t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch{}</script>
-  <script type="module" crossorigin src="./assets/build/main-B32Q74ii.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/build/main-DrlXn_y-.css">
+<link rel="icon" type="image/png" href="assets/logo-robot.png">
+<link rel="preload" href="assets/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/prefs.js"></script>
+<script defer src="assets/vendor/gsap.min.js"></script>
+<script defer src="assets/vendor/ScrollTrigger.min.js"></script>
+<script defer src="assets/site.js"></script>
 </head>
-<body data-page="contact">
-<div id="root"></div>
-<noscript><p style="padding:2rem">Local MLX runs open AI models on your Apple device. This site needs JavaScript. Source and documentation: <a href="https://github.com/MrFlappy0/Local-MLX">github.com/MrFlappy0/Local-MLX</a></p></noscript>
+<body>
+<a class="skip" href="#main"><span lang="en">Skip to content</span><span lang="fr">Aller au contenu</span></a>
+<header class="bar">
+<div class="bar-in">
+<a class="brand" href="index.html"><img src="assets/logo-robot.png" alt="" width="28" height="28">Local MLX</a>
+<nav aria-label="Main" data-fr-label="Principale">
+<a href="index.html#boundary"><span lang="en">Privacy</span><span lang="fr">Vie privée</span></a>
+<a href="index.html#models"><span lang="en">Models</span><span lang="fr">Modèles</span></a>
+<a href="docs.html"><span lang="en">Docs</span><span lang="fr">Docs</span></a>
+<a href="support.html"><span lang="en">Support</span><span lang="fr">Assistance</span></a>
+</nav>
+<div class="ctl">
+<button type="button" id="lang-toggle" aria-label="Passer en français">FR</button>
+<button type="button" id="theme-toggle" aria-label="Switch light or dark theme" data-fr-label="Basculer le thème clair ou sombre"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
+</div>
+</div>
+</header>
+<main id="main">
+<header class="wrap page-head"><h1><span lang="en">Contact and support</span><span lang="fr">Contact et assistance</span></h1><p><span lang="en">Questions and bug reports go through GitHub.</span><span lang="fr">Les questions et les bugs passent par GitHub.</span></p></header>
+<div class="wrap"><div class="doc">
+<form id="issue-form" class="form">
+<fieldset>
+<legend><span lang="en">Type of message</span><span lang="fr">Type de message</span></legend>
+<label><input type="radio" name="kind" value="bug" checked><span lang="en">Report a bug</span><span lang="fr">Signaler un bug</span></label>
+<label><input type="radio" name="kind" value="idea"><span lang="en">Suggest something</span><span lang="fr">Proposer une idée</span></label>
+<label><input type="radio" name="kind" value="help"><span lang="en">Ask for help</span><span lang="fr">Demander de l'aide</span></label>
+</fieldset>
+<label><span lang="en">Subject</span><span lang="fr">Sujet</span><input type="text" name="title" required maxlength="120"></label>
+<label><span lang="en">Message</span><span lang="fr">Message</span><textarea name="body" required maxlength="4000" rows="7"></textarea></label>
+<p class="fine"><span lang="en">This opens a pre-filled issue on GitHub, which is public and needs a GitHub account. Do not include private information.</span><span lang="fr">Ceci ouvre un ticket prérempli sur GitHub, public et qui demande un compte GitHub. N'y mettez rien de privé.</span></p>
+<button class="btn" type="submit"><span lang="en">Continue on GitHub</span><span lang="fr">Continuer sur GitHub</span></button>
+</form>
+<noscript><p><a href="https://github.com/MrFlappy0/Local-MLX/issues/new"><span lang="en">Open the issue form on GitHub</span><span lang="fr">Ouvrir le formulaire de ticket sur GitHub</span></a></p></noscript>
+<section>
+<h2><span lang="en">Security problem?</span><span lang="fr">Problème de sécurité ?</span></h2>
+<p><span lang="en">Please report it privately, not in a public issue.</span><span lang="fr">Signalez-le en privé, pas dans un ticket public.</span> <a href="https://github.com/MrFlappy0/Local-MLX/security/advisories/new"><span lang="en">Open a private security report</span><span lang="fr">Ouvrir un signalement privé</span></a></p>
+</section>
+</div></div>
+
+</main>
+<footer class="foot">
+<div class="wrap">
+<nav aria-label="Footer" data-fr-label="Pied de page">
+<a href="privacy.html"><span lang="en">Privacy policy</span><span lang="fr">Confidentialité</span></a>
+<a href="terms.html"><span lang="en">Terms of use</span><span lang="fr">Conditions</span></a>
+<a href="legal.html"><span lang="en">Legal notice</span><span lang="fr">Mentions légales</span></a>
+<a href="license.html"><span lang="en">MIT License</span><span lang="fr">Licence MIT</span></a>
+<a href="contact.html" aria-current="page"><span lang="en">Contact</span><span lang="fr">Contact</span></a>
+<a href="support.html"><span lang="en">Support</span><span lang="fr">Assistance</span></a>
+<a href="https://github.com/MrFlappy0/Local-MLX">GitHub</a>
+</nav>
+<p>© 2026 Théo Noël</p>
+</div>
+</footer>
 </body>
 </html>

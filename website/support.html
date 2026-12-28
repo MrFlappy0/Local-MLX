@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title data-fr="Assistance | Local MLX">Support | Local MLX</title>
+<meta name="description" content="Requirements, common questions, and how to report a bug or a security problem in Local MLX.">
+<link rel="canonical" href="https://localmlx.mrflappy.com/website/support.html">
+<meta property="og:title" content="Support | Local MLX">
+<meta property="og:description" content="Requirements, common questions, and how to report a bug or a security problem in Local MLX.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://localmlx.mrflappy.com/website/support.html">
+<meta property="og:image" content="https://localmlx.mrflappy.com/website/assets/readme-banner.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="assets/logo-robot.png">
+<link rel="preload" href="assets/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/prefs.js"></script>
+<script defer src="assets/vendor/gsap.min.js"></script>
+<script defer src="assets/vendor/ScrollTrigger.min.js"></script>
+<script defer src="assets/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main"><span lang="en">Skip to content</span><span lang="fr">Aller au contenu</span></a>
+<header class="bar">
+<div class="bar-in">
+<a class="brand" href="index.html"><img src="assets/logo-robot.png" alt="" width="28" height="28">Local MLX</a>
+<nav aria-label="Main" data-fr-label="Principale">
+<a href="index.html#boundary"><span lang="en">Privacy</span><span lang="fr">Vie privée</span></a>
+<a href="index.html#models"><span lang="en">Models</span><span lang="fr">Modèles</span></a>
+<a href="docs.html"><span lang="en">Docs</span><span lang="fr">Docs</span></a>
+<a href="support.html" aria-current="page"><span lang="en">Support</span><span lang="fr">Assistance</span></a>
+</nav>
+<div class="ctl">
+<button type="button" id="lang-toggle" aria-label="Passer en français">FR</button>
+<button type="button" id="theme-toggle" aria-label="Switch light or dark theme" data-fr-label="Basculer le thème clair ou sombre"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
+</div>
+</div>
+</header>
+<main id="main">
+<header class="wrap page-head"><h1><span lang="en">Support</span><span lang="fr">Assistance</span></h1><p><span lang="en">Requirements, common questions, and where to report a problem.</span><span lang="fr">Prérequis, questions courantes, et où signaler un problème.</span></p></header>
+<div class="wrap"><div class="doc">
+<section id="requirements">
+<h2><span lang="en">Requirements</span><span lang="fr">Prérequis</span></h2>
+<ul>
+<li><span lang="en">An Apple silicon Mac running macOS 27.0 or later.</span><span lang="fr">Un Mac Apple silicon sous macOS 27.0 ou plus récent.</span></li>
+<li><span lang="en">Xcode 27.3 with Swift 6.0, to build the app.</span><span lang="fr">Xcode 27.3 avec Swift 6.0, pour compiler l'application.</span></li>
+<li><span lang="en">For iPhone and iPad: iOS or iPadOS 27.0 or later, on Apple silicon. visionOS is not supported.</span><span lang="fr">Pour iPhone et iPad : iOS ou iPadOS 27.0 ou plus récent, sur Apple silicon. visionOS n'est pas pris en charge.</span></li>
+</ul>
+</section>
+<section id="questions">
+<h2><span lang="en">Common questions</span><span lang="fr">Questions courantes</span></h2>
+<details><summary><span lang="en">Does it work offline?</span><span lang="fr">Fonctionne-t-elle sans Internet ?</span></summary><p><span lang="en">Yes, once a model is downloaded. Web search and downloads need a connection.</span><span lang="fr">Oui, une fois le modèle téléchargé. La recherche web et le téléchargement demandent une connexion.</span></p></details>
+<details><summary><span lang="en">Do I need an account?</span><span lang="fr">Faut-il un compte ?</span></summary><p><span lang="en">No.</span><span lang="fr">Non.</span></p></details>
+<details><summary><span lang="en">Is it on the App Store?</span><span lang="fr">Est-elle sur l'App Store ?</span></summary><p><span lang="en">Not yet. It is free and open source: build it with Xcode 27.3.</span><span lang="fr">Pas encore. Elle est gratuite et open source : compilez-la avec Xcode 27.3.</span></p></details>
+<details><summary><span lang="en">How do I build it?</span><span lang="fr">Comment la compiler ?</span></summary><p><span lang="en">Run these two commands in Terminal, then build the Local MLX scheme in Xcode.</span><span lang="fr">Lancez ces deux commandes dans Terminal, puis compilez le schéma Local MLX dans Xcode.</span></p><pre><code>git clone https://github.com/MrFlappy0/Local-MLX.git
+open "Local-MLX/Local MLX.xcodeproj"</code></pre></details>
+<details><summary><span lang="en">Where are my keys kept?</span><span lang="fr">Où sont mes clés ?</span></summary><p><span lang="en">In the Keychain, on your device.</span><span lang="fr">Dans le trousseau, sur votre appareil.</span></p></details>
+<details><summary><span lang="en">Can I trust the answers?</span><span lang="fr">Les réponses sont-elles fiables ?</span></summary><p><span lang="en">Models can be wrong. Check anything important.</span><span lang="fr">Les modèles peuvent se tromper. Vérifiez les informations importantes.</span></p></details>
+</section>
+<section id="bugs">
+<h2><span lang="en">Report a bug</span><span lang="fr">Signaler un bug</span></h2>
+<p><span lang="en">Describe the problem on the <a href="contact.html">contact page</a>. The form opens a public GitHub issue, so leave out private information.</span><span lang="fr">Décrivez le problème sur la <a href="contact.html">page contact</a>. Le formulaire ouvre un ticket GitHub public : n'y mettez aucune information privée.</span></p>
+</section>
+<section id="security">
+<h2><span lang="en">Security reports</span><span lang="fr">Signalements de sécurité</span></h2>
+<p><span lang="en">Do not open a public issue for a security problem. Report it privately with a GitHub security advisory:</span><span lang="fr">N'ouvrez pas de ticket public pour un problème de sécurité. Signalez-le en privé avec un avis de sécurité GitHub :</span> <a href="https://github.com/MrFlappy0/Local-MLX/security/advisories/new"><span lang="en">open a private security report</span><span lang="fr">ouvrir un signalement privé</span></a>.</p>
+</section>
+</div></div>
+
+</main>
+<footer class="foot">
+<div class="wrap">
+<nav aria-label="Footer" data-fr-label="Pied de page">
+<a href="privacy.html"><span lang="en">Privacy policy</span><span lang="fr">Confidentialité</span></a>
+<a href="terms.html"><span lang="en">Terms of use</span><span lang="fr">Conditions</span></a>
+<a href="legal.html"><span lang="en">Legal notice</span><span lang="fr">Mentions légales</span></a>
+<a href="license.html"><span lang="en">MIT License</span><span lang="fr">Licence MIT</span></a>
+<a href="contact.html"><span lang="en">Contact</span><span lang="fr">Contact</span></a>
+<a href="support.html" aria-current="page"><span lang="en">Support</span><span lang="fr">Assistance</span></a>
+<a href="https://github.com/MrFlappy0/Local-MLX">GitHub</a>
+</nav>
+<p>© 2026 Théo Noël</p>
+</div>
+</footer>
+</body>
+</html>

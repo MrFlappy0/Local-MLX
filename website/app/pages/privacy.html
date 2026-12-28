@@ -1,0 +1,88 @@
+<!--{"slug":"privacy","title":"Local-First Privacy Policy","titleFr":"Politique de confidentialité locale","description":"Local MLX collects zero analytics, contains zero third-party ad or tracking SDKs, and keeps model inference, documents, OCR, and secrets strictly on your Apple devices."}-->
+<header class="wrap page-head"><h1><span lang="en">Local-First Privacy Policy</span><span lang="fr">Politique de confidentialité locale</span></h1><p><span lang="en">Local MLX collects zero analytics, contains zero third-party ad or tracking SDKs, and keeps model inference, documents, OCR, and secrets strictly on your Apple devices.</span><span lang="fr">Local MLX ne collecte aucune analytique, n’intègre aucun SDK publicitaire ou de suivi, et conserve modèles, documents, OCR et secrets strictement sur vos appareils Apple.</span></p></header>
+<div class="wrap with-toc">
+<nav class="toc" aria-label="On this page" data-fr-label="Sur cette page"><ul>
+<li><a href="#on-device"><span lang="en">1. On-Device Execution</span><span lang="fr">1. Exécution sur l’appareil</span></a></li>
+<li><a href="#icloud"><span lang="en">2. Opt-In iCloud Drive Sync</span><span lang="fr">2. Synchro iCloud Drive optionnelle</span></a></li>
+<li><a href="#network"><span lang="en">3. Network Connections</span><span lang="fr">3. Connexions réseau</span></a></li>
+<li><a href="#security"><span lang="en">4. Skills, MCP &amp; API Controls</span><span lang="fr">4. Contrôles Skills, MCP &amp; API</span></a></li>
+<li><a href="#manifests"><span lang="en">5. PrivacyInfo Manifests</span><span lang="fr">5. Manifestes Apple PrivacyInfo</span></a></li>
+<li><a href="#website"><span lang="en">This website</span><span lang="fr">Ce site web</span></a></li>
+</ul></nav>
+<div class="doc">
+<section id="on-device">
+<h2><span lang="en">1. On-Device Execution &amp; Data Collection</span><span lang="fr">1. Exécution locale et collecte de données</span></h2>
+<p><span lang="en">Local MLX executes all language and vision-language models directly on your Apple Silicon CPU, GPU, and Neural Engine via mlx-swift-lm. Prompts, conversation transcripts, attached images, PDFs, speech dictation audio, and retrieval embeddings are never sent to the developer or any third-party inference cloud.</span><span lang="fr">Local MLX exécute les modèles de langage et vision-langage sur votre CPU, GPU et Neural Engine Apple Silicon via mlx-swift-lm. Prompts, échanges, images, PDF, dictée audio et vecteurs ne sont jamais transmis au développeur ni à un cloud d’inférence tiers.</span></p>
+<ul>
+<li><span lang="en"><strong>Zero Telemetry or Crash Trackers</strong>: No behavioral analytics, advertising identifiers, or remote logging endpoints exist anywhere in the codebase.</span><span lang="fr">Zéro télémétrie ni traceur : aucune analytique comportementale, aucun identifiant publicitaire ni serveur de journalisation distant n’existe dans le code.</span></li>
+<li><span lang="en"><strong>Local Storage Integrity</strong>: Corrupted conversation or skill files are automatically isolated into a local Quarantine folder without silently discarding user files.</span><span lang="fr">Intégrité du stockage local : les fichiers endommagés sont isolés dans un dossier Quarantine local sans suppression destructive.</span></li>
+<li><span lang="en"><strong>On-Device Speech &amp; OCR</strong>: Speech recognition (<code>OnDeviceSpeechInput</code>) enforces on-device recognition without network fallback, and Vision OCR processes pages locally.</span><span lang="fr">Voix et OCR locaux : la dictée vocale (OnDeviceSpeechInput) impose le mode hors ligne sans repli réseau et Vision OCR traite les images localement.</span></li>
+</ul>
+</section>
+<section id="icloud">
+<h2><span lang="en">2. Opt-In iCloud Drive Sync (iCloud.com.theonoel.LocalMLX)</span><span lang="fr">2. Synchronisation iCloud Drive optionnelle (iCloud.com.theonoel.LocalMLX)</span></h2>
+<p><span lang="en">Conversation sync across your Apple devices uses your private iCloud Drive container only when explicitly enabled in Settings &gt; iCloud Sync. You control enabling or pausing sync at any time.</span><span lang="fr">La synchronisation entre vos appareils utilise votre conteneur iCloud Drive privé uniquement lorsque vous l’activez dans Réglages &gt; Synchronisation iCloud.</span></p>
+<div class="table-scroll">
+<table>
+<thead>
+<tr>
+<th><span lang="en">Data Category</span><span lang="fr">Catégorie de données</span></th>
+<th><span lang="en">Storage Boundary</span><span lang="fr">Périmètre de stockage</span></th>
+<th><span lang="en">Details</span><span lang="fr">Détails</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span lang="en">Conversations, Branches &amp; Prompts</span><span lang="fr">Conversations, branches &amp; prompts</span></td>
+<td><span lang="en">Opt-In iCloud Drive</span><span lang="fr">iCloud Drive optionnel</span></td>
+<td><span lang="en">Titles, pinned flags, projects, custom system prompts, 90-day deletion tombstones, and non-destructive conflict copies.</span><span lang="fr">Titres, épingles, projets, prompts système personnalisés, marqueurs de suppression 90 jours et copies de conflit sans perte.</span></td>
+</tr>
+<tr>
+<td><span lang="en">MLX Model Weights &amp; Hub Cache</span><span lang="fr">Poids MLX &amp; cache Hugging Face</span></td>
+<td><span lang="en">Strictly On-Device</span><span lang="fr">Strictement sur l’appareil</span></td>
+<td><span lang="en">Weights and Hugging Face safetensors remain local to avoid cloud quota bloat and external transfers.</span><span lang="fr">Les poids et fichiers safetensors restent strictement locaux pour préserver votre quota et votre confidentialité.</span></td>
+</tr>
+<tr>
+<td><span lang="en">Document Workspaces &amp; Embeddings</span><span lang="fr">Espaces documentaires &amp; vecteurs</span></td>
+<td><span lang="en">Strictly On-Device</span><span lang="fr">Strictement sur l’appareil</span></td>
+<td><span lang="en">Extracted PDF text, Vision OCR output, and cached SHA-256 vectors never leave the local app container.</span><span lang="fr">Le texte PDF extrait, les résultats OCR Vision et les vecteurs SHA-256 ne quittent jamais le conteneur local.</span></td>
+</tr>
+<tr>
+<td><span lang="en">API Tokens, MCP Secrets &amp; Inference</span><span lang="fr">Jetons API, secrets MCP &amp; inférence</span></td>
+<td><span lang="en">Strictly On-Device</span><span lang="fr">Strictement sur l’appareil</span></td>
+<td><span lang="en">Bearer keys live in Apple Keychain; MLX token generation runs locally with zero telemetry or tracking.</span><span lang="fr">Les clés Bearer résident dans le Trousseau Apple ; la génération MLX s’exécute localement sans aucune télémétrie.</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="network">
+<h2><span lang="en">3. Explicit Outbound Network Activity</span><span lang="fr">3. Activité réseau sortante explicite</span></h2>
+<p><span lang="en">Outside Apple's private iCloud Drive sync, Local MLX makes network requests strictly when initiated by you:</span><span lang="fr">Hors iCloud Drive privé, Local MLX n’établit de connexion réseau que sur action explicite de votre part :</span></p>
+<ul>
+<li><span lang="en"><strong>Hugging Face Catalog &amp; Downloads</strong>: Browsing metadata and downloading safetensors model snapshots to your local cache.</span><span lang="fr">Catalogue &amp; téléchargements Hugging Face : consultation des métadonnées et téléchargement des fichiers safetensors vers le cache local.</span></li>
+<li><span lang="en"><strong>GitHub Skill Import</strong>: Fetching a user-specified raw Markdown file up to 512 KB with HTTP redirects disabled.</span><span lang="fr">Import Skill GitHub : récupération d’un fichier Markdown brut jusqu’à 512 Ko avec redirections HTTP bloquées.</span></li>
+<li><span lang="en"><strong>Local MCP Bridges &amp; API Server</strong>: Strictly bounded to loopback hosts (<code>127.0.0.1</code>, <code>localhost</code>, <code>[::1]</code>).</span><span lang="fr">Passerelles MCP &amp; API locale : strictement bornées aux adresses locales loopback (127.0.0.1, localhost, [::1]).</span></li>
+<li><span lang="en"><strong>Web Search (off until you turn it on and agree)</strong>: Your messages, or words taken from them, go to DuckDuckGo or Wikipedia, or to the SearXNG server, Brave Search or Tavily account you configure, and the device downloads the pages it reads.</span><span lang="fr">Recherche web (désactivée tant que vous ne l’activez pas et n’acceptez pas) : vos messages, ou des mots qui en sont tirés, vont à DuckDuckGo ou Wikipédia, ou au serveur SearXNG, au compte Brave Search ou Tavily que vous configurez, et l’appareil télécharge les pages lues.</span></li>
+</ul>
+</section>
+<section id="security">
+<h2><span lang="en">4. Security Controls for Skills, MCP &amp; Sandbox</span><span lang="fr">4. Sécurité des Skills, MCP et bacs à sable</span></h2>
+<ul>
+<li><span lang="en"><strong>Skills Center</strong>: Imports inspect Markdown text only, reject ZIP symlinks and path traversal, and strip executable scripts without ever running them.</span><span lang="fr">Centre Skills : analyse uniquement le Markdown, rejette les liens symboliques ZIP et écarte tout script exécutable.</span></li>
+<li><span lang="en"><strong>MCP Integrations</strong>: All presets default to disabled; only servers on this device are reached; every tool invocation requires one-time user approval.</span><span lang="fr">Intégrations MCP : les préréglages démarrent désactivés ; seuls les serveurs de cet appareil sont joints ; chaque appel exige votre validation.</span></li>
+<li><span lang="en"><strong>Widget &amp; App Sandbox</strong>: Primary app and WidgetKit targets run inside Apple App Sandbox sharing App Group <code>group.com.theonoel.LocalMLX</code> only for read-only widget telemetry and intent triggers.</span><span lang="fr">Bacs à sable App &amp; Widget : l’app et WidgetKit partagent l’App Group group.com.theonoel.LocalMLX uniquement pour la lecture télémétrique widget et les raccourcis.</span></li>
+</ul>
+</section>
+<section id="manifests">
+<h2><span lang="en">5. Verified Apple Privacy Manifests</span><span lang="fr">5. Manifestes PrivacyInfo vérifiés</span></h2>
+<p><span lang="en">Both targets (Local MLX and LocalMLXWidgets) declare <code>NSPrivacyTracking = false</code>, an empty tracking domain list, zero collected data types, and explicit required-reason API declarations (File Timestamp, User Defaults, Disk Space, System Boot Time), alongside <code>ITSAppUsesNonExemptEncryption = NO</code>.</span><span lang="fr">Les deux cibles (Local MLX et LocalMLXWidgets) déclarent NSPrivacyTracking = false, aucun domaine de suivi, aucune donnée collectée, et les API à motif requis (File Timestamp, User Defaults, Disk Space, System Boot Time), avec ITSAppUsesNonExemptEncryption = NO.</span></p>
+<p><span lang="en">Questions or vulnerability disclosures can be submitted via GitHub Security Advisories at</span><span lang="fr">Toute question ou signalement de vulnérabilité peut être déposé via GitHub Security Advisories sur</span> <a href="https://github.com/MrFlappy0/Local-MLX/security/advisories" target="_blank" rel="noopener noreferrer">MrFlappy0/Local-MLX</a>.</p>
+</section>
+<section id="website">
+<h2><span lang="en">This website</span><span lang="fr">Ce site web</span></h2>
+<p><span lang="en">This site sets no cookies and runs no analytics or third-party scripts. Your language and theme are kept in your browser's local storage, and you can clear them at any time.</span><span lang="fr">Ce site ne dépose aucun cookie et n'utilise ni mesure d'audience ni script tiers. Votre langue et votre thème sont conservés dans le stockage local de votre navigateur, que vous pouvez vider à tout moment.</span></p>
+<p><span lang="en">It is hosted by GitHub Pages. GitHub records visitors' IP addresses for security; see the GitHub Privacy Statement.</span><span lang="fr">Il est hébergé par GitHub Pages. GitHub enregistre l'adresse IP des visiteurs à des fins de sécurité ; voir la déclaration de confidentialité de GitHub.</span> <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement"><span lang="en">Read it</span><span lang="fr">La lire</span></a></p>
+</section>
+</div>
+</div>
