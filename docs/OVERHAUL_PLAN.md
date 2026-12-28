@@ -1,0 +1,26 @@
+# Overhaul plan
+
+Premium, uncluttered redesign plus modularity, model management and performance work.
+Builds on `redesign-log.md`. One branch per lot; build, tests, review, then merge.
+Visual lots need before/after screenshots (light, dark, small window, iPhone).
+
+Audit findings below come from static reading. Confirm each one (test or run) before fixing it.
+
+## Lots
+
+| # | Lot | Scope | Status |
+|---|-----|-------|--------|
+| 1 | Correctness | `load` ignores changed profile/draft/settings; stale system prompt reused when new instructions are nil; memory guardrail ignores draft and KV; two diverging weight-size computations; untracked tasks; memory pressure clears busy external sessions | todo |
+| 2 | Design system | Route type, spacing, radius and color through `LocalMLXTheme`; one badge, one filter chip, one empty state | todo |
+| 3 | Sidebar and navigation | Single level of settings navigation; lighter sidebar and toolbar | todo |
+| 4 | Chat window | Home, composer, message row, toolbar | todo |
+| 5 | Model catalog and library | One row component, one detail view, one filter bar, fewer badges, useful detail pane | todo |
+| 6 | Settings | Regroup 14 categories; merge overlaps (Runtime/dashboard, Storage/iCloud, Memory/Model Defaults) | todo |
+| 7 | Modularity | Split `LocalChatViewModel` and `LocalChatEngine`; explicit load state; merge library and recommendation duplicates | todo |
+| 8 | Performance | KV-aware memory estimate, persistent prefix cache, adaptive draft decoding | todo |
+| 9 | Accessibility and localization | Dynamic Type, VoiceOver, FR strings, every screen | todo |
+
+## Notes
+
+- Large files: `LocalChatEngine` (740), `ModelLibraryRepository` (610), `ModelCenterCatalogPolicy` (597), `GenerationSettingsView` (575).
+- Features to add or remove: to be decided with the owner before lot 4.
