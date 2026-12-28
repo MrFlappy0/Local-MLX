@@ -127,6 +127,8 @@ struct ModelCatalogDetailView: View {
             .font(.subheadline)
             .monospacedDigit()
 
+            requiredMemoryNote
+
             if !model.hasChatTemplate {
                 LocalMLXInlineNotice(
                     tone: .warning,
@@ -153,6 +155,30 @@ struct ModelCatalogDetailView: View {
                     locale: locale
                 )
             }
+        }
+    }
+
+    /// Next to the warning, so the reader learns at once which Mac would be large enough.
+    @ViewBuilder
+    private var requiredMemoryNote: some View {
+        if ModelCenterCatalogPolicy.memoryFit(
+            weightBytes: model.estimatedWeightBytes,
+            kvCacheBytesPerToken: model.estimatedKVCacheBytesPerToken,
+            physicalMemoryBytes: ProcessInfo.processInfo.physicalMemory
+        ) == .mayExceed,
+            let gigabytes = ModelCenterCatalogPolicy.minimumMacMemoryGigabytes(
+                weightBytes: model.estimatedWeightBytes,
+                kvCacheBytesPerToken: model.estimatedKVCacheBytesPerToken
+            ) {
+            HStack(spacing: 6) {
+                Text("Minimum Mac memory")
+                    .foregroundStyle(.secondary)
+                Text(verbatim: formattedBytes(Int64(gigabytes) << 30, style: .memory))
+                    .fontWeight(.semibold)
+                    .monospacedDigit()
+            }
+            .font(.subheadline)
+            .accessibilityElement(children: .combine)
         }
     }
 
