@@ -83,7 +83,7 @@ ${body}
 ${links(FOOT)}
 <a href="${REPO}">GitHub</a>${DONATE_URL ? `\n<a href="${escapeHtml(DONATE_URL)}">${t("Buy me a coffee", "Offrir un café")}</a>` : ""}
 </nav>
-<p>© 2026 Théo Noël</p>
+<p>© 2026 Local MLX</p>
 </div>
 </footer>
 </body>

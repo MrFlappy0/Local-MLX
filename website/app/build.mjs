@@ -20,7 +20,8 @@ cpSync(
 cpSync(here("node_modules/@fontsource-variable/bricolage-grotesque/LICENSE"), here(`${assets}fonts/OFL.txt`));
 
 const tokens = {
-  license: () => escapeHtml(read("../../LICENSE")),
+  // The holder's name stays in the LICENSE file only: the site publisher is anonymous.
+  license: () => escapeHtml(read("../../LICENSE").replace(/^Copyright .*$/m, "Copyright: see the LICENSE file in the repository.")),
   models: modelsTables,
   skills: skillsList,
   skillsDrift,
