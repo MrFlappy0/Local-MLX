@@ -1,214 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "Minimum Mac memory" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "الحد الأدنى لذاكرة Mac"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Minimum Mac memory"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Memoria mínima del Mac"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mémoire Mac minimale"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "न्यूनतम Mac मेमोरी"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Memória mínima do Mac"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Минимум памяти Mac"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mac 最低内存"
-          }
-        }
-      }
-    },
-    "Experts" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "الخبراء"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Experts"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Expertos"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Experts"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "विशेषज्ञ"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Especialistas"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Эксперты"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "专家"
-          }
-        }
-      }
-    },
-    "%@ of %@ active" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ نشط من %2$@"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ of %@ active"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ de %2$@ activos"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ actifs sur %2$@"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%2$@ में से %1$@ सक्रिय"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ de %2$@ ativos"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "активно %1$@ из %2$@"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%2$@ 个中激活 %1$@ 个"
-          }
-        }
-      }
-    },
-    "Mixture of experts: only some experts compute each token, but every weight still loads into memory." : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "مزيج الخبراء: تحسب بعض الخبراء فقط كل رمز، لكن جميع الأوزان تُحمَّل في الذاكرة."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mixture of experts: only some experts compute each token, but every weight still loads into memory."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mezcla de expertos: solo algunos expertos calculan cada token, pero todos los pesos se cargan en memoria."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mélange d’experts : seuls certains experts calculent chaque token, mais tous les poids sont chargés en mémoire."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "विशेषज्ञों का मिश्रण: हर टोकन की गणना केवल कुछ विशेषज्ञ करते हैं, पर सभी वज़न मेमोरी में लोड होते हैं।"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mistura de especialistas: só alguns especialistas calculam cada token, mas todos os pesos são carregados na memória."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Смесь экспертов: каждый токен вычисляют лишь некоторые эксперты, но все веса загружаются в память."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "专家混合：每个 token 仅由部分专家计算，但所有权重仍会载入内存。"
-          }
-        }
-      }
-    },
     "" : {
       "localizations" : {
         "fr" : {
@@ -1428,6 +1220,58 @@
         }
       }
     },
+    "%@ of %@ active" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ نشط من %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ of %@ active"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ de %2$@ activos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ actifs sur %2$@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ में से %1$@ सक्रिय"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ de %2$@ ativos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "активно %1$@ из %2$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ 个中激活 %1$@ 个"
+          }
+        }
+      }
+    },
     "%@ received too many requests. Try again in a moment." : {
       "localizations" : {
         "ar" : {
@@ -2413,6 +2257,24 @@
             "value" : "%lld محادثة على هذا الجهاز"
           }
         },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld conversation on this device"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld conversations on this device"
+                }
+              }
+            }
+          }
+        },
         "es" : {
           "variations" : {
             "plural" : {
@@ -2483,24 +2345,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此设备上有 %lld 个对话"
-          }
-        },
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld conversation on this device"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld conversations on this device"
-                }
-              }
-            }
           }
         }
       }
@@ -18466,6 +18310,7 @@
       }
     },
     "Conversation length, and the largest model this device may load." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -26890,6 +26735,58 @@
         }
       }
     },
+    "Experts" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الخبراء"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Experts"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expertos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Experts"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "विशेषज्ञ"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Especialistas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эксперты"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "专家"
+          }
+        }
+      }
+    },
     "Explain code" : {
       "localizations" : {
         "ar" : {
@@ -29002,6 +28899,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "筛选集成…"
+          }
+        }
+      }
+    },
+    "Filters active" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filtres actifs"
           }
         }
       }
@@ -33998,6 +33905,7 @@
       }
     },
     "iCloud Sync" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -35753,6 +35661,53 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "检查器"
+          }
+        }
+      }
+    },
+    "Inspects and debugs pages in Google Chrome." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يفحص صفحات Google Chrome ويصحّح أخطاءها."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inspecciona y depura páginas en Google Chrome."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inspecte et débogue des pages dans Google Chrome."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google Chrome में पेज जाँचता और डीबग करता है।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inspeciona e depura páginas no Google Chrome."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверяет и отлаживает страницы в Google Chrome."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Google Chrome 中检查和调试网页。"
           }
         }
       }
@@ -38627,6 +38582,53 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "第 %lld–%lld 行"
+          }
+        }
+      }
+    },
+    "Liquid AI's fast models for phones and laptops." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نماذج Liquid AI السريعة للهواتف والحواسيب المحمولة."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modelos rápidos de Liquid AI para teléfonos y portátiles."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modèles rapides de Liquid AI pour téléphones et portables."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फ़ोन और लैपटॉप के लिए Liquid AI के तेज़ मॉडल।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modelos rápidos da Liquid AI para celulares e notebooks."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Быстрые модели Liquid AI для телефонов и ноутбуков."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liquid AI 面向手机和笔记本的快速模型。"
           }
         }
       }
@@ -44472,6 +44474,110 @@
         }
       }
     },
+    "Minimum Mac memory" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الحد الأدنى لذاكرة Mac"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minimum Mac memory"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Memoria mínima del Mac"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mémoire Mac minimale"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "न्यूनतम Mac मेमोरी"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Memória mínima do Mac"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Минимум памяти Mac"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac 最低内存"
+          }
+        }
+      }
+    },
+    "Mixture of experts: only some experts compute each token, but every weight still loads into memory." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مزيج الخبراء: تحسب بعض الخبراء فقط كل رمز، لكن جميع الأوزان تُحمَّل في الذاكرة."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mixture of experts: only some experts compute each token, but every weight still loads into memory."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mezcla de expertos: solo algunos expertos calculan cada token, pero todos los pesos se cargan en memoria."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mélange d’experts : seuls certains experts calculent chaque token, mais tous les poids sont chargés en mémoire."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "विशेषज्ञों का मिश्रण: हर टोकन की गणना केवल कुछ विशेषज्ञ करते हैं, पर सभी वज़न मेमोरी में लोड होते हैं।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mistura de especialistas: só alguns especialistas calculam cada token, mas todos os pesos são carregados na memória."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Смесь экспертов: каждый токен вычисляют лишь некоторые эксперты, но все веса загружаются в память."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "专家混合：每个 token 仅由部分专家计算，但所有权重仍会载入内存。"
+          }
+        }
+      }
+    },
     "MLX Benchmark & Download Cache" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -45124,6 +45230,7 @@
       }
     },
     "Model Defaults" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -46229,6 +46336,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "模型"
+          }
+        }
+      }
+    },
+    "Models & Runtime" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "النماذج والمحرك"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Models & Runtime"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modelos y motor"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modèles et moteur"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मॉडल और रनटाइम"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modelos e motor"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модели и движок"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型与运行时"
           }
         }
       }
@@ -56951,6 +57110,53 @@
         }
       }
     },
+    "Reads and edits your Notion pages, with your own integration token." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يقرأ صفحات Notion ويعدّلها باستخدام رمز التكامل الخاص بك."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lee y edita tus páginas de Notion con tu propio token de integración."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lit et modifie vos pages Notion, avec votre propre jeton d’intégration."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके अपने इंटीग्रेशन टोकन से Notion पेज पढ़ता और बदलता है।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lê e edita suas páginas do Notion com seu próprio token de integração."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Читает и изменяет ваши страницы Notion с вашим токеном интеграции."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用你自己的集成令牌读取和编辑 Notion 页面。"
+          }
+        }
+      }
+    },
     "Reads Markdown notes in a folder you choose." : {
       "localizations" : {
         "ar" : {
@@ -62199,6 +62405,7 @@
       }
     },
     "Runtime" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -64048,6 +64255,53 @@
         }
       }
     },
+    "Searches and reads the official AWS documentation." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يبحث في وثائق AWS الرسمية ويقرؤها."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Busca y lee la documentación oficial de AWS."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cherche et lit la documentation officielle d’AWS."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AWS का आधिकारिक दस्तावेज़ खोजता और पढ़ता है।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesquisa e lê a documentação oficial da AWS."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ищет и читает официальную документацию AWS."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜索并阅读 AWS 官方文档。"
+          }
+        }
+      }
+    },
     "Searches research papers on arXiv and reads them." : {
       "localizations" : {
         "ar" : {
@@ -64136,6 +64390,53 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "使用你自己的 API 密钥，通过 Brave Search API 搜索网页。"
+          }
+        }
+      }
+    },
+    "Searches the web through the Tavily API, with your own API key." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يبحث في الويب عبر واجهة Tavily البرمجية باستخدام مفتاح API الخاص بك."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Busca en la web mediante la API de Tavily, con tu propia clave de API."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cherche sur le Web avec l’API Tavily et votre propre clé API."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपकी अपनी API कुंजी के साथ Tavily API से वेब खोजता है।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesquisa na web pela API do Tavily, com sua própria chave de API."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ищет в интернете через API Tavily с вашим ключом API."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用你自己的 API 密钥通过 Tavily API 搜索网页。"
           }
         }
       }
@@ -70918,6 +71219,7 @@
       }
     },
     "Storage" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -70959,6 +71261,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "存储"
+          }
+        }
+      }
+    },
+    "Storage & iCloud" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التخزين وiCloud"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Storage & iCloud"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Almacenamiento e iCloud"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stockage et iCloud"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "स्टोरेज और iCloud"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Armazenamento e iCloud"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Хранилище и iCloud"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "储存与 iCloud"
           }
         }
       }
@@ -73115,6 +73469,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "使用简单示例逐步讲解。适当时通过简短问题检查理解程度，并根据学习者的水平调整讲解方式。"
+          }
+        }
+      }
+    },
+    "Technical Details" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Détails techniques"
           }
         }
       }
@@ -87348,6 +87712,7 @@
       }
     },
     "Your companion, the theme and the language." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -87962,250 +88327,9 @@
         }
       }
     },
-    "Inspects and debugs pages in Google Chrome." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inspecte et débogue des pages dans Google Chrome."
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "يفحص صفحات Google Chrome ويصحّح أخطاءها."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inspecciona y depura páginas en Google Chrome."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Google Chrome में पेज जाँचता और डीबग करता है।"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inspeciona e depura páginas no Google Chrome."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Проверяет и отлаживает страницы в Google Chrome."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在 Google Chrome 中检查和调试网页。"
-          }
-        }
-      }
-    },
-    "Searches and reads the official AWS documentation." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cherche et lit la documentation officielle d’AWS."
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "يبحث في وثائق AWS الرسمية ويقرؤها."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Busca y lee la documentación oficial de AWS."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AWS का आधिकारिक दस्तावेज़ खोजता और पढ़ता है।"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pesquisa e lê a documentação oficial da AWS."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ищет и читает официальную документацию AWS."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "搜索并阅读 AWS 官方文档。"
-          }
-        }
-      }
-    },
-    "Reads and edits your Notion pages, with your own integration token." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lit et modifie vos pages Notion, avec votre propre jeton d’intégration."
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "يقرأ صفحات Notion ويعدّلها باستخدام رمز التكامل الخاص بك."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lee y edita tus páginas de Notion con tu propio token de integración."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "आपके अपने इंटीग्रेशन टोकन से Notion पेज पढ़ता और बदलता है।"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lê e edita suas páginas do Notion com seu próprio token de integração."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Читает и изменяет ваши страницы Notion с вашим токеном интеграции."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "使用你自己的集成令牌读取和编辑 Notion 页面。"
-          }
-        }
-      }
-    },
-    "Searches the web through the Tavily API, with your own API key." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cherche sur le Web avec l’API Tavily et votre propre clé API."
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "يبحث في الويب عبر واجهة Tavily البرمجية باستخدام مفتاح API الخاص بك."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Busca en la web mediante la API de Tavily, con tu propia clave de API."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "आपकी अपनी API कुंजी के साथ Tavily API से वेब खोजता है।"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pesquisa na web pela API do Tavily, com sua própria chave de API."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ищет в интернете через API Tavily с вашим ключом API."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "使用你自己的 API 密钥通过 Tavily API 搜索网页。"
-          }
-        }
-      }
-    },
-    "Liquid AI's fast models for phones and laptops." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modèles rapides de Liquid AI pour téléphones et portables."
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "نماذج Liquid AI السريعة للهواتف والحواسيب المحمولة."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modelos rápidos de Liquid AI para teléfonos y portátiles."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "फ़ोन और लैपटॉप के लिए Liquid AI के तेज़ मॉडल।"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modelos rápidos da Liquid AI para celulares e notebooks."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Быстрые модели Liquid AI для телефонов и ноутбуков."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Liquid AI 面向手机和笔记本的快速模型。"
-          }
-        }
-      }
-    },
     "Z.ai's models for reasoning, code and tools." : {
       "extractionState" : "manual",
       "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modèles de Z.ai pour le raisonnement, le code et les outils."
-          }
-        },
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
@@ -88216,6 +88340,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Modelos de Z.ai para razonamiento, código y herramientas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modèles de Z.ai pour le raisonnement, le code et les outils."
           }
         },
         "hi" : {
@@ -88240,26 +88370,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Z.ai 面向推理、代码和工具的模型。"
-          }
-        }
-      }
-    },
-    "Technical Details" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Détails techniques"
-          }
-        }
-      }
-    },
-    "Filters active" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Filtres actifs"
           }
         }
       }

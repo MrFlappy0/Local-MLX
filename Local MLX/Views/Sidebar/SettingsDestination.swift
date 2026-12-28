@@ -57,11 +57,10 @@ struct SettingsGroup: Identifiable {
 
     static let all: [SettingsGroup] = [
         SettingsGroup(id: "app", title: "App", destinations: [
-            .category(.general), .category(.appearance), .category(.iCloud), .category(.privacy)
+            .category(.general), .category(.privacy)
         ]),
         SettingsGroup(id: "models", title: "Models", destinations: [
-            .section(.models), .section(.discover), .category(.storage),
-            .category(.modelDefaults), .category(.performance)
+            .section(.models), .section(.discover), .category(.storage), .category(.performance)
         ]),
         SettingsGroup(id: "assistant", title: "Assistant", destinations: [
             .category(.chatAndGeneration), .category(.memory), .category(.skills),

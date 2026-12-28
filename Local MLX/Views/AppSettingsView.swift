@@ -189,8 +189,6 @@ struct AppSettingsView: View {
         switch selectedCategory {
         case .general:
             GeneralSettingsPage(coordinator: coordinator, onOpenHistory: onOpenHistory)
-        case .appearance:
-            AppearanceSettingsPage()
         case .chatAndGeneration:
             ChatGenerationSettingsPage(coordinator: coordinator, onOpenGeneration: onOpenGeneration)
         case .performance:
@@ -204,6 +202,7 @@ struct AppSettingsView: View {
             )
         case .storage:
             StorageSettingsPage(
+                coordinator: coordinator,
                 library: coordinator?.modelLibrary,
                 huggingFaceCacheBytes: huggingFaceCacheBytes,
                 huggingFaceCachePath: huggingFaceCachePath,
@@ -213,10 +212,6 @@ struct AppSettingsView: View {
                 isClearHFCacheConfirmationPresented: $isClearHFCacheConfirmationPresented,
                 onOpenHistory: onOpenHistory
             )
-        case .modelDefaults:
-            ModelDefaultsSettingsPage(coordinator: coordinator)
-        case .iCloud:
-            ICloudSettingsPage(coordinator: coordinator, onOpenHistory: onOpenHistory)
         case .skills:
             SkillsSettingsPage(coordinator: coordinator)
         case .voice:

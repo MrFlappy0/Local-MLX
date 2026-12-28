@@ -10,6 +10,7 @@ struct PerformanceSettingsPage: View {
 
     @Environment(\.locale) private var locale
     @AppStorage(LocalMLXPreferenceKeys.autoUnloadIntervalSeconds) private var autoUnloadIntervalSeconds = 1_800
+    @State private var isBenchmarkHistoryExpanded = false
 
     var body: some View {
         Form {
@@ -182,8 +183,13 @@ struct PerformanceSettingsPage: View {
                     }
                 }
 
-                if !benchmarkHistory.isEmpty {
-                    DisclosureGroup("Recent Benchmark History (\(benchmarkHistory.count))") {
+            }
+
+            ModelDefaultsSettingsSections(coordinator: coordinator)
+
+            if !benchmarkHistory.isEmpty {
+                Section {
+                    DisclosureGroup("Recent Benchmark History (\(benchmarkHistory.count))", isExpanded: $isBenchmarkHistoryExpanded) {
                         ForEach(benchmarkHistory.prefix(5)) { entry in
                             LabeledContent(entry.modelName) {
                                 if let tps = entry.generationTokensPerSecond {
