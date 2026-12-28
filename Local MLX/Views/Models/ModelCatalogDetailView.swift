@@ -230,6 +230,15 @@ struct ModelCatalogDetailView: View {
                 ) {
                     detailRow("Estimated RAM", "~\(formattedBytes(requiredRAM, style: .memory))")
                 }
+                if let gigabytes = ModelCenterCatalogPolicy.minimumMacMemoryGigabytes(
+                    weightBytes: model.estimatedWeightBytes,
+                    kvCacheBytesPerToken: model.estimatedKVCacheBytesPerToken
+                ) {
+                    detailRow("Minimum Mac memory", formattedBytes(Int64(gigabytes) << 30, style: .memory))
+                }
+                if let mixture = model.mixtureOfExperts {
+                    detailRow("Experts", expertSummary(mixture))
+                }
                 if let tokensPerSecond = AppleSiliconHardwareProfile.estimatedDecodeTokensPerSecond(weightBytes: model.estimatedWeightBytes) {
                     let formatted = tokensPerSecond.formatted(.number.precision(.fractionLength(0)).locale(locale))
                     detailRow("Estimated decode ceiling", "~\(formatted) tok/s (\(AppleSiliconHardwareProfile.current.chipName))")
@@ -248,10 +257,21 @@ struct ModelCatalogDetailView: View {
                 }
                 detailRow("Revision", model.revision)
             }
+            if model.mixtureOfExperts != nil {
+                Text("Mixture of experts: only some experts compute each token, but every weight still loads into memory.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             Text("Repository checks verify config.json, tokenizer, and safetensors weights. They cannot promise that MLX will load this model cleanly until loading runs on this device.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
+    }
+
+    private func expertSummary(_ mixture: MixtureOfExperts) -> String {
+        let total = mixture.experts.formatted(.number.locale(locale))
+        guard let active = mixture.activePerToken?.formatted(.number.locale(locale)) else { return total }
+        return localizedString("\(active) of \(total) active", locale: locale)
     }
 
     private func detailRow(_ label: LocalizedStringKey, _ value: String) -> some View {

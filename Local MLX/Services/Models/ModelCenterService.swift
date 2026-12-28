@@ -77,6 +77,7 @@ actor ModelCenterService {
         let selectedFileSizes: [String: Int64]
         let maximumContextTokens: Int?
         let kvCacheBytesPerToken: Int64?
+        let mixtureOfExperts: MixtureOfExperts?
     }
 
     private let client = HubClient()
@@ -118,7 +119,8 @@ actor ModelCenterService {
                         cachedPartialBytes: entry.cachedPartialBytes,
                         selectedFileSizes: cached.selectedFileSizes,
                         maximumContextTokens: cached.maximumContextTokens,
-                        estimatedKVCacheBytesPerToken: cached.kvCacheBytesPerToken
+                        estimatedKVCacheBytesPerToken: cached.kvCacheBytesPerToken,
+                        mixtureOfExperts: cached.mixtureOfExperts
                     ))
                 } else {
                     entries.append(entry)
@@ -143,7 +145,8 @@ actor ModelCenterService {
                 cachedPartialBytes: partialBytes,
                 selectedFileSizes: cached.selectedFileSizes,
                 maximumContextTokens: cached.maximumContextTokens,
-                estimatedKVCacheBytesPerToken: cached.kvCacheBytesPerToken
+                estimatedKVCacheBytesPerToken: cached.kvCacheBytesPerToken,
+                mixtureOfExperts: cached.mixtureOfExperts
             )
         }
 
@@ -173,6 +176,7 @@ actor ModelCenterService {
             let configuration = await contextConfiguration(repositoryID: entry.id, revision: entry.revision)
             let maximumContext = configuration.flatMap(ModelCenterCatalogPolicy.maximumContextTokens)
             let kvBytes = configuration.flatMap(ModelCenterCatalogPolicy.kvCacheBytesPerToken)
+            let experts = configuration.flatMap(MixtureOfExperts.init(configuration:))
 
             metadataCache[cacheKey] = CachedModelMetadata(
                 estimatedSizeBytes: totalBytes,
@@ -181,7 +185,8 @@ actor ModelCenterService {
                 license: license,
                 selectedFileSizes: sizeEstimate.fileSizes,
                 maximumContextTokens: maximumContext,
-                kvCacheBytesPerToken: kvBytes
+                kvCacheBytesPerToken: kvBytes,
+                mixtureOfExperts: experts
             )
             return entry.withHydratedMetadata(
                 estimatedSizeBytes: totalBytes,
@@ -191,7 +196,8 @@ actor ModelCenterService {
                 cachedPartialBytes: partialBytes,
                 selectedFileSizes: sizeEstimate.fileSizes,
                 maximumContextTokens: maximumContext,
-                estimatedKVCacheBytesPerToken: kvBytes
+                estimatedKVCacheBytesPerToken: kvBytes,
+                mixtureOfExperts: experts
             )
         } catch {
             return entry.withHydratedMetadata(
@@ -442,7 +448,8 @@ actor ModelCenterService {
             tags: ModelCenterCatalogPolicy.catalogTags(from: model.tags),
             lastModified: model.lastModified,
             quantizationBits: ModelCenterCatalogPolicy.quantizationBits(from: configuration),
-            hasChatTemplate: hasChatTemplate
+            hasChatTemplate: hasChatTemplate,
+            mixtureOfExperts: MixtureOfExperts(configuration: contextConfiguration)
         )
     }
 }

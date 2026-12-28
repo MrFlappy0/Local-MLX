@@ -101,7 +101,8 @@ nonisolated enum ModelSetupAdvisor {
         case ..<12: sizeHint = "1B"
         case ..<24: sizeHint = "3B"
         case ..<40: sizeHint = "7B"
-        default: sizeHint = "14B"
+        case ..<80: sizeHint = "14B"
+        default: sizeHint = "30B"
         }
         return "\(sizeHint) \(useCase.searchKeyword)"
     }

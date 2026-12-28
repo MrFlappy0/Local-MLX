@@ -67,6 +67,43 @@ struct DeviceModelRecommendationsTests {
         #expect(Set(phone.map(\.id)).isDisjoint(with: mac.map(\.id)))
         #expect(Set(phone.map(\.useCase)) == Set(ModelSetupUseCase.allCases))
     }
+
+    @Test("every Mac size gets one pick per use that fits, and larger Macs get larger builds",
+          arguments: [8, 16, 24, 32, 48, 64, 96, 128, 512])
+    func fitsMemory(gigabytes: Int) {
+        let picks = DeviceModelRecommendations.models(physicalMemoryBytes: UInt64(gigabytes) << 30, platform: .macOS)
+        #expect(picks.map(\.useCase) == [.quickChat, .documents, .coding, .vision])
+        for pick in picks {
+            let minimum = ModelCenterCatalogPolicy.minimumMacMemoryGigabytes(
+                weightBytes: Int64(pick.approximateGigabytes * 1_000_000_000),
+                kvCacheBytesPerToken: 100_000
+            )
+            #expect(minimum.map { $0 <= gigabytes } == true, "\(pick.id)")
+        }
+        #expect(picks.contains { $0.approximateGigabytes > 40 } == (gigabytes >= 96))
+        #expect(Set(picks.map(\.id)).count == picks.count)
+        if gigabytes == 16 { #expect(picks[1].approximateGigabytes > 4) }
+    }
+}
+
+struct MixtureOfExpertsTests {
+    @Test("reads the expert counts under the names different architectures use")
+    func parses() throws {
+        let qwen = try #require(MixtureOfExperts(configuration: ["num_experts": 128, "num_experts_per_tok": 8]))
+        #expect(qwen.experts == 128 && qwen.activePerToken == 8)
+        let glm = try #require(MixtureOfExperts(configuration: ["n_routed_experts": 64]))
+        #expect(glm.experts == 64 && glm.activePerToken == nil)
+        #expect(MixtureOfExperts(configuration: ["num_experts": 0]) == nil)
+        #expect(MixtureOfExperts(configuration: ["hidden_size": 4096]) == nil)
+    }
+
+    @Test("names the smallest Mac that holds a large model")
+    func minimumMac() {
+        #expect(ModelCenterCatalogPolicy.minimumMacMemoryGigabytes(weightBytes: 4_600_000_000) == 16)
+        #expect(ModelCenterCatalogPolicy.minimumMacMemoryGigabytes(weightBytes: 59_000_000_000, kvCacheBytesPerToken: 100_000) == 128)
+        #expect(ModelCenterCatalogPolicy.minimumMacMemoryGigabytes(weightBytes: nil) == nil)
+        #expect(ModelCenterCatalogPolicy.minimumMacMemoryGigabytes(weightBytes: 900_000_000_000) == nil)
+    }
 }
 
 struct ModelLoadingGuardrailTests {
