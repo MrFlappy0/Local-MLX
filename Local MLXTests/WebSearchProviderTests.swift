@@ -120,6 +120,21 @@ struct AutomaticWebSearchTests {
         return viewModel
     }
 
+    @Test("choosing the loaded model again reloads only when its draft changed")
+    func reloadsForANewDraft() async throws {
+        let root = FileManager.default.temporaryDirectory.appending(path: "Reload-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: root) }
+        let engine = FakeChatEngine()
+        let viewModel = await makeViewModel(engine, root: root, isAllowed: false)
+        let modelID = try #require(viewModel.loadedModelID)
+
+        await viewModel.load(modelID: modelID, name: "Scripted", directoryURL: root)
+        #expect(await engine.loadCount == 1)
+
+        await viewModel.load(modelID: modelID, name: "Scripted", directoryURL: root, draftModelURL: root)
+        #expect(await engine.loadCount == 2)
+    }
+
     @Test("the model searches once and answers from the results")
     func searchesWhenAsked() async {
         let root = FileManager.default.temporaryDirectory.appending(path: "AutoWeb-\(UUID().uuidString)")

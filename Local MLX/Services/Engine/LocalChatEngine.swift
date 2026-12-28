@@ -135,7 +135,7 @@ actor LocalChatEngine {
         if kind == .text, let draftModelURL {
             let resolvedDraftBytes = draftModelEstimatedBytes > 0
                 ? draftModelEstimatedBytes
-                : Self.directoryModelWeightBytes(at: draftModelURL)
+                : Int(ModelLoadingGuardrail.weightBytes(at: draftModelURL))
             speculativeConfig = SpeculativeDecodingConfig(
                 draftModelBytes: max(resolvedDraftBytes, 0),
                 numDraftTokens: 5,
@@ -714,22 +714,6 @@ actor LocalChatEngine {
             tokenCountSource: .tokenizerEstimate,
             peakMemoryBytes: peakMemoryBytes
         )
-    }
-
-    private nonisolated static func directoryModelWeightBytes(at directoryURL: URL) -> Int {
-        guard let entries = try? FileManager.default.contentsOfDirectory(
-            at: directoryURL,
-            includingPropertiesForKeys: [.fileSizeKey],
-            options: [.skipsHiddenFiles]
-        ) else {
-            return 0
-        }
-        return entries.reduce(0) { total, url in
-            let ext = url.pathExtension.lowercased()
-            guard ext == "safetensors" || ext == "mlx" || ext == "npz" else { return total }
-            let size = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
-            return total + size
-        }
     }
 
     nonisolated static func seconds(from duration: Duration) -> TimeInterval {

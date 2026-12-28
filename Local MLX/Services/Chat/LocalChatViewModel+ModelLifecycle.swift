@@ -65,14 +65,7 @@ extension LocalChatViewModel {
         draftModelEstimatedBytes: Int = 0,
         initialSettings: GenerationSettings? = nil
     ) async {
-        if loadedModelID == modelID, loadedModelKind == kind {
-            pendingModelLoad = nil
-            modelLoadError = nil
-            recordModelActivity()
-            return
-        }
-
-        pendingModelLoad = ModelLoadRequest(
+        let request = ModelLoadRequest(
             modelID: modelID,
             name: name,
             directoryURL: directoryURL,
@@ -82,6 +75,13 @@ extension LocalChatViewModel {
             draftModelEstimatedBytes: draftModelEstimatedBytes,
             initialSettings: initialSettings
         )
+        if isAlreadyLoaded(request) {
+            pendingModelLoad = nil
+            modelLoadError = nil
+            recordModelActivity()
+            return
+        }
+        pendingModelLoad = request
         await loadPendingModelIfPossible()
     }
 
@@ -92,7 +92,7 @@ extension LocalChatViewModel {
             return
         }
         pendingModelLoad = nil
-        guard loadedModelID != request.modelID else { return }
+        guard !isAlreadyLoaded(request) else { return }
         let isAppleModel = request.modelID == LocalModel.appleIntelligenceID
         // Weight guardrails only apply to downloaded models.
         if !isAppleModel, let refusal = ModelLoadingGuardrail.refusal(forModelAt: request.directoryURL) {
@@ -220,6 +220,14 @@ extension LocalChatViewModel {
         generationActivity.end()
         publishWidgetSnapshot()
         await loadPendingModelIfPossible()
+    }
+
+    /// The draft model and the profile are fixed when weights load, so changing either reloads.
+    private func isAlreadyLoaded(_ request: ModelLoadRequest) -> Bool {
+        loadedModelID == request.modelID
+            && loadedModelKind == request.kind
+            && activeModelRequest?.draftModelURL == request.draftModelURL
+            && activeModelRequest?.performanceProfile == request.performanceProfile
     }
 
     /// Asks the load in flight to stop. A newer selection queued afterwards still loads.

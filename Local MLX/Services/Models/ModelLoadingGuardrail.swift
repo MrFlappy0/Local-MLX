@@ -72,12 +72,13 @@ nonisolated enum ModelLoadingGuardrail: String, CaseIterable, Identifiable, Send
     }
 
     static func weightBytes(at directoryURL: URL) -> Int64 {
+        let weightExtensions: Set = ["safetensors", "mlx", "npz"]
         let files = (try? FileManager.default.contentsOfDirectory(
             at: directoryURL,
             includingPropertiesForKeys: [.fileSizeKey]
         )) ?? []
         return files
-            .filter { $0.pathExtension == "safetensors" }
+            .filter { weightExtensions.contains($0.pathExtension.lowercased()) }
             .reduce(0) { total, url in
                 let size = try? url.resolvingSymlinksInPath().resourceValues(forKeys: [.fileSizeKey]).fileSize
                 return total + Int64(size ?? 0)
