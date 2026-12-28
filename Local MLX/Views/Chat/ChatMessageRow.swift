@@ -440,8 +440,12 @@ struct ChatMessageRow: View, Equatable {
             .foregroundStyle(.secondary)
             .padding(.top, 2)
             // The first touch target is wider than its icon: keep the icon on the text's edge.
-            .padding(.leading, actionInset)
+            .padding(.leading, showsVersionSelector ? 0 : actionInset)
         }
+    }
+
+    private var showsVersionSelector: Bool {
+        message.role == .assistant && message.versionCount > 1 && canSwitchVersion
     }
 
     #if os(iOS)
@@ -533,6 +537,8 @@ struct ChatMessageRow: View, Equatable {
                 .lineLimit(1)
                 .truncationMode(.middle)
         }
+        // The full name keeps the quantization, which tells two builds apart.
+        .help(displayModelName)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Model: \(displayModelName)"))
     }

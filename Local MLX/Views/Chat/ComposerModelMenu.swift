@@ -75,6 +75,13 @@ struct ComposerModelMenu: View {
                 } else if let name = selectedModel?.name ?? conversationModelName {
                     ModelFamilyIcon(repositoryID: name, size: 18)
                 }
+                // A quiet dot says the model is in memory.
+                if isModelLoaded, !isLoadingModel, !isAppleModelSelected, horizontalSizeClass != .compact {
+                    Circle()
+                        .fill(LocalMLXTheme.successTint)
+                        .frame(width: 6, height: 6)
+                        .accessibilityHidden(true)
+                }
                 if !showsOnlyIcon {
                     title
                         .lineLimit(1)
@@ -107,6 +114,7 @@ struct ComposerModelMenu: View {
         .menuIndicator(.hidden)
         .disabled(isDisabled)
         .accessibilityLabel(title)
+        .accessibilityValue(isModelLoaded && !isAppleModelSelected ? Text("Loaded") : Text(verbatim: ""))
         .accessibilityHint("Choose a model for this conversation.")
     }
 

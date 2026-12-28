@@ -32,27 +32,29 @@ struct ChatFollowUpBar: View {
     let onChoose: (ChatFollowUp) -> Void
 
     var body: some View {
-        // One quiet line, scrolling when it does not fit.
-        ScrollView(.horizontal) {
-            HStack(spacing: LocalMLXTheme.Spacing.sm) {
-                ForEach(ChatFollowUp.allCases) { followUp in
-                    Button {
-                        onChoose(followUp)
-                    } label: {
-                        Text(followUp.title)
-                            .font(.caption)
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 6)
-                            .background(LocalMLXTheme.subtleFill, in: Capsule())
-                            .contentShape(Capsule())
-                            .localMLXTouchTarget()
-                    }
-                    .buttonStyle(.plain)
-                    .foregroundStyle(.secondary)
-                }
-            }
+        // One quiet line, wrapping when it does not fit.
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: LocalMLXTheme.Spacing.sm) { buttons }
+                .fixedSize()
+            LocalMLXFlowLayout(spacing: LocalMLXTheme.Spacing.sm, lineSpacing: LocalMLXTheme.Spacing.sm) { buttons }
         }
-        .scrollIndicators(.hidden)
-        .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+    }
+
+    private var buttons: some View {
+        ForEach(ChatFollowUp.allCases) { followUp in
+            Button {
+                onChoose(followUp)
+            } label: {
+                Text(followUp.title)
+                    .font(.caption)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                    .background(LocalMLXTheme.subtleFill, in: Capsule())
+                    .contentShape(Capsule())
+                    .localMLXTouchTarget()
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(.secondary)
+        }
     }
 }
