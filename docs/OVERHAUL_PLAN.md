@@ -4,6 +4,10 @@ Premium, uncluttered redesign plus modularity, model management and performance 
 Builds on `redesign-log.md`. One branch per lot; build, tests, review, then merge.
 Visual lots need before/after screenshots (light, dark, small window, iPhone).
 
+Decisions (owner): lots 1 to 6 and 9 first (bugs, then the full visual redesign); lots 7 and 8 after.
+Visual direction: sober and native (discreet Liquid Glass, monochrome with one accent, few badges, generous space).
+No feature is removed; advanced ones move out of the way.
+
 Audit findings below come from static reading. Confirm each one (test or run) before fixing it.
 
 ## Lots
@@ -23,4 +27,3 @@ Audit findings below come from static reading. Confirm each one (test or run) be
 ## Notes
 
 - Large files: `LocalChatEngine` (740), `ModelLibraryRepository` (610), `ModelCenterCatalogPolicy` (597), `GenerationSettingsView` (575).
-- Features to add or remove: to be decided with the owner before lot 4.
