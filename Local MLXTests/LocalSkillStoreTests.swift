@@ -301,7 +301,6 @@ struct LocalSkillStoreTests {
 
         let convStore = LocalConversationStore(rootURL: root.appendingPathComponent("convs", isDirectory: true))
         let dependencies = AppDependencies.isolated(in: root)
-        let skillStore = dependencies.skillStore
         let viewModel = LocalChatViewModel(conversationStore: convStore, dependencies: dependencies)
         await viewModel.refreshSkills()
 

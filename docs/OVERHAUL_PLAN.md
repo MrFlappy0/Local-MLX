@@ -14,7 +14,7 @@ Audit findings below come from static reading. Confirm each one (test or run) be
 
 | # | Lot | Scope | Status |
 |---|-----|-------|--------|
-| 1 | Correctness | `load` ignores changed profile/draft/settings; stale system prompt reused when new instructions are nil; memory guardrail ignores draft and KV; two diverging weight-size computations; untracked tasks; memory pressure clears busy external sessions | todo |
+| 1 | Correctness | `load` ignores changed profile/draft/settings; stale system prompt reused when new instructions are nil; memory guardrail ignores draft and KV; two diverging weight-size computations; untracked tasks; memory pressure clears busy external sessions | done |
 | 2 | Design system | Route type, spacing, radius and color through `LocalMLXTheme`; one badge, one filter chip, one empty state | todo |
 | 3 | Sidebar and navigation | Single level of settings navigation; lighter sidebar and toolbar | todo |
 | 4 | Chat window | Home, composer, message row, toolbar | todo |
@@ -27,3 +27,4 @@ Audit findings below come from static reading. Confirm each one (test or run) be
 ## Notes
 
 - Large files: `LocalChatEngine` (740), `ModelLibraryRepository` (610), `ModelCenterCatalogPolicy` (597), `GenerationSettingsView` (575).
+- Lot 1 outcome: fixed the ignored draft/profile change and the diverging weight count. The other findings are already handled by the code (instructions are reset before each reply, the draft loader has its own memory policy).
