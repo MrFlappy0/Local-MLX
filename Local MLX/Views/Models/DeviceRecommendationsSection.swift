@@ -51,6 +51,7 @@ struct DeviceRecommendationsSection: View {
                 }
             }
             .padding(.vertical, 6)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }

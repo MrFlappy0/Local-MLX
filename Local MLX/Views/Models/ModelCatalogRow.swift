@@ -30,6 +30,7 @@ struct ModelCatalogRow: View {
                 isSelected ? LocalMLXTheme.accent : Color.clear,
                 in: RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.medium, style: .continuous)
             )
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])

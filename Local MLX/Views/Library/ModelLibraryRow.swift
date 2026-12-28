@@ -12,6 +12,7 @@ struct ModelLibraryRow: View {
     let onUnload: () -> Void
     let onUninstall: () -> Void
 
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var storageDetails: LocalModelStorageDetails?
 
@@ -23,9 +24,12 @@ struct ModelLibraryRow: View {
                 iconSize: 40,
                 isLoaded: isLoaded
             ) {
-                facts
+                VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.sm) {
+                    facts
+                    if stacksState { state }
+                }
             } accessory: {
-                state
+                if !stacksState { state }
             }
             optionsMenu
         }
@@ -38,6 +42,11 @@ struct ModelLibraryRow: View {
         .task(id: model.id) {
             storageDetails = await loadStorageDetails()
         }
+    }
+
+    /// Narrow or very large text: the state moves under the facts.
+    private var stacksState: Bool {
+        horizontalSizeClass == .compact || dynamicTypeSize.isAccessibilitySize
     }
 
     /// The repository owner, not the model's original publisher.

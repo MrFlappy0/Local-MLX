@@ -67,6 +67,12 @@ struct ModelLibraryView: View {
                         Picker("Model Type", selection: $kindFilter) {
                             ForEach(LibraryKindFilter.allCases) { Text($0.title).tag($0) }
                         }
+                        if kindFilter != .all || !searchText.isEmpty {
+                            Button("Reset Filters", systemImage: "arrow.counterclockwise") {
+                                searchText = ""
+                                kindFilter = .all
+                            }
+                        }
                     }
                 }
 
