@@ -34,7 +34,7 @@ Worktree : `~/Developer/worktrees/Local-MLX-2027`. Une branche par lot, fusion d
 - [x] 3 directions : conversation, barre latérale, catalogue, réglages, premier lancement, widgets, accueil du site ; clair et sombre, grand et petit format
 - [x] Système de design : couleurs, typo, espacements, composants, animations, signature, icône
 - [x] Envoyer les images avec recommandation
-- [ ] **Arrêt 2 : choix de la direction et des fonctionnalités**
+- [x] **Arrêt 2 : direction choisie (Gauge, version premium)** ; nouvelles fonctionnalités : pas encore choisies
 
 ## Phase 4 — Interface, par lots
 
@@ -69,7 +69,7 @@ Worktree : `~/Developer/worktrees/Local-MLX-2027`. Une branche par lot, fusion d
 ## Choix et blocages
 
 - Phase 2 : `refonte-2027-comparatif.md`. Phase 3 : `directions/systeme.md` et `directions/renders/` (maquettes HTML, données d'exemple).
-- Recommandation : direction A avec l'icône robot actuelle ; fonctions 1 à 4 du comparatif. En attente à l'arrêt 2.
+- Arrêt 2 (30/12) : Gauge en plus premium ; spécification et lots dans `directions/gauge-premium.md`. Aucune nouvelle fonctionnalité sans accord.
 
 ## Résultats de la phase 1 (29/12)
 

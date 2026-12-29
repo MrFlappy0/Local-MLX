@@ -21,7 +21,8 @@ let overflow = """
 .filter(e=>e.scrollHeight>e.clientHeight+4).length;return bad?i+':'+bad:''}).filter(Boolean).join(' ')
 """
 
-for direction in ["a", "b", "c"] {
+let chosen = Array(CommandLine.arguments.dropFirst(2))
+for direction in chosen.isEmpty ? ["a", "b", "c", "d"] : chosen {
     for theme in ["light", "dark"] {
         for page in [1, 2] {
             let view = WKWebView(frame: NSRect(x: 0, y: 0, width: 2800, height: 1640))
@@ -31,7 +32,7 @@ for direction in ["a", "b", "c"] {
             view.navigationDelegate = waiter
             var url = URLComponents(url: folder.appendingPathComponent("index.html"), resolvingAgainstBaseURL: false)!
             url.query = "d=\(direction)&t=\(theme)&p=\(page)"
-            view.loadFileURL(url.url!, allowingReadAccessTo: folder)
+            view.loadFileURL(url.url!, allowingReadAccessTo: folder.appendingPathComponent("../..").standardizedFileURL)
             for _ in 0..<80 where !waiter.done { spin(0.1) }
             spin(0.8)
             var warnings = "?"
