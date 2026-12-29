@@ -25,50 +25,10 @@ extension ContentView {
                     sidebarPlaceholder("No Matching Conversations")
                 }
             } else {
-                if !isCompact {
-                    sidebarAction("New Chat", symbol: "square.and.pencil", action: startNewChat)
-                        .disabled(cannotStartChat)
-                }
-
-                sidebarRow("Models", symbol: "square.stack.3d.up") {
-                    coordinator.selectedSection = .models
-                    isCompactDrawerPresented = false
-                }
-
-                if !lists.pinned.isEmpty {
-                    Section(isExpanded: $isPinnedExpanded) {
-                        ForEach(lists.pinned) { chatRow($0) }
-                    } header: {
-                        sidebarGroupHeader("Pinned")
-                    }
-                }
-
-                Section(isExpanded: $areProjectsExpanded) {
-                    ForEach(lists.projects) { project in
-                        projectRow(project.name)
-                        if expandedProjects.contains(project.name) {
-                            projectNewChatRow(project.name)
-                            ForEach(project.chats) { chatRow($0, isIndented: true) }
-                        }
-                    }
-                    sidebarRow("New Project", symbol: "plus") { beginProject(.create) }
-                } header: {
-                    sidebarGroupHeader("Projects")
-                }
-
-                Section {
-                    if lists.recents.isEmpty {
-                        sidebarPlaceholder("No chats yet")
-                    } else {
-                        ForEach(lists.recents) { chatRow($0) }
-                    }
-                    sidebarRow("All History", symbol: "clock.arrow.circlepath") {
-                        coordinator.selectedSection = .history
-                        isCompactDrawerPresented = false
-                    }
-                } header: {
-                    sidebarGroupHeader("Recents")
-                }
+                destinationRows
+                pinnedRows(lists.pinned)
+                projectRows(lists.projects)
+                recentRows(lists.recents)
             }
         }
         .listStyle(.sidebar)
@@ -83,7 +43,7 @@ extension ContentView {
             } else {
                 list
                     .searchable(text: $sidebarSearch, placement: .sidebar, prompt: "Search")
-                    .safeAreaInset(edge: .bottom, spacing: 0) { sidebarFooter }
+                    .safeAreaBar(edge: .bottom, spacing: 0) { sidebarFooter }
             }
         }
     }
@@ -92,37 +52,116 @@ extension ContentView {
         chatViewModel.isLoadingModel || chatViewModel.isResettingConversation
     }
 
-    private var rowPadding: CGFloat { isCompact ? 7 : 1 }
-
     private func sidebarPlaceholder(_ title: LocalizedStringKey) -> some View {
         Text(title)
             .font(.subheadline)
-            .foregroundStyle(.secondary)
-            .listRowSeparator(.hidden)
+            .foregroundStyle(LocalMLXTheme.Ink.secondary)
+            .padding(.horizontal, LocalMLXTheme.Metrics.rowPadding)
+            .sidebarListRow(isCompact: isCompact)
     }
 
-    private func sidebarRow(_ title: LocalizedStringKey, symbol: String, action: @escaping () -> Void) -> some View {
-        sidebarAction(title, symbol: symbol, action: action)
-            .padding(.vertical, rowPadding)
-            .listRowSeparator(.hidden)
+    private func sidebarRow(
+        _ title: LocalizedStringKey,
+        symbol: String,
+        isSelected: Bool = false,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(title, systemImage: symbol, action: action)
+            .buttonStyle(.gaugeRow(isSelected: isSelected))
+            .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    private func header(
+        _ title: LocalizedStringKey,
+        isExpanded: Binding<Bool>? = nil,
+        addTitle: LocalizedStringKey? = nil,
+        onAdd: (() -> Void)? = nil
+    ) -> some View {
+        SidebarSectionHeader(title: title, isExpanded: isExpanded, addTitle: addTitle, onAdd: onAdd)
+            .sidebarListRow(isCompact: isCompact)
+    }
+
+    private func show(_ section: AppSection) {
+        coordinator.selectedSection = section
+        isCompactDrawerPresented = false
+    }
+
+    // MARK: - Sections
+
+    @ViewBuilder
+    private var destinationRows: some View {
+        if !isCompact {
+            sidebarRow("New Chat", symbol: "square.and.pencil", action: startNewChat)
+                .disabled(cannotStartChat)
+                .sidebarListRow()
+        }
+        sidebarRow("Models", symbol: "square.stack.3d.up", isSelected: coordinator.selectedSection == .models) {
+            show(.models)
+        }
+        .sidebarListRow(isCompact: isCompact)
+        sidebarRow("History", symbol: "clock.arrow.circlepath", isSelected: coordinator.selectedSection == .history) {
+            show(.history)
+        }
+        .sidebarListRow(isCompact: isCompact)
+    }
+
+    @ViewBuilder
+    private func pinnedRows(_ pinned: [ConversationSummary]) -> some View {
+        if !pinned.isEmpty {
+            header("Pinned", isExpanded: $isPinnedExpanded)
+            if isPinnedExpanded {
+                ForEach(pinned) { chatRow($0) }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func projectRows(_ projects: [SidebarChatLists.Project]) -> some View {
+        header(
+            "Projects",
+            isExpanded: $areProjectsExpanded,
+            addTitle: projects.isEmpty ? nil : "New Project",
+            onAdd: projects.isEmpty ? nil : { beginProject(.create) }
+        )
+        if areProjectsExpanded {
+            ForEach(projects) { project in
+                projectRow(project.name)
+                if expandedProjects.contains(project.name) {
+                    projectNewChatRow(project.name)
+                    ForEach(project.chats) { chatRow($0, isIndented: true) }
+                }
+            }
+            // Without a project, the section would be empty.
+            if projects.isEmpty {
+                sidebarRow("New Project", symbol: "plus") { beginProject(.create) }
+                    .sidebarListRow(isCompact: isCompact)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func recentRows(_ recents: [ConversationSummary]) -> some View {
+        if recents.isEmpty {
+            header("Recents")
+            sidebarPlaceholder("No chats yet")
+        } else {
+            ForEach(ConversationDateGroup.sections(for: recents)) { section in
+                header(section.group.title)
+                ForEach(section.conversations) { chatRow($0) }
+            }
+        }
+        // Older chats than the listed ones are in the history.
+        if recents.count == SidebarChatLists.recentLimit {
+            sidebarRow("All History", symbol: "clock.arrow.circlepath") { show(.history) }
+                .sidebarListRow(isCompact: isCompact)
+        }
     }
 
     // MARK: - Projects
 
-    var availableProjects: [String] {
-        SidebarChatLists.projectNames(
-            conversations: chatViewModel.recentConversations,
-            createdProjects: createdProjects
-        )
-    }
-
-    var createdProjects: [String] {
-        createdProjectNames.split(separator: "\n").map(String.init)
-    }
-
     private func projectRow(_ project: String) -> some View {
         let isExpanded = expandedProjects.contains(project)
-        return Button {
+        return SidebarProjectRow(name: project, isExpanded: isExpanded) {
             withAnimation(LocalMLXTheme.Motion.resolved(LocalMLXTheme.Motion.standard, reduceMotion: reduceMotion)) {
                 if isExpanded {
                     expandedProjects.remove(project)
@@ -130,24 +169,7 @@ extension ContentView {
                     expandedProjects.insert(project)
                 }
             }
-        } label: {
-            HStack {
-                Label(project, systemImage: "square.stack")
-                    .lineLimit(1)
-                Spacer(minLength: 4)
-                Image(systemName: "chevron.right")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.tertiary)
-                    .rotationEffect(.degrees(isExpanded ? 90 : 0))
-                    .accessibilityHidden(true)
-            }
-            .padding(.vertical, rowPadding)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .listRowSeparator(.hidden)
-        .accessibilityValue(isExpanded ? Text("Expanded") : Text("Collapsed"))
-        .contextMenu {
+        } menu: {
             Button("New Chat in Project", systemImage: "square.and.pencil") {
                 startNewChat(inProject: project)
             }
@@ -160,70 +182,17 @@ extension ContentView {
                 projectToDelete = project
             }
         }
+        .sidebarListRow(isCompact: isCompact)
     }
 
     private func projectNewChatRow(_ project: String) -> some View {
         sidebarRow("New Chat", symbol: "square.and.pencil") {
             startNewChat(inProject: project)
         }
-        .padding(.leading, 18)
+        .padding(.leading, 20)
         .disabled(cannotStartChat)
         .accessibilityLabel("New Chat in Project")
-    }
-
-    func beginProject(_ target: ProjectSheetTarget) {
-        let name: String
-        switch target {
-        case .assign(let conversation): name = conversation.normalizedProjectName ?? ""
-        case .create: name = ""
-        case .edit(let project): name = project
-        }
-        projectDraft = name
-        projectInstructionDraft = ProjectInstructionStore().instruction(for: name) ?? ""
-        projectSetupDraft = ProjectSetupStore().setup(for: name)
-        projectWorkspaces = nil
-        projectSheet = target
-    }
-
-    func saveProject(_ name: String, instruction: String, setup: ProjectSetup, for target: ProjectSheetTarget) {
-        projectSheet = nil
-        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        if case .assign(let conversation) = target {
-            Task {
-                await chatViewModel.assignProject(trimmed, instruction: instruction, setup: setup, for: conversation)
-            }
-        } else if !trimmed.isEmpty {
-            ProjectInstructionStore().setInstruction(instruction, for: trimmed)
-            ProjectSetupStore().setSetup(setup, for: trimmed)
-        }
-        if !trimmed.isEmpty {
-            // Kept by name, so that a project stays listed after its last chat leaves it.
-            createdProjectNames = Set(createdProjects + [trimmed]).sorted().joined(separator: "\n")
-            expandedProjects.insert(trimmed)
-        }
-    }
-
-    /// The chats are kept: they only leave the project.
-    func deleteProject(_ project: String) {
-        createdProjectNames = createdProjects.filter { $0 != project }.joined(separator: "\n")
-        expandedProjects.remove(project)
-        ProjectInstructionStore().setInstruction("", for: project)
-        ProjectSetupStore().setSetup(ProjectSetup(), for: project)
-        let members = chatViewModel.recentConversations.filter { $0.normalizedProjectName == project }
-        Task {
-            for conversation in members {
-                await chatViewModel.setProjectName(nil, for: conversation)
-            }
-        }
-    }
-
-    private func move(_ conversation: ConversationSummary, to project: String) {
-        saveProject(
-            project,
-            instruction: ProjectInstructionStore().instruction(for: project) ?? "",
-            setup: ProjectSetupStore().setup(for: project),
-            for: .assign(conversation)
-        )
+        .sidebarListRow(isCompact: isCompact)
     }
 
     // MARK: - Chats
@@ -234,77 +203,68 @@ extension ContentView {
         snippet: String? = nil
     ) -> some View {
         let isActive = conversation.id == chatViewModel.activeConversationID
-        return Button {
-            coordinator.openConversation(conversation)
-            isCompactDrawerPresented = false
-        } label: {
-            Label {
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: 6) {
-                        Text(conversation.title)
-                            .lineLimit(1)
-                        Spacer(minLength: 0)
-                        if conversation.syncConflictOriginalID != nil {
-                            Image(systemName: "exclamationmark.triangle")
-                                .foregroundStyle(.orange)
-                                .accessibilityLabel("Conflict copy")
-                        }
-                    }
-                    if let snippet {
-                        Text(snippet)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                            .lineLimit(2)
-                    }
-                }
-            } icon: {
-                Image(systemName: conversation.pinned ? "pin" : "bubble.left")
-            }
-            .padding(.vertical, rowPadding)
-            .padding(.leading, isIndented ? 18 : 0)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .listRowSeparator(.hidden)
-        .listRowBackground(isActive ? LocalMLXTheme.accentWash : Color.clear)
-        .accessibilityAddTraits(isActive ? .isSelected : [])
+        let isChatShown = coordinator.selectedSection == .chat || coordinator.selectedSection == nil
+        return SidebarChatRow(
+            conversation: conversation,
+            snippet: snippet,
+            isSelected: isActive && isChatShown,
+            isGenerating: isActive && chatViewModel.isGenerating,
+            isIndented: isIndented,
+            onOpen: {
+                coordinator.openConversation(conversation)
+                isCompactDrawerPresented = false
+            },
+            menu: { chatMenu(conversation) }
+        )
+        .sidebarListRow(isCompact: isCompact)
         .swipeActions(edge: .leading) {
             pinButton(conversation)
-                .tint(.orange)
+                .tint(LocalMLXTheme.warningFill)
         }
         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
             Button("Delete", systemImage: "trash", role: .destructive) {
                 conversationToDelete = conversation
             }
         }
-        .contextMenu {
-            if conversation.syncConflictOriginalID != nil {
-                Button("Keep as Separate Chat", systemImage: "checkmark.circle") {
-                    Task { await chatViewModel.resolveConflictCopy(conversation) }
-                }
-                Divider()
-            }
-            pinButton(conversation)
-            Menu("Move to Project", systemImage: "square.stack") {
-                ForEach(availableProjects.filter { $0 != conversation.normalizedProjectName }, id: \.self) { project in
-                    Button(project) { move(conversation, to: project) }
-                }
-                Button("New Project", systemImage: "plus") { beginProject(.assign(conversation)) }
-            }
-            if conversation.normalizedProjectName != nil {
-                Button("Remove from Project", systemImage: "folder.badge.minus") {
-                    Task { await chatViewModel.setProjectName(nil, for: conversation) }
-                }
+    }
+
+    @ViewBuilder
+    private func chatMenu(_ conversation: ConversationSummary) -> some View {
+        if conversation.syncConflictOriginalID != nil {
+            Button("Keep as Separate Chat", systemImage: "checkmark.circle") {
+                Task { await chatViewModel.resolveConflictCopy(conversation) }
             }
             Divider()
-            Button("Rename", systemImage: "pencil") {
-                renameDraft = conversation.title
-                conversationToRename = conversation
+        }
+        pinButton(conversation)
+        Menu("Move to Project", systemImage: "square.stack") {
+            ForEach(availableProjects.filter { $0 != conversation.normalizedProjectName }, id: \.self) { project in
+                Button(project) { move(conversation, to: project) }
             }
-            Button("Delete", systemImage: "trash", role: .destructive) {
-                conversationToDelete = conversation
+            Button("New Project", systemImage: "plus") { beginProject(.assign(conversation)) }
+        }
+        if conversation.normalizedProjectName != nil {
+            Button("Remove from Project", systemImage: "folder.badge.minus") {
+                Task { await chatViewModel.setProjectName(nil, for: conversation) }
             }
         }
+        Divider()
+        Button("Rename", systemImage: "pencil") {
+            renameDraft = conversation.title
+            conversationToRename = conversation
+        }
+        Button("Delete", systemImage: "trash", role: .destructive) {
+            conversationToDelete = conversation
+        }
+    }
+
+    private func move(_ conversation: ConversationSummary, to project: String) {
+        saveProject(
+            project,
+            instruction: ProjectInstructionStore().instruction(for: project) ?? "",
+            setup: ProjectSetupStore().setup(for: project),
+            for: .assign(conversation)
+        )
     }
 
     private func pinButton(_ conversation: ConversationSummary) -> some View {

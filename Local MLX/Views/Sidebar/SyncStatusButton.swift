@@ -8,18 +8,12 @@ struct SyncStatusButton: View {
         Button {
             Task { await coordinator.sync.syncNow() }
         } label: {
-            Image(systemName: symbol)
+            Label("Sync with iCloud", systemImage: symbol)
                 .symbolEffect(.rotate, isActive: coordinator.sync.isSyncing)
-                .foregroundStyle(coordinator.sync.error == nil ? AnyShapeStyle(.secondary) : AnyShapeStyle(LocalMLXTheme.warningTint))
+                .foregroundStyle(coordinator.sync.error == nil ? LocalMLXTheme.Ink.secondary : LocalMLXTheme.warningTint)
                 .contentTransition(.symbolEffect(.replace))
-                #if os(iOS)
-                .localMLXTouchTarget()
-                #else
-                .frame(minWidth: 32, minHeight: 32)
-                .contentShape(Rectangle())
-                #endif
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.gaugeIcon)
         .disabled(coordinator.sync.isSyncing)
         .help(Text(verbatim: status))
         .accessibilityLabel("Sync with iCloud")
