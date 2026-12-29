@@ -46,15 +46,11 @@ struct ChatFollowUpBar: View {
                 onChoose(followUp)
             } label: {
                 Text(followUp.title)
-                    .font(.caption)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 6)
-                    .background(LocalMLXTheme.subtleFill, in: Capsule())
-                    .contentShape(Capsule())
-                    .localMLXTouchTarget()
+                    .padding(.horizontal, LocalMLXTheme.Spacing.xs)
             }
-            .buttonStyle(.plain)
-            .foregroundStyle(.secondary)
+            .buttonStyle(.gaugeChip)
+            .clipShape(Capsule())
+            .overlay { Capsule().strokeBorder(LocalMLXTheme.hairline).allowsHitTesting(false) }
         }
     }
 }

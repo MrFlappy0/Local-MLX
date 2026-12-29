@@ -9,6 +9,15 @@ struct ChatModelChoiceCard: View {
     let onSelectModel: (LocalModel) -> Void
     let onBrowseModels: () -> Void
 
+    /// The device before anything is loaded: its size and its GPU limit.
+    private let reading = MemoryReading(
+        snapshot: MLXMemorySnapshot(
+            activeBytes: 0, cacheBytes: 0, peakBytes: 0,
+            recommendedMaxBytes: MLXDeviceGate.maxRecommendedWorkingSetBytes(), modelBytes: nil
+        ),
+        isModelLoaded: false
+    )
+
     var body: some View {
         ViewThatFits(in: .vertical) {
             paddedCard
@@ -29,7 +38,7 @@ struct ChatModelChoiceCard: View {
     private var card: some View {
         VStack(spacing: LocalMLXTheme.Spacing.xl) {
             VStack(spacing: LocalMLXTheme.Spacing.sm) {
-                PointerFollowingAvatar(size: 72)
+                PointerFollowingAvatar(size: 56)
                     .padding(.bottom, LocalMLXTheme.Spacing.sm)
                 Text("Choose a model")
                     .font(.title2.weight(.semibold))
@@ -37,21 +46,41 @@ struct ChatModelChoiceCard: View {
                 if isHighlighted {
                     Label("Choose a model to send your message.", systemImage: "exclamationmark.circle")
                         .font(.subheadline)
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(LocalMLXTheme.warningTint)
                 } else {
                     Text("Models run on this device. Your message stays in the composer.")
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(LocalMLXTheme.Ink.secondary)
                 }
             }
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
 
+            deviceMemory
+
             VStack(spacing: LocalMLXTheme.Spacing.md) {
                 options
             }
         }
-        .frame(maxWidth: 340)
+        .frame(maxWidth: 380)
+    }
+
+    private var deviceMemory: some View {
+        VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.sm) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text("Device Memory")
+                    .font(LocalMLXTheme.Typography.sectionLabel)
+                    .foregroundStyle(LocalMLXTheme.Ink.secondary)
+                Text(verbatim: reading.physicalText)
+                    .font(.title.weight(.semibold).monospacedDigit())
+                    .foregroundStyle(LocalMLXTheme.Ink.primary)
+            }
+            .accessibilityElement(children: .combine)
+            MemoryGauge(scale: MemoryScale(reading), size: .scale)
+                .padding(.vertical, LocalMLXTheme.Spacing.xs)
+            MemoryLegend(reading: reading)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     @ViewBuilder
@@ -62,7 +91,7 @@ struct ChatModelChoiceCard: View {
             }
             Text("Built in, nothing to download")
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(LocalMLXTheme.Ink.secondary)
             installedMenu
             Button("Browse Models", action: onBrowseModels)
                 .buttonStyle(.borderless)
@@ -80,7 +109,7 @@ struct ChatModelChoiceCard: View {
                let reason = appleAvailability.reason {
                 Text(reason)
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(LocalMLXTheme.Ink.secondary)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -117,32 +146,50 @@ struct ChatModelChoiceCard: View {
         VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.sm) {
             Text("Recommended for this device")
                 .font(.caption.weight(.semibold))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(LocalMLXTheme.Ink.secondary)
             ForEach(recommendations) { recommendation in
                 Button(action: onBrowseModels) {
-                    HStack(spacing: LocalMLXTheme.Spacing.sm) {
-                        ModelFamilyIcon(repositoryID: recommendation.id, size: 20)
-                            .accessibilityHidden(true)
-                        VStack(alignment: .leading, spacing: 1) {
-                            Text(recommendation.name)
-                                .font(.subheadline)
-                                .lineLimit(1)
-                                .truncationMode(.middle)
-                            Text(recommendation.useCase.title)
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-                        Spacer(minLength: 8)
-                        Text("\(recommendation.approximateGigabytes.formatted(.number.precision(.fractionLength(0...1)))) GB")
-                            .font(.caption.monospacedDigit())
-                            .foregroundStyle(.secondary)
-                    }
-                    .contentShape(Rectangle())
+                    recommendationRow(recommendation)
                 }
                 .buttonStyle(.plain)
                 .accessibilityHint("Opens the model catalog.")
             }
         }
+    }
+
+    private func recommendationRow(_ recommendation: RecommendedModel) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: LocalMLXTheme.Spacing.sm) {
+                ModelFamilyIcon(repositoryID: recommendation.id, size: 20)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(recommendation.name)
+                        .font(.subheadline)
+                        .foregroundStyle(LocalMLXTheme.Ink.primary)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                    Text(recommendation.useCase.title)
+                        .font(.caption)
+                        .foregroundStyle(LocalMLXTheme.Ink.secondary)
+                }
+                Spacer(minLength: 8)
+                Text("\(recommendation.approximateGigabytes.formatted(.number.precision(.fractionLength(0...1)))) GB")
+                    .font(LocalMLXTheme.Typography.readout)
+                    .foregroundStyle(LocalMLXTheme.Ink.secondary)
+            }
+            // The app counts loaded weights as 1.2 times their size on disk (ModelLoadingGuardrail).
+            MemoryGauge(
+                scale: MemoryScale(
+                    estimatedBytes: Int64(recommendation.approximateGigabytes * 1_000_000_000 * 1.2),
+                    physicalBytes: reading.physicalBytes,
+                    limitBytes: reading.limitBytes
+                ),
+                size: .line
+            )
+        }
+        .padding(.vertical, LocalMLXTheme.Spacing.xs)
+        .localMLXTouchTarget()
+        .contentShape(.rect)
     }
 }
 

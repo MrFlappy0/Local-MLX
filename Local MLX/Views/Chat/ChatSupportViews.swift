@@ -19,10 +19,10 @@ struct ChatFeedbackBannerView: View {
         HStack(spacing: 8) {
             Image(systemName: state.icon)
                 .font(.caption.weight(.semibold))
-                .foregroundStyle(state.isWarning ? .orange : LocalMLXTheme.accent)
+                .foregroundStyle(state.isWarning ? LocalMLXTheme.warningTint : LocalMLXTheme.accent)
             Text(state.message)
                 .font(.caption.weight(.medium))
-                .foregroundStyle(.primary)
+                .foregroundStyle(LocalMLXTheme.Ink.primary)
                 .lineLimit(2)
             Spacer(minLength: 4)
             if state.undoMemoryID != nil, let onUndo {
@@ -33,8 +33,8 @@ struct ChatFeedbackBannerView: View {
             }
             Button(action: onDismiss) {
                 Image(systemName: "xmark")
-                    .font(.caption2.weight(.semibold))
-                    .foregroundStyle(.secondary)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(LocalMLXTheme.Ink.secondary)
                     .padding(14)
                     .contentShape(Rectangle())
                     .padding(-14)
@@ -44,13 +44,7 @@ struct ChatFeedbackBannerView: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 7)
-        .background(LocalMLXTheme.cardBackground, in: Capsule())
-        .overlay {
-            Capsule().strokeBorder(
-                state.isWarning ? Color.orange.opacity(0.35) : LocalMLXTheme.outline,
-                lineWidth: 1
-            )
-        }
+        .localMLXSurface(cornerRadius: LocalMLXTheme.Radius.card)
     }
 }
 
@@ -136,12 +130,12 @@ struct ConversationInstructionsSheet: View {
                     Spacer()
                     if instruction.count > 8_000 {
                         Image(systemName: "exclamationmark.triangle.fill")
-                            .foregroundStyle(.red)
+                            .foregroundStyle(LocalMLXTheme.dangerTint)
                             .accessibilityHidden(true)
                     }
                     Text("\(instruction.count)/8,000")
                         .monospacedDigit()
-                        .foregroundStyle(instruction.count > 8_000 ? Color.red : Color.secondary)
+                        .foregroundStyle(instruction.count > 8_000 ? LocalMLXTheme.dangerTint : LocalMLXTheme.Ink.secondary)
                 }
                 .font(.caption)
             } header: {
@@ -177,25 +171,22 @@ struct ConversationInstructionsSheet: View {
 struct ChatHomeHero: View {
     var isPrivate = false
 
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+
     var body: some View {
         VStack(spacing: LocalMLXTheme.Spacing.md) {
             Spacer(minLength: 0)
-            PointerFollowingAvatar(size: 104)
-                .background {
-                    Circle()
-                        .fill(LocalMLXTheme.accent.opacity(0.08))
-                        .blur(radius: 48)
-                        .scaleEffect(1.5)
-                        .accessibilityHidden(true)
-                }
+            PointerFollowingAvatar(size: 72)
             VStack(spacing: LocalMLXTheme.Spacing.xs) {
                 (isPrivate ? Text("Private Chat") : greeting)
-                    .font(.title.weight(.semibold))
+                    .font(horizontalSizeClass == .compact ? .title.weight(.semibold) : LocalMLXTheme.Typography.heroTitle)
+                    .foregroundStyle(LocalMLXTheme.Ink.primary)
+                    .accessibilityAddTraits(.isHeader)
                 Text(isPrivate
                     ? "This chat is not saved, synced or remembered. It disappears when you leave it."
                     : "Private and on your device.")
                     .font(.callout)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(LocalMLXTheme.Ink.secondary)
             }
             .multilineTextAlignment(.center)
             .padding(.bottom, LocalMLXTheme.Spacing.xl)
@@ -251,15 +242,30 @@ struct ChatSuggestionChips: View {
 
     private func chip(_ title: Text, symbol: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Label { title } icon: { Image(systemName: symbol).foregroundStyle(.secondary) }
+            Label { title } icon: { Image(systemName: symbol).foregroundStyle(LocalMLXTheme.Ink.secondary) }
                 .font(.subheadline.weight(.medium))
                 .padding(.horizontal, 14)
                 .padding(.vertical, 9)
-                .background(LocalMLXTheme.cardBackground, in: Capsule())
-                .overlay { Capsule().strokeBorder(LocalMLXTheme.outline) }
-                .contentShape(Capsule())
+                .localMLXTouchTarget()
         }
-        .buttonStyle(.plain)
+        .buttonStyle(ChatSuggestionChipStyle())
+    }
+}
+
+/// A capsule on the card surface, neutral on hover.
+private struct ChatSuggestionChipStyle: ButtonStyle {
+    @State private var isHovered = false
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .foregroundStyle(LocalMLXTheme.Ink.primary)
+            .background(
+                isHovered || configuration.isPressed ? LocalMLXTheme.Surface.selection : LocalMLXTheme.Surface.card,
+                in: Capsule()
+            )
+            .overlay { Capsule().strokeBorder(LocalMLXTheme.hairline) }
+            .contentShape(Capsule())
+            .onHover { isHovered = $0 }
     }
 }
 

@@ -20,7 +20,7 @@ struct MarkdownMessageView: View {
 
     var body: some View {
         let blocks = cache.parser.blocks(for: text)
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.md) {
             if blocks.isEmpty && !text.isEmpty {
                 inlineMarkdownText(text)
             } else {
@@ -73,19 +73,17 @@ struct MarkdownMessageView: View {
     }
 
     private func blockquoteView(content: String) -> some View {
-        HStack(alignment: .top, spacing: 10) {
-            RoundedRectangle(cornerRadius: 2, style: .continuous)
-                .fill(LocalMLXTheme.accent.opacity(0.65))
-                .frame(width: 3)
-            InlineMarkdownText(source: content)
-                .font(.body)
-                .foregroundStyle(.secondary)
-                .lineSpacing(4)
-                .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .padding(.vertical, 4)
-        .padding(.horizontal, 10)
-        .background(LocalMLXTheme.subtleFill, in: RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.small, style: .continuous))
+        InlineMarkdownText(source: content)
+            .font(.body)
+            .foregroundStyle(LocalMLXTheme.Ink.secondary)
+            .lineSpacing(5)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.leading, LocalMLXTheme.Spacing.md + 3)
+            .overlay(alignment: .leading) {
+                Capsule()
+                    .fill(LocalMLXTheme.GaugeColor.outline)
+                    .frame(width: 3)
+            }
     }
 
     private func listView(ordered: Bool, items: [String]) -> some View {
@@ -94,11 +92,11 @@ struct MarkdownMessageView: View {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(ordered ? "\(index + 1)." : "•")
                         .font(.body.monospacedDigit())
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(LocalMLXTheme.Ink.secondary)
                         .frame(minWidth: ordered ? 20 : 12, alignment: .trailing)
                     InlineMarkdownText(source: item)
                         .font(.body)
-                        .lineSpacing(4)
+                        .lineSpacing(5)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
@@ -109,18 +107,18 @@ struct MarkdownMessageView: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
                 Label("Formula", systemImage: "function")
-                    .font(.caption2.weight(.semibold))
-                    .foregroundStyle(.secondary)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(LocalMLXTheme.Ink.secondary)
                 Spacer()
                 Button {
                     LocalMLXClipboard.copy(latex)
                 } label: {
                     Image(systemName: "doc.on.doc")
-                        .font(.caption2)
+                        .font(.caption)
                         .localMLXTouchTarget()
                 }
                 .buttonStyle(.borderless)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(LocalMLXTheme.Ink.secondary)
                 .help("Copy LaTeX")
                 .accessibilityLabel("Copy LaTeX")
             }
@@ -136,18 +134,14 @@ struct MarkdownMessageView: View {
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
-        .background(LocalMLXTheme.subtleFill, in: RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.control, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.control, style: .continuous)
-                .strokeBorder(LocalMLXTheme.outline, lineWidth: 1)
-        }
+        .background(LocalMLXTheme.Surface.well, in: RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.card, style: .continuous))
         .environment(\.layoutDirection, .leftToRight)
     }
 
     private func inlineMarkdownText(_ source: String) -> some View {
         InlineMarkdownText(source: source)
             .font(.body)
-            .lineSpacing(4.5)
+            .lineSpacing(5)
             .textSelection(.enabled)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -155,7 +149,7 @@ struct MarkdownMessageView: View {
 
 /// Inline Markdown as a view of its own, so SwiftUI only parses a block again when its text changes.
 /// While a reply streams, this leaves the finished blocks alone.
-private struct InlineMarkdownText: View {
+struct InlineMarkdownText: View {
     let source: String
 
     var body: some View {
@@ -169,181 +163,5 @@ private struct InlineMarkdownText: View {
         } else {
             Text(source)
         }
-    }
-}
-
-private struct MarkdownCodeBlockView: View, Equatable {
-    let language: String?
-    let code: String
-    let deferHighlighting: Bool
-    let onPreviewArtifact: ((MarkdownArtifactPreviewRequest) -> Void)?
-
-    @State private var copied = false
-
-    /// Keeps finished blocks from being highlighted again for every chunk of the reply.
-    nonisolated static func == (lhs: Self, rhs: Self) -> Bool {
-        lhs.language == rhs.language
-            && lhs.code == rhs.code
-            && lhs.deferHighlighting == rhs.deferHighlighting
-    }
-
-    private var normalizedLanguage: String? {
-        language?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-    }
-
-    private var supportsArtifactPreview: Bool {
-        guard let lang = normalizedLanguage else { return false }
-        return ["html", "htm", "svg", "mermaid"].contains(lang) && !code.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-    }
-
-    private var lines: [Substring] {
-        code.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline)
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 8) {
-                Group {
-                    if let language, !language.isEmpty {
-                        Label(language, systemImage: "chevron.left.forwardslash.chevron.right")
-                    } else {
-                        Label("Code", systemImage: "chevron.left.forwardslash.chevron.right")
-                    }
-                }
-                .font(.caption2.weight(.semibold))
-                .foregroundStyle(.secondary)
-                .textCase(.lowercase)
-
-                Spacer()
-
-                if supportsArtifactPreview, let onPreviewArtifact, let lang = normalizedLanguage {
-                    Button {
-                        onPreviewArtifact(MarkdownArtifactPreviewRequest(language: lang, code: code))
-                    } label: {
-                        Label("Preview", systemImage: "eye")
-                            .font(.caption2.weight(.medium))
-                            .localMLXTouchTarget()
-                    }
-                    .buttonStyle(.borderless)
-                    .foregroundStyle(LocalMLXTheme.accent)
-                    .help("Preview local artifact")
-                    .accessibilityHint("Preview local artifact")
-                }
-
-                Button {
-                    LocalMLXClipboard.copy(code)
-                    copied = true
-                    Task { @MainActor in
-                        try? await Task.sleep(for: .seconds(1.5))
-                        copied = false
-                    }
-                } label: {
-                    Label(
-                        copied ? "Copied" : "Copy",
-                        systemImage: copied ? "checkmark" : "doc.on.doc"
-                    )
-                    .font(.caption2.weight(.medium))
-                }
-                .buttonStyle(.borderless)
-                .foregroundStyle(copied ? LocalMLXTheme.accent : .secondary)
-                .accessibilityLabel("Copy code")
-            }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
-            .background(Color.primary.opacity(0.04))
-
-            Divider()
-                .overlay(LocalMLXTheme.outline)
-
-            ScrollView(.horizontal) {
-                HStack(alignment: .top, spacing: 10) {
-                    if lines.count >= 3 {
-                        Text((1...lines.count).map(String.init).joined(separator: "\n"))
-                            .font(.system(.callout, design: .monospaced))
-                            .lineSpacing(3)
-                            .foregroundStyle(.secondary)
-                            .multilineTextAlignment(.trailing)
-                            .accessibilityHidden(true)
-                    }
-
-                    Group {
-                        if deferHighlighting {
-                            Text(code)
-                        } else {
-                            Text(MarkdownSyntaxHighlighter.highlight(code, language: language))
-                        }
-                    }
-                    .font(.system(.callout, design: .monospaced))
-                    .lineSpacing(3)
-                    .textSelection(.enabled)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .padding(12)
-            }
-            .scrollIndicators(.hidden)
-        }
-        .background(Color.primary.opacity(0.03), in: RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.medium, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.medium, style: .continuous)
-                .strokeBorder(LocalMLXTheme.outline, lineWidth: 1)
-        }
-        // Code, tables and formulas read left to right in every language.
-        .environment(\.layoutDirection, .leftToRight)
-    }
-}
-
-private struct MarkdownTableView: View {
-    let headers: [String]
-    let alignments: [MarkdownTableAlignment]
-    let rows: [[String]]
-
-    var body: some View {
-        ScrollView(.horizontal) {
-            Grid(alignment: .leading, horizontalSpacing: 0, verticalSpacing: 0) {
-                GridRow {
-                    ForEach(Array(headers.enumerated()), id: \.offset) { columnIndex, header in
-                        cellText(header, isHeader: true, alignment: alignment(for: columnIndex))
-                            .background(Color.primary.opacity(0.055))
-                    }
-                }
-
-                ForEach(Array(rows.enumerated()), id: \.offset) { rowIndex, row in
-                    Divider()
-                    GridRow {
-                        ForEach(Array(row.enumerated()), id: \.offset) { columnIndex, value in
-                            cellText(value, isHeader: false, alignment: alignment(for: columnIndex))
-                                .background(rowIndex.isMultiple(of: 2) ? Color.clear : Color.primary.opacity(0.02))
-                        }
-                    }
-                }
-            }
-        }
-        .scrollIndicators(.hidden)
-        .background(Color.primary.opacity(0.02), in: RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.medium, style: .continuous))
-        .clipShape(RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.medium, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.medium, style: .continuous)
-                .strokeBorder(LocalMLXTheme.outline, lineWidth: 1)
-        }
-        // Code, tables and formulas read left to right in every language.
-        .environment(\.layoutDirection, .leftToRight)
-    }
-
-    private func alignment(for columnIndex: Int) -> Alignment {
-        guard columnIndex < alignments.count else { return .leading }
-        switch alignments[columnIndex] {
-        case .leading: return .leading
-        case .center: return .center
-        case .trailing: return .trailing
-        }
-    }
-
-    private func cellText(_ raw: String, isHeader: Bool, alignment: Alignment) -> some View {
-        InlineMarkdownText(source: raw)
-            .font(isHeader ? .callout.weight(.semibold) : .callout)
-            .textSelection(.enabled)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
-            .frame(minWidth: 96, maxWidth: .infinity, alignment: alignment)
     }
 }

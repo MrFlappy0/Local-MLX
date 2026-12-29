@@ -7,63 +7,72 @@ struct ChatMCPApprovalCard: View {
     let onDecline: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 8) {
+        VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.sm) {
+            HStack(spacing: LocalMLXTheme.Spacing.sm) {
                 Image(systemName: "wrench.and.screwdriver.fill")
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(LocalMLXTheme.warningTint)
+                    .accessibilityHidden(true)
                 Text("MCP Tool Approval Required")
                     .font(.caption.weight(.semibold))
-                Spacer()
-                Text(approval.server.name)
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(LocalMLXTheme.Ink.secondary)
             }
-            Text(LocalMCPClientService.displayTarget(for: approval.server))
-                .font(.caption2.monospaced())
-                .foregroundStyle(.secondary)
-                .textSelection(.enabled)
             Text(approval.request.toolName)
-                .font(.subheadline.weight(.medium))
+                .font(.headline)
+                .foregroundStyle(LocalMLXTheme.Ink.primary)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(approval.server.name)
+                    .font(.caption.weight(.medium))
+                Text(LocalMCPClientService.displayTarget(for: approval.server))
+                    .font(.caption.monospaced())
+                    .textSelection(.enabled)
+            }
+            .foregroundStyle(LocalMLXTheme.Ink.secondary)
             if !approval.descriptor.description.isEmpty {
                 Text(approval.descriptor.description)
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(LocalMLXTheme.Ink.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Text("Server-provided descriptions and read-only claims are unverified. Review the full arguments before allowing this call once.")
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(LocalMLXTheme.Ink.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             ScrollView {
                 Text("Arguments: \(approval.request.rawArgumentsJSON)")
-                    .font(.caption2.monospaced())
-                    .foregroundStyle(.secondary)
+                    .font(.caption.monospaced())
+                    .foregroundStyle(LocalMLXTheme.Ink.primary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .textSelection(.enabled)
+                    .padding(LocalMLXTheme.Spacing.sm)
             }
             .frame(maxHeight: 160)
-            HStack(spacing: 8) {
+            .background(
+                LocalMLXTheme.Surface.well,
+                in: RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.control, style: .continuous)
+            )
+            HStack(spacing: LocalMLXTheme.Spacing.sm) {
                 Button("Allow Once") {
                     onAllow()
                 }
                 .localMLXProminentButton()
-                .controlSize(.small)
 
                 Button("Decline", role: .cancel) {
                     onDecline()
                 }
                 .buttonStyle(.bordered)
-                .controlSize(.small)
             }
         }
-        .padding(12)
+        .padding(LocalMLXTheme.Spacing.lg)
         .frame(maxWidth: ChatStyle.columnWidth, alignment: .leading)
-        .background(Color.orange.opacity(0.06), in: RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.large, style: .continuous))
+        .background(
+            LocalMLXTheme.Surface.card,
+            in: RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.card, style: .continuous)
+        )
         .overlay {
-            RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.large, style: .continuous)
-                .strokeBorder(Color.orange.opacity(0.28), lineWidth: 1)
+            RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.card, style: .continuous)
+                .strokeBorder(LocalMLXTheme.hairline, lineWidth: 1)
         }
-        .padding(.horizontal, 16)
+        .padding(.horizontal, LocalMLXTheme.Spacing.lg)
     }
 }
 
@@ -110,38 +119,36 @@ struct ChatMCPToolsButton: View {
     }
 
     private var button: some View {
-        Button {
-            if viewModel.isAppleModelLoaded {
-                explainsUnavailability = true
-            } else {
-                Task { await activate() }
-            }
-        } label: {
-            HStack(spacing: 4) {
-                Image(systemName: viewModel.isMCPToolsEnabled ? "wrench.and.screwdriver.fill" : "wrench.and.screwdriver")
-                // Icon only on iPhone: the composer row has no room for the word.
-                if needsConfiguration, horizontalSizeClass != .compact {
-                    Text("Configure")
-                } else if viewModel.isMCPToolsEnabled {
-                    Text(viewModel.availableMCPTools.count, format: .number)
-                        .monospacedDigit()
+        // Icon only on iPhone: the composer row has no room for the word.
+        let isEnabled = viewModel.isMCPToolsEnabled
+        let showsText = horizontalSizeClass != .compact && (needsConfiguration || isEnabled)
+        let symbol = isEnabled ? "wrench.and.screwdriver.fill" : "wrench.and.screwdriver"
+        return HStack(spacing: 0) {
+            if showsText {
+                Button(action: toggle) {
+                    Label {
+                        if needsConfiguration {
+                            Text("Configure")
+                        } else {
+                            Text(viewModel.availableMCPTools.count, format: .number)
+                                .monospacedDigit()
+                        }
+                    } icon: {
+                        Image(systemName: symbol)
+                    }
+                    .lineLimit(1)
                 }
+                .buttonStyle(.gaugeChip(isActive: isEnabled))
+            } else {
+                Button(action: toggle) {
+                    Label("Enable Local MCP Tools", systemImage: symbol)
+                        .font(.body.weight(.medium))
+                }
+                .buttonStyle(.gaugeIcon(isActive: isEnabled))
             }
-            .font(.subheadline.weight(.medium))
-            .lineLimit(1)
-            .fixedSize()
-            .foregroundStyle(viewModel.isMCPToolsEnabled ? LocalMLXTheme.accent : .secondary)
-            .opacity(viewModel.isAppleModelLoaded ? 0.5 : 1)
-            .padding(.horizontal, 8)
-            .frame(minWidth: 34, minHeight: 34)
-            .background(
-                viewModel.isMCPToolsEnabled ? LocalMLXTheme.accentWash : .clear,
-                in: Capsule()
-            )
-            .contentShape(Capsule())
-            .localMLXTouchTarget()
         }
-        .buttonStyle(.plain)
+        .fixedSize()
+        .opacity(viewModel.isAppleModelLoaded ? 0.5 : 1)
         .popover(isPresented: $explainsUnavailability) {
             Text("Tools work with downloaded models. The built-in Apple model cannot call them.")
                 .font(.callout)
@@ -153,6 +160,14 @@ struct ChatMCPToolsButton: View {
         .help("Local MCP tools. Every call asks for your approval.")
         .accessibilityLabel(needsConfiguration ? "Configure MCP Servers" : "Enable Local MCP Tools")
         .accessibilityValue(accessibilityValue)
+    }
+
+    private func toggle() {
+        if viewModel.isAppleModelLoaded {
+            explainsUnavailability = true
+        } else {
+            Task { await activate() }
+        }
     }
 
     private var accessibilityValue: Text {
@@ -189,4 +204,35 @@ struct ChatMCPToolsButton: View {
             }
         }
     }
+}
+
+private extension PendingMCPToolApproval {
+    static var sample: Self {
+        let server = LocalMCPServerConfiguration(name: "Files", transport: .stdio, commandOrURL: "/usr/local/bin/files-server")
+        return Self(
+            conversationID: UUID(),
+            assistantMessageID: UUID(),
+            originalUserPrompt: "List my notes",
+            request: LocalMCPToolCallRequest(toolName: "list_files", rawArgumentsJSON: #"{"path": "Notes"}"#, argumentsData: Data()),
+            server: server,
+            descriptor: LocalMCPToolDescriptor(
+                serverID: server.id,
+                serverName: server.name,
+                name: "list_files",
+                description: "Lists the files of a folder.",
+                requiresExplicitConfirmation: true
+            )
+        )
+    }
+}
+
+#Preview("Approval") {
+    ChatMCPApprovalCard(approval: .sample, onAllow: {}, onDecline: {})
+        .padding(.vertical)
+}
+
+#Preview("Approval, dark") {
+    ChatMCPApprovalCard(approval: .sample, onAllow: {}, onDecline: {})
+        .padding(.vertical)
+        .preferredColorScheme(.dark)
 }

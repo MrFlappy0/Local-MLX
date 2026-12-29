@@ -23,23 +23,23 @@ struct SlashSuggestionsList: View {
                             HStack(spacing: 10) {
                                 Image(systemName: suggestion.iconName)
                                     .font(.caption.weight(.semibold))
-                                    .foregroundStyle(isSelected ? LocalMLXTheme.accent : .secondary)
+                                    .foregroundStyle(isSelected ? LocalMLXTheme.accent : LocalMLXTheme.Ink.secondary)
                                     .frame(width: suggestionIconSize, height: suggestionIconSize)
                                     .background(
-                                        isSelected ? LocalMLXTheme.accentWash : LocalMLXTheme.subtleFill,
+                                        isSelected ? LocalMLXTheme.Surface.card : LocalMLXTheme.Surface.well,
                                         in: RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.inline, style: .continuous)
                                     )
 
                                 HStack(spacing: 6) {
                                     Text(suggestion.displayTitle)
                                         .font(.subheadline.weight(.semibold).monospaced())
-                                        .foregroundStyle(.primary)
+                                        .foregroundStyle(LocalMLXTheme.Ink.primary)
                                         .lineLimit(1)
                                         .fixedSize()
                                     if let hint = suggestion.argumentHint {
                                         Text(hint)
                                             .font(.caption.monospaced())
-                                            .foregroundStyle(.secondary)
+                                            .foregroundStyle(LocalMLXTheme.Ink.secondary)
                                             .lineLimit(1)
                                     }
                                 }
@@ -49,20 +49,20 @@ struct SlashSuggestionsList: View {
                                 if let subtitleKey = suggestion.subtitleKey {
                                     Text(localizedString(String.LocalizationValue(subtitleKey), locale: locale))
                                         .font(.caption)
-                                        .foregroundStyle(.secondary)
+                                        .foregroundStyle(LocalMLXTheme.Ink.secondary)
                                         .lineLimit(1)
                                 } else if let subtitleLiteral = suggestion.subtitleLiteral {
                                     Text(subtitleLiteral)
                                         .font(.caption)
-                                        .foregroundStyle(.secondary)
+                                        .foregroundStyle(LocalMLXTheme.Ink.secondary)
                                         .lineLimit(1)
                                 }
                             }
                             .padding(.horizontal, 10)
                             .padding(.vertical, 7)
                             .background(
-                                isSelected ? LocalMLXTheme.accentWash : .clear,
-                                in: RoundedRectangle(cornerRadius: LocalMLXTheme.compactCornerRadius, style: .continuous)
+                                isSelected ? LocalMLXTheme.Surface.selection : .clear,
+                                in: RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.control, style: .continuous)
                             )
                             .contentShape(Rectangle())
                         }
@@ -73,7 +73,12 @@ struct SlashSuggestionsList: View {
                 .padding(6)
             }
             .frame(maxHeight: 220)
-            .localMLXFloatingGlass()
+            .background(LocalMLXTheme.Surface.card)
+            .clipShape(RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.card, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.card, style: .continuous)
+                    .strokeBorder(LocalMLXTheme.hairline, lineWidth: 1)
+            }
             .onChange(of: activeIndex) { _, newIndex in
                 guard suggestions.indices.contains(newIndex) else { return }
                 proxy.scrollTo(suggestions[newIndex].id, anchor: .center)

@@ -215,10 +215,8 @@ struct ResponseSpeechPlaybackControls: View {
                 isSpeaking ? "Stop Reading" : "Read Response",
                 systemImage: isSpeaking ? "stop.fill" : "speaker.wave.2"
             )
-            .labelStyle(.iconOnly)
-            .localMLXTouchTarget()
         }
-        .buttonStyle(.borderless)
+        .buttonStyle(.gaugeIcon)
         .help(isSpeaking ? "Stop Reading" : "Read Response")
         .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !isSpeaking)
         .onChange(of: text) {

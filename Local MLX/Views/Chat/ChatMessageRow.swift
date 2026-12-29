@@ -2,7 +2,6 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct ChatMessageRow: View, Equatable {
-    @Environment(\.openURL) private var openURL
     let message: ChatMessage
     let displayModelName: String
     let isGenerating: Bool
@@ -32,10 +31,13 @@ struct ChatMessageRow: View, Equatable {
     var onRemember: () -> Void = {}
     /// The current match of "Find in Conversation".
     var isFindMatch = false
+    /// False when the previous reply came from the same model.
+    var showsModelName = true
+    /// Set on the reply being written while its prompt is prefilled, in whole percents.
+    var prefillProgress: Double?
 
-    @State private var selectedCitation: DocumentTextSegment?
+    /// Folded from the start, then as the reader leaves it.
     @State private var isReasoningExpanded = false
-    @State private var hasUserToggledReasoning = false
     @State private var isHovered = false
     @State private var copiedResponse = false
     @State private var exportedReply: ConversationExportDocument?
@@ -62,6 +64,8 @@ struct ChatMessageRow: View, Equatable {
             && lhs.isSummarizing == rhs.isSummarizing
             && lhs.canRemember == rhs.canRemember
             && lhs.isFindMatch == rhs.isFindMatch
+            && lhs.showsModelName == rhs.showsModelName
+            && lhs.prefillProgress == rhs.prefillProgress
     }
 
     var body: some View {
@@ -78,7 +82,7 @@ struct ChatMessageRow: View, Equatable {
         // Drawn outside the row, so highlighting does not move the text.
         .background {
             if isFindMatch {
-                RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.medium, style: .continuous)
+                RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.card, style: .continuous)
                     .fill(LocalMLXTheme.accentWash)
                     .strokeBorder(LocalMLXTheme.accent, lineWidth: 1.5)
                     .padding(-8)
@@ -101,360 +105,187 @@ struct ChatMessageRow: View, Equatable {
             isHovered = hovering
         }
         #endif
-        .onChange(of: isThinking) { _, thinking in
-            guard !hasUserToggledReasoning else { return }
-            if thinking {
-                isReasoningExpanded = true
-            } else if !message.content.isEmpty {
-                withAnimation(.easeOut(duration: 0.2)) {
-                    isReasoningExpanded = false
-                }
-            }
-        }
-        .onChange(of: message.content.isEmpty) { _, empty in
-            guard !hasUserToggledReasoning, !empty, !isThinking else { return }
-            withAnimation(.easeOut(duration: 0.2)) {
-                isReasoningExpanded = false
-            }
-        }
+    }
+
+    private var showsActionLine: Bool {
+        #if os(macOS)
+        isHovered || isLatestAssistant || copiedResponse || message.versionCount > 1
+        #else
+        true
+        #endif
     }
 
     private var messageContent: some View {
-        let extracted = message.role == .assistant
-            ? ToolEventCardExtractor.extract(from: message.content)
-            : (cleanedText: message.content, cards: [])
-        let shouldShowActionBar: Bool = {
+        VStack(alignment: message.role == .user ? .trailing : .leading, spacing: 2) {
+            Group {
+                if message.role == .user {
+                    userBubble
+                } else {
+                    reply
+                }
+            }
             #if os(macOS)
-            return isHovered || isLatestAssistant || copiedResponse || message.versionCount > 1
-            #else
-            return true
+            .onTapGesture(count: 2) {
+                if message.role == .user, canEdit { onEdit() }
+            }
             #endif
-        }()
+            .contextMenu { allActions }
+            .accessibilityActions { allActions }
 
-        let bubble = VStack(alignment: .leading, spacing: 10) {
-            if message.role == .assistant {
-                messageHeader
+            if message.role == .user, canEdit {
+                Button(action: onEdit) {
+                    Label("Edit Prompt", systemImage: "pencil")
+                }
+                .buttonStyle(.gaugeIcon)
+                .font(.footnote)
+                .help("Edit this question and branch the conversation from here.")
+                .accessibilityHint("Edit this question and branch the conversation from here.")
+                .opacity(showsActionLine ? 1 : 0)
+            }
+        }
+    }
+
+    private var userBubble: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if !message.content.isEmpty {
+                Text(message.content)
+                    .font(.body)
+                    .lineSpacing(5)
+                    .textSelection(.enabled)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            attachmentStrip
+        }
+        .foregroundStyle(LocalMLXTheme.Ink.primary)
+        .padding(.horizontal, LocalMLXTheme.Spacing.lg)
+        .padding(.vertical, 10)
+        .frame(maxWidth: ChatStyle.userBubbleMaxWidth, alignment: .leading)
+        .background(
+            ChatStyle.userBubbleFill,
+            in: RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.card, style: .continuous)
+        )
+        .overlay {
+            RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.card, style: .continuous)
+                .strokeBorder(isBeingEdited ? LocalMLXTheme.accent : Color.clear, lineWidth: 1.5)
+        }
+    }
+
+    private var reply: some View {
+        let extracted = ToolEventCardExtractor.extract(from: message.content)
+        let reasoning = message.reasoningContent ?? ""
+
+        return VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.md) {
+            if showsModelName {
+                ChatMessageModelName(modelName: displayModelName)
             }
 
-            if message.role == .assistant, let reasoning = message.reasoningContent, !reasoning.isEmpty {
-                DisclosureGroup(
-                    isExpanded: Binding(
-                        get: { isReasoningExpanded },
-                        set: { next in
-                            hasUserToggledReasoning = true
-                            isReasoningExpanded = next
-                        }
-                    )
-                ) {
-                    MarkdownMessageView(
-                        text: reasoning,
-                        isStreaming: isGenerating,
-                        onPreviewArtifact: onPreviewArtifact
-                    )
-                    .foregroundStyle(.secondary)
-                    .padding(.top, 6)
-                } label: {
-                    HStack(spacing: 6) {
-                        Image(systemName: isThinking ? "sparkles" : "brain")
-                            .foregroundStyle(LocalMLXTheme.accent)
-                        Text(isThinking ? "Thinking in progress" : "Reasoning")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                .padding(.horizontal, 12)
-                .padding(.vertical, 8)
-                .background(LocalMLXTheme.surface, in: RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.medium, style: .continuous))
+            if !reasoning.isEmpty {
+                ChatReasoningDisclosure(
+                    reasoning: reasoning,
+                    tokenCount: message.generationMetrics?.reasoningTokenCount ?? 0,
+                    isThinking: isThinking,
+                    isGenerating: isGenerating,
+                    onPreviewArtifact: onPreviewArtifact,
+                    isExpanded: $isReasoningExpanded
+                )
             }
 
             ForEach(extracted.cards) { card in
-                DisclosureGroup {
-                    Text(card.payload)
-                        .font(.caption.monospaced())
-                        .textSelection(.enabled)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.top, 4)
-                } label: {
-                    Label(card.kindTitle, systemImage: card.iconName)
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(LocalMLXTheme.accent)
-                }
-                .padding(.horizontal, 12)
-                .padding(.vertical, 8)
-                .background(LocalMLXTheme.surface, in: RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.medium, style: .continuous))
+                ChatToolCardDisclosure(title: Text(card.kindTitle), symbol: card.iconName, payload: card.payload)
             }
 
             if !extracted.cleanedText.isEmpty {
-                if message.role == .assistant {
-                    MarkdownMessageView(
-                        text: extracted.cleanedText,
-                        isStreaming: isGenerating,
-                        onPreviewArtifact: onPreviewArtifact
-                    )
-                } else {
-                    Text(extracted.cleanedText)
-                        .font(.body)
-                        .lineSpacing(4)
-                        .textSelection(.enabled)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-            } else if message.role == .assistant && isGenerating && (message.reasoningContent ?? "").isEmpty && extracted.cards.isEmpty {
-                HStack(spacing: 10) {
-                    ProgressView()
-                        .controlSize(.small)
-                    Text(isSummarizing ? "Summarizing earlier messages…" : isSearchingWeb ? "Searching the web…" : "Generating response")
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
-                }
-                .accessibilityElement(children: .combine)
+                MarkdownMessageView(
+                    text: extracted.cleanedText,
+                    isStreaming: isGenerating,
+                    onPreviewArtifact: onPreviewArtifact
+                )
             }
 
-            if let attachments = message.attachments, !attachments.isEmpty {
-                ScrollView(.horizontal) {
-                    HStack(spacing: 7) {
-                        ForEach(attachments) { attachment in
-                            Label(attachment.fileName, systemImage: "paperclip")
-                                .font(.caption)
-                                .lineLimit(1)
-                                .truncationMode(.middle)
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 5)
-                                .background(.background.opacity(0.7), in: Capsule())
-                                .help(attachment.fileName)
-                        }
-                    }
-                }
-                .scrollIndicators(.hidden)
-                .foregroundStyle(.secondary)
+            if isGenerating, prefillProgress != nil
+                || (extracted.cleanedText.isEmpty && reasoning.isEmpty && extracted.cards.isEmpty) {
+                ChatReplyStatus(
+                    isSummarizing: isSummarizing,
+                    isSearchingWeb: isSearchingWeb,
+                    prefillProgress: prefillProgress
+                )
             }
 
-            if message.role == .assistant, !webSources.isEmpty {
+            attachmentStrip
+
+            if !webSources.isEmpty {
                 ChatWebSourcesView(sources: webSources, query: webQuery)
             }
 
-            if let metrics = message.generationMetrics, !isGenerating {
-                GenerationMetricsView(metrics: metrics)
+            if !isGenerating, !citations.isEmpty {
+                ChatMessageSources(citations: citations)
             }
 
-            if message.role == .assistant, !isGenerating, !citations.isEmpty {
-                DisclosureGroup {
-                    VStack(alignment: .leading, spacing: 6) {
-                        ForEach(citations) { citation in
-                            Button {
-                                selectedCitation = citation
-                            } label: {
-                                HStack(spacing: 8) {
-                                    Image(systemName: "doc.text.magnifyingglass")
-                                        .foregroundStyle(LocalMLXTheme.accent)
-                                    Text(citation.source.displayLabel)
-                                        .lineLimit(1)
-                                        .truncationMode(.middle)
-                                    Spacer(minLength: 4)
-                                    Image(systemName: "arrow.up.right.square")
-                                        .font(.caption2)
-                                        .foregroundStyle(.secondary)
-                                }
-                                .font(.caption)
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 8)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .background(LocalMLXTheme.surface, in: RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.control, style: .continuous))
-                            }
-                            .buttonStyle(.plain)
-                            .help("Show source excerpt")
-                            .accessibilityHint("Show source excerpt")
-                        }
-                    }
-                    .padding(.top, 8)
-                } label: {
-                    Label("Sources", systemImage: "text.book.closed")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.secondary)
-                }
-            }
-
-            if message.role == .user {
-                EmptyView()
-            } else if shouldShowActionBar {
-                actionBar(editOnly: false)
-            } else if canEdit || canRegenerate || (message.role == .assistant && !message.content.isEmpty && !isGenerating) {
-                Color.clear.frame(height: 22)
-            }
+            footer
         }
-        .padding(.horizontal, message.role == .user ? 16 : 0)
-        .padding(.vertical, message.role == .user ? 10 : 0)
-        .frame(
-            maxWidth: message.role == .user ? ChatStyle.userBubbleMaxWidth : ChatStyle.columnWidth,
-            alignment: .leading
-        )
-        .background(
-            message.role == .user ? ChatStyle.userBubbleFill : Color.clear,
-            in: RoundedRectangle(cornerRadius: ChatStyle.userBubbleCornerRadius, style: .continuous)
-        )
-        .overlay {
-            RoundedRectangle(cornerRadius: ChatStyle.userBubbleCornerRadius, style: .continuous)
-                .strokeBorder(
-                    isBeingEdited
-                        ? LocalMLXTheme.accent
-                        : Color.clear,
-                    lineWidth: 1.5
-                )
-        }
-        .sheet(item: $selectedCitation) { citation in
-            DocumentCitationDetailSheet(segment: citation)
-        }
-
-        return VStack(alignment: message.role == .user ? .trailing : .leading, spacing: 2) {
-            bubble
-                #if os(macOS)
-                .onTapGesture(count: 2) {
-                    if message.role == .user, canEdit { onEdit() }
-                }
-                #endif
-                .contextMenu { allActions }
-                .accessibilityActions { allActions }
-            if message.role == .user, canEdit {
-                actionBar(editOnly: true)
-                    .opacity(shouldShowActionBar ? 1 : 0)
-            }
-        }
+        .foregroundStyle(LocalMLXTheme.Ink.primary)
+        .frame(maxWidth: ChatStyle.columnWidth, alignment: .leading)
+        // The name is still read when it is not repeated above the reply.
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(showsModelName ? Text(verbatim: "") : Text("Model: \(displayModelName)"))
     }
 
     @ViewBuilder
-    private func actionBar(editOnly: Bool) -> some View {
-        if editOnly {
-            Button(action: onEdit) {
-                Label("Edit Prompt", systemImage: "pencil")
-                    .labelStyle(.iconOnly)
-                    .localMLXTouchTarget()
-            }
-            .buttonStyle(.borderless)
-            .font(.caption)
-            .foregroundStyle(.secondary)
-            .help("Edit this question and branch the conversation from here.")
-            .accessibilityHint("Edit this question and branch the conversation from here.")
-        } else if canEdit || canRegenerate || (message.role == .assistant && !message.content.isEmpty && !isGenerating) {
-            LocalMLXFlowLayout(spacing: actionSpacing, lineSpacing: 6) {
-                if message.role == .assistant, message.versionCount > 1, canSwitchVersion {
-                    HStack(spacing: 4) {
-                        let currentIdx = (message.activeVersionIndex ?? (message.versionCount - 1))
-                        Button {
-                            onSelectVersion(max(currentIdx - 1, 0))
-                        } label: {
-                            Image(systemName: "chevron.backward")
-                                .font(.caption2.weight(.semibold))
-                                .localMLXTouchTarget()
-                        }
-                        .buttonStyle(.borderless)
-                        .disabled(currentIdx <= 0)
-                        .accessibilityLabel("Previous response version")
-
-                        Text("\(message.currentVersionNumber)/\(message.versionCount)")
-                            .font(.caption.monospacedDigit())
-                            .foregroundStyle(.secondary)
-
-                        Button {
-                            onSelectVersion(min(currentIdx + 1, message.versionCount - 1))
-                        } label: {
-                            Image(systemName: "chevron.forward")
-                                .font(.caption2.weight(.semibold))
-                                .localMLXTouchTarget()
-                        }
-                        .buttonStyle(.borderless)
-                        .disabled(currentIdx >= message.versionCount - 1)
-                        .accessibilityLabel("Next response version")
-                        .accessibilityHint("Show the next version of this response")
-                    }
-                    #if os(macOS)
-                    .padding(.horizontal, 7)
-                    .padding(.vertical, 3)
-                    #endif
-                    .background(LocalMLXTheme.subtleFill, in: Capsule())
-                }
-
-                if hasFinishedReply {
-                    Button(action: copyResponse) {
-                        Label(
-                            copiedResponse ? "Copied" : "Copy",
-                            systemImage: copiedResponse ? "checkmark" : "doc.on.doc"
-                        )
-                        .labelStyle(.iconOnly)
-                        .localMLXTouchTarget()
-                    }
-                    .buttonStyle(.borderless)
-                    .help(copiedResponse ? "Copied" : "Copy Response")
-                    .accessibilityLabel(copiedResponse ? "Copied" : "Copy Response")
-                    .foregroundStyle(copiedResponse ? LocalMLXTheme.accent : .secondary)
-                }
-
-                if canContinue {
-                    Button(action: onContinue) {
-                        Label("Continue Reply", systemImage: "arrow.forward.to.line")
-                            .localMLXTouchTarget()
-                    }
-                    .buttonStyle(.borderless)
-                    .foregroundStyle(LocalMLXTheme.accent)
-                    .help("This reply reached the maximum output length.")
-                    .accessibilityHint("This reply reached the maximum output length.")
-                }
-
-                if canEdit {
-                    Button(action: onEdit) {
-                        Label("Edit Prompt", systemImage: "pencil")
-                            .labelStyle(.iconOnly)
-                            .localMLXTouchTarget()
-                    }
-                    .buttonStyle(.borderless)
-                    .help("Edit this question and branch the conversation from here.")
-                    .accessibilityHint("Edit this question and branch the conversation from here.")
-                } else if canRegenerate {
-                    Button(action: onRegenerate) {
-                        Label("Regenerate Response", systemImage: "arrow.clockwise")
-                            .labelStyle(.iconOnly)
-                            .localMLXTouchTarget()
-                    }
-                    .buttonStyle(.borderless)
-                    .help("Regenerate this response.")
-                    .accessibilityHint("Regenerate this response.")
-                }
-
-                if hasFinishedReply {
-                    ResponseSpeechPlaybackControls(text: message.content)
-                }
-
-                if hasMoreActions {
-                    Menu {
-                        moreActions
-                    } label: {
-                        Label("More Actions", systemImage: "ellipsis")
-                            .labelStyle(.iconOnly)
-                            .localMLXTouchTarget()
-                    }
-                    .menuStyle(.borderlessButton)
-                    .menuIndicator(.hidden)
-                    .fixedSize()
-                    .help("More Actions")
-                }
-            }
-            .font(.caption)
-            .foregroundStyle(.secondary)
-            .padding(.top, 2)
-            // The first touch target is wider than its icon: keep the icon on the text's edge.
-            .padding(.leading, showsVersionSelector ? 0 : actionInset)
+    private var attachmentStrip: some View {
+        if let attachments = message.attachments, !attachments.isEmpty {
+            ChatMessageAttachments(attachments: attachments)
         }
     }
 
-    private var showsVersionSelector: Bool {
-        message.role == .assistant && message.versionCount > 1 && canSwitchVersion
+    /// Actions and measures on one quiet line. It keeps its height while hidden.
+    @ViewBuilder
+    private var footer: some View {
+        let hasActions = canEdit || canRegenerate || hasFinishedReply
+        let metrics = isGenerating ? nil : message.generationMetrics
+        if hasActions || metrics != nil {
+            ChatActionsLineLayout {
+                Group {
+                    if hasActions {
+                        actions
+                    } else {
+                        Color.clear.frame(width: 0, height: LocalMLXTheme.Metrics.iconButton)
+                    }
+                }
+                // The first button is wider than its icon: keep the icon on the text's edge.
+                .padding(.leading, hasActions ? actionInset : 0)
+
+                if let metrics {
+                    GenerationMetricsView(metrics: metrics)
+                }
+            }
+            .opacity(showsActionLine ? 1 : 0)
+        }
+    }
+
+    private var actions: some View {
+        ChatMessageActions(
+            message: message,
+            isGenerating: isGenerating,
+            canEdit: canEdit,
+            canRegenerate: canRegenerate,
+            canSwitchVersion: canSwitchVersion,
+            canContinue: canContinue,
+            hasMoreActions: hasMoreActions,
+            isCopied: copiedResponse,
+            onCopy: copyResponse,
+            onContinue: onContinue,
+            onEdit: onEdit,
+            onRegenerate: onRegenerate,
+            onSelectVersion: onSelectVersion
+        ) {
+            moreActions
+        }
     }
 
     #if os(iOS)
-    // The 44 pt targets already space the icons.
-    private var actionSpacing: CGFloat { 0 }
     private var actionInset: CGFloat { -14 }
     #else
-    private var actionSpacing: CGFloat { 12 }
-    private var actionInset: CGFloat { 0 }
+    private var actionInset: CGFloat { -7 }
     #endif
 
     private var hasFinishedReply: Bool {
@@ -484,27 +315,16 @@ struct ChatMessageRow: View, Equatable {
         }
     }
 
-    /// The less frequent actions, behind "…".
-    @ViewBuilder
     private var moreActions: some View {
-        if hasFinishedReply {
-            ShareLink(item: message.content) {
-                Label("Share Response", systemImage: "square.and.arrow.up")
-            }
-            Button("Export as PDF", systemImage: "doc.richtext") { exportReply(as: .pdf) }
-            Button("Export as Word", systemImage: "doc.text") { exportReply(as: .word) }
-            Button("Report a Problem", systemImage: "exclamationmark.bubble") { openURL(ContentPolicy.reportURL) }
-        }
-        if canBranch, !message.content.isEmpty {
-            Button("Branch in New Chat", systemImage: "arrow.triangle.branch", action: onBranch)
-        }
-        if canRegenerateWithOtherModel {
-            Menu("Try with…", systemImage: "arrow.triangle.2.circlepath") {
-                ForEach(availableModels) { candidate in
-                    Button(candidate.name) { onRegenerateWithModel(candidate) }
-                }
-            }
-        }
+        ChatMessageMoreActions(
+            message: message,
+            hasFinishedReply: hasFinishedReply,
+            canBranch: canBranch,
+            alternativeModels: canRegenerateWithOtherModel ? availableModels : [],
+            onExport: exportReply,
+            onBranch: onBranch,
+            onRegenerateWithModel: onRegenerateWithModel
+        )
     }
 
     /// Everything the message offers, for right-click, touch and hold, and VoiceOver.
@@ -525,59 +345,5 @@ struct ChatMessageRow: View, Equatable {
             Button("Regenerate Response", systemImage: "arrow.clockwise", action: onRegenerate)
         }
         moreActions
-    }
-
-    /// A quiet model attribution above the reply, in place of an avatar badge.
-    private var messageHeader: some View {
-        HStack(spacing: 7) {
-            ModelFamilyIcon(repositoryID: displayModelName, size: 18)
-            Text(ContentPolicy.shortModelName(displayModelName, dropsChatSuffix: false))
-                .font(LocalMLXTheme.Typography.metadata.weight(.medium))
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-                .truncationMode(.middle)
-        }
-        // The full name keeps the quantization, which tells two builds apart.
-        .help(displayModelName)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("Model: \(displayModelName)"))
-    }
-}
-
-struct DocumentCitationDetailSheet: View {
-    @Environment(\.dismiss) private var dismiss
-    let segment: DocumentTextSegment
-
-    var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    Label(segment.source.displayLabel, systemImage: "doc.text.magnifyingglass")
-                        .font(.headline)
-                        .textSelection(.enabled)
-                    Text("This excerpt is stored locally. The original file is not copied into Local MLX.")
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
-                    Text(segment.text)
-                        .font(.body)
-                        .lineSpacing(4)
-                        .textSelection(.enabled)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .padding(24)
-                .frame(maxWidth: 720, alignment: .leading)
-                .frame(maxWidth: .infinity)
-            }
-            .localizedNavigationTitle("Source Excerpt")
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
-                        .keyboardShortcut(.defaultAction)
-                }
-            }
-        }
-#if os(macOS)
-        .frame(minWidth: 440, minHeight: 340)
-#endif
     }
 }

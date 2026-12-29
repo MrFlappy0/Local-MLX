@@ -24,7 +24,10 @@ struct ChatTranscriptView: View {
     let speechCoordinator: ResponseSpeechCoordinator
     /// The match of "Find in Conversation" to show and highlight.
     let findTarget: ChatFindTarget?
+    /// Progress of the prompt prefill, while a reply is being prepared.
+    let prefillProgress: Double?
 
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .body) private var typeScale: CGFloat = 1
     @State private var isNearBottom = true
@@ -54,7 +57,8 @@ struct ChatTranscriptView: View {
         onRemember: ((ChatMessage) -> Void)? = nil,
         onFollowUp: ((ChatFollowUp) -> Void)? = nil,
         speechCoordinator: ResponseSpeechCoordinator = .shared,
-        findTarget: ChatFindTarget? = nil
+        findTarget: ChatFindTarget? = nil,
+        prefillProgress: Double? = nil
     ) {
         self.messages = messages
         self.isGenerating = isGenerating
@@ -77,13 +81,21 @@ struct ChatTranscriptView: View {
         self.onFollowUp = onFollowUp
         self.speechCoordinator = speechCoordinator
         self.findTarget = findTarget
+        self.prefillProgress = prefillProgress
     }
 
-    /// One pass: replies that directly follow a prompt, and the sources of that prompt.
+    private var messageSpacing: CGFloat {
+        horizontalSizeClass == .compact ? LocalMLXTheme.Spacing.xl : LocalMLXTheme.Spacing.xxl
+    }
+
+    /// One pass: replies that directly follow a prompt, the sources of that prompt, and the replies
+    /// whose model differs from the one before.
     private static func promptReplies(
-        in messages: [ChatMessage]
+        in messages: [ChatMessage],
+        activeModelName: String?
     ) -> (
         ids: Set<UUID>,
+        namedIDs: Set<UUID>,
         citations: [UUID: [DocumentTextSegment]],
         webSources: [UUID: [WebSource]],
         webQueries: [UUID: String]
@@ -92,6 +104,13 @@ struct ChatTranscriptView: View {
         var citations: [UUID: [DocumentTextSegment]] = [:]
         var webSources: [UUID: [WebSource]] = [:]
         var webQueries: [UUID: String] = [:]
+        var namedIDs: Set<UUID> = []
+        var previousModelName: String?
+        for reply in messages where reply.role == .assistant {
+            let name = reply.modelName ?? activeModelName ?? "Local MLX"
+            if name != previousModelName { namedIDs.insert(reply.id) }
+            previousModelName = name
+        }
         for (prompt, reply) in zip(messages, messages.dropFirst())
         where prompt.role == .user && reply.role == .assistant {
             ids.insert(reply.id)
@@ -99,7 +118,7 @@ struct ChatTranscriptView: View {
             webSources[reply.id] = prompt.webSources
             webQueries[reply.id] = prompt.webQuery
         }
-        return (ids, citations, webSources, webQueries)
+        return (ids, namedIDs, citations, webSources, webQueries)
     }
 
     private func refreshedRowActions() -> TranscriptRowActions {
@@ -119,8 +138,10 @@ struct ChatTranscriptView: View {
         let latestStreamingID = isGenerating ? lastAssistantID : nil
         // Rows are compared without their closures, so those reach the latest callbacks through `actions`.
         let actions = refreshedRowActions()
-        let (repliesToPrompt, citationsByMessageID, webSourcesByMessageID, webQueriesByMessageID) =
-            Self.promptReplies(in: messages)
+        let (repliesToPrompt, namedReplies, citationsByMessageID, webSourcesByMessageID, webQueriesByMessageID) =
+            Self.promptReplies(in: messages, activeModelName: activeModelName)
+        // Whole percents, so the row is not redrawn for changes it does not show.
+        let prefillPercent = isGenerating ? prefillProgress.map { ($0 * 100).rounded() / 100 } : nil
 
         let firstUnsummarizedID = summarizedMessageCount > 0 && summarizedMessageCount < messages.count
             ? messages[summarizedMessageCount].id
@@ -128,12 +149,12 @@ struct ChatTranscriptView: View {
 
         ScrollViewReader { proxy in
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 28) {
+                LazyVStack(alignment: .leading, spacing: messageSpacing) {
                     ForEach(messages) { message in
                         if message.id == firstUnsummarizedID {
                             Label("The model sees a summary of the messages above.", systemImage: "text.append")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
+                                .font(LocalMLXTheme.Typography.metadata)
+                                .foregroundStyle(LocalMLXTheme.Ink.secondary)
                                 .frame(maxWidth: .infinity)
                         }
                         ChatMessageRow(
@@ -166,7 +187,9 @@ struct ChatTranscriptView: View {
                             onQuote: { actions.quote(message) },
                             canRemember: onRemember != nil && message.role == .user,
                             onRemember: { actions.remember(message) },
-                            isFindMatch: message.id == findTarget?.messageID
+                            isFindMatch: message.id == findTarget?.messageID,
+                            showsModelName: namedReplies.contains(message.id),
+                            prefillProgress: message.id == latestStreamingID ? prefillPercent : nil
                         )
                         .equatable()
                         .id(message.id)
@@ -175,7 +198,7 @@ struct ChatTranscriptView: View {
                     if let onFollowUp, !isGenerating, !isBusy,
                        messages.last?.role == .assistant, messages.last?.content.isEmpty == false {
                         ChatFollowUpBar(onChoose: onFollowUp)
-                            .padding(.top, -16)
+                            .padding(.top, LocalMLXTheme.Spacing.md - messageSpacing)
                     }
 
                     Color.clear
@@ -208,18 +231,19 @@ struct ChatTranscriptView: View {
             .overlay(alignment: .bottomTrailing) {
                 if !messages.isEmpty && !isNearBottom {
                     Button {
-                        withAnimation(.smooth) {
+                        withAnimation(reduceMotion ? nil : .smooth) {
                             proxy.scrollTo("transcript-bottom", anchor: .bottom)
                         }
                     } label: {
                         Image(systemName: "arrow.down")
                             .font(.caption.weight(.semibold))
+                            .foregroundStyle(LocalMLXTheme.Ink.primary)
                             .frame(width: jumpButtonSize, height: jumpButtonSize)
-                            .background(LocalMLXTheme.cardBackground, in: Circle())
+                            .background(LocalMLXTheme.Surface.card, in: Circle())
                             .overlay {
-                                Circle().strokeBorder(LocalMLXTheme.outline, lineWidth: 1)
+                                Circle().strokeBorder(LocalMLXTheme.hairline, lineWidth: 1)
                             }
-                            .shadow(color: .black.opacity(0.08), radius: 6, y: 2)
+                            .localMLXTouchTarget()
                     }
                     .buttonStyle(.plain)
                     .padding(.trailing, 20)

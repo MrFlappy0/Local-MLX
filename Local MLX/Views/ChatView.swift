@@ -130,13 +130,6 @@ struct ChatView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            if let prefillProgress = viewModel.prefillProgress, viewModel.isGenerating {
-                ProgressView(value: prefillProgress)
-                    .progressViewStyle(.linear)
-                    .tint(LocalMLXTheme.accent)
-                    .accessibilityLabel("Prefilling prompt")
-            }
-
             if library.isLoading && !viewModel.hasOpenConversation {
                 ProgressView("Loading Models")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)

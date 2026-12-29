@@ -16,7 +16,7 @@ struct ChatFindBar: View {
     var body: some View {
         HStack(spacing: 8) {
             Image(systemName: "magnifyingglass")
-                .foregroundStyle(.secondary)
+                .foregroundStyle(LocalMLXTheme.Ink.secondary)
                 .accessibilityHidden(true)
 
             TextField("Find in Conversation", text: $find.query)
@@ -38,43 +38,37 @@ struct ChatFindBar: View {
                         Text("\(find.currentIndex + 1) of \(find.matches.count)")
                     }
                 }
-                .font(.caption.monospacedDigit())
-                .foregroundStyle(.secondary)
+                .font(LocalMLXTheme.Typography.readout)
+                .foregroundStyle(LocalMLXTheme.Ink.secondary)
                 .lineLimit(1)
                 .fixedSize()
             }
 
             Button(action: find.showPrevious) {
                 Label("Previous Match", systemImage: "chevron.up")
-                    .labelStyle(.iconOnly)
-                    .localMLXTouchTarget()
             }
-            .buttonStyle(.borderless)
+            .buttonStyle(.gaugeIcon)
             .disabled(find.matches.isEmpty)
             .keyboardShortcut("g", modifiers: [.command, .shift])
             .help("Previous Match")
 
             Button(action: find.showNext) {
                 Label("Next Match", systemImage: "chevron.down")
-                    .labelStyle(.iconOnly)
-                    .localMLXTouchTarget()
             }
-            .buttonStyle(.borderless)
+            .buttonStyle(.gaugeIcon)
             .disabled(find.matches.isEmpty)
             .keyboardShortcut("g", modifiers: .command)
             .help("Next Match")
 
             Button("Done", action: find.close)
                 .buttonStyle(.borderless)
+                .foregroundStyle(LocalMLXTheme.accent)
+                .localMLXTouchTarget()
                 .keyboardShortcut(.cancelAction)
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
-        .background(LocalMLXTheme.cardBackground, in: RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.medium, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.medium, style: .continuous)
-                .strokeBorder(LocalMLXTheme.outline, lineWidth: 1)
-        }
+        .localMLXSurface(cornerRadius: LocalMLXTheme.Radius.card)
         .frame(maxWidth: ChatStyle.columnWidth)
         .padding(.horizontal, 16)
         .padding(.vertical, 8)

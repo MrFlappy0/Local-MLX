@@ -84,19 +84,14 @@ extension ChatComposerCard {
                 }
             }
         } label: {
-            Image(systemName: "plus")
+            Label("Add to Message", systemImage: "plus")
                 .font(.body.weight(.medium))
-                .foregroundStyle(.secondary)
-                .frame(width: iconButtonSize, height: iconButtonSize)
-                .localMLXTouchTarget()
         }
         .menuOrder(.fixed)
-        .menuStyle(.borderlessButton)
+        .menuStyle(.button)
+        .buttonStyle(.gaugeIcon)
         .menuIndicator(.hidden)
-        .tint(.primary)
-        #if os(macOS)
-        .contentShape(Circle())
-        #endif
+        .fixedSize()
         .disabled(!isEnabled)
         .help("Add files, photos, commands or prompt templates")
         .accessibilityLabel("Add to Message")

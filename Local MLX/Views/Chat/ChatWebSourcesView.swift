@@ -5,58 +5,56 @@ struct ChatWebSourcesView: View {
     let sources: [WebSource]
     var query: String?
 
+    @State private var isExpanded = false
+
     var body: some View {
-        DisclosureGroup {
-            VStack(alignment: .leading, spacing: 6) {
+        ChatMessageDisclosure(
+            title: Text("Web Sources (\(sources.count))"),
+            symbol: "globe",
+            // What left the device stays visible, even folded.
+            caption: query.map { Text("Searched for “\($0)”") },
+            isExpanded: $isExpanded
+        ) {
+            VStack(alignment: .leading, spacing: 2) {
                 ForEach(Array(sources.enumerated()), id: \.element.id) { index, source in
                     Link(destination: source.url) {
-                        HStack(alignment: .firstTextBaseline, spacing: 8) {
-                            Text(verbatim: "\(index + 1)")
-                                .monospacedDigit()
-                                .foregroundStyle(LocalMLXTheme.accent)
-                            VStack(alignment: .leading, spacing: 1) {
-                                Text(verbatim: source.title)
-                                    .lineLimit(1)
-                                HStack(spacing: 4) {
-                                    Text(verbatim: source.siteName)
-                                    if let reading = source.reading {
-                                        Text(verbatim: "·")
-                                        Text(label(for: reading))
-                                    }
-                                }
-                                .foregroundStyle(.secondary)
-                                .lineLimit(1)
-                            }
-                            Spacer(minLength: 4)
-                            Image(systemName: "arrow.up.right")
-                                .foregroundStyle(.secondary)
-                        }
-                        .font(.caption)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 8)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(LocalMLXTheme.surface, in: RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.control, style: .continuous))
-                        .contentShape(.rect)
+                        row(source, number: index + 1)
                     }
                     .buttonStyle(.plain)
                     .help(source.url.absoluteString)
                 }
             }
-            .padding(.top, 8)
-        } label: {
-            VStack(alignment: .leading, spacing: 2) {
-                Label("Web Sources (\(sources.count))", systemImage: "globe")
-                    .font(.caption.weight(.semibold))
-                // What left the device stays visible, even folded.
-                if let query {
-                    Text("Searched for “\(query)”")
-                        .font(.caption2)
-                        .lineLimit(2)
-                        .textSelection(.enabled)
-                }
-            }
-            .foregroundStyle(.secondary)
         }
+    }
+
+    private func row(_ source: WebSource, number: Int) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text(verbatim: "\(number)")
+                .font(LocalMLXTheme.Typography.readout)
+                .foregroundStyle(LocalMLXTheme.accent)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(verbatim: source.title)
+                    .foregroundStyle(LocalMLXTheme.Ink.primary)
+                    .lineLimit(1)
+                HStack(spacing: 4) {
+                    Text(verbatim: source.siteName)
+                    if let reading = source.reading {
+                        Text(verbatim: "·")
+                        Text(label(for: reading))
+                    }
+                }
+                .foregroundStyle(LocalMLXTheme.Ink.secondary)
+                .lineLimit(1)
+            }
+            Spacer(minLength: 4)
+            Image(systemName: "arrow.up.right")
+                .foregroundStyle(LocalMLXTheme.Ink.secondary)
+        }
+        .font(LocalMLXTheme.Typography.metadata)
+        .padding(.vertical, 6)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .localMLXTouchTarget()
+        .contentShape(.rect)
     }
 
     private func label(for reading: WebPageReading) -> LocalizedStringKey {

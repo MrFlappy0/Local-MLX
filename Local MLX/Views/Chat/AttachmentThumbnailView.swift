@@ -7,7 +7,7 @@ import UIKit
 #endif
 
 struct AttachmentThumbnailView: View {
-    @ScaledMetric(relativeTo: .body) private var thumbnailSize: CGFloat = 22
+    @ScaledMetric(relativeTo: .body) private var thumbnailSize: CGFloat = 28
 
     let attachmentID: UUID
     let imageData: Data

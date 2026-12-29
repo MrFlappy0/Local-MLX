@@ -13,7 +13,7 @@ extension ChatView {
     }
 
     func composerPanel(for model: LocalModel?) -> some View {
-        VStack(spacing: 8) {
+        VStack(spacing: LocalMLXTheme.Spacing.sm) {
             if let approval = viewModel.pendingMCPApproval {
                 ChatMCPApprovalCard(
                     approval: approval,
@@ -25,10 +25,8 @@ extension ChatView {
             }
 
             if let feedbackBanner {
-                ChatFeedbackBannerView(state: feedbackBanner) {
-                    withAnimation(.easeOut(duration: 0.18)) {
-                        self.feedbackBanner = nil
-                    }
+                ComposerFeedbackBanner(state: feedbackBanner) {
+                    self.feedbackBanner = nil
                     feedbackDismissTask?.cancel()
                 } onUndo: {
                     guard let id = feedbackBanner.undoMemoryID else { return }
@@ -46,9 +44,51 @@ extension ChatView {
                 suggestionChips
             }
 
-            VStack(alignment: .leading, spacing: 8) {
+            ChatComposerCard(
+                text: Binding(get: { composer.text }, set: { composer.text = $0 }),
+                attachments: selectedAttachments,
+                isEnabled: !viewModel.isLoadingModel
+                    && !viewModel.isBenchmarking
+                    && !viewModel.isUnloadingModel
+                    && !viewModel.isResettingConversation
+                    && !isExtractingAttachments,
+                isGenerating: viewModel.isGenerating,
+                slashSuggestions: activeSlashSuggestions,
+                focusTrigger: composerFocusTrigger,
+                onSend: { sendDraftMessage(for: model) },
+                onStop: stopGenerationAction,
+                isEditing: editingMessageID != nil,
+                onChoosePrompt: { draftMessage = $0 },
+                savedPrompts: savedPrompts,
+                onSavePrompt: savePrompt,
+                onCancelEdit: cancelEditing,
+                onPickDocuments: importDocuments,
+                onRemoveAttachment: { attachmentID in
+                    selectedAttachments.removeAll { $0.id == attachmentID }
+                },
+                onImportFailure: viewModel.reportError,
+                onVoiceInput: onVoiceInput,
+                isVoiceInputActive: isVoiceInputActive,
+                onActivity: viewModel.recordModelActivity,
+                onPickImages: importImages,
+                isImportingImages: imageImportTask != nil,
+                onCancelImageImport: cancelImageImport,
+                onUseWorkspace: applyWorkspaceSelection,
+                onAddTranscript: { applyWorkspaceSelection(attachments: [$0], query: draftMessage) },
+                onVoiceConversation: onVoiceConversation,
+                onEditPrevious: {
+                    guard !viewModel.isBusy, let last = viewModel.messages.last(where: { $0.role == .user }) else { return }
+                    beginEditing(last)
+                }
+            ) {
+                ChatWebSearchButton(viewModel: viewModel)
+                ChatMCPToolsButton(viewModel: viewModel)
+            } trailingAccessory: {
+                modelMenu
+            } footer: {
                 ChatComposerContextBar(
                     viewModel: viewModel,
+                    settings: generationSettings.settings,
                     modelKind: model?.kind ?? .text,
                     selectedAttachments: selectedAttachments,
                     // Image imports show their own progress and Cancel button in the composer.
@@ -58,61 +98,39 @@ extension ChatView {
                         isInstructionsPresented = true
                     },
                     onShowInspector: { isInspectorPresented = true },
-                    onOpenSkills: onOpenSkills
+                    onOpenSkills: onOpenSkills,
+                    onOpenRuntimeSettings: onOpenRuntimeSettings
                 )
-
-                ChatComposerCard(
-                    text: Binding(get: { composer.text }, set: { composer.text = $0 }),
-                    attachments: selectedAttachments,
-                    isEnabled: !viewModel.isLoadingModel
-                        && !viewModel.isBenchmarking
-                        && !viewModel.isUnloadingModel
-                        && !viewModel.isResettingConversation
-                        && !isExtractingAttachments,
-                    isGenerating: viewModel.isGenerating,
-                    slashSuggestions: activeSlashSuggestions,
-                    focusTrigger: composerFocusTrigger,
-                    onSend: { sendDraftMessage(for: model) },
-                    onStop: stopGenerationAction,
-                    isEditing: editingMessageID != nil,
-                    onChoosePrompt: { draftMessage = $0 },
-                    savedPrompts: savedPrompts,
-                    onSavePrompt: savePrompt,
-                    onCancelEdit: cancelEditing,
-                    onPickDocuments: importDocuments,
-                    onRemoveAttachment: { attachmentID in
-                        selectedAttachments.removeAll { $0.id == attachmentID }
-                    },
-                    onImportFailure: viewModel.reportError,
-                    onVoiceInput: onVoiceInput,
-                    isVoiceInputActive: isVoiceInputActive,
-                    onActivity: viewModel.recordModelActivity,
-                    onPickImages: importImages,
-                    isImportingImages: imageImportTask != nil,
-                    onCancelImageImport: cancelImageImport,
-                    onUseWorkspace: applyWorkspaceSelection,
-                    onAddTranscript: { applyWorkspaceSelection(attachments: [$0], query: draftMessage) },
-                    onVoiceConversation: onVoiceConversation,
-                    onEditPrevious: {
-                        guard !viewModel.isBusy, let last = viewModel.messages.last(where: { $0.role == .user }) else { return }
-                        beginEditing(last)
-                    }
-                ) {
-                    ChatWebSearchButton(viewModel: viewModel)
-                    ChatMCPToolsButton(viewModel: viewModel)
-                } trailingAccessory: {
-                    modelMenu
-                }
             }
-            .frame(maxWidth: ChatStyle.columnWidth)
-            .padding(.horizontal, 16)
-            .padding(.bottom, 12)
+            // Wider than the reading column by the card's padding, so their texts line up.
+            .frame(maxWidth: ChatStyle.columnWidth + LocalMLXTheme.Spacing.lg * 2)
+            .padding(.horizontal, composerMargin)
+            .padding(.bottom, composerMargin)
             .frame(maxWidth: .infinity)
 
             if !viewModel.hasMessages && !isCompactWidth && !needsModelChoice {
                 suggestionChips
             }
         }
+        .background {
+            // The transcript fades out before it reaches the strip.
+            if viewModel.hasMessages {
+                LinearGradient(
+                    stops: [
+                        .init(color: LocalMLXTheme.canvasBackground.opacity(0), location: 0),
+                        .init(color: LocalMLXTheme.canvasBackground, location: 0.35),
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+                .ignoresSafeArea(edges: .bottom)
+                .allowsHitTesting(false)
+            }
+        }
+    }
+
+    private var composerMargin: CGFloat {
+        isCompactWidth ? LocalMLXTheme.Spacing.md : LocalMLXTheme.Spacing.lg
     }
 
     var suggestionChips: some View {
@@ -133,8 +151,6 @@ extension ChatView {
             isDisabled: library.isLoading || viewModel.isBusy,
             isModelLoaded: library.selectedModel.map { viewModel.loadedModelID == $0.id } ?? false,
             isLoadingModel: viewModel.isLoadingModel,
-            // The speed of a finished reply is shown under it.
-            liveTokensPerSecond: viewModel.isGenerating ? viewModel.liveTokensPerSecond : nil,
             isThinkingEnabled: generationSettings.settings.enableThinking,
             onToggleThinking: {
                 let nextValue = !generationSettings.settings.enableThinking
@@ -161,5 +177,24 @@ extension ChatView {
             onOpenModels: onOpenModels,
             onOpenDiscover: onOpenDiscover
         )
+    }
+}
+
+/// The feedback banner, dismissed without animation under Reduce Motion.
+private struct ComposerFeedbackBanner: View {
+    let state: ChatFeedbackBannerState
+    let onDismiss: () -> Void
+    let onUndo: () -> Void
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        ChatFeedbackBannerView(state: state) {
+            withAnimation(LocalMLXTheme.Motion.resolved(LocalMLXTheme.Motion.quick, reduceMotion: reduceMotion)) {
+                onDismiss()
+            }
+        } onUndo: {
+            onUndo()
+        }
     }
 }

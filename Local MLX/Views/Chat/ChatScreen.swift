@@ -28,7 +28,7 @@ struct ChatScreen<Content: View, Composer: View>: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .safeAreaInset(edge: .bottom, spacing: 0) {
                     composer
-                        .padding(.bottom, centersComposer ? proxy.size.height * 0.3 : 0)
+                        .padding(.bottom, centersComposer ? proxy.size.height * 0.28 : 0)
                 }
         }
     }

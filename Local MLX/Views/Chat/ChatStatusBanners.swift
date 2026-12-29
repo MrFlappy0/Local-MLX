@@ -42,16 +42,17 @@ struct ChatMissingModelBanner: View {
                 actions
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 14)
         .padding(.vertical, 8)
-        .localMLXSurface(cornerRadius: LocalMLXTheme.Radius.medium)
+        .localMLXSurface(cornerRadius: LocalMLXTheme.Radius.card)
         .frame(maxWidth: ChatStyle.columnWidth)
     }
 
     private var message: some View {
         HStack(alignment: .center, spacing: 10) {
             Image(systemName: selectedModel == nil ? "cpu" : "arrow.triangle.swap")
-                .foregroundStyle(selectedModel == nil ? .orange : LocalMLXTheme.accent)
+                .foregroundStyle(selectedModel == nil ? LocalMLXTheme.warningTint : LocalMLXTheme.accent)
             Group {
                 if let selectedModel {
                     Text("Original model \"\(originalName)\" is not installed. Continuing with \(selectedModel.name).")
@@ -59,8 +60,8 @@ struct ChatMissingModelBanner: View {
                     Text("Original model \"\(originalName)\" is not installed on this device. History remains readable.")
                 }
             }
-            .font(.caption)
-            .foregroundStyle(.secondary)
+            .font(LocalMLXTheme.Typography.metadata)
+            .foregroundStyle(LocalMLXTheme.Ink.secondary)
             .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -108,6 +109,38 @@ struct ChatModelLoadingBanner: View {
     let onCancel: () -> Void
 
     var body: some View {
+        VStack(spacing: LocalMLXTheme.Spacing.sm) {
+            header
+            steps
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .localMLXSurface(cornerRadius: LocalMLXTheme.Radius.card)
+        .frame(maxWidth: ChatStyle.columnWidth)
+    }
+
+    /// The four steps of a load. No percentage: none is measured.
+    private var steps: some View {
+        HStack(spacing: LocalMLXTheme.Spacing.xs) {
+            ForEach(0..<4, id: \.self) { index in
+                Capsule()
+                    .fill(index <= stepIndex ? LocalMLXTheme.accent : LocalMLXTheme.GaugeColor.track)
+                    .frame(height: 4)
+            }
+        }
+        .accessibilityHidden(true)
+    }
+
+    private var stepIndex: Int {
+        switch progress.phase {
+        case .preparing: 0
+        case .readingModel: 1
+        case .warmingUp: 2
+        case .restoringConversation: 3
+        }
+    }
+
+    private var header: some View {
         HStack(spacing: 10) {
             ProgressView()
                 .controlSize(.small)
@@ -115,14 +148,15 @@ struct ChatModelLoadingBanner: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Loading Model")
                     .font(.caption.weight(.semibold))
+                    .foregroundStyle(LocalMLXTheme.Ink.primary)
                 Text(progress.modelName)
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(LocalMLXTheme.Ink.secondary)
                     .lineLimit(1)
                     .truncationMode(.middle)
                 step
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(LocalMLXTheme.Ink.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .accessibilityElement(children: .combine)
@@ -134,10 +168,6 @@ struct ChatModelLoadingBanner: View {
                     .disabled(progress.isCancelling)
             }
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 8)
-        .localMLXSurface(cornerRadius: LocalMLXTheme.Radius.medium)
-        .frame(maxWidth: ChatStyle.columnWidth)
     }
 
     private var step: Text {
