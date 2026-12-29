@@ -12,3 +12,5 @@ graphify-out/
 *.mobileprovision
 *.provisionprofile
 local-mlx-benchmark-*.json
+.env*
+!.env.example
