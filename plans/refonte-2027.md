@@ -15,13 +15,13 @@ Worktree : `~/Developer/worktrees/Local-MLX-2027`. Une branche par lot, fusion d
 
 ## Phase 1 — État des lieux (aucune modification de l'app)
 
-- [ ] Lire PROJECT.md, CLAUDE.md, règles Swift, graphify-out, website/
-- [ ] Compiler, tester, lancer l'app
+- [x] Lire PROJECT.md, CLAUDE.md, règles Swift, graphify-out, website/
+- [x] Compiler, tester, lancer l'app
 - [ ] Captures de chaque écran et page du site, clair et sombre
-- [ ] Inventaire : écrans, fonctions, modèles, skills, MCP, dépendances
+- [x] Inventaire : écrans, fonctions, modèles, skills, MCP, dépendances
 - [ ] Mesures : lancement, chargement, premier token, tok/s, mémoire
-- [ ] Cause des échecs CI
-- [ ] Liste classée des problèmes, avec preuves
+- [x] Cause des échecs CI
+- [x] Liste classée des problèmes, avec preuves
 - [ ] **Arrêt 1 : avis**
 
 ## Phase 2 — Recherche et idées
@@ -70,9 +70,35 @@ Worktree : `~/Developer/worktrees/Local-MLX-2027`. Une branche par lot, fusion d
 
 (à remplir)
 
-## Reprise (29/12, limite d'usage atteinte pendant la phase 1)
-- Fait : build macOS sans avertissement du projet ; tests signés 468 réussis, 0 échec, 5 sans résultat ; tests sans signature en local réussis (la panne CI n'est pas reproduite) ; captures du site (clair/sombre, 1440/375) ; écrans principaux de l'app ; Qwen3-8B 4 bits : 44,2 tok/s, 293 tokens en 9,35 s, empreinte mémoire ~4,8 Go.
-- CI : dernier succès 18/12 ; échecs 20-21/12 (traductions corrigées depuis ; tests macOS exit 65, hôte de test probablement non lancé sur le runner, non prouvé).
-- Reste phase 1 : temps de lancement, chargement, premier token ; écrans Compare, premier lancement, widgets ; rapport classé ; arrêt 1.
-- Défauts déjà vus : `.gitignore` n'ignore pas `.env*` ; tableau privacy illisible (colonne étroite) ; sous-titre décalé sur license/contact ; docs cite Xcode 27.3.
-- MCP Xcode indisponible en fin de session : build via `xcodebuild`.
+## Résultats de la phase 1 (29/12)
+
+### Mesures (base de comparaison pour la phase 8)
+| Mesure | Valeur | Conditions |
+| --- | --- | --- |
+| Lancement jusqu'à la première fenêtre | 1,62 / 1,64 / 1,54 s | build Release, 3 essais, pas forcément à froid |
+| Débit | 44,2 tok/s (293 tokens en 9,35 s) | Qwen3-8B 4 bits, un seul essai |
+| Empreinte mémoire | ~4,8 Go modèle chargé ; ~200 Mo RSS 5 s après lancement | `footprint`, `ps` |
+| Chargement du modèle, premier token | **non mesurés** | l'app ne les affiche pas : instrumenter avant toute optimisation (phase 5) |
+
+Build macOS : réussi, seuls avertissements = shaders Metal de mlx-swift. Tests signés : 468 réussis, 0 échec, 5 sans résultat ; sans signature : 468 réussis.
+
+### Problèmes classés
+| # | Gravité | Problème | Preuve |
+| --- | --- | --- | --- |
+| 1 | Haute | CI sans succès depuis le 18/12 | 20-21/12 : 11 traductions manquantes (corrigées depuis) et tests macOS exit 65, « Testing failed: » vide, pas d'Info.plist de résultats ; 12 runs sur 27 annulés. Cause des tests : hôte non lancé sur l'image `xcode-27-arm64` 20261216 (hypothèse) |
+| 2 | Haute | `.env*` non ignoré par git (dépôt public) | `git check-ignore .env` : non ignoré |
+| 3 | Moyenne | Chargement et premier token invisibles et non mesurables | interface : tokens, durée, tok/s seulement |
+| 4 | Moyenne | Site : tableau de confidentialité, colonne « Storage Boundary » trop étroite | captures du site |
+| 5 | Moyenne | Site : sous-titres license et contact décalés ; bloc de code de la licence mal coupé à 375 px | captures du site |
+| 6 | Moyenne | Pages légales (privacy, license, terms) non relues | à relire par toi |
+| 7 | À vérifier | Garde-fou mémoire par défaut « relaxed » | `ModelLoadingGuardrail.swift:11` |
+| 8 | À vérifier | Contraste faible de la barre latérale en clair | vu sur captures, fenêtre parfois inactive : mesurer (phase 4) |
+| 9 | Basse | Docs périmées : `Agent.md` dit 160 tests (473), site cite Xcode 27.3, `.claude/rules/swift.md` absent | lecture |
+
+Non couvert : app iOS/iPadOS, widgets, deux dernières étapes du premier lancement (non ouvertes pour ne pas lancer de téléchargement), états d'erreur et hors ligne.
+
+### À savoir
+- Branches non fusionnées : `overhaul-lot6-settings`, `site-refonte-2026-12`. `main` local : 11 commits d'avance sur `origin`.
+- MCP Xcode indisponible en fin de phase : `xcodebuild`.
+- Une conversation de test « Sailing Against Wind » reste dans l'historique de l'app.
+
