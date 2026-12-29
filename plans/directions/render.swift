@@ -12,7 +12,10 @@ func spin(_ seconds: Double) { RunLoop.main.run(until: Date().addingTimeInterval
 
 _ = NSApplication.shared
 let folder = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+guard CommandLine.arguments.count > 1 else { print("usage: swift render.swift <output folder>"); exit(1) }
 let output = URL(fileURLWithPath: CommandLine.arguments[1])
+try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
+var failed = false
 let overflow = """
 [...document.querySelectorAll('.mac,.phone')].map((f,i)=>{const bad=[...f.querySelectorAll('.col,.body,.wall')]
 .filter(e=>e.scrollHeight>e.clientHeight+4).length;return bad?i+':'+bad:''}).filter(Boolean).join(' ')
@@ -44,7 +47,9 @@ for direction in ["a", "b", "c"] {
                let png = NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:]) {
                 try png.write(to: output.appendingPathComponent("\(name).png"))
             }
+            if image == nil { failed = true }
             print(name, image == nil ? "NO IMAGE" : "ok", warnings.isEmpty ? "" : "clipped frames: \(warnings)")
         }
     }
 }
+exit(failed ? 1 : 0)

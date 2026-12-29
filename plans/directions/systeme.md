@@ -2,7 +2,7 @@
 
 Maquettes HTML avec des **données d'exemple** (mémoire, tok/s, tailles de modèles). Aucun code de l'app n'a été touché. Les images sont dans `renders/`.
 
-Régénérer : depuis ce dossier, `swift render.swift <dossier de sortie>`. Pour une seule planche : `index.html?d=a|b|c&t=light|dark&p=1|2`.
+Régénérer : depuis ce dossier, `swift render.swift <dossier de sortie>` produit des PNG ; les JPEG de `renders/` sont réduits à 2000 px avec `sips`. Pour une seule planche : `index.html?d=a|b|c&t=light|dark&p=1|2`.
 
 ## Comparaison
 
@@ -58,12 +58,12 @@ Contrastes calculés par la maquette, sur le fond.
 ## Recommandation : A, avec le robot actuel comme icône
 
 - Elle porte les deux premières idées du comparatif (budget mémoire visible, vitesse mesurée sur l'appareil) : c'est la seule signature que les données du produit imposent.
-- Elle réutilise le bleu, les espacements et la structure de `LocalMLXTheme.swift` : moins de code à refaire, moins de risque.
+- Elle garde les espacements et la structure de `LocalMLXTheme.swift` et un bleu proche, ajusté (`#0a6bff`/`#4087ff` deviennent `#0a5fe0`/`#5b9bff`). Les rayons changent (10/12/18 contre 10/16/26).
 - L'icône robot reste : c'est l'identité existante. On ne prend à C que cela.
 - B se reprend plus tard comme mode de lecture, et sa marge pour les sources de la base documentaire.
 
 ## À régler quel que soit le choix
 
 - `AccentColor` des assets est terracotta, le thème Swift est bleu : un seul accent à garder.
-- Les tailles de 10 à 11 px des maquettes deviennent des styles de texte système (Dynamic Type).
+- Les tailles de 9 à 11 px des maquettes deviennent des styles de texte système (Dynamic Type).
 - Non vérifié sur maquette : VoiceOver, clavier, grandes tailles de texte, cibles tactiles, animations (décrites, non jouées).

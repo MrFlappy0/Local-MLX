@@ -1,7 +1,7 @@
 // A · Gauge: every surface answers "what is running, and does it fit on this device?"
 (() => {
   const gauge = (w, c, total) => w > total
-    ? '<div class="gauge"><i class="over" style="width:100%"></i></div>'
+    ? `<div class="gauge" role="img" aria-label="Too large: ${w} of ${total} GB"><i class="over" style="width:100%"></i></div>`
     : `<div class="gauge" role="img" aria-label="${(w + c).toFixed(1)} of ${total} GB"><i style="width:${w / total * 100}%"></i><i style="width:${c / total * 100}%"></i></div>`;
   const now = m => gauge(m.weights, m.context, m.ram);
   const side = m => `<div class="col side"><div class="item">${icon("plus")}New chat</div><div class="item">${icon("search")}Search</div><div class="item">${icon("stack")}Models</div>
@@ -31,7 +31,7 @@
   const hero = size => `<div class="col grow" style="align-items:center;text-align:center;padding:${size > 40 ? "60px 80px" : "26px 18px"};gap:18px"><h4 style="font-size:${size}px;line-height:1.05;letter-spacing:-.035em">Will it run on<br>your machine?</h4>
     <p class="soft" style="font-size:${size > 40 ? 18 : 14}px">Open models on Mac, iPad and iPhone. Pick your memory, see what fits.</p>
     <div class="row">${[8, 16, 32].map(n => `<span class="seg ${n === 16 ? "on" : ""}">${n} GB</span>`).join("")}</div>
-    <div class="box" style="width:100%;text-align:left">${MAC.models.slice(0, 4).map(([n, , , mem]) => `<div class="col line" style="gap:6px"><div class="row between"><b>${n}</b><span class="soft mono small">${mem} GB</span></div>${gauge(mem, 0, 16)}</div>`).join("")}</div><span class="btn">Get the app</span></div>`;
+    <div class="box" style="width:100%;text-align:left">${MAC.models.slice(0, 4).map(([n, , , mem]) => `<div class="col line" style="gap:6px"><div class="row between"><b>${n}</b><span class="soft mono small">${mem > 16 ? "Too large · " : ""}${mem} GB</span></div>${gauge(mem, 0, 16)}</div>`).join("")}</div><span class="btn">Get the app</span></div>`;
 
   DIRECTIONS.a = {
     name: "A · Gauge", pitch: "A precise instrument: you always see what your device is doing",
