@@ -27,8 +27,12 @@ struct GenerationMetricsView: View {
         .buttonStyle(.plain)
         .accessibilityHint("Show measured response timing and token counts.")
         .popover(isPresented: $isExpanded) {
-            details
-                .presentationCompactAdaptation(.popover)
+            // Scrolls only when large text makes the rows taller than the screen.
+            ViewThatFits(in: .vertical) {
+                details
+                ScrollView { details }
+            }
+            .presentationCompactAdaptation(.popover)
         }
     }
 

@@ -18,7 +18,7 @@ extension ContentView {
         let lists = SidebarChatLists(conversations: conversations, createdProjects: createdProjects)
         let list = List {
             if !query.isEmpty {
-                ForEach(results) { chatRow($0, snippet: hits.snippets[$0.id]) }
+                ForEach(results) { chatRow($0, snippet: hits.snippets[$0.id], showsPin: $0.pinned) }
                 if isSearching {
                     sidebarPlaceholder("Searching…")
                 } else if results.isEmpty {
@@ -200,13 +200,15 @@ extension ContentView {
     private func chatRow(
         _ conversation: ConversationSummary,
         isIndented: Bool = false,
-        snippet: String? = nil
+        snippet: String? = nil,
+        showsPin: Bool = false
     ) -> some View {
         let isActive = conversation.id == chatViewModel.activeConversationID
         let isChatShown = coordinator.selectedSection == .chat || coordinator.selectedSection == nil
         return SidebarChatRow(
             conversation: conversation,
             snippet: snippet,
+            showsPin: showsPin,
             isSelected: isActive && isChatShown,
             isGenerating: isActive && chatViewModel.isGenerating,
             isIndented: isIndented,

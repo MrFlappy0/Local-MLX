@@ -5,6 +5,8 @@ import SwiftUI
 struct SidebarChatRow<MenuContent: View>: View {
     let conversation: ConversationSummary
     var snippet: String?
+    /// For search results, where pinned chats have no section of their own.
+    var showsPin = false
     var isSelected = false
     var isGenerating = false
     var isIndented = false
@@ -38,6 +40,12 @@ struct SidebarChatRow<MenuContent: View>: View {
                 }
             }
             Spacer(minLength: 0)
+            if showsPin {
+                Image(systemName: "pin.fill")
+                    .font(LocalMLXTheme.Typography.metadata)
+                    .foregroundStyle(LocalMLXTheme.Ink.secondary)
+                    .accessibilityLabel("Pinned")
+            }
             if !isHovered {
                 indicator
             }
@@ -104,6 +112,7 @@ struct SidebarRowMenu<MenuContent: View>: ViewModifier {
             snippet: "An actor serializes access to its state, so two tasks never write it at once.",
             onOpen: {}
         ) { Button("Rename") {} }
+        SidebarChatRow(conversation: plain, showsPin: true, onOpen: {}) { Button("Rename") {} }
         SidebarChatRow(conversation: plain, isIndented: true, onOpen: {}) { Button("Rename") {} }
     }
     .frame(width: 252)

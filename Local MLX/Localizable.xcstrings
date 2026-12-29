@@ -37820,59 +37820,6 @@
         }
       }
     },
-    "Last prompt: %@ tokens" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "آخر مطالبة: %@ رمزًا"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Last prompt: %@ tokens"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Último prompt: %@ tokens"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dernier prompt : %@ jetons"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "अंतिम प्रॉम्प्ट: %@ टोकन"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Último prompt: %@ tokens"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Последний промпт: %@ токенов"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "上一条提示词：%@ 个 token"
-          }
-        }
-      }
-    },
     "Last reply" : {
       "localizations" : {
         "ar" : {
@@ -56077,59 +56024,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "提示词标题"
-          }
-        }
-      }
-    },
-    "Prompt tokens reported by the model for the most recent reply. This is not the model's total context limit." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "رموز المطالبة التي أبلغ عنها النموذج لآخر رد. وهذا ليس الحد الكلي لسياق النموذج."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prompt tokens reported by the model for the most recent reply. This is not the model's total context limit."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tokens del prompt que el modelo informa para la respuesta más reciente. No es el límite total de contexto del modelo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nombre de jetons du prompt indiqué par le modèle pour la dernière réponse. Ce nombre ne correspond pas à la limite totale de contexte."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "नवीनतम उत्तर के लिए मॉडल द्वारा रिपोर्ट किए गए प्रॉम्प्ट टोकन। यह मॉडल की कुल संदर्भ सीमा नहीं है।"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tokens do prompt informados pelo modelo para a resposta mais recente. Não é o limite total de contexto do modelo."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Количество токенов промпта, которое модель сообщила для последнего ответа. Это не общий лимит контекста модели."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "模型为最近一次回复报告的提示词 token 数。这不是模型的总上下文上限。"
           }
         }
       }

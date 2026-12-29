@@ -196,6 +196,8 @@ extension LocalChatViewModel {
                 loadedModelName = request.name
                 loadedModelKind = request.kind
                 activeModelRequest = request
+                // The files at the same path may have changed since the last load.
+                cachedContextLimit = nil
                 unloadedModelRequest = nil
                 lastModelLoadDuration = await engine.loadDuration()
                 let snapshot = await engine.memorySnapshot()
