@@ -1,0 +1,31 @@
+/* C · Companion: the avatar shows the model's state; projects are places, not a list. */
+.c.light { --desk:#ebe9ee; --bg:#f7f6f9; --card:#ffffff; --panel:#eeecf2; --text:#1b1922; --soft:#615d6e; --line:#dedbe4; --accent:#4a47c9; --on:#fff; --glass:rgb(255 255 255 / .82); --wall:linear-gradient(160deg,#bdbbec,#c9ece5); }
+.c.dark { --desk:#09080c; --bg:#141218; --card:#201d27; --panel:#1a1820; --text:#f2f0f6; --soft:#a6a1b4; --line:#322e3c; --accent:#a6a8ff; --on:#0e0c33; --glass:rgb(44 40 54 / .82); --wall:linear-gradient(160deg,#1b1a3c,#08221f); }
+.c .rail { width:78px; align-items:center; padding:50px 0 18px; gap:10px; border-right:1px solid var(--line); }
+.c .rb { width:42px; height:42px; border-radius:14px; display:grid; place-items:center; color:var(--soft); }
+.c .rb.on { background:var(--card); color:var(--accent); box-shadow:0 2px 8px rgb(0 0 0 / .12); }
+.c .round { font-family:ui-rounded,"SF Pro Rounded",-apple-system,sans-serif; }
+.c h4 { font-family:ui-rounded,"SF Pro Rounded",-apple-system,sans-serif; font-size:25px; font-weight:700; }
+.c .thread { padding:24px 150px 0; gap:14px; font-size:14px; overflow:hidden; }
+.c .ask { align-self:flex-end; background:var(--accent); color:var(--on); padding:10px 15px; border-radius:20px 20px 6px 20px; max-width:85%; }
+.c .say { background:var(--card); border-radius:6px 20px 20px 20px; padding:14px 16px; }
+.c .code { background:var(--panel); border-radius:12px; padding:12px 14px; margin:10px 0; }
+.c .dock { display:flex; align-items:flex-end; gap:12px; padding:0 100px 20px; }
+.c .composer { flex:1; background:var(--glass); border:1px solid var(--line); border-radius:28px; padding:14px 16px; gap:12px; box-shadow:0 10px 30px rgb(0 0 0 / .14); }
+.c .pill { background:var(--panel); border-radius:999px; padding:4px 12px; font-size:12px; font-weight:600; white-space:nowrap; }
+.c .send { width:32px; height:32px; border-radius:50%; background:var(--accent); color:var(--on); display:grid; place-items:center; }
+.c .pane { padding:50px 34px 0; gap:16px; }
+.c .tiles { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+.c .tile { background:var(--card); border-radius:22px; padding:16px; min-height:128px; gap:8px; justify-content:space-between; }
+.c .dots { display:flex; gap:4px; } .c .dots i { width:8px; height:8px; border-radius:50%; background:var(--line); } .c .dots i.f { background:var(--accent); }
+.c .group { background:var(--card); border-radius:20px; padding:4px 16px; }
+.c .group > div { padding:11px 0; border-top:1px solid var(--line); } .c .group > div:first-child { border:0; }
+.c .btn { background:var(--accent); color:var(--on); border-radius:999px; padding:12px 26px; font-weight:700; }
+.c .phone .thread { padding:12px 14px 0; }
+.c .phone .dock { padding:0 10px 14px; gap:6px; }
+.c .phone .pane { padding:10px 14px 0; }
+.c .phone .tiles { grid-template-columns:1fr 1fr; gap:10px; }
+.c .caret { display:inline-block; width:8px; height:15px; margin-left:4px; vertical-align:-2px; border-radius:2px; background:var(--accent); }
+.c .send.stop svg { fill:currentColor; }
+.c .phone .code { padding: 10px 8px; }
+.c .phone pre { font-size: 9px; }
