@@ -291,10 +291,10 @@ struct LocalMLXInlineNotice: View {
         }
         .padding(.horizontal, LocalMLXTheme.Spacing.md)
         .padding(.vertical, 10)
-        .background(tone.tint.opacity(0.08), in: RoundedRectangle(cornerRadius: LocalMLXTheme.mediumCornerRadius, style: .continuous))
+        .background(LocalMLXTheme.Surface.card, in: RoundedRectangle(cornerRadius: LocalMLXTheme.mediumCornerRadius, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: LocalMLXTheme.mediumCornerRadius, style: .continuous)
-                .strokeBorder(tone.tint.opacity(0.24), lineWidth: 1)
+                .strokeBorder(LocalMLXTheme.hairline, lineWidth: 1)
         }
     }
 
@@ -311,11 +311,11 @@ struct LocalMLXInlineNotice: View {
             if let title {
                 Text(title)
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(.primary)
+                    .foregroundStyle(LocalMLXTheme.Ink.primary)
             }
             Text(message)
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(LocalMLXTheme.Ink.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -342,7 +342,7 @@ struct LocalMLXInlineNotice: View {
         Button(action: action) {
             Image(systemName: "xmark")
                 .font(.caption.weight(.semibold))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(LocalMLXTheme.Ink.secondary)
                 #if os(iOS)
                 .frame(minWidth: 44, minHeight: 44)
                 #else

@@ -7,8 +7,9 @@ Premium version of the "Gauge" direction. Mockups: `renders/d-*.jpg` (sample dat
 | --- | --- |
 | Keep palette, system type, radii 10/16/26, robot icon | The current art direction is what the author likes. |
 | Reading first: replies without bubble, 720 pt column, one shadow (composer) | Quality of leading assistants comes from calm and hierarchy. |
-| One gauge per screen, on a scale from 0 to physical memory, never rescaled | The old gauge read as a loading bar and was repeated. |
-| Context hatched, estimate outlined, limit tick | Meaning must not rely on colour. |
+| Two instruments, one meaning each: the **bar** measures this device's memory, the **ring** measures the conversation's context | A second memory gauge in the composer repeated the sidebar. The room left in a chat is what matters while writing. |
+| The bar goes from 0 to physical memory, never rescaled | The old gauge read as a loading bar. |
+| Working memory hatched, estimate outlined, limit tick | Meaning must not rely on colour. |
 | Accent only for current choice, main action, gauge | It did five jobs. |
 | Fit verdict is a symbol and words | Readable without colour, no pill borders. |
 | Same routes and features | Redesign only. |
@@ -34,7 +35,8 @@ Light / dark.
 | success | #1B7A3D / #5FCF86 |
 | warning | #8A5200 / #FFB454 |
 | critical | #B3261E / #FF8A80 |
-| gaugeContext | #4888EA / #3A6FC4 |
+| successFill, warningFill, criticalFill (white label) | #1B7A3D, #8A5200, #B3261E / #1F7F42, #A86400, #C9372D |
+| gaugeWorking | #4888EA / #3A6FC4 |
 | gaugeTrack | #E1E5EC / #2E333C |
 | gaugeOutline | #767C88 / #828996 |
 | hairline | #DDE0E6 / #2E323A |
@@ -45,16 +47,28 @@ Light / dark.
 - Increase Contrast: hairlines use gaugeOutline, tertiary ink uses secondary. Reduce Transparency: opaque surfaces.
 
 ## Components
-- `MemoryGauge`: line 4 pt (rows), bar 8 pt (sidebar, panel, detail, widgets, menu bar), scale 24/20 pt (first launch, Runtime, site). One VoiceOver element; mirrors in right-to-left.
+- `MemoryGauge`: line 4 pt (rows), bar 8 pt (sidebar, panel, detail, widgets, menu bar), scale 22 pt (first launch, Runtime, site). Hidden from VoiceOver: the text beside it carries the value. Mirrors in right-to-left.
+- `ContextRing`: 14 pt (composer), 28 pt (panel). Turns to the warning colour, with words, when older messages are about to be summarized.
 - Gauge states: no model, loading, loaded, generating, context nearly full, over budget, exceeds memory, Apple Intelligence (hidden), unknown, stale widget.
-- `MemoryLegend`, `FitVerdictLabel`, `DeviceMemoryFooter`, `ModelMemoryPanel`, composer with model pill and memory ring.
+- `MemoryLegend`, `DeviceMemoryFooter`, `ModelMemoryPanel`, `ContextMeterButton`; button styles `.gaugeRow()`, `.gaugeIcon`, `.gaugeChip`, and `localMLXProminentButton()`.
+- Still to build: `FitVerdictLabel` (models).
+
+## Changes from the mockups
+| Mockup | Built | Why |
+| --- | --- | --- |
+| "Context 0.6 GB" | "Working Memory" | MLX reports active memory minus weights: context and compute buffers together. |
+| Tick "Working limit 8.8 GB" | Tick "GPU Limit" on live gauges | Metal's recommended working set is measured. The 55 % / 40 % planning budget stays for models that have not run. |
+| "Not used by Local MLX" | Left out | Placeholder copy; the empty track says it. |
+| Memory ring in the model pill | Context ring in a readout strip under the composer | See the two instruments above. iPhone also shows the memory bar there, since its sidebar is hidden. |
+| "Thought for 2 s" | "Reasoning" and its token count | The duration is not recorded. |
+| Opaque sidebar | System material on Mac and iPad, `sidebar` colour in the iPhone drawer | Native look, same ink colours. |
 
 ## Before / after
 | Surface | Changes | Preserved |
 | --- | --- | --- |
-| Sidebar | Neutral selection, no row icons, memory foot | Sections, search, history |
+| Sidebar | Neutral selection, no chat icons, History at the top, recents by date, actions on hover, memory foot | Sections, search, history |
 | Conversation | No reply bubble, collapsed thinking, code header | All message actions, Compare |
-| Composer | Memory ring in model pill, context as text | All controls |
+| Composer | Solid card on a readout strip: context state left, ring right | All controls |
 | Models | Device budget once, gauge on selected row, redacted loading | Catalogue, verdict logic |
 | Settings | Monochrome icons, Scale in Runtime | All groups and pages |
 | First launch | Plain canvas, device memory as focal point | Five steps, Skip |
@@ -62,6 +76,8 @@ Light / dark.
 | Website | Real screenshot, memory scale | Copy, legal pages |
 
 ## Implementation batches
+Batches 1 to 3 are done. Batches 4 and 5 are the packages in `../chat-sidebar-packages.md`, which also orders the others.
+
 1 tokens and contrast · 2 gauge and tests · 3 live memory · 4 sidebar and composer · 5 conversation and compare · 6 models · 7 settings · 8 first launch and states · 9 widgets and menu bar · 10 website.
 
 ## Open questions
