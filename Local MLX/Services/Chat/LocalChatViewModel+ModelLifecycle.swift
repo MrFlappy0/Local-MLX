@@ -95,7 +95,7 @@ extension LocalChatViewModel {
         guard !isAlreadyLoaded(request) else { return }
         let isAppleModel = request.modelID == LocalModel.appleIntelligenceID
         // Weight guardrails only apply to downloaded models.
-        if !isAppleModel, let refusal = ModelLoadingGuardrail.refusal(forModelAt: request.directoryURL) {
+        if !isAppleModel, let refusal = loadRefusal(request.directoryURL) {
             modelLoadError = refusal
             return
         }

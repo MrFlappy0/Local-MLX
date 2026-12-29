@@ -184,6 +184,8 @@ final class LocalChatViewModel {
     let webSearch: any WebSearching
     @ObservationIgnored
     let automaticWebSearch: @Sendable () -> Bool
+    @ObservationIgnored
+    let loadRefusal: (URL) -> String?
     let memoryStore: LocalMemoryStore
     @ObservationIgnored
     var pendingModelLoad: ModelLoadRequest?
@@ -252,6 +254,7 @@ final class LocalChatViewModel {
         self.mcpClient = dependencies.mcpClient
         self.webSearch = dependencies.webSearch
         self.automaticWebSearch = dependencies.automaticWebSearch
+        self.loadRefusal = dependencies.loadRefusal
         self.memoryStore = dependencies.memoryStore
         self.conversationID = initialID
         self.activeConversationID = initialID

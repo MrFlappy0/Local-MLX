@@ -11,8 +11,12 @@ struct CrashGuardTests {
         #expect(ModelCenterCatalogPolicy.estimatedRequiredRAMBytes(weightBytes: .max) == .max)
     }
 
-    @Test("A Mac or device with a graphics processor can load models")
+    @Test("Only a host with a graphics processor can load models")
     func hostHasMetalDevice() {
+        #if targetEnvironment(simulator)
+        #expect(!MLXDeviceGate.hasMetalDevice)
+        #else
         #expect(MLXDeviceGate.hasMetalDevice)
+        #endif
     }
 }

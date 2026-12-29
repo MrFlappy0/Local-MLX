@@ -102,3 +102,8 @@ Non couvert : app iOS/iPadOS, widgets, deux dernières étapes du premier lancem
 - MCP Xcode indisponible en fin de phase : `xcodebuild`.
 - Une conversation de test « Sailing Against Wind » reste dans l'historique de l'app.
 
+
+### Tests iOS (29/12, après la phase 1)
+
+- La cible de tests est multiplateforme. Sur simulateur iPhone 17e : 464 réussis, 0 échec, les autres non exécutés (réservés à macOS). Sur My Mac : 468 réussis, 0 échec, 4 non exécutés.
+- Le refus de chargement d'un modèle est injecté par `AppDependencies` (le simulateur n'a pas Metal). `ModelComparisonViewModel` l'appelle encore directement : à injecter quand un test de comparaison existera.

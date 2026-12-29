@@ -12,6 +12,8 @@ struct AppDependencies {
     var webSearch: any WebSearching
     /// Whether the user lets the model decide to search.
     var automaticWebSearch: @Sendable () -> Bool
+    /// Why the downloaded model in a folder must not be loaded, if it must not.
+    var loadRefusal: (URL) -> String?
 
     /// The copies holding the user's data.
     static var live: AppDependencies {
@@ -23,12 +25,14 @@ struct AppDependencies {
             memoryStore: .shared,
             mcpClient: LocalMCPClientService.shared,
             webSearch: WebSearchClient(),
-            automaticWebSearch: { ContentPolicy.searchesWebAutomatically() }
+            automaticWebSearch: { ContentPolicy.searchesWebAutomatically() },
+            loadRefusal: { ModelLoadingGuardrail.refusal(forModelAt: $0) }
         )
     }
 
     /// Stores that read and write only under `root`. The MCP client stays the shared one:
-    /// it acts only on a tool the user approved.
+    /// it acts only on a tool the user approved. No load is refused, so a scripted engine
+    /// also runs on the simulator; the real engine still checks for Metal itself.
     static func isolated(in root: URL) -> AppDependencies {
         AppDependencies(
             skillStore: LocalSkillStore(rootURL: root.appending(path: "skills")),
@@ -38,7 +42,8 @@ struct AppDependencies {
             memoryStore: LocalMemoryStore(fileURL: root.appending(path: "memory.json")),
             mcpClient: LocalMCPClientService.shared,
             webSearch: WebSearchClient(),
-            automaticWebSearch: { false }
+            automaticWebSearch: { false },
+            loadRefusal: { _ in nil }
         )
     }
 }
