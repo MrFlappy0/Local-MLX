@@ -160,8 +160,7 @@ struct ModelSetupWizardView: View {
         Button("Find Compatible Models") {
             onFindModels(selectedUseCase.modelKind, recommendedSearchQuery)
         }
-        .buttonStyle(.borderedProminent)
-        .tint(LocalMLXTheme.accent)
+        .localMLXProminentButton()
         .controlSize(.large)
         .keyboardShortcut(.defaultAction)
     }

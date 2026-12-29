@@ -294,8 +294,7 @@ struct ChatInspectorView: View {
                     Text("No model selected")
                         .font(.subheadline.weight(.medium))
                     Button("Choose a Model", action: onOpenModels)
-                        .buttonStyle(.borderedProminent)
-                        .tint(LocalMLXTheme.accent)
+                        .localMLXProminentButton()
                         .controlSize(.small)
                         .padding(.top, LocalMLXTheme.Spacing.xs)
                 }

@@ -22,6 +22,7 @@ struct ChatView: View {
     let onOpenDiscover: (() -> Void)?
     let onOpenModels: () -> Void
     let onOpenSkills: (() -> Void)?
+    let onOpenRuntimeSettings: () -> Void
     var modelCenter: ModelCenterViewModel? = nil
     let onVoiceInput: ((Binding<String>) -> Void)?
     let isVoiceInputActive: Bool
@@ -46,6 +47,7 @@ struct ChatView: View {
         onOpenDiscover: (() -> Void)? = nil,
         onOpenModels: @escaping () -> Void,
         onOpenSkills: (() -> Void)? = nil,
+        onOpenRuntimeSettings: @escaping () -> Void = {},
         modelCenter: ModelCenterViewModel? = nil
     ) {
         self.library = library
@@ -62,6 +64,7 @@ struct ChatView: View {
         self.onOpenDiscover = onOpenDiscover
         self.onOpenModels = onOpenModels
         self.onOpenSkills = onOpenSkills
+        self.onOpenRuntimeSettings = onOpenRuntimeSettings
         self.modelCenter = modelCenter
     }
 

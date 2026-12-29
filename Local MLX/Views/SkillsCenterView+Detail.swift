@@ -160,7 +160,7 @@ extension SkillsCenterView {
                 )
             }
             .buttonStyle(.borderedProminent)
-            .tint(isAttached ? .green : LocalMLXTheme.accent)
+            .tint(isAttached ? LocalMLXTheme.successFill : LocalMLXTheme.accentFill)
             .disabled(!skill.isEnabled)
         }
 

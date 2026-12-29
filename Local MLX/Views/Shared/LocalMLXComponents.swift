@@ -402,11 +402,11 @@ struct LocalMLXFilterChip: View {
             .lineLimit(1)
             .padding(.horizontal, 11)
             .padding(.vertical, 6)
-            .background(isSelected ? LocalMLXTheme.accent.mix(with: .black, by: 0.15) : LocalMLXTheme.subtleFill, in: Capsule())
+            .background(isSelected ? LocalMLXTheme.accentFill : LocalMLXTheme.subtleFill, in: Capsule())
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
-        .foregroundStyle(isSelected ? Color.white : .secondary)
+        .foregroundStyle(isSelected ? Color.white : LocalMLXTheme.Ink.secondary)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }

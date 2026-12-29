@@ -100,7 +100,7 @@ struct OnboardingModelStep: View {
                 Button("Download Anyway") {
                     if let library { downloads?.download(confirmation.model, into: library) }
                 }
-                .buttonStyle(.borderedProminent)
+                .localMLXProminentButton()
                 .controlSize(.large)
                 Button("Cancel") { downloads?.cancelPendingDownload() }
                     .buttonStyle(.borderless)
@@ -135,7 +135,7 @@ struct OnboardingModelStep: View {
                 }
                 .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.borderedProminent)
+            .localMLXProminentButton()
             .controlSize(.large)
             // Another download, started elsewhere, must end first.
             .disabled(downloads?.isCheckingDownload == true || downloads?.downloadingModelID != nil)
@@ -193,7 +193,7 @@ struct OnboardingModelStep: View {
             } label: {
                 Text("Start Chatting").frame(maxWidth: .infinity)
             }
-            .buttonStyle(.borderedProminent)
+            .localMLXProminentButton()
             .controlSize(.large)
             .keyboardShortcut(.defaultAction)
         }

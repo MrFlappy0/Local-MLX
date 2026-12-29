@@ -46,8 +46,7 @@ struct ChatMCPApprovalCard: View {
                 Button("Allow Once") {
                     onAllow()
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(LocalMLXTheme.accent)
+                .localMLXProminentButton()
                 .controlSize(.small)
 
                 Button("Decline", role: .cancel) {

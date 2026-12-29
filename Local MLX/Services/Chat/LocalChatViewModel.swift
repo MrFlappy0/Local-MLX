@@ -192,6 +192,8 @@ final class LocalChatViewModel {
     @ObservationIgnored
     var activeModelRequest: ModelLoadRequest?
     @ObservationIgnored
+    var cachedContextLimit: (directoryURL: URL, tokens: Int?)?
+    @ObservationIgnored
     var unloadedModelRequest: ModelLoadRequest?
     var autoUnloadIntervalSeconds = 1_800
     @ObservationIgnored

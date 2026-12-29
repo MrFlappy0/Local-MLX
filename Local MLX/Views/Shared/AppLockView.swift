@@ -69,7 +69,7 @@ struct AppLockView: View {
                     let reason = localizedString("Unlock Local MLX", locale: locale)
                     Task { await lock.unlock(reason: reason) }
                 }
-                .buttonStyle(.borderedProminent)
+                .localMLXProminentButton()
                 .controlSize(.large)
                 .keyboardShortcut(.defaultAction)
                 .disabled(lock.isAuthenticating)

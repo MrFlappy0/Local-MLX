@@ -42,7 +42,7 @@ struct MenuBarPopoverView: View {
                 coordinator.selectedSection = .models
                 openMainWindow()
             }
-            .buttonStyle(.borderedProminent)
+            .localMLXProminentButton()
             .frame(maxWidth: .infinity)
         }
 
@@ -71,7 +71,7 @@ struct MenuBarPopoverView: View {
                 openMainWindow()
                 Task { await appLock.unlock(reason: reason) }
             }
-            .buttonStyle(.borderedProminent)
+            .localMLXProminentButton()
             .disabled(appLock.isAuthenticating)
 
             Spacer()

@@ -96,7 +96,7 @@ struct ChatModelChoiceCard: View {
             Label(title, systemImage: systemImage)
                 .frame(maxWidth: .infinity)
         }
-        .buttonStyle(.borderedProminent)
+        .localMLXProminentButton()
         .buttonBorderShape(.capsule)
         .controlSize(.large)
     }

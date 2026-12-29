@@ -309,8 +309,7 @@ struct ModelLibraryView: View {
         Button(action: openCatalog) {
             Label("Discover Models", systemImage: "globe")
         }
-        .buttonStyle(.borderedProminent)
-        .tint(LocalMLXTheme.accent)
+        .localMLXProminentButton()
         .disabled(isLibraryBusy)
     }
 }

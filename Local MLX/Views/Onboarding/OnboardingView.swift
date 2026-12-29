@@ -100,7 +100,7 @@ struct OnboardingView: View {
                     Text(step == .wake ? "Meet your companion" : "Continue")
                         .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent)
+                .localMLXProminentButton()
                 .controlSize(.large)
                 .keyboardShortcut(.defaultAction)
                 .accessibilityIdentifier("onboarding.next")

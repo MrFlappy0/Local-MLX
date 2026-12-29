@@ -148,7 +148,7 @@ private struct ICloudSyncStatusCard: View {
                 Button("Sync Now") {
                     Task { await sync.syncNow() }
                 }
-                .buttonStyle(.borderedProminent)
+                .localMLXProminentButton()
                 .buttonBorderShape(.capsule)
                 .disabled(sync.isSyncing)
             }

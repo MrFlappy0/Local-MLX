@@ -189,8 +189,7 @@ struct ModelCatalogDetailView: View {
                 Label("Use in Chat", systemImage: "bubble.left.and.bubble.right")
                     .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.borderedProminent)
-            .tint(LocalMLXTheme.accent)
+            .localMLXProminentButton()
             .controlSize(.large)
         } else if isDownloading {
             if isFinalizingDownload {
@@ -206,7 +205,7 @@ struct ModelCatalogDetailView: View {
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
-            .tint(LocalMLXTheme.warningTint)
+            .tint(LocalMLXTheme.warningFill)
             .controlSize(.large)
             .disabled(isAnyDownloadInProgress)
         } else {
@@ -219,8 +218,7 @@ struct ModelCatalogDetailView: View {
                 )
                 .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.borderedProminent)
-            .tint(LocalMLXTheme.accent)
+            .localMLXProminentButton()
             .controlSize(.large)
             .disabled(isAnyDownloadInProgress)
         }

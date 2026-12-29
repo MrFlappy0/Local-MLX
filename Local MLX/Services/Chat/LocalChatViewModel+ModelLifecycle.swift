@@ -49,7 +49,8 @@ extension LocalChatViewModel {
 
     func refreshMemorySnapshot() async {
         let snapshot = await engine.memorySnapshot()
-        gpuMemorySnapshot = snapshot
+        // Read every few seconds: an unchanged value must not redraw the views that show it.
+        if gpuMemorySnapshot != snapshot { gpuMemorySnapshot = snapshot }
         if loadedModelMemoryBytes == nil {
             loadedModelMemoryBytes = snapshot.modelBytes
         }

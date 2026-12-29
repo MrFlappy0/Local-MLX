@@ -288,6 +288,7 @@ struct ContentView: View {
                 onOpenDiscover: { coordinator.selectedSection = .discover },
                 onOpenModels: { coordinator.selectedSection = .models },
                 onOpenSkills: { coordinator.selectedSection = .skills },
+                onOpenRuntimeSettings: { openSettings(.category(.performance)) },
                 modelCenter: coordinator.modelCenter
             )
             .modifier(MainScreenChrome(section: $coordinator.selectedSection))

@@ -257,7 +257,7 @@ struct LocalAPIServerSettingsView: View {
             )
         }
         .buttonStyle(.borderedProminent)
-        .tint(server.isRunning ? .secondary : LocalMLXTheme.accent)
+        .tint(server.isRunning ? .secondary : LocalMLXTheme.accentFill)
         .disabled(!server.isRunning && (!server.isConfigured || server.currentModel == nil))
         .help(server.isRunning ? "Stop the local API server" : "Start the local API server")
     }

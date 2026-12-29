@@ -71,7 +71,7 @@ struct AudioTranscriptionSheet: View {
                     Label(transcription.needsDownload ? "Download and Transcribe" : "Transcribe", systemImage: "waveform")
                         .frame(maxWidth: 280)
                 }
-                .buttonStyle(.borderedProminent)
+                .localMLXProminentButton()
                 .controlSize(.large)
                 chooseButton
                     .buttonStyle(.borderless)
@@ -115,7 +115,7 @@ struct AudioTranscriptionSheet: View {
                 Text(verbatim: message)
             } actions: {
                 chooseButton
-                    .buttonStyle(.borderedProminent)
+                    .localMLXProminentButton()
             }
         }
     }
@@ -127,7 +127,7 @@ struct AudioTranscriptionSheet: View {
             Text("Choose a voice memo or meeting recording. It is turned into text on this device.")
         } actions: {
             chooseButton
-                .buttonStyle(.borderedProminent)
+                .localMLXProminentButton()
                 .controlSize(.large)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
