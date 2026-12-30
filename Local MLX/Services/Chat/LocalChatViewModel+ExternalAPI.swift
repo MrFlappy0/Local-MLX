@@ -64,9 +64,9 @@ extension LocalChatViewModel {
         activeExternalRequestCount -= 1
         guard activeExternalRequestCount == 0 else { return }
         recordModelActivity()
-        publishWidgetSnapshot()
         Task {
             await refreshMemorySnapshot()
+            publishWidgetSnapshot()
             await loadPendingModelIfPossible()
         }
     }

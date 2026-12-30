@@ -113,16 +113,20 @@ struct LocalMLXStatusProvider: AppIntentTimelineProvider {
         for configuration: LocalMLXWidgetConfigurationIntent,
         in context: Context
     ) async -> Timeline<LocalMLXStatusEntry> {
-        let entry = entry(for: configuration, snapshot: LocalMLXWidgetSnapshotStore.load())
-        return Timeline(entries: [entry], policy: .after(.now.addingTimeInterval(900)))
+        let snapshot = LocalMLXWidgetSnapshotStore.load()
+        let entries = LocalMLXWidgetSnapshot.timelineDates(for: snapshot, from: .now).map {
+            entry(for: configuration, snapshot: snapshot, at: $0)
+        }
+        return Timeline(entries: entries, policy: .after(.now.addingTimeInterval(900)))
     }
 
     private func entry(
         for configuration: LocalMLXWidgetConfigurationIntent,
-        snapshot: LocalMLXWidgetSnapshot?
+        snapshot: LocalMLXWidgetSnapshot?,
+        at date: Date = .now
     ) -> LocalMLXStatusEntry {
         LocalMLXStatusEntry(
-            date: .now,
+            date: date,
             snapshot: snapshot,
             source: configuration.source,
             projectName: configuration.project?.id
@@ -137,7 +141,7 @@ extension LocalMLXWidgetSnapshot {
             modelStatus: String(localized: "On Device"),
             isGenerating: false,
             lastTokensPerSecond: 48.2,
-            loadedModelMemoryBytes: 2_147_483_648,
+            loadedModelMemoryBytes: 4_928_307_200,
             recentConversations: [
                 LocalMLXWidgetConversationSummary(
                     id: UUID(),
@@ -146,6 +150,12 @@ extension LocalMLXWidgetSnapshot {
                     modelName: "Llama-3.2-3B"
                 ),
             ],
+            memory: LocalMLXWidgetMemory(
+                weightsBytes: 4_700 * 1_048_576,
+                workingBytes: 620 * 1_048_576,
+                limitBytes: 12_288 * 1_048_576,
+                isOverLimit: false
+            ),
             updatedAt: .now
         )
     }

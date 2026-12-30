@@ -37,13 +37,7 @@ nonisolated enum ContentPolicy {
 
     /// A repository name without its owner and quantization, short enough for the message field.
     static func shortModelName(_ name: String, dropsChatSuffix: Bool = false) -> String {
-        let last = name.split(separator: "/").last.map(String.init) ?? name
-        var short = last.replacing(/(?i)(?:[-_](?:[2-8]-?bit|bf16|fp16|mlx))+$/, with: "")
-        // Where room is very short: nearly every chat model carries this.
-        if dropsChatSuffix {
-            short = short.replacing(/(?i)[-_](?:it|instruct)(?=$|[-_])/, with: "")
-        }
-        return short.isEmpty ? name : short
+        LocalMLXModelName.short(name, dropsChatSuffix: dropsChatSuffix)
     }
 
     static func isUnfiltered(repositoryID: String, tags: [String]) -> Bool {
