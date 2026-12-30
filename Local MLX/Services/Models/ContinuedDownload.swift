@@ -59,7 +59,7 @@ final class ContinuedDownload {
             subtitle: localizedString("Downloading model")
         )
         // A refusal (Simulator, system limit) leaves the download running while the app is open.
-        try? BGTaskScheduler.shared.submit(request)
+        BGTaskScheduler.shared.submitTaskRequest(request) { @Sendable _ in }
     }
 
     private func attach(_ task: BGContinuedProcessingTask) {

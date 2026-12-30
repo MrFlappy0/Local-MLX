@@ -22,6 +22,7 @@ struct ChatView: View {
     let onOpenDiscover: (() -> Void)?
     let onOpenModels: () -> Void
     let onOpenSkills: (() -> Void)?
+    let onOpenRuntimeSettings: () -> Void
     var modelCenter: ModelCenterViewModel? = nil
     let onVoiceInput: ((Binding<String>) -> Void)?
     let isVoiceInputActive: Bool
@@ -46,6 +47,7 @@ struct ChatView: View {
         onOpenDiscover: (() -> Void)? = nil,
         onOpenModels: @escaping () -> Void,
         onOpenSkills: (() -> Void)? = nil,
+        onOpenRuntimeSettings: @escaping () -> Void = {},
         modelCenter: ModelCenterViewModel? = nil
     ) {
         self.library = library
@@ -62,6 +64,7 @@ struct ChatView: View {
         self.onOpenDiscover = onOpenDiscover
         self.onOpenModels = onOpenModels
         self.onOpenSkills = onOpenSkills
+        self.onOpenRuntimeSettings = onOpenRuntimeSettings
         self.modelCenter = modelCenter
     }
 
@@ -127,13 +130,6 @@ struct ChatView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            if let prefillProgress = viewModel.prefillProgress, viewModel.isGenerating {
-                ProgressView(value: prefillProgress)
-                    .progressViewStyle(.linear)
-                    .tint(LocalMLXTheme.accent)
-                    .accessibilityLabel("Prefilling prompt")
-            }
-
             if library.isLoading && !viewModel.hasOpenConversation {
                 ProgressView("Loading Models")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)

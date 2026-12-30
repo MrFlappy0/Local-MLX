@@ -58,7 +58,7 @@ struct MenuBarHeader: View {
         } else if chat.loadedModelID != nil {
             LocalMLXStatusPill(title: "Ready", symbol: "checkmark.circle.fill", tint: LocalMLXTheme.successTint)
         } else {
-            LocalMLXStatusPill(title: "Idle", symbol: "moon.zzz", tint: .secondary)
+            LocalMLXStatusPill(title: "Idle", symbol: "moon.zzz", tint: LocalMLXTheme.Ink.secondary)
         }
     }
 }
@@ -80,23 +80,19 @@ struct MenuBarReplyCard: View {
                 HStack {
                     Text(chat.isGenerating ? "Writing…" : "Last reply")
                         .font(.caption.weight(.semibold))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(LocalMLXTheme.Ink.secondary)
                     Spacer()
                     if chat.isGenerating, let speed = chat.liveTokensPerSecond {
                         Text("\(speed.formatted(.number.precision(.fractionLength(1)).locale(locale))) tok/s")
-                            .font(.caption.monospacedDigit())
-                            .foregroundStyle(.secondary)
+                            .font(LocalMLXTheme.Typography.readout)
+                            .foregroundStyle(LocalMLXTheme.Ink.secondary)
                     } else if !chat.isGenerating {
-                        Button {
+                        Button("Copy", systemImage: "doc.on.doc") {
                             NSPasteboard.general.clearContents()
                             NSPasteboard.general.setString(reply, forType: .string)
-                        } label: {
-                            Image(systemName: "doc.on.doc")
                         }
-                        .buttonStyle(.plain)
-                        .foregroundStyle(.secondary)
+                        .buttonStyle(.gaugeIcon)
                         .help("Copy")
-                        .accessibilityLabel("Copy")
                     }
                 }
                 // While writing, the end of the text is what is new.
@@ -106,8 +102,10 @@ struct MenuBarReplyCard: View {
                     .truncationMode(chat.isGenerating ? .head : .tail)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .padding(10)
-            .localMLXSurface(cornerRadius: LocalMLXTheme.Radius.medium)
+            .padding([.horizontal, .bottom], LocalMLXTheme.Spacing.md)
+            // The copy button is taller than the title beside it.
+            .padding(.top, chat.isGenerating ? LocalMLXTheme.Spacing.md : LocalMLXTheme.Spacing.xs)
+            .localMLXSurface(cornerRadius: LocalMLXTheme.Radius.card)
         }
     }
 }
@@ -121,7 +119,9 @@ struct MenuBarRecentList: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Recent")
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(LocalMLXTheme.Ink.secondary)
+                    .padding(.horizontal, LocalMLXTheme.Metrics.rowPadding)
+                    .accessibilityAddTraits(.isHeader)
 
                 ForEach(chat.recentConversations.prefix(4)) { conversation in
                     Button {
@@ -132,13 +132,11 @@ struct MenuBarRecentList: View {
                                 .lineLimit(1)
                             Spacer()
                             Text(conversation.updatedAt, format: .relative(presentation: .named))
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
+                                .font(LocalMLXTheme.Typography.metadata)
+                                .foregroundStyle(LocalMLXTheme.Ink.secondary)
                         }
-                        .padding(.vertical, 3)
-                        .contentShape(.rect)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.gaugeRow())
                     .disabled(chat.isGenerating)
                 }
             }
@@ -154,53 +152,109 @@ struct MenuBarSystemCard: View {
     private var sync: ICloudSyncController { coordinator.sync }
 
     var body: some View {
-        if chat.loadedModelID != nil || sync.isEnabled {
-            VStack(spacing: 8) {
-                if chat.loadedModelID != nil {
-                    HStack {
-                        Label {
-                            if let snapshot = chat.gpuMemorySnapshot {
-                                Text("GPU Memory \(formattedBytes(Int64(snapshot.activeBytes), style: .memory))")
-                            } else {
-                                Text("GPU Memory")
-                            }
-                        } icon: {
-                            Image(systemName: "memorychip")
-                        }
-                        Spacer()
-                        Button("Unload Model") {
-                            Task { _ = await chat.unloadModel() }
-                        }
-                        .controlSize(.small)
-                        .disabled(chat.isGenerating)
-                    }
-                }
-
-                if sync.isEnabled {
-                    HStack {
-                        Label {
-                            if let error = sync.error {
-                                Text(verbatim: error).lineLimit(2)
-                            } else if let date = sync.lastSyncDate {
-                                Text("iCloud synced \(Text(date, format: .relative(presentation: .named)))")
-                            } else {
-                                Text("iCloud sync is on")
-                            }
-                        } icon: {
-                            Image(systemName: sync.error == nil ? "checkmark.icloud" : "exclamationmark.icloud")
-                        }
-                        Spacer()
-                        Button("Sync Now") {
-                            Task { await sync.syncNow() }
-                        }
-                        .controlSize(.small)
-                        .disabled(sync.isSyncing)
-                    }
-                }
+        let reading = chat.memoryReading
+        if MenuBarMemoryCard.hasMeasure(reading) || chat.loadedModelID != nil {
+            MenuBarMemoryCard(
+                reading: reading,
+                canUnload: chat.loadedModelID != nil,
+                isUnloadDisabled: chat.isGenerating
+            ) {
+                Task { _ = await chat.unloadModel() }
             }
-            .font(.caption)
-            .foregroundStyle(.secondary)
+        }
+        if sync.isEnabled {
+            cloudRow
         }
     }
+
+    private var cloudRow: some View {
+        HStack {
+            Label {
+                if let error = sync.error {
+                    Text(verbatim: error).lineLimit(2)
+                } else if let date = sync.lastSyncDate {
+                    Text("iCloud synced \(Text(date, format: .relative(presentation: .named)))")
+                } else {
+                    Text("iCloud sync is on")
+                }
+            } icon: {
+                Image(systemName: sync.error == nil ? "checkmark.icloud" : "exclamationmark.icloud")
+            }
+            Spacer()
+            Button("Sync Now") {
+                Task { await sync.syncNow() }
+            }
+            .controlSize(.small)
+            .disabled(sync.isSyncing)
+        }
+        .font(LocalMLXTheme.Typography.metadata)
+        .foregroundStyle(LocalMLXTheme.Ink.secondary)
+        .padding(.horizontal, LocalMLXTheme.Spacing.xs)
+    }
+}
+
+/// The window actions: start over, open the app, settings and quit.
+struct MenuBarFooter: View {
+    let isNewChatDisabled: Bool
+    let onNewChat: () -> Void
+    let onOpenWindow: () -> Void
+
+    var body: some View {
+        HStack(spacing: LocalMLXTheme.Spacing.xs) {
+            Button("New Chat", systemImage: "square.and.pencil", action: onNewChat)
+                .buttonStyle(.gaugeChip)
+                .disabled(isNewChatDisabled)
+
+            Button("Open Window", systemImage: "macwindow", action: onOpenWindow)
+                .buttonStyle(.gaugeChip)
+
+            Spacer()
+
+            SettingsLink {
+                Label("Settings", systemImage: "gearshape")
+            }
+            .buttonStyle(.gaugeIcon)
+            .simultaneousGesture(TapGesture().onEnded { NSApp.activate() })
+            .help("Settings")
+
+            Button("Quit", systemImage: "power") {
+                NSApplication.shared.terminate(nil)
+            }
+            .buttonStyle(.gaugeIcon)
+            .help("Quit")
+        }
+    }
+}
+
+#Preview("Reply, recent and footer") {
+    let messages = [
+        ChatMessage(id: UUID(), role: .user, content: "Give me a simple bread recipe."),
+        ChatMessage(
+            id: UUID(),
+            role: .assistant,
+            content: "Mix 500 g of flour, 350 ml of water, 10 g of salt and 5 g of yeast, then let it rise for two hours."
+        ),
+    ]
+    let chat = LocalChatViewModel(
+        previewModel: LocalModel(
+            id: UUID(),
+            name: "mlx-community/Qwen3-8B-4bit",
+            directoryName: "preview",
+            importedAt: .now,
+            kind: .text
+        ),
+        messages: messages
+    )
+    chat.recentConversations = ["Bread recipe", "Actor isolation in Swift"].map {
+        ConversationSummary(LocalConversation(title: $0))
+    }
+    return VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.md) {
+        MenuBarReplyCard(chat: chat)
+        MenuBarRecentList(chat: chat) { _ in }
+        Divider()
+        MenuBarFooter(isNewChatDisabled: false, onNewChat: {}, onOpenWindow: {})
+    }
+    .padding(LocalMLXTheme.Spacing.md)
+    .frame(width: 350)
 }
 #endif

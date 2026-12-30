@@ -74,7 +74,7 @@ struct AppSettingsView: View {
             }
         }
         .scrollContentBackground(.hidden)
-        .background(LocalMLXTheme.groupedBackground)
+        .background(LocalMLXTheme.Surface.sidebar)
         .tint(LocalMLXTheme.accent)
         .onChange(of: settingsSearch) { _, _ in
             if let firstMatch = filteredCategories.first, !filteredCategories.contains(selectedCategory) {
@@ -137,25 +137,23 @@ struct AppSettingsView: View {
             settingsDetailView
                 .id(selectedCategory)
                 .readableScrollWidth()
-                .settingsHubBar(.category(selectedCategory), categories: filteredCategories) { destination in
-                    if case .category(let category) = destination { localCategory = category }
-                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     private var compactCategoryLayout: some View {
         VStack(spacing: 0) {
-            VStack(spacing: 8) {
+            VStack(spacing: LocalMLXTheme.Spacing.sm) {
                 TextField("Search settings", text: $settingsSearch)
                     .textFieldStyle(.plain)
-                    .padding(.horizontal, 12)
+                    .padding(.horizontal, LocalMLXTheme.Spacing.md)
                     .padding(.vertical, 7)
                     .localMLXGlass(in: Capsule(), interactive: true)
 
                 if !filteredCategories.isEmpty {
                     ScrollView(.horizontal) {
-                        HStack(spacing: 8) {
+                        HStack(spacing: LocalMLXTheme.Spacing.sm) {
                             ForEach(filteredCategories) { category in
                                 LocalMLXFilterChip(
                                     title: category.title,
@@ -171,8 +169,8 @@ struct AppSettingsView: View {
                     .scrollIndicators(.hidden)
                 }
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 8)
+            .padding(.horizontal, LocalMLXTheme.Spacing.lg)
+            .padding(.vertical, LocalMLXTheme.Spacing.sm)
 
             Divider()
 
@@ -191,8 +189,6 @@ struct AppSettingsView: View {
         switch selectedCategory {
         case .general:
             GeneralSettingsPage(coordinator: coordinator, onOpenHistory: onOpenHistory)
-        case .appearance:
-            AppearanceSettingsPage()
         case .chatAndGeneration:
             ChatGenerationSettingsPage(coordinator: coordinator, onOpenGeneration: onOpenGeneration)
         case .performance:
@@ -206,6 +202,7 @@ struct AppSettingsView: View {
             )
         case .storage:
             StorageSettingsPage(
+                coordinator: coordinator,
                 library: coordinator?.modelLibrary,
                 huggingFaceCacheBytes: huggingFaceCacheBytes,
                 huggingFaceCachePath: huggingFaceCachePath,
@@ -215,10 +212,6 @@ struct AppSettingsView: View {
                 isClearHFCacheConfirmationPresented: $isClearHFCacheConfirmationPresented,
                 onOpenHistory: onOpenHistory
             )
-        case .modelDefaults:
-            ModelDefaultsSettingsPage(coordinator: coordinator)
-        case .iCloud:
-            ICloudSettingsPage(coordinator: coordinator, onOpenHistory: onOpenHistory)
         case .skills:
             SkillsSettingsPage(coordinator: coordinator)
         case .voice:

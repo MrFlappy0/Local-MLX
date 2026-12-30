@@ -10,9 +10,10 @@ struct PerformanceSettingsPage: View {
 
     @Environment(\.locale) private var locale
     @AppStorage(LocalMLXPreferenceKeys.autoUnloadIntervalSeconds) private var autoUnloadIntervalSeconds = 1_800
+    @State private var isBenchmarkHistoryExpanded = false
 
     var body: some View {
-        Form {
+        SettingsForm {
             Section {
                 SettingsPageHeader(.performance, detail: "Speed and memory of the model running on this device.")
             }
@@ -127,7 +128,7 @@ struct PerformanceSettingsPage: View {
                         }
                         Text("Lower precision keeps long chats in less memory. A larger batch reads long prompts faster but uses more memory.")
                             .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(LocalMLXTheme.Ink.secondary)
                     }
                 }
             } header: {
@@ -163,7 +164,7 @@ struct PerformanceSettingsPage: View {
                     if coordinator.chatViewModel.loadedModelID == nil {
                         Text("Load a model in Chat to run a deterministic benchmark.")
                             .font(LocalMLXTheme.Typography.metadata)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(LocalMLXTheme.Ink.secondary)
                     }
 
                     if let result = coordinator.chatViewModel.lastBenchmarkResult {
@@ -174,7 +175,7 @@ struct PerformanceSettingsPage: View {
                                 }
                                 if let ttft = result.timeToFirstToken {
                                     Text("TTFT \(ttft, format: .number.precision(.fractionLength(2))) s")
-                                        .foregroundStyle(.secondary)
+                                        .foregroundStyle(LocalMLXTheme.Ink.secondary)
                                 }
                             }
                             .font(.caption.monospacedDigit())
@@ -182,8 +183,13 @@ struct PerformanceSettingsPage: View {
                     }
                 }
 
-                if !benchmarkHistory.isEmpty {
-                    DisclosureGroup("Recent Benchmark History (\(benchmarkHistory.count))") {
+            }
+
+            ModelDefaultsSettingsSections(coordinator: coordinator)
+
+            if !benchmarkHistory.isEmpty {
+                Section {
+                    DisclosureGroup("Recent Benchmark History (\(benchmarkHistory.count))", isExpanded: $isBenchmarkHistoryExpanded) {
                         ForEach(benchmarkHistory.prefix(5)) { entry in
                             LabeledContent(entry.modelName) {
                                 if let tps = entry.generationTokensPerSecond {
@@ -209,7 +215,6 @@ struct PerformanceSettingsPage: View {
                 }
             }
         }
-        .formStyle(.grouped)
     }
 
     private func setting(

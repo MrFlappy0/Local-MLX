@@ -83,7 +83,7 @@ struct IOSRootView<DetailContent: View, SidebarContent: View>: View {
                 mainScreen
                     .overlay {
                         if isDrawerPresented {
-                            Color.black.opacity(0.04)
+                            Color.black.opacity(0.12)
                                 .ignoresSafeArea()
                                 .onTapGesture { setDrawer(false) }
                                 .gesture(drawerDrag)
@@ -157,7 +157,9 @@ struct IOSRootView<DetailContent: View, SidebarContent: View>: View {
     private var drawer: some View {
         VStack(spacing: 0) {
             Text("Local MLX")
-                .font(.title.weight(.bold))
+                .font(.title2.weight(.bold))
+                .foregroundStyle(LocalMLXTheme.Ink.primary)
+                .accessibilityAddTraits(.isHeader)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 20)
                 .padding(.vertical, 8)
@@ -165,10 +167,32 @@ struct IOSRootView<DetailContent: View, SidebarContent: View>: View {
             sidebarContent()
                 .scrollContentBackground(.hidden)
 
+            drawerMemory
+
             drawerBar
         }
+        .background(LocalMLXTheme.Surface.sidebar)
         .onChange(of: isDrawerPresented) { _, isPresented in
             if !isPresented { isSearchFocused = false }
+        }
+    }
+
+    private var drawerMemory: some View {
+        VStack(spacing: 0) {
+            Rectangle()
+                .fill(LocalMLXTheme.hairline)
+                .frame(height: 1)
+            DeviceMemoryFooter(
+                viewModel: chatViewModel,
+                settings: coordinator.generationSettings.settings,
+                onOpenRuntimeSettings: {
+                    setDrawer(false)
+                    coordinator.settingsCategory = .performance
+                    coordinator.selectedSection = .settings
+                }
+            )
+            .padding(.horizontal, LocalMLXTheme.Spacing.sm)
+            .padding(.top, LocalMLXTheme.Spacing.xs)
         }
     }
 
@@ -216,6 +240,7 @@ struct IOSRootView<DetailContent: View, SidebarContent: View>: View {
                     .frame(width: 32, height: 32)
             }
             .buttonStyle(.glassProminent)
+            .tint(LocalMLXTheme.accentFill)
             .buttonBorderShape(.circle)
             .accessibilityLabel("New Chat")
         }
@@ -226,12 +251,17 @@ struct IOSRootView<DetailContent: View, SidebarContent: View>: View {
     private var settingsSheet: some View {
         NavigationStack(path: $settingsPath) {
             List {
-                ForEach(SettingsHub.all) { hub in
-                    NavigationLink(value: hub.destinations[0]) {
-                        Label {
-                            Text(hub.title)
-                        } icon: {
-                            SettingsIconTile(destination: hub.destinations[0])
+                ForEach(SettingsGroup.all) { group in
+                    Section(group.title) {
+                        ForEach(group.destinations) { destination in
+                            NavigationLink(value: destination) {
+                                Label {
+                                    Text(destination.title)
+                                } icon: {
+                                    SettingsIconTile(destination: destination)
+                                        .foregroundStyle(.primary)
+                                }
+                            }
                         }
                     }
                 }
@@ -249,7 +279,6 @@ struct IOSRootView<DetailContent: View, SidebarContent: View>: View {
             }
             .navigationDestination(for: SettingsDestination.self) { destination in
                 settingsPage(destination)
-                    .settingsHubBar(destination) { settingsPath = [$0] }
             }
         }
         .onAppear { syncSettingsPath() }
@@ -298,19 +327,6 @@ struct IOSRootView<DetailContent: View, SidebarContent: View>: View {
                 .navigationTitle("Local MLX")
         } detail: {
             detailContent(coordinator.selectedSection)
-                .settingsHubBar(
-                    SettingsDestination.current(
-                        section: coordinator.selectedSection, category: coordinator.settingsCategory
-                    )
-                ) { destination in
-                    switch destination {
-                    case .category(let category):
-                        coordinator.settingsCategory = category
-                        coordinator.selectedSection = .settings
-                    case .section(let section):
-                        coordinator.selectedSection = section
-                    }
-                }
         }
         .navigationSplitViewStyle(.balanced)
     }

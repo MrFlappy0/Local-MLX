@@ -12,10 +12,12 @@ struct GeneralSettingsPage: View {
     #endif
 
     var body: some View {
-        Form {
+        SettingsForm {
             Section {
                 SettingsPageHeader(.general, detail: "How Local MLX behaves on this device.")
             }
+
+            AppearanceSettingsSections()
 
             #if DEBUG
             Section {
@@ -83,6 +85,5 @@ struct GeneralSettingsPage: View {
                 }
             }
         }
-        .formStyle(.grouped)
     }
 }

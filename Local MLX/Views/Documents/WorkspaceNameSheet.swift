@@ -54,8 +54,7 @@ struct WorkspaceNameSheet: View {
                 Button("Cancel", role: .cancel) { dismiss() }
                 Button(confirmTitle) { submit() }
                     .keyboardShortcut(.defaultAction)
-                    .buttonStyle(.borderedProminent)
-                    .tint(LocalMLXTheme.accent)
+                    .localMLXProminentButton()
                     .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
         }

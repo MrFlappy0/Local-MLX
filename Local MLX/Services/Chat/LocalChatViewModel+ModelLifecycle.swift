@@ -49,7 +49,8 @@ extension LocalChatViewModel {
 
     func refreshMemorySnapshot() async {
         let snapshot = await engine.memorySnapshot()
-        gpuMemorySnapshot = snapshot
+        // Read every few seconds: an unchanged value must not redraw the views that show it.
+        if gpuMemorySnapshot != snapshot { gpuMemorySnapshot = snapshot }
         if loadedModelMemoryBytes == nil {
             loadedModelMemoryBytes = snapshot.modelBytes
         }
@@ -65,14 +66,7 @@ extension LocalChatViewModel {
         draftModelEstimatedBytes: Int = 0,
         initialSettings: GenerationSettings? = nil
     ) async {
-        if loadedModelID == modelID, loadedModelKind == kind {
-            pendingModelLoad = nil
-            modelLoadError = nil
-            recordModelActivity()
-            return
-        }
-
-        pendingModelLoad = ModelLoadRequest(
+        let request = ModelLoadRequest(
             modelID: modelID,
             name: name,
             directoryURL: directoryURL,
@@ -82,6 +76,13 @@ extension LocalChatViewModel {
             draftModelEstimatedBytes: draftModelEstimatedBytes,
             initialSettings: initialSettings
         )
+        if isAlreadyLoaded(request) {
+            pendingModelLoad = nil
+            modelLoadError = nil
+            recordModelActivity()
+            return
+        }
+        pendingModelLoad = request
         await loadPendingModelIfPossible()
     }
 
@@ -92,10 +93,10 @@ extension LocalChatViewModel {
             return
         }
         pendingModelLoad = nil
-        guard loadedModelID != request.modelID else { return }
+        guard !isAlreadyLoaded(request) else { return }
         let isAppleModel = request.modelID == LocalModel.appleIntelligenceID
         // Weight guardrails only apply to downloaded models.
-        if !isAppleModel, let refusal = ModelLoadingGuardrail.refusal(forModelAt: request.directoryURL) {
+        if !isAppleModel, let refusal = loadRefusal(request.directoryURL) {
             modelLoadError = refusal
             return
         }
@@ -195,6 +196,8 @@ extension LocalChatViewModel {
                 loadedModelName = request.name
                 loadedModelKind = request.kind
                 activeModelRequest = request
+                // The files at the same path may have changed since the last load.
+                cachedContextLimit = nil
                 unloadedModelRequest = nil
                 lastModelLoadDuration = await engine.loadDuration()
                 let snapshot = await engine.memorySnapshot()
@@ -214,12 +217,22 @@ extension LocalChatViewModel {
             }
         }
 
+        // Before the load ends: the widgets must not receive the previous model's measure.
+        await refreshMemorySnapshot()
         finishModelLoad()
         recordModelActivity()
 
         generationActivity.end()
         publishWidgetSnapshot()
         await loadPendingModelIfPossible()
+    }
+
+    /// The draft model and the profile are fixed when weights load, so changing either reloads.
+    private func isAlreadyLoaded(_ request: ModelLoadRequest) -> Bool {
+        loadedModelID == request.modelID
+            && loadedModelKind == request.kind
+            && activeModelRequest?.draftModelURL == request.draftModelURL
+            && activeModelRequest?.performanceProfile == request.performanceProfile
     }
 
     /// Asks the load in flight to stop. A newer selection queued afterwards still loads.

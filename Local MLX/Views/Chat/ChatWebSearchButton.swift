@@ -11,32 +11,28 @@ struct ChatWebSearchButton: View {
 
     var body: some View {
         let isOn = viewModel.isWebSearchEnabled
-        Button {
-            // The first search with a provider needs a clear agreement to send it the message.
-            if !isOn, consentedProvider != provider.rawValue {
-                isAskingConsent = true
-            } else {
-                viewModel.isWebSearchEnabled.toggle()
-            }
-        } label: {
-            HStack(spacing: 4) {
-                Image(systemName: "globe")
-                // Icon only on iPhone: the composer row has no room for the word.
-                if isOn, horizontalSizeClass != .compact {
-                    Text(verbatim: "Web")
+        // Icon only on iPhone: the composer row has no room for the word.
+        let showsWord = isOn && horizontalSizeClass != .compact
+        HStack(spacing: 0) {
+            if showsWord {
+                Button(action: toggle) {
+                    Label {
+                        Text(verbatim: "Web")
+                    } icon: {
+                        Image(systemName: "globe")
+                    }
+                    .lineLimit(1)
                 }
+                .buttonStyle(.gaugeChip(isActive: true))
+            } else {
+                Button(action: toggle) {
+                    Label("Web Search", systemImage: "globe")
+                        .font(.body.weight(.medium))
+                }
+                .buttonStyle(.gaugeIcon(isActive: isOn))
             }
-            .font(.subheadline.weight(.medium))
-            .lineLimit(1)
-            .fixedSize()
-            .foregroundStyle(isOn ? LocalMLXTheme.accent : .secondary)
-            .padding(.horizontal, 8)
-            .frame(minWidth: 34, minHeight: 34)
-            .background(isOn ? LocalMLXTheme.accentWash : .clear, in: Capsule())
-            .contentShape(Capsule())
-            .localMLXTouchTarget()
         }
-        .buttonStyle(.plain)
+        .fixedSize()
         .help("Search the web before answering. Your message is sent to \(provider.recipient).")
         .accessibilityLabel("Web Search")
         .accessibilityValue(isOn ? Text("On") : Text("Off"))
@@ -46,6 +42,15 @@ struct ChatWebSearchButton: View {
         // Another provider needs its own agreement.
         .onChange(of: provider) {
             if consentedProvider != provider.rawValue { viewModel.isWebSearchEnabled = false }
+        }
+    }
+
+    private func toggle() {
+        // The first search with a provider needs a clear agreement to send it the message.
+        if !viewModel.isWebSearchEnabled, consentedProvider != provider.rawValue {
+            isAskingConsent = true
+        } else {
+            viewModel.isWebSearchEnabled.toggle()
         }
     }
 }

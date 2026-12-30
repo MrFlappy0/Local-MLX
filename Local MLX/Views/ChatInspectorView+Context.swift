@@ -139,8 +139,7 @@ extension ChatInspectorView {
                 Button("Apply") {
                     Task { await viewModel.updateSystemInstruction(draftInstructions) }
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(LocalMLXTheme.accent)
+                .localMLXProminentButton()
                 .controlSize(.small)
                 .disabled(
                     isModelBusy

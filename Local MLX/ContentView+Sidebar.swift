@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// The sidebar shell and the settings list; the chat history is in `ContentView+ChatSidebar`.
+/// The sidebar shell, the settings list and the project actions; the chat history is in
+/// `ContentView+ChatSidebar`.
 extension ContentView {
     private var isSettingsArea: Bool {
         coordinator.selectedSection?.isSettingsArea ?? false
@@ -27,37 +28,48 @@ extension ContentView {
 
     private var settingsSidebar: some View {
         List {
-            sidebarAction("App", symbol: "arrow.left") {
+            Button("Chat", systemImage: "arrow.left") {
                 coordinator.selectedSection = .chat
             }
+            .buttonStyle(.gaugeRow())
             .help("Back to the chat")
+            .sidebarListRow()
 
-            ForEach(SettingsHub.all) { hub in
-                settingsRow(hub)
+            ForEach(SettingsGroup.all) { group in
+                SidebarSectionHeader(title: group.title)
+                    .sidebarListRow()
+                ForEach(group.destinations) { settingsRow($0) }
             }
         }
         .listStyle(.sidebar)
-        .listItemTint(.monochrome)
     }
 
     var sidebarFooter: some View {
-        HStack(spacing: 0) {
-            Button {
-                coordinator.settingsCategory = .general
-                coordinator.selectedSection = .settings
-            } label: {
-                Label("Settings", systemImage: "gearshape")
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 18)
-                    .padding(.vertical, 12)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
+        VStack(spacing: 0) {
+            Rectangle()
+                .fill(LocalMLXTheme.hairline)
+                .frame(height: 1)
 
-            if isICloudSyncEnabled {
-                SyncStatusButton(coordinator: coordinator)
-                    .padding(.trailing, 14)
+            VStack(spacing: LocalMLXTheme.Spacing.xs) {
+                DeviceMemoryFooter(
+                    viewModel: chatViewModel,
+                    settings: coordinator.generationSettings.settings,
+                    onOpenRuntimeSettings: { openSettings(.category(.performance)) }
+                )
+
+                HStack(spacing: LocalMLXTheme.Spacing.xs) {
+                    Button("Settings", systemImage: "gearshape") {
+                        coordinator.settingsCategory = .general
+                        coordinator.selectedSection = .settings
+                    }
+                    .buttonStyle(.gaugeRow())
+
+                    if isICloudSyncEnabled {
+                        SyncStatusButton(coordinator: coordinator)
+                    }
+                }
             }
+            .padding(LocalMLXTheme.Spacing.sm)
         }
     }
 
@@ -75,37 +87,20 @@ extension ContentView {
         }
     }
 
-    private func settingsRow(_ hub: SettingsHub) -> some View {
-        let isSelected = currentSettingsDestination.map(hub.destinations.contains) ?? false
+    private func settingsRow(_ destination: SettingsDestination) -> some View {
+        let isSelected = currentSettingsDestination == destination
         return Button {
-            if !isSelected { openSettings(hub.destinations[0]) }
+            if !isSelected { openSettings(destination) }
         } label: {
             Label {
-                Text(hub.title)
+                Text(destination.title)
             } icon: {
-                SettingsIconTile(destination: hub.destinations[0])
+                Image(systemName: destination.symbol)
             }
-                .foregroundStyle(isSelected ? Color.white : Color.primary)
-                .padding(.leading, 4)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .listRowBackground(
-            RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.control, style: .continuous)
-                .fill(isSelected ? LocalMLXTheme.accent : .clear)
-                .padding(.horizontal, 8)
-        )
+        .buttonStyle(.gaugeRow(isSelected: isSelected))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
-    }
-
-    func sidebarAction(_ title: LocalizedStringKey, symbol: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Label(title, systemImage: symbol)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
+        .sidebarListRow()
     }
 
     /// One tap for a recurring job: a new chat with the project's instruction, skills and workspace.
@@ -120,12 +115,62 @@ extension ContentView {
         Task { await coordinator.startNewConversation() }
     }
 
-    /// One header style for every sidebar group.
-    func sidebarGroupHeader(_ title: LocalizedStringKey) -> some View {
-        Text(title)
-            .font(LocalMLXTheme.Typography.sectionLabel)
-            .foregroundStyle(.primary.opacity(0.75))
-            .textCase(nil)
-            .accessibilityAddTraits(.isHeader)
+    // MARK: - Projects
+
+    var availableProjects: [String] {
+        SidebarChatLists.projectNames(
+            conversations: chatViewModel.recentConversations,
+            createdProjects: createdProjects
+        )
+    }
+
+    var createdProjects: [String] {
+        createdProjectNames.split(separator: "\n").map(String.init)
+    }
+
+    func beginProject(_ target: ProjectSheetTarget) {
+        let name: String
+        switch target {
+        case .assign(let conversation): name = conversation.normalizedProjectName ?? ""
+        case .create: name = ""
+        case .edit(let project): name = project
+        }
+        projectDraft = name
+        projectInstructionDraft = ProjectInstructionStore().instruction(for: name) ?? ""
+        projectSetupDraft = ProjectSetupStore().setup(for: name)
+        projectWorkspaces = nil
+        projectSheet = target
+    }
+
+    func saveProject(_ name: String, instruction: String, setup: ProjectSetup, for target: ProjectSheetTarget) {
+        projectSheet = nil
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        if case .assign(let conversation) = target {
+            Task {
+                await chatViewModel.assignProject(trimmed, instruction: instruction, setup: setup, for: conversation)
+            }
+        } else if !trimmed.isEmpty {
+            ProjectInstructionStore().setInstruction(instruction, for: trimmed)
+            ProjectSetupStore().setSetup(setup, for: trimmed)
+        }
+        if !trimmed.isEmpty {
+            // Kept by name, so that a project stays listed after its last chat leaves it.
+            createdProjectNames = Set(createdProjects + [trimmed]).sorted().joined(separator: "\n")
+            expandedProjects.insert(trimmed)
+        }
+    }
+
+    /// The chats are kept: they only leave the project.
+    func deleteProject(_ project: String) {
+        createdProjectNames = createdProjects.filter { $0 != project }.joined(separator: "\n")
+        expandedProjects.remove(project)
+        ProjectInstructionStore().setInstruction("", for: project)
+        ProjectSetupStore().setSetup(ProjectSetup(), for: project)
+        let members = chatViewModel.recentConversations.filter { $0.normalizedProjectName == project }
+        Task {
+            for conversation in members {
+                await chatViewModel.setProjectName(nil, for: conversation)
+            }
+        }
     }
 }

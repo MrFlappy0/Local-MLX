@@ -52,7 +52,7 @@ struct ModelFamilyIcon: View {
 
     private var monogram: some View {
         ZStack {
-            Rectangle().fill((family?.tint ?? LocalMLXTheme.accent).gradient)
+            Rectangle().fill(LocalMLXTheme.raisedSurface)
             if let initial = family?.name.first {
                 Text(verbatim: String(initial).uppercased())
                     .font(.system(size: size * 0.5, weight: .bold, design: .rounded))
@@ -61,7 +61,7 @@ struct ModelFamilyIcon: View {
                     .font(.system(size: size * 0.46, weight: .semibold))
             }
         }
-        .foregroundStyle(.white)
+        .foregroundStyle(LocalMLXTheme.Ink.secondary)
     }
 }
 
@@ -77,10 +77,7 @@ struct ModelCapabilityBadge: View {
             }
         }
         .font(.caption2.weight(.semibold))
-        .foregroundStyle(capability.tint)
-        .padding(.horizontal, showsTitle ? 7 : 4)
-        .padding(.vertical, 3)
-        .background(capability.tint.opacity(0.14), in: Capsule())
+        .foregroundStyle(LocalMLXTheme.Ink.secondary)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(capability.title))
     }
@@ -102,40 +99,6 @@ extension ModelCatalogEntry {
     }
 }
 
-struct ModelMemoryFitLabel: View {
-    let weightBytes: Int64?
-    var kvCacheBytesPerToken: Int64?
-    @Environment(\.locale) private var locale
-
-    var body: some View {
-        let fit = ModelCenterCatalogPolicy.memoryFit(
-            weightBytes: weightBytes,
-            kvCacheBytesPerToken: kvCacheBytesPerToken,
-            physicalMemoryBytes: ProcessInfo.processInfo.physicalMemory
-        )
-        Label(localizedString(String.LocalizationValue(fit.titleKey), locale: locale), systemImage: symbol(fit))
-            .foregroundStyle(tint(fit))
-    }
-
-    private func symbol(_ fit: ModelMemoryFit) -> String {
-        switch fit {
-        case .likelyFits: "checkmark.circle"
-        case .tight: "exclamationmark.circle"
-        case .mayExceed: "xmark.circle"
-        case .unknown: "questionmark.circle"
-        }
-    }
-
-    private func tint(_ fit: ModelMemoryFit) -> Color {
-        switch fit {
-        case .likelyFits: LocalMLXTheme.successTint
-        case .tight: LocalMLXTheme.warningTint
-        case .mayExceed: LocalMLXTheme.dangerTint
-        case .unknown: .secondary
-        }
-    }
-}
-
 struct ModelFamilyRow: View {
     let family: ModelFamily
     let installedCount: Int
@@ -152,25 +115,24 @@ struct ModelFamilyRow: View {
                         if installedCount > 0 {
                             Text("\(installedCount) installed")
                                 .font(.caption)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(LocalMLXTheme.Ink.secondary)
                         }
                     }
                     Text(family.summary)
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(LocalMLXTheme.Ink.secondary)
                         .multilineTextAlignment(.leading)
-                    LocalMLXFlowLayout(spacing: 5, lineSpacing: 5) {
+                    LocalMLXFlowLayout(spacing: 10, lineSpacing: 4) {
                         ForEach(family.capabilities) { ModelCapabilityBadge(capability: $0) }
                     }
                 }
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.forward")
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(LocalMLXTheme.Ink.tertiary)
             }
-            .padding(12)
-            .contentShape(Rectangle())
+            .padding(.vertical, LocalMLXTheme.Spacing.md)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.gaugeRow())
     }
 }

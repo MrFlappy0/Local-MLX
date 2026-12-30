@@ -20,6 +20,7 @@ struct ModelCatalogDetailView: View {
 
     @State private var readme: String?
     @State private var isLoadingReadme = false
+    @State private var showsTechnicalDetails = false
 
     var body: some View {
         ScrollView {
@@ -30,11 +31,11 @@ struct ModelCatalogDetailView: View {
                 filesSection
                 readmeCard
             }
-            .padding(24)
+            .padding(LocalMLXTheme.Spacing.xl)
             .frame(maxWidth: 760, alignment: .leading)
             .frame(maxWidth: .infinity)
         }
-        .background(LocalMLXTheme.canvasBackground)
+        .background(LocalMLXTheme.Surface.canvas)
         .task(id: model.id) {
             readme = nil
             guard loadsReadme else { return }
@@ -57,7 +58,7 @@ struct ModelCatalogDetailView: View {
                         .textSelection(.enabled)
                     Text(verbatim: model.id)
                         .font(.caption.monospaced())
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(LocalMLXTheme.Ink.secondary)
                         .textSelection(.enabled)
                     if let url = model.hubURL {
                         Link(destination: url) {
@@ -67,7 +68,7 @@ struct ModelCatalogDetailView: View {
                     }
                 }
             }
-            LocalMLXFlowLayout(spacing: 8, lineSpacing: 8) {
+            LocalMLXFlowLayout(spacing: 14, lineSpacing: 6) {
                 if let downloads = model.downloads {
                     statistic(downloads.formatted(.number.notation(.compactName).locale(locale)), symbol: "arrow.down.circle", label: "Downloads")
                 }
@@ -86,11 +87,8 @@ struct ModelCatalogDetailView: View {
 
     private func statistic(_ value: String, symbol: String, label: LocalizedStringKey) -> some View {
         Label(value, systemImage: symbol)
-            .font(.caption.weight(.medium))
-            .foregroundStyle(.secondary)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 5)
-            .background(LocalMLXTheme.subtleFill, in: Capsule())
+            .font(.caption)
+            .foregroundStyle(LocalMLXTheme.Ink.secondary)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(label))
             .accessibilityValue(value)
@@ -103,9 +101,9 @@ struct ModelCatalogDetailView: View {
                 .accessibilityAddTraits(.isHeader)
             content()
         }
-        .padding(16)
+        .padding(LocalMLXTheme.Spacing.lg)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .localMLXSurface(cornerRadius: LocalMLXTheme.cardCornerRadius)
+        .localMLXSurface(cornerRadius: LocalMLXTheme.Radius.card)
     }
 
     private var downloadCard: some View {
@@ -119,13 +117,15 @@ struct ModelCatalogDetailView: View {
                 if let size = model.estimatedSizeBytes, size > 0 {
                     Text(verbatim: formattedBytes(size, style: .file))
                 }
-                ModelMemoryFitLabel(
+                FitVerdictLabel(
                     weightBytes: model.estimatedWeightBytes,
                     kvCacheBytesPerToken: model.estimatedKVCacheBytesPerToken
                 )
             }
             .font(.subheadline)
             .monospacedDigit()
+
+            requiredMemoryNote
 
             if !model.hasChatTemplate {
                 LocalMLXInlineNotice(
@@ -156,6 +156,30 @@ struct ModelCatalogDetailView: View {
         }
     }
 
+    /// Next to the warning, so the reader learns at once which Mac would be large enough.
+    @ViewBuilder
+    private var requiredMemoryNote: some View {
+        if ModelCenterCatalogPolicy.memoryFit(
+            weightBytes: model.estimatedWeightBytes,
+            kvCacheBytesPerToken: model.estimatedKVCacheBytesPerToken,
+            physicalMemoryBytes: ProcessInfo.processInfo.physicalMemory
+        ) == .mayExceed,
+            let gigabytes = ModelCenterCatalogPolicy.minimumMacMemoryGigabytes(
+                weightBytes: model.estimatedWeightBytes,
+                kvCacheBytesPerToken: model.estimatedKVCacheBytesPerToken
+            ) {
+            HStack(spacing: 6) {
+                Text("Minimum Mac memory")
+                    .foregroundStyle(LocalMLXTheme.Ink.secondary)
+                Text(verbatim: formattedBytes(Int64(gigabytes) << 30, style: .memory))
+                    .fontWeight(.semibold)
+                    .monospacedDigit()
+            }
+            .font(.subheadline)
+            .accessibilityElement(children: .combine)
+        }
+    }
+
     @ViewBuilder
     private var primaryActionButton: some View {
         if let installedModel {
@@ -165,8 +189,7 @@ struct ModelCatalogDetailView: View {
                 Label("Use in Chat", systemImage: "bubble.left.and.bubble.right")
                     .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.borderedProminent)
-            .tint(LocalMLXTheme.accent)
+            .localMLXProminentButton()
             .controlSize(.large)
         } else if isDownloading {
             if isFinalizingDownload {
@@ -182,7 +205,7 @@ struct ModelCatalogDetailView: View {
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
-            .tint(LocalMLXTheme.warningTint)
+            .tint(LocalMLXTheme.warningFill)
             .controlSize(.large)
             .disabled(isAnyDownloadInProgress)
         } else {
@@ -195,8 +218,7 @@ struct ModelCatalogDetailView: View {
                 )
                 .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.borderedProminent)
-            .tint(LocalMLXTheme.accent)
+            .localMLXProminentButton()
             .controlSize(.large)
             .disabled(isAnyDownloadInProgress)
         }
@@ -211,7 +233,7 @@ struct ModelCatalogDetailView: View {
     private var detailsCard: some View {
         card("Details") {
             if !model.capabilities.isEmpty {
-                LocalMLXFlowLayout(spacing: 6, lineSpacing: 6) {
+                LocalMLXFlowLayout(spacing: 12, lineSpacing: 4) {
                     ForEach(model.capabilities) { ModelCapabilityBadge(capability: $0) }
                 }
             }
@@ -220,19 +242,17 @@ struct ModelCatalogDetailView: View {
                 if let parameters = model.parameterCount {
                     detailRow("Parameters", ModelCenterCatalogPolicy.formattedParameterCount(parameters))
                 }
-                if let architecture = model.architecture {
-                    detailRow("Architecture", architecture)
-                }
-                detailRow("Formats", ModelCenterCatalogPolicy.fileFormatSummary(for: model.downloadFiles))
                 if let requiredRAM = ModelCenterCatalogPolicy.estimatedRequiredRAMBytes(
                     weightBytes: model.estimatedWeightBytes,
                     kvCacheBytesPerToken: model.estimatedKVCacheBytesPerToken
                 ) {
                     detailRow("Estimated RAM", "~\(formattedBytes(requiredRAM, style: .memory))")
                 }
-                if let tokensPerSecond = AppleSiliconHardwareProfile.estimatedDecodeTokensPerSecond(weightBytes: model.estimatedWeightBytes) {
-                    let formatted = tokensPerSecond.formatted(.number.precision(.fractionLength(0)).locale(locale))
-                    detailRow("Estimated decode ceiling", "~\(formatted) tok/s (\(AppleSiliconHardwareProfile.current.chipName))")
+                if let gigabytes = ModelCenterCatalogPolicy.minimumMacMemoryGigabytes(
+                    weightBytes: model.estimatedWeightBytes,
+                    kvCacheBytesPerToken: model.estimatedKVCacheBytesPerToken
+                ) {
+                    detailRow("Minimum Mac memory", formattedBytes(Int64(gigabytes) << 30, style: .memory))
                 }
                 if let context = ModelCenterCatalogPolicy.estimatedContextTokens(for: model) {
                     detailRow("Estimated usable context", "\(context.formatted()) tokens")
@@ -240,32 +260,65 @@ struct ModelCatalogDetailView: View {
                 if let maximum = model.maximumContextTokens {
                     detailRow("Model max context", "\(maximum.formatted()) tokens")
                 }
-                if !model.languages.isEmpty {
-                    detailRow("Languages", model.languages.joined(separator: ", "))
-                }
-                if !model.baseModels.isEmpty {
-                    detailRow("Base models", baseModelNames)
-                }
-                detailRow("Revision", model.revision)
             }
+            DisclosureGroup("Technical Details", isExpanded: $showsTechnicalDetails) {
+                technicalDetails
+            }
+            .font(.subheadline.weight(.medium))
             Text("Repository checks verify config.json, tokenizer, and safetensors weights. They cannot promise that MLX will load this model cleanly until loading runs on this device.")
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(LocalMLXTheme.Ink.secondary)
         }
+    }
+
+    private var technicalDetails: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if let architecture = model.architecture {
+                detailRow("Architecture", architecture)
+            }
+            detailRow("Formats", ModelCenterCatalogPolicy.fileFormatSummary(for: model.downloadFiles))
+            if let mixture = model.mixtureOfExperts {
+                detailRow("Experts", expertSummary(mixture))
+            }
+            if let tokensPerSecond = AppleSiliconHardwareProfile.estimatedDecodeTokensPerSecond(weightBytes: model.estimatedWeightBytes) {
+                let formatted = tokensPerSecond.formatted(.number.precision(.fractionLength(0)).locale(locale))
+                detailRow("Estimated decode ceiling", "~\(formatted) tok/s (\(AppleSiliconHardwareProfile.current.chipName))")
+            }
+            if !model.languages.isEmpty {
+                detailRow("Languages", model.languages.joined(separator: ", "))
+            }
+            if !model.baseModels.isEmpty {
+                detailRow("Base models", baseModelNames)
+            }
+            detailRow("Revision", model.revision)
+            if model.mixtureOfExperts != nil {
+                Text("Mixture of experts: only some experts compute each token, but every weight still loads into memory.")
+                    .font(.caption)
+                    .foregroundStyle(LocalMLXTheme.Ink.secondary)
+                    .padding(.top, LocalMLXTheme.Spacing.sm)
+            }
+        }
+        .fontWeight(.regular)
+    }
+
+    private func expertSummary(_ mixture: MixtureOfExperts) -> String {
+        let total = mixture.experts.formatted(.number.locale(locale))
+        guard let active = mixture.activePerToken?.formatted(.number.locale(locale)) else { return total }
+        return localizedString("\(active) of \(total) active", locale: locale)
     }
 
     private func detailRow(_ label: LocalizedStringKey, _ value: String) -> some View {
         ViewThatFits(in: .horizontal) {
             HStack(alignment: .firstTextBaseline, spacing: 12) {
                 Text(label)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(LocalMLXTheme.Ink.secondary)
                 Spacer(minLength: 8)
                 Text(verbatim: value)
                     .lineLimit(1)
             }
             VStack(alignment: .leading, spacing: 3) {
                 Text(label)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(LocalMLXTheme.Ink.secondary)
                 Text(verbatim: value)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -294,11 +347,11 @@ struct ModelCatalogDetailView: View {
                         if let size = model.selectedFileSizes[file] {
                             Text(formattedBytes(size, style: .file))
                                 .font(.caption.monospacedDigit())
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(LocalMLXTheme.Ink.secondary)
                         } else {
                             Text("Size unknown")
                                 .font(.caption)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(LocalMLXTheme.Ink.secondary)
                         }
                     }
                 }
@@ -307,7 +360,7 @@ struct ModelCatalogDetailView: View {
         }
         .font(.subheadline.weight(.medium))
         .padding(14)
-        .localMLXSurface(cornerRadius: LocalMLXTheme.mediumCornerRadius)
+        .localMLXSurface(cornerRadius: LocalMLXTheme.Radius.control)
     }
 
     @ViewBuilder

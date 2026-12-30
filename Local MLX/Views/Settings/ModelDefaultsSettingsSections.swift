@@ -1,6 +1,7 @@
 import SwiftUI
 
-struct ModelDefaultsSettingsPage: View {
+/// Conversation length and the largest model this device may load. Shown on the Models & Runtime page.
+struct ModelDefaultsSettingsSections: View {
     let coordinator: AppCoordinator?
 
     @AppStorage(LocalMLXPreferenceKeys.modelLoadingGuardrail) private var guardrail = ModelLoadingGuardrail.defaultGuardrail
@@ -13,11 +14,7 @@ struct ModelDefaultsSettingsPage: View {
     }
 
     var body: some View {
-        Form {
-            Section {
-                SettingsPageHeader(.modelDefaults, detail: "Conversation length, and the largest model this device may load.")
-            }
-
+        Group {
             if let coordinator {
                 Section {
                     Picker("Context window limit", selection: contextSelection(coordinator)) {
@@ -40,7 +37,7 @@ struct ModelDefaultsSettingsPage: View {
                             Text(option.title)
                             Text(option.detail)
                                 .font(.caption)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(LocalMLXTheme.Ink.secondary)
                         }
                         .tag(option)
                     }
@@ -68,7 +65,6 @@ struct ModelDefaultsSettingsPage: View {
                 }
             }
         }
-        .formStyle(.grouped)
     }
 
     private func contextSelection(_ coordinator: AppCoordinator) -> Binding<Int> {
@@ -84,5 +80,7 @@ struct ModelDefaultsSettingsPage: View {
 }
 
 #Preview("Model Defaults") {
-    ModelDefaultsSettingsPage(coordinator: nil)
+    SettingsForm {
+        ModelDefaultsSettingsSections(coordinator: nil)
+    }
 }

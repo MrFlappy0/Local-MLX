@@ -14,7 +14,7 @@ struct VoiceSettingsPage: View {
     private static let sampleID = "voice-sample"
 
     var body: some View {
-        Form {
+        SettingsForm {
             Section {
                 SettingsPageHeader(.voice, detail: "Spoken language, reading voice and voice conversations.")
             }
@@ -63,17 +63,16 @@ struct VoiceSettingsPage: View {
             if let error = store.errorMessage {
                 Section {
                     Label(error, systemImage: "exclamationmark.triangle")
-                        .foregroundStyle(.red)
+                        .foregroundStyle(LocalMLXTheme.dangerTint)
                 }
             }
 
             Section {
                 Text("Voice models are downloaded from Hugging Face only when you install them. Speech is then processed on this device.")
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(LocalMLXTheme.Ink.secondary)
             }
         }
-        .formStyle(.grouped)
         .task { store.refresh() }
         .onDisappear { speech.stop(id: Self.sampleID) }
         .confirmationDialog(
@@ -141,13 +140,13 @@ struct VoiceSettingsPage: View {
         select: (() -> Void)?,
         @ViewBuilder actions: () -> some View
     ) -> some View {
-        HStack(spacing: 12) {
+        HStack(spacing: LocalMLXTheme.Spacing.md) {
             Button {
                 select?()
             } label: {
-                HStack(spacing: 12) {
+                HStack(spacing: LocalMLXTheme.Spacing.md) {
                     Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                        .foregroundStyle(isSelected ? AnyShapeStyle(.tint) : AnyShapeStyle(.tertiary))
+                        .foregroundStyle(isSelected ? AnyShapeStyle(LocalMLXTheme.accent) : AnyShapeStyle(LocalMLXTheme.Ink.tertiary))
                         .imageScale(.large)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: name)
@@ -155,7 +154,7 @@ struct VoiceSettingsPage: View {
                             .font(.caption)
                         detail
                             .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(LocalMLXTheme.Ink.secondary)
                     }
                     Spacer(minLength: 0)
                 }

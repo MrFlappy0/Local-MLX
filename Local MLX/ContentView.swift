@@ -58,7 +58,8 @@ struct ContentView: View {
                 sidebarContent: { appSidebar },
                 detailContent: { section in
                     detailContent(for: section)
-                        .settingsHubBar(currentSettingsDestination, onSelect: openSettings)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .background(detailBackground)
                 }
             )
             #endif
@@ -257,6 +258,17 @@ struct ContentView: View {
         )
     }
 
+    #if os(macOS)
+    /// Settings pages sit on the grouped background, chat and workspaces on the canvas.
+    private var detailBackground: Color {
+        if case .category = currentSettingsDestination {
+            LocalMLXTheme.groupedBackground
+        } else {
+            LocalMLXTheme.canvasBackground
+        }
+    }
+    #endif
+
     @ViewBuilder
     private func detailContent(for section: AppSection?) -> some View {
         switch section {
@@ -276,6 +288,7 @@ struct ContentView: View {
                 onOpenDiscover: { coordinator.selectedSection = .discover },
                 onOpenModels: { coordinator.selectedSection = .models },
                 onOpenSkills: { coordinator.selectedSection = .skills },
+                onOpenRuntimeSettings: { openSettings(.category(.performance)) },
                 modelCenter: coordinator.modelCenter
             )
             .modifier(MainScreenChrome(section: $coordinator.selectedSection))
@@ -286,7 +299,12 @@ struct ContentView: View {
                 viewModel: coordinator.modelCenter,
                 onSelectInstalledModel: { _ in
                     coordinator.selectedSection = .chat
-                }
+                },
+                deviceMemory: ModelDeviceMemory(
+                    viewModel: chatViewModel,
+                    settings: coordinator.generationSettings.settings,
+                    onOpenRuntimeSettings: { openSettings(.category(.performance)) }
+                )
             )
         case .compare:
             ModelComparisonView(
@@ -316,7 +334,12 @@ struct ContentView: View {
                 loadedModelID: chatViewModel.loadedModelID,
                 isModelBusy: chatViewModel.isBusy,
                 onUnloadSelectedModel: { await chatViewModel.unloadModel() },
-                onOpenDiscover: { coordinator.selectedSection = .discover }
+                onOpenDiscover: { coordinator.selectedSection = .discover },
+                deviceMemory: ModelDeviceMemory(
+                    viewModel: chatViewModel,
+                    settings: coordinator.generationSettings.settings,
+                    onOpenRuntimeSettings: { openSettings(.category(.performance)) }
+                )
             )
         case .settings:
             AppSettingsView(

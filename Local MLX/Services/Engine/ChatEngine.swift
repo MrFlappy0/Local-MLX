@@ -2,7 +2,7 @@ import Foundation
 
 /// What the app needs from a model runtime. `LocalChatEngine` is the real one; tests use a
 /// scripted one, so turns, edits and tool calls can be checked without loading weights.
-nonisolated protocol ChatEngine: Actor {
+protocol ChatEngine: Actor {
     func load(
         from directoryURL: URL,
         kind: LocalModelKind,

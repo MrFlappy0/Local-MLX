@@ -184,11 +184,15 @@ final class LocalChatViewModel {
     let webSearch: any WebSearching
     @ObservationIgnored
     let automaticWebSearch: @Sendable () -> Bool
+    @ObservationIgnored
+    let loadRefusal: (URL) -> String?
     let memoryStore: LocalMemoryStore
     @ObservationIgnored
     var pendingModelLoad: ModelLoadRequest?
     @ObservationIgnored
     var activeModelRequest: ModelLoadRequest?
+    @ObservationIgnored
+    var cachedContextLimit: (directoryURL: URL, tokens: Int?)?
     @ObservationIgnored
     var unloadedModelRequest: ModelLoadRequest?
     var autoUnloadIntervalSeconds = 1_800
@@ -252,6 +256,7 @@ final class LocalChatViewModel {
         self.mcpClient = dependencies.mcpClient
         self.webSearch = dependencies.webSearch
         self.automaticWebSearch = dependencies.automaticWebSearch
+        self.loadRefusal = dependencies.loadRefusal
         self.memoryStore = dependencies.memoryStore
         self.conversationID = initialID
         self.activeConversationID = initialID
@@ -337,6 +342,7 @@ final class LocalChatViewModel {
             pinnedConversations: chats.pinned,
             projects: chats.projects,
             isLocked: UserDefaults.standard.bool(forKey: LocalMLXPreferenceKeys.appLockEnabled),
+            memory: LocalMLXWidgetMemory(memoryReading),
             updatedAt: .now
         )
         let publisher = widgetPublisher

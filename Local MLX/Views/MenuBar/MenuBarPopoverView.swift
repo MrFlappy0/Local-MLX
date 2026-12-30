@@ -26,9 +26,11 @@ struct MenuBarPopoverView: View {
         .padding(LocalMLXTheme.Spacing.md)
         .frame(width: 350)
         .task {
+            // A menu bar window does not always report an active scene, so measure once here.
             await chat.refreshMemorySnapshot()
             await chat.refreshRecentConversations()
         }
+        .liveMemory(of: chat)
     }
 
     @ViewBuilder
@@ -42,7 +44,7 @@ struct MenuBarPopoverView: View {
                 coordinator.selectedSection = .models
                 openMainWindow()
             }
-            .buttonStyle(.borderedProminent)
+            .localMLXProminentButton()
             .frame(maxWidth: .infinity)
         }
 
@@ -57,7 +59,14 @@ struct MenuBarPopoverView: View {
         MenuBarSystemCard(coordinator: coordinator)
 
         Divider()
-        footer
+        MenuBarFooter(
+            isNewChatDisabled: chat.isLoadingModel || chat.isResettingConversation,
+            onNewChat: {
+                openMainWindow()
+                Task { await coordinator.startNewConversation() }
+            },
+            onOpenWindow: openMainWindow
+        )
     }
 
     @ViewBuilder
@@ -71,7 +80,7 @@ struct MenuBarPopoverView: View {
                 openMainWindow()
                 Task { await appLock.unlock(reason: reason) }
             }
-            .buttonStyle(.borderedProminent)
+            .localMLXProminentButton()
             .disabled(appLock.isAuthenticating)
 
             Spacer()
@@ -95,12 +104,14 @@ struct MenuBarPopoverView: View {
                     Task { await chat.stopGeneration() }
                 } label: {
                     Image(systemName: "stop.circle.fill").font(.title2)
+                        .frame(minWidth: LocalMLXTheme.Metrics.iconButton, minHeight: LocalMLXTheme.Metrics.iconButton)
                 }
                 .help("Stop Generation")
                 .accessibilityLabel("Stop Generation")
             } else {
                 Button(action: submitQuickPrompt) {
                     Image(systemName: "arrow.up.circle.fill").font(.title2)
+                        .frame(minWidth: LocalMLXTheme.Metrics.iconButton, minHeight: LocalMLXTheme.Metrics.iconButton)
                 }
                 .disabled(isBusy || quickPrompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 .help("Open Local MLX and send this prompt")
@@ -111,46 +122,8 @@ struct MenuBarPopoverView: View {
         .foregroundStyle(LocalMLXTheme.accent)
         .padding(.leading, 12)
         .padding(.trailing, 6)
-        .padding(.vertical, 6)
-        .localMLXSurface(cornerRadius: LocalMLXTheme.Radius.medium)
-    }
-
-    private var footer: some View {
-        HStack(spacing: LocalMLXTheme.Spacing.md) {
-            Button {
-                openMainWindow()
-                Task { await coordinator.startNewConversation() }
-            } label: {
-                Label("New Chat", systemImage: "square.and.pencil")
-            }
-            .disabled(chat.isLoadingModel || chat.isResettingConversation)
-
-            Button {
-                openMainWindow()
-            } label: {
-                Label("Open Window", systemImage: "macwindow")
-            }
-
-            Spacer()
-
-            SettingsLink {
-                Image(systemName: "gearshape")
-            }
-            .simultaneousGesture(TapGesture().onEnded { NSApp.activate() })
-            .help("Settings")
-            .accessibilityLabel("Settings")
-
-            Button {
-                NSApplication.shared.terminate(nil)
-            } label: {
-                Image(systemName: "power")
-            }
-            .help("Quit")
-            .accessibilityLabel("Quit")
-        }
-        .buttonStyle(.plain)
-        .font(.callout)
-        .foregroundStyle(.secondary)
+        .padding(.vertical, LocalMLXTheme.Spacing.xs)
+        .localMLXSurface(cornerRadius: LocalMLXTheme.Radius.card)
     }
 
     private func submitQuickPrompt() {

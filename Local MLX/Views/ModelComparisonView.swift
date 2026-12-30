@@ -95,8 +95,7 @@ struct ModelComparisonView: View {
                 Button(action: onOpenDiscover) {
                     Label("Discover Models", systemImage: "globe")
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(LocalMLXTheme.accent)
+                .localMLXProminentButton()
             }
             .containerRelativeFrame(.vertical, alignment: .center)
         }
@@ -174,10 +173,9 @@ struct ModelComparisonView: View {
             Button(action: startComparison) {
                 Label("Run Comparison", systemImage: "play.fill")
             }
-            .buttonStyle(.borderedProminent)
+            .localMLXProminentButton()
             .buttonBorderShape(.capsule)
             .controlSize(.large)
-            .tint(LocalMLXTheme.accent)
             .disabled(!canRun)
         }
     }

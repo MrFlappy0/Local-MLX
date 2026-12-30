@@ -6,7 +6,6 @@
 - On-device MLX inference. `website/`: single source of the site.
 
 ## Commands
-- Build: xcode MCP `BuildProject` (scheme `Local MLX`). iOS: `xcodebuild build -scheme "Local MLX" -destination "generic/platform=iOS Simulator"`.
-- Tests (Swift Testing): `RunSomeTests`; full: `xcodebuild test -scheme "Local MLX" -destination "platform=macOS"`.
-- Silent xcode MCP or "database is locked": stop the Xcode build (Cmd+.), retry once, then use the CLI above.
+- Build and tests: xcode MCP first (`BuildProject`, `RunSomeTests`, `RunAllTests`; iOS: `XcodeSwitchRunDestination` to a simulator, then `BuildProject`).
+- MCP silent or "database is locked": stop the Xcode build (Cmd+.), retry once, then use `XCODE_CLI_FALLBACK=1 xcodebuild` and say so (scheme `Local MLX`; test: `-destination "platform=macOS"`, iOS build: `-destination "generic/platform=iOS Simulator"`).
 - Site preview: `python3 -m http.server 8765 --bind 127.0.0.1 --directory website`.

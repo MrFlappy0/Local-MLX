@@ -9,6 +9,21 @@ enum LocalMLXTheme {
         static let lg: CGFloat = 16
         static let xl: CGFloat = 24
         static let xxl: CGFloat = 32
+        static let xxxl: CGFloat = 48
+    }
+
+    /// Row heights and icon button sizes of the chat and the sidebar.
+    enum Metrics {
+        #if os(iOS)
+        static let rowHeight: CGFloat = 44
+        static let iconButton: CGFloat = 44
+        static let readoutHeight: CGFloat = 44
+        #else
+        static let rowHeight: CGFloat = 32
+        static let iconButton: CGFloat = 28
+        static let readoutHeight: CGFloat = 32
+        #endif
+        static let rowPadding: CGFloat = 10
     }
 
     /// Three corner radii: controls, cards and the composer. The names say where each one is used.
@@ -34,12 +49,17 @@ enum LocalMLXTheme {
         static let metadata: Font = .caption
         static let sectionLabel: Font = .footnote.weight(.semibold)
         static let code: Font = .system(.caption, design: .monospaced)
+        /// Measures: memory, tokens, speed.
+        static let readout: Font = .system(.caption, design: .monospaced)
+        static let heroTitle: Font = .largeTitle.weight(.semibold)
     }
 
     /// Short, restrained motion. Pass `reduceMotion` so animations switch off when the user asks.
     enum Motion {
         static let quick: Animation = .easeOut(duration: 0.15)
         static let standard: Animation = .smooth(duration: 0.25)
+        /// Gauge fills, shared with the widgets.
+        static let gauge: Animation = MemoryGauge.animation
 
         /// Returns nil (no animation) when Reduce Motion is on.
         static func resolved(_ animation: Animation, reduceMotion: Bool) -> Animation? {
@@ -48,28 +68,25 @@ enum LocalMLXTheme {
     }
 
     /// Builds a colour that adapts to light and dark appearance without asset catalog entries.
-    ///
-    /// Nonisolated on purpose: the system resolves these colours from its rendering thread too, and a
-    /// main-actor closure stops the app there.
     nonisolated static func adaptive(light: (Double, Double, Double), dark: (Double, Double, Double)) -> Color {
-        #if os(macOS)
-        Color(nsColor: NSColor(name: nil) { appearance in
-            let isDark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-            let (r, g, b) = isDark ? dark : light
-            return NSColor(red: r, green: g, blue: b, alpha: 1)
-        })
-        #else
-        Color(uiColor: UIColor { traits in
-            let (r, g, b) = traits.userInterfaceStyle == .dark ? dark : light
-            return UIColor(red: r, green: g, blue: b, alpha: 1)
-        })
-        #endif
+        Color.dynamic { isDark, _ in isDark ? dark : light }
     }
 
-    /// Named surfaces for screens. They point at the existing colours, so no screen changes colour yet.
+    /// A palette role, following the appearance and Increase Contrast.
+    nonisolated static func color(_ role: PaletteColor) -> Color {
+        role.color
+    }
+
+    /// Named surfaces for screens.
     enum Surface {
         static let canvas: Color = LocalMLXTheme.canvasBackground
         static let card: Color = LocalMLXTheme.cardBackground
+        static let sidebar: Color = LocalMLXTheme.color(GaugePalette.sidebar)
+        /// Recessed areas: code, the composer's readout strip, quiet chips.
+        static let well: Color = LocalMLXTheme.color(GaugePalette.well)
+        static let bubble: Color = LocalMLXTheme.color(GaugePalette.bubble)
+        /// The current row. Neutral: the accent is kept for actions and the gauge.
+        static let selection: Color = LocalMLXTheme.color(GaugePalette.selection)
         static let subtle: Color = LocalMLXTheme.subtleFill
         static let hairline: Color = LocalMLXTheme.hairline
     }
@@ -80,27 +97,47 @@ enum LocalMLXTheme {
         static let floating: Color = LocalMLXTheme.cardShadow
     }
 
-    /// Clear blue accent, used for selection and the primary action only.
-    static let accent = adaptive(light: (0.04, 0.42, 1.0), dark: (0.25, 0.53, 1.0))
-    static let accentWash = accent.opacity(0.12)
-    static let accentOutline = accent.opacity(0.30)
-    static let successTint = Color.green
-    static let warningTint = Color.orange
-    static let dangerTint = Color.red
+    /// Text colours that pass WCAG AA on every surface above, unlike the system's secondary label.
+    enum Ink {
+        static let primary: Color = LocalMLXTheme.color(GaugePalette.ink)
+        static let secondary: Color = LocalMLXTheme.color(GaugePalette.inkSecondary)
+        /// Not on `Surface.selection` or `Surface.bubble`.
+        static let tertiary: Color = LocalMLXTheme.color(GaugePalette.inkTertiary)
+    }
 
-    /// Plain white canvas in light mode, neutral graphite in dark mode.
-    static let canvasBackground = adaptive(light: (1.0, 1.0, 1.0), dark: (0.11, 0.11, 0.12))
+    enum GaugeColor {
+        static let weights: Color = LocalMLXTheme.accent
+        static let working: Color = LocalMLXTheme.color(GaugePalette.gaugeWorking)
+        static let track: Color = LocalMLXTheme.color(GaugePalette.gaugeTrack)
+        static let outline: Color = LocalMLXTheme.color(GaugePalette.gaugeOutline)
+    }
+
+    /// The one blue, for text and icons. Behind a white label use `accentFill`.
+    static let accent = color(GaugePalette.accent)
+    static let accentFill = color(GaugePalette.accentFill)
+    static let accentPressed = color(GaugePalette.accentPressed)
+    static let accentWash = color(GaugePalette.accentWash)
+    static let accentOutline = accent.opacity(0.55)
+    static let successTint = color(GaugePalette.success)
+    static let warningTint = color(GaugePalette.warning)
+    static let dangerTint = color(GaugePalette.critical)
+    // Behind a white label.
+    static let successFill = color(GaugePalette.successFill)
+    static let warningFill = color(GaugePalette.warningFill)
+    static let dangerFill = color(GaugePalette.criticalFill)
+
+    static let canvasBackground = color(GaugePalette.canvas)
     /// Behind grouped settings, so their cards stand out from the page.
-    static let groupedBackground = adaptive(light: (0.949, 0.949, 0.969), dark: (0.11, 0.11, 0.12))
+    static let groupedBackground = color(GaugePalette.sidebar)
     /// Raised surfaces (composer, cards, menus).
-    static let cardBackground = adaptive(light: (1.0, 1.0, 1.0), dark: (0.16, 0.16, 0.17))
+    static let cardBackground = color(GaugePalette.raised)
 
     static let subtleFill = Color.primary.opacity(0.05)
     static let surface = Color.primary.opacity(0.04)
     static let raisedSurface = Color.primary.opacity(0.07)
-    static let outline = Color.primary.opacity(0.10)
-    static let hairline = Color.primary.opacity(0.08)
-    static let cardShadow = Color.black.opacity(0.05)
+    static let outline = color(GaugePalette.hairline)
+    static let hairline = color(GaugePalette.hairline)
+    static let cardShadow = Color.black.opacity(0.08)
 
     static let compactCornerRadius: CGFloat = Radius.small
     static let mediumCornerRadius: CGFloat = Radius.medium
@@ -114,11 +151,11 @@ enum LocalMLXTheme {
 /// Shared geometry for the chat screen, so the transcript, bubbles and composer stay aligned.
 enum ChatStyle {
     /// Reading column for assistant text and the composer (macOS, iPad and iPhone margins apply outside it).
-    static let columnWidth: CGFloat = 760
+    static let columnWidth: CGFloat = 720
     static let userBubbleMaxWidth: CGFloat = 560
     static let userBubbleCornerRadius: CGFloat = LocalMLXTheme.Radius.bubble
     /// Quiet neutral bubble for the user's prompts.
-    static let userBubbleFill = LocalMLXTheme.adaptive(light: (0.945, 0.945, 0.95), dark: (0.22, 0.22, 0.23))
+    static let userBubbleFill = LocalMLXTheme.Surface.bubble
     static let composerCornerRadius: CGFloat = LocalMLXTheme.Radius.composer
 }
 
@@ -191,7 +228,7 @@ private struct LocalMLXGlassButtonModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         if prominent {
-            content.buttonStyle(.glassProminent)
+            content.buttonStyle(.glassProminent).tint(LocalMLXTheme.accentFill)
         } else {
             content.buttonStyle(.glass)
         }
@@ -209,6 +246,11 @@ extension View {
         interactive: Bool = false
     ) -> some View {
         modifier(LocalMLXGlassModifier(shape: shape, tint: tint, isInteractive: interactive))
+    }
+
+    /// The main action of a screen: a white label on the fill made for it.
+    func localMLXProminentButton() -> some View {
+        buttonStyle(.borderedProminent).tint(LocalMLXTheme.accentFill)
     }
 
     func localMLXGlassButton(prominent: Bool = false) -> some View {

@@ -19,7 +19,7 @@ struct DeviceRecommendationsSection: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.sm) {
             Text(title)
                 .font(.headline)
                 .accessibilityAddTraits(.isHeader)
@@ -27,35 +27,37 @@ struct DeviceRecommendationsSection: View {
                 row(recommendation)
             }
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 10)
+        .padding(.horizontal, LocalMLXTheme.Spacing.xs)
+        .padding(.vertical, LocalMLXTheme.Spacing.md)
     }
 
     private func row(_ recommendation: RecommendedModel) -> some View {
         Button {
             onSelect(recommendation)
         } label: {
-            HStack(spacing: 12) {
-                ModelFamilyIcon(repositoryID: recommendation.id, size: 32)
+            ModelRow(repositoryID: recommendation.id, title: recommendation.name, iconSize: 32) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: recommendation.name)
-                        .font(.subheadline.weight(.medium))
-                        .lineLimit(1)
-                        .truncationMode(.middle)
                     Text("\(recommendation.useCase.title) · about \(recommendation.approximateGigabytes, format: .number.precision(.fractionLength(0...1))) GB")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(LocalMLXTheme.Ink.secondary)
+                    ModelRowGauge(
+                        weightBytes: ModelCenterCatalogPolicy.saturatingBytes(recommendation.approximateGigabytes * 1_000_000_000),
+                        kvCacheBytesPerToken: DeviceModelRecommendations.nominalCacheBytesPerToken
+                    )
                 }
-                Spacer(minLength: 8)
-                Image(systemName: installedNames.contains(recommendation.id) ? "checkmark.circle.fill" : "chevron.forward")
-                    .foregroundStyle(installedNames.contains(recommendation.id) ? Color.green : Color.secondary)
-                    .accessibilityLabel(installedNames.contains(recommendation.id) ? Text("Installed") : Text(verbatim: ""))
+            } accessory: {
+                if installedNames.contains(recommendation.id) {
+                    Image(systemName: "checkmark.circle.fill")
+                        .foregroundStyle(LocalMLXTheme.Ink.secondary)
+                        .accessibilityLabel("Installed")
+                } else {
+                    Image(systemName: "chevron.forward")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(LocalMLXTheme.Ink.tertiary)
+                        .accessibilityHidden(true)
+                }
             }
-            .padding(10)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .localMLXSurface(cornerRadius: LocalMLXTheme.mediumCornerRadius)
-            .contentShape(Rectangle())
+            .padding(.vertical, LocalMLXTheme.Spacing.sm)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.gaugeRow())
     }
 }

@@ -5,9 +5,9 @@ struct SettingsLabelStyle: LabelStyle {
     @ScaledMetric(relativeTo: .body) private var iconWidth: CGFloat = 20
 
     func makeBody(configuration: Configuration) -> some View {
-        HStack(spacing: 8) {
+        HStack(spacing: LocalMLXTheme.Spacing.sm) {
             configuration.icon
-                .foregroundStyle(.tint)
+                .foregroundStyle(LocalMLXTheme.Ink.secondary)
                 .frame(width: iconWidth)
                 .accessibilityHidden(true)
             configuration.title
@@ -30,10 +30,10 @@ struct SettingsNavigationRow: View {
             HStack {
                 Label(title, systemImage: symbol)
                     .labelStyle(.settingsRow)
-                Spacer(minLength: 8)
+                Spacer(minLength: LocalMLXTheme.Spacing.sm)
                 Image(systemName: "chevron.forward")
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(LocalMLXTheme.Ink.tertiary)
                     .accessibilityHidden(true)
             }
             .frame(maxWidth: .infinity)

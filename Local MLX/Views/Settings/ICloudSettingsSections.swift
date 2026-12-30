@@ -1,6 +1,7 @@
 import SwiftUI
 
-struct ICloudSettingsPage: View {
+/// The iCloud sync sections. Shown on the Storage & iCloud page.
+struct ICloudSettingsSections: View {
     let coordinator: AppCoordinator?
     let onOpenHistory: () -> Void
 
@@ -13,7 +14,7 @@ struct ICloudSettingsPage: View {
     private var sync: ICloudSyncController? { coordinator?.sync }
 
     var body: some View {
-        Form {
+        Group {
             if let sync {
                 Section {
                     ICloudSyncStatusCard(sync: sync, isEnabled: isEnabled)
@@ -27,6 +28,7 @@ struct ICloudSettingsPage: View {
                         .labelStyle(.settingsRow)
                 }
                 .onChange(of: isEnabled) { _, _ in syncNow() }
+                .task { await sync?.refreshAvailability() }
 
                 Toggle(isOn: $syncsSkills) {
                     Label("My skills", systemImage: "square.stack.3d.up")
@@ -60,7 +62,7 @@ struct ICloudSettingsPage: View {
                         LabeledContent {
                             Text(record.date, format: .dateTime.month(.abbreviated).day().hour().minute())
                                 .font(LocalMLXTheme.Typography.metadata)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(LocalMLXTheme.Ink.secondary)
                         } label: {
                             Label(
                                 ICloudSyncController.describe(record),
@@ -77,15 +79,11 @@ struct ICloudSettingsPage: View {
                     LabeledContent("Container ID") {
                         Text(iCloudConversationSyncService.containerIdentifier)
                             .font(.caption.monospaced())
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(LocalMLXTheme.Ink.secondary)
                             .textSelection(.enabled)
                     }
                 }
             }
-        }
-        .formStyle(.grouped)
-        .task {
-            await sync?.refreshAvailability()
         }
     }
 
@@ -140,7 +138,7 @@ private struct ICloudSyncStatusCard: View {
                     .font(.headline)
                 detail
                     .font(.callout)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(LocalMLXTheme.Ink.secondary)
                     .multilineTextAlignment(.center)
             }
 
@@ -148,7 +146,7 @@ private struct ICloudSyncStatusCard: View {
                 Button("Sync Now") {
                     Task { await sync.syncNow() }
                 }
-                .buttonStyle(.borderedProminent)
+                .localMLXProminentButton()
                 .buttonBorderShape(.capsule)
                 .disabled(sync.isSyncing)
             }
@@ -166,7 +164,7 @@ private struct ICloudSyncStatusCard: View {
     }
 
     private var tint: Color {
-        if !isEnabled { return .secondary }
+        if !isEnabled { return LocalMLXTheme.Ink.secondary }
         if sync.availability != .available || sync.error != nil { return LocalMLXTheme.warningTint }
         return sync.isSyncing || sync.isWaitingForDownloads ? LocalMLXTheme.accent : LocalMLXTheme.successTint
     }

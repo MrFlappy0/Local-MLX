@@ -42,41 +42,32 @@ enum SettingsDestination: Hashable, Identifiable {
     }
 }
 
-/// One of the few entries of the settings list. Its pages are switched from a bar above them.
-struct SettingsHub: Identifiable {
+/// A titled group of the settings list. Every page has its own row: there is no second level.
+struct SettingsGroup: Identifiable {
     let id: String
     let title: LocalizedStringKey
-    /// The first destination is the one the entry opens, and gives it its icon.
     let destinations: [SettingsDestination]
 
-    /// The settings pages of the hub, without the workspaces listed beside them.
+    /// The settings pages of the group, without the workspaces listed beside them.
     var categories: [SettingsCategory] {
         destinations.compactMap { destination in
             if case .category(let category) = destination { category } else { nil }
         }
     }
 
-    static let all: [SettingsHub] = [
-        SettingsHub(id: "models", title: "Models", destinations: [
-            .section(.models), .section(.discover), .category(.storage),
-            .category(.modelDefaults), .category(.performance)
+    static let all: [SettingsGroup] = [
+        SettingsGroup(id: "app", title: "App", destinations: [
+            .category(.general), .category(.privacy)
         ]),
-        SettingsHub(id: "documents", title: "Documents", destinations: [.section(.documents)]),
-        SettingsHub(id: "general", title: "General", destinations: [
-            .category(.general), .category(.appearance)
+        SettingsGroup(id: "models", title: "Models", destinations: [
+            .section(.models), .section(.discover), .category(.storage), .category(.performance)
         ]),
-        SettingsHub(id: "assistant", title: "Assistant", destinations: [
-            .category(.chatAndGeneration), .category(.memory), .category(.skills)
+        SettingsGroup(id: "assistant", title: "Assistant", destinations: [
+            .category(.chatAndGeneration), .category(.memory), .category(.skills),
+            .category(.voice), .section(.documents)
         ]),
-        SettingsHub(id: "voice", title: "Voice", destinations: [.category(.voice)]),
-        SettingsHub(id: "integrations", title: "Integrations", destinations: [
+        SettingsGroup(id: "integrations", title: "Integrations", destinations: [
             .category(.mcp), .category(.webSearch), .category(.localAPI)
-        ]),
-        SettingsHub(id: "icloud", title: "iCloud Sync", destinations: [.category(.iCloud)]),
-        SettingsHub(id: "privacy", title: "Privacy & About", destinations: [.category(.privacy)])
+        ])
     ]
-
-    static func containing(_ destination: SettingsDestination) -> SettingsHub? {
-        all.first { $0.destinations.contains(destination) }
-    }
 }

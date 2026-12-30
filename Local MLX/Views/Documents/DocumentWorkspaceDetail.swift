@@ -71,8 +71,7 @@ struct DocumentWorkspaceDetail: View {
                 Button(action: onAddFiles) {
                     Label("Add Files", systemImage: "plus")
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(LocalMLXTheme.accent)
+                .localMLXProminentButton()
                 .disabled(isWorking)
             }
             #if os(macOS)
@@ -123,8 +122,7 @@ struct DocumentWorkspaceDetail: View {
 
     private var searchButton: some View {
         Button("Search", action: onSearch)
-            .buttonStyle(.borderedProminent)
-            .tint(LocalMLXTheme.accent)
+            .localMLXProminentButton()
             .disabled(trimmedQuery.isEmpty || isWorking || isSearching)
     }
 
@@ -165,8 +163,7 @@ struct DocumentWorkspaceDetail: View {
                 LocalMLXSectionHeader("Matching Passages") {
                     if let onUseInChat {
                         Button("Use Sources in Chat", action: onUseInChat)
-                            .buttonStyle(.borderedProminent)
-                            .tint(LocalMLXTheme.accent)
+                            .localMLXProminentButton()
                             #if os(macOS)
                             .controlSize(.small)
                             #endif

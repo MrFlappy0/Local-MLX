@@ -8,12 +8,11 @@ struct ChatGenerationSettingsPage: View {
         if let coordinator {
             GenerationSettingsView(store: coordinator.generationSettings, isEmbeddedInSettings: true)
         } else {
-            Form {
+            SettingsForm {
                 Section("Generation") {
                     SettingsNavigationRow(title: "Open Generation Settings…", symbol: "slider.horizontal.3", action: onOpenGeneration)
                 }
             }
-            .formStyle(.grouped)
         }
     }
 }

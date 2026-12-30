@@ -17,7 +17,7 @@ nonisolated enum DeviceModelRecommendations {
         physicalMemoryBytes: UInt64 = ProcessInfo.processInfo.physicalMemory,
         platform: ModelExecutionPlatform = .current
     ) -> [RecommendedModel] {
-        // Marketing memory sizes: a "8 GB" device reports a little less.
+        // Marketing memory sizes: a "8 GB" iPhone reports a little less.
         let gigabytes = (Double(physicalMemoryBytes) / 1_073_741_824).rounded()
         switch platform {
         case .iOS:
@@ -36,30 +36,60 @@ nonisolated enum DeviceModelRecommendations {
                 model("Qwen2.5-VL-3B-Instruct-4bit", .vision, 1.8),
             ]
         case .macOS:
-            if gigabytes < 16 {
-                return [
-                    model("Llama-3.2-3B-Instruct-4bit", .quickChat, 1.8),
-                    model("Qwen3-4B-4bit", .documents, 2.3),
-                    model("Qwen2.5-Coder-1.5B-Instruct-4bit", .coding, 0.9),
-                    model("gemma-4-e2b-it-4bit", .vision, 3.6),
-                ]
+            return [ModelSetupUseCase.quickChat, .documents, .coding, .vision].compactMap { useCase in
+                macCandidates(for: useCase).first { fits($0, physicalMemoryBytes: physicalMemoryBytes) }
             }
-            if gigabytes < 32 {
-                return [
-                    model("Qwen3-8B-4bit", .quickChat, 4.6),
-                    model("Qwen3-14B-4bit", .documents, 7.9),
-                    model("Qwen2.5-Coder-7B-Instruct-4bit", .coding, 4.3),
-                    model("gemma-4-e4b-it-4bit", .vision, 5.2),
-                ]
-            }
-            return [
-                model("Qwen3-30B-A3B-4bit", .quickChat, 17),
-                model("Mistral-Small-3.2-24B-Instruct-2506-4bit", .documents, 14),
-                model("Qwen3-Coder-30B-A3B-Instruct-4bit", .coding, 17),
-                model("gemma-3-27b-it-qat-4bit", .vision, 17),
+        }
+    }
+
+    /// Largest first: a Mac gets the biggest build of each kind that fits its memory.
+    /// The 44 GB and 60 GB builds are mixture-of-experts models for 96 GB Macs and up.
+    private static func macCandidates(for useCase: ModelSetupUseCase) -> [RecommendedModel] {
+        switch useCase {
+        case .quickChat:
+            [
+                model("Qwen3-30B-A3B-4bit", useCase, 17),
+                model("Qwen3-8B-4bit", useCase, 4.6),
+                model("Llama-3.2-3B-Instruct-4bit", useCase, 1.8),
+            ]
+        case .documents:
+            [
+                model("GLM-4.5-Air-4bit", useCase, 60.1),
+                model("Qwen3-Next-80B-A3B-Instruct-4bit", useCase, 44.8),
+                model("Mistral-Small-3.2-24B-Instruct-2506-4bit", useCase, 14),
+                model("Qwen3-14B-4bit", useCase, 7.9),
+                model("Meta-Llama-3.1-8B-Instruct-4bit", useCase, 4.5),
+                model("Qwen3-4B-4bit", useCase, 2.3),
+            ]
+        case .coding:
+            [
+                model("Qwen3-Coder-Next-4bit", useCase, 44.8),
+                model("Qwen3-Coder-30B-A3B-Instruct-4bit", useCase, 17),
+                model("Qwen2.5-Coder-7B-Instruct-4bit", useCase, 4.3),
+                model("Qwen2.5-Coder-1.5B-Instruct-4bit", useCase, 0.9),
+            ]
+        case .vision:
+            [
+                model("gemma-3-27b-it-qat-4bit", useCase, 17),
+                model("gemma-4-e4b-it-4bit", useCase, 5.2),
+                model("gemma-4-e2b-it-4bit", useCase, 3.6),
+                model("SmolVLM2-500M-Video-Instruct-mlx", useCase, 1.0),
             ]
         }
     }
+
+    private static func fits(_ candidate: RecommendedModel, physicalMemoryBytes: UInt64) -> Bool {
+        let fit = ModelCenterCatalogPolicy.memoryFit(
+            weightBytes: ModelCenterCatalogPolicy.saturatingBytes(candidate.approximateGigabytes * 1_000_000_000),
+            kvCacheBytesPerToken: nominalCacheBytesPerToken,
+            physicalMemoryBytes: physicalMemoryBytes,
+            platform: .macOS
+        )
+        return fit == .likelyFits || fit == .tight
+    }
+
+    /// A typical cache size, used until the repository's configuration is read.
+    static let nominalCacheBytesPerToken: Int64 = 100_000
 
     private static func model(_ name: String, _ useCase: ModelSetupUseCase, _ gigabytes: Double) -> RecommendedModel {
         RecommendedModel(id: "mlx-community/\(name)", useCase: useCase, approximateGigabytes: gigabytes)

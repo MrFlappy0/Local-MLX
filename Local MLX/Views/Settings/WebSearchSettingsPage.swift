@@ -9,7 +9,7 @@ struct WebSearchSettingsPage: View {
     @State private var isAskingConsent = false
 
     var body: some View {
-        Form {
+        SettingsForm {
             Section {
                 SettingsPageHeader(.webSearch, detail: "Lets the model look things up. Nothing is searched until you turn it on.")
             }
@@ -28,9 +28,9 @@ struct WebSearchSettingsPage: View {
                         .textInputAutocapitalization(.never)
                         #endif
                     if !address.isEmpty, WebSearchConfiguration.searxngURL(from: address) == nil {
-                        Text("Use an HTTPS address. HTTP is only accepted for a server on your network.")
+                        Label("Use an HTTPS address. HTTP is only accepted for a server on your network.", systemImage: "exclamationmark.triangle")
                             .font(.caption)
-                            .foregroundStyle(.orange)
+                            .foregroundStyle(LocalMLXTheme.warningTint)
                     }
                 }
                 if provider.needsKey {
@@ -39,7 +39,7 @@ struct WebSearchSettingsPage: View {
                         .id(provider)
                 }
             } footer: {
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.xs) {
                     explanation
                     Text("For a follow-up question, the loaded model writes the search words on this device. It reads only that message and up to four of your earlier ones, not documents, memories or web pages. The words are shown with the reply.")
                 }
@@ -51,7 +51,6 @@ struct WebSearchSettingsPage: View {
                 Text("The model writes the search words itself, and they are shown with its reply. The globe button next to the message field still searches with every message. Private chats only search with the globe, and the built-in Apple model cannot search on its own.")
             }
         }
-        .formStyle(.grouped)
         .webSearchConsentAlert(isPresented: $isAskingConsent, provider: provider) {
             searchesAutomatically = true
         }
@@ -104,7 +103,7 @@ private struct WebSearchKeyField: View {
             Spacer()
             if !savedKey.isEmpty, key == savedKey {
                 Label("Saved", systemImage: "checkmark")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(LocalMLXTheme.Ink.secondary)
             } else {
                 Button("Save Key", action: save)
                     .disabled(key == savedKey)

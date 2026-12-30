@@ -26,6 +26,7 @@ nonisolated struct ModelCatalogEntry: Identifiable, Hashable, Sendable {
     let quantizationBits: Int?
     /// False for base models, which answer poorly in a chat.
     let hasChatTemplate: Bool
+    let mixtureOfExperts: MixtureOfExperts?
 
     init(
         id: String,
@@ -50,7 +51,8 @@ nonisolated struct ModelCatalogEntry: Identifiable, Hashable, Sendable {
         tags: [String] = [],
         lastModified: Date? = nil,
         quantizationBits: Int? = nil,
-        hasChatTemplate: Bool = true
+        hasChatTemplate: Bool = true,
+        mixtureOfExperts: MixtureOfExperts? = nil
     ) {
         self.id = id
         self.kind = kind
@@ -75,6 +77,7 @@ nonisolated struct ModelCatalogEntry: Identifiable, Hashable, Sendable {
         self.lastModified = lastModified
         self.quantizationBits = quantizationBits
         self.hasChatTemplate = hasChatTemplate
+        self.mixtureOfExperts = mixtureOfExperts
     }
 
     func withHydratedMetadata(
@@ -85,7 +88,8 @@ nonisolated struct ModelCatalogEntry: Identifiable, Hashable, Sendable {
         cachedPartialBytes: Int64? = nil,
         selectedFileSizes: [String: Int64]? = nil,
         maximumContextTokens: Int? = nil,
-        estimatedKVCacheBytesPerToken: Int64? = nil
+        estimatedKVCacheBytesPerToken: Int64? = nil,
+        mixtureOfExperts: MixtureOfExperts? = nil
     ) -> ModelCatalogEntry {
         ModelCatalogEntry(
             id: id,
@@ -110,7 +114,8 @@ nonisolated struct ModelCatalogEntry: Identifiable, Hashable, Sendable {
             tags: tags,
             lastModified: lastModified,
             quantizationBits: quantizationBits,
-            hasChatTemplate: hasChatTemplate
+            hasChatTemplate: hasChatTemplate,
+            mixtureOfExperts: mixtureOfExperts ?? self.mixtureOfExperts
         )
     }
 

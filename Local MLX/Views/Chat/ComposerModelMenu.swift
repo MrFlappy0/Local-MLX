@@ -8,7 +8,6 @@ struct ComposerModelMenu: View {
     let isDisabled: Bool
     let isModelLoaded: Bool
     let isLoadingModel: Bool
-    let liveTokensPerSecond: Double?
     let isThinkingEnabled: Bool
     let onToggleThinking: () -> Void
     let onSelectModel: (LocalModel) -> Void
@@ -17,9 +16,9 @@ struct ComposerModelMenu: View {
     let onOpenModels: () -> Void
     let onOpenDiscover: (() -> Void)?
 
-    @Environment(\.locale) private var locale
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @State private var isHovered = false
 
     /// With very large text on iPhone, a cut name says less than the model's icon alone.
     private var showsOnlyIcon: Bool {
@@ -75,10 +74,13 @@ struct ComposerModelMenu: View {
                 } else if let name = selectedModel?.name ?? conversationModelName {
                     ModelFamilyIcon(repositoryID: name, size: 18)
                 }
-                // On iPhone the family icon is enough; the name needs the room.
-                if !isLoadingModel, !isAppleModelSelected, horizontalSizeClass != .compact, isModelLoaded || (selectedModel == nil && conversationModelName == nil) {
-                    Image(systemName: isModelLoaded ? "checkmark.circle.fill" : "cpu")
-                        .foregroundStyle(isModelLoaded ? LocalMLXTheme.successTint : .secondary)
+                // A quiet dot says the model is in memory.
+                if isModelLoaded, !isLoadingModel, !isAppleModelSelected, horizontalSizeClass != .compact {
+                    Circle()
+                        .fill(LocalMLXTheme.successTint)
+                        .frame(width: 6, height: 6)
+                        .accessibilityHidden(true)
+                        .help("Loaded")
                 }
                 if !showsOnlyIcon {
                     title
@@ -86,18 +88,20 @@ struct ComposerModelMenu: View {
                         .minimumScaleFactor(0.8)
                         .truncationMode(.tail)
                 }
-                // No room on iPhone; the speed is already shown under each reply.
-                if horizontalSizeClass != .compact, let liveTokensPerSecond, liveTokensPerSecond > 0 {
-                    Text("\(liveTokensPerSecond.formatted(.number.precision(.fractionLength(1)).locale(locale))) tok/s")
-                        .foregroundStyle(.secondary)
-                        .monospacedDigit()
+                if horizontalSizeClass != .compact {
+                    Image(systemName: "chevron.up.chevron.down")
+                        .font(.caption2)
+                        .foregroundStyle(LocalMLXTheme.Ink.secondary)
+                        .accessibilityHidden(true)
                 }
             }
             // A smaller face on iPhone: the name has about half the row.
             .font(horizontalSizeClass == .compact ? .footnote.weight(.medium) : .subheadline.weight(.medium))
             .padding(.horizontal, horizontalSizeClass == .compact ? 8 : 12)
             .padding(.vertical, 7)
-            .background(LocalMLXTheme.subtleFill, in: Capsule())
+            .foregroundStyle(LocalMLXTheme.Ink.primary)
+            .background(isHovered && !isDisabled ? LocalMLXTheme.Surface.well : .clear, in: Capsule())
+            .contentShape(Capsule())
             .localMLXTouchTarget()
         }
         .menuOrder(.fixed)
@@ -105,7 +109,9 @@ struct ComposerModelMenu: View {
         .buttonStyle(.plain)
         .menuIndicator(.hidden)
         .disabled(isDisabled)
+        .onHover { isHovered = $0 }
         .accessibilityLabel(title)
+        .accessibilityValue(isModelLoaded && !isAppleModelSelected ? Text("Loaded") : Text(verbatim: ""))
         .accessibilityHint("Choose a model for this conversation.")
     }
 
@@ -147,7 +153,6 @@ struct ComposerModelMenu: View {
         isDisabled: false,
         isModelLoaded: false,
         isLoadingModel: false,
-        liveTokensPerSecond: nil,
         isThinkingEnabled: true,
         onToggleThinking: {},
         onSelectModel: { _ in },

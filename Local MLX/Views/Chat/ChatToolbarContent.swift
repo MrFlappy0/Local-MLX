@@ -75,6 +75,11 @@ struct ChatToolbarContent: ToolbarContent {
             }
         }
 
+        // Workspace tools, the conversation action and the inspector read as separate groups.
+        if !isCompact {
+            ToolbarSpacer(.fixed)
+        }
+
         if !isCompact || !showsPrivateChatButton {
             ToolbarItem(placement: .primaryAction) {
                 if isResettingConversation {
@@ -113,6 +118,10 @@ struct ChatToolbarContent: ToolbarContent {
             }
         }
         #endif
+
+        if !isCompact {
+            ToolbarSpacer(.fixed)
+        }
 
         ToolbarItem(placement: .automatic) {
             Button(action: onToggleInspector) {

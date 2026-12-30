@@ -134,7 +134,7 @@ struct VoiceConversationView: View {
                     Text(verbatim: words)
                         .padding(.horizontal, 14)
                         .padding(.vertical, 9)
-                        .background(LocalMLXTheme.subtleFill, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .background(LocalMLXTheme.subtleFill, in: RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.card, style: .continuous))
                         .frame(maxWidth: .infinity, alignment: .trailing)
                 }
                 if conversation.phase != .listening, !conversation.answer.isEmpty {

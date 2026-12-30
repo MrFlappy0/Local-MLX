@@ -24,7 +24,7 @@ struct MemorySettingsPage: View {
     private var store: LocalMemoryStore { .shared }
 
     var body: some View {
-        Form {
+        SettingsForm {
             Section {
                 SettingsPageHeader(.memory, detail: "What the assistant remembers from one chat to the next.")
             }
@@ -62,10 +62,10 @@ struct MemorySettingsPage: View {
                 }
                 if entries.isEmpty {
                     Text("Nothing remembered yet.")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(LocalMLXTheme.Ink.secondary)
                 } else if visibleEntries.isEmpty {
                     Text("No matching memory.")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(LocalMLXTheme.Ink.secondary)
                 }
                 ForEach(visibleEntries) { entry in
                     row(for: entry)
@@ -82,7 +82,7 @@ struct MemorySettingsPage: View {
             Section {
                 LabeledContent("Folder") {
                     Text(verbatim: folderName ?? "—")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(LocalMLXTheme.Ink.secondary)
                 }
                 Button("Choose Folder…") { isChoosingFolder = true }
                 Button("Export All Chats") { export() }
@@ -92,7 +92,7 @@ struct MemorySettingsPage: View {
                 if let exportStatus {
                     Text(verbatim: exportStatus)
                         .font(.callout)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(LocalMLXTheme.Ink.secondary)
                 }
             } header: {
                 Text("Markdown Export")
@@ -100,7 +100,6 @@ struct MemorySettingsPage: View {
                 Text("Chats are written to a \"Local MLX\" subfolder, for example in an Obsidian vault. Exporting again replaces those files.")
             }
         }
-        .formStyle(.grouped)
         .task {
             folderName = MarkdownFolderExport.folder()?.lastPathComponent
             await reload()
@@ -172,8 +171,11 @@ struct MemorySettingsPage: View {
     }
 
     private func row(for entry: MemoryEntry) -> some View {
-        HStack(spacing: 12) {
-            LocalMLXIconTile(symbol: entry.category.symbolName, tint: tint(of: entry.category), size: 30)
+        HStack(spacing: LocalMLXTheme.Spacing.md) {
+            Image(systemName: entry.category.symbolName)
+                .foregroundStyle(LocalMLXTheme.Ink.secondary)
+                .frame(width: LocalMLXTheme.Spacing.xl)
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: entry.text)
                     .fixedSize(horizontal: false, vertical: true)
@@ -183,7 +185,7 @@ struct MemorySettingsPage: View {
                     Text(entry.updatedAt, format: .dateTime.day().month(.abbreviated).year())
                 }
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(LocalMLXTheme.Ink.secondary)
             }
             Spacer(minLength: 4)
             Button(entry.pinned ? "Unpin" : "Pin", systemImage: entry.pinned ? "pin.fill" : "pin") {
@@ -191,7 +193,7 @@ struct MemorySettingsPage: View {
             }
             .labelStyle(.iconOnly)
             .buttonStyle(.borderless)
-            .foregroundStyle(entry.pinned ? AnyShapeStyle(LocalMLXTheme.accent) : AnyShapeStyle(.secondary))
+            .foregroundStyle(entry.pinned ? AnyShapeStyle(LocalMLXTheme.accent) : AnyShapeStyle(LocalMLXTheme.Ink.secondary))
             .localMLXTouchTarget()
             Menu {
                 actions(for: entry)
@@ -223,16 +225,6 @@ struct MemorySettingsPage: View {
         }
         Divider()
         Button("Forget", systemImage: "trash", role: .destructive) { entryToForget = entry }
-    }
-
-    private func tint(of category: MemoryCategory) -> Color {
-        switch category {
-        case .about: .blue
-        case .preference: .pink
-        case .work: .indigo
-        case .instruction: .orange
-        case .other: .gray
-        }
     }
 
     private func togglePin(_ entry: MemoryEntry) {

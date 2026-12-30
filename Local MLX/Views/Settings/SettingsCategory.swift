@@ -2,12 +2,9 @@ import SwiftUI
 
 enum SettingsCategory: String, CaseIterable, Hashable, Identifiable {
     case general
-    case appearance
     case chatAndGeneration
     case performance
     case storage
-    case modelDefaults
-    case iCloud
     case skills
     case voice
     case memory
@@ -21,12 +18,9 @@ enum SettingsCategory: String, CaseIterable, Hashable, Identifiable {
     var title: LocalizedStringKey {
         switch self {
         case .general: "General"
-        case .appearance: "Appearance"
         case .chatAndGeneration: "Chat & Generation"
-        case .performance: "Runtime"
-        case .storage: "Storage"
-        case .modelDefaults: "Model Defaults"
-        case .iCloud: "iCloud Sync"
+        case .performance: "Models & Runtime"
+        case .storage: "Storage & iCloud"
         case .skills: "Skills"
         case .voice: "Voice"
         case .memory: "Memory"
@@ -40,12 +34,9 @@ enum SettingsCategory: String, CaseIterable, Hashable, Identifiable {
     func localizedTitle(locale: Locale) -> String {
         switch self {
         case .general: localizedString("General", locale: locale)
-        case .appearance: localizedString("Appearance", locale: locale)
         case .chatAndGeneration: localizedString("Chat & Generation", locale: locale)
-        case .performance: localizedString("Runtime", locale: locale)
-        case .storage: localizedString("Storage", locale: locale)
-        case .modelDefaults: localizedString("Model Defaults", locale: locale)
-        case .iCloud: localizedString("iCloud Sync", locale: locale)
+        case .performance: localizedString("Models & Runtime", locale: locale)
+        case .storage: localizedString("Storage & iCloud", locale: locale)
         case .skills: localizedString("Skills", locale: locale)
         case .voice: localizedString("Voice", locale: locale)
         case .memory: localizedString("Memory", locale: locale)
@@ -58,13 +49,10 @@ enum SettingsCategory: String, CaseIterable, Hashable, Identifiable {
 
     var searchTerms: String {
         switch self {
-        case .general: "general menu bar intro history général barre menus historique"
-        case .appearance: "appearance theme light dark system language region apparence thème clair sombre langue"
+        case .general: "general menu bar intro history appearance theme light dark system language region avatar companion général barre menus historique apparence thème clair sombre langue compagnon"
         case .chatAndGeneration: "chat generation sampling temperature top-p thinking seed context json stop génération échantillonnage température réflexion graine contexte"
-        case .performance: "runtime engine moteur performance mlx hardware memory unload benchmark profile gpu bandwidth matériel mémoire décharger profil bande passante"
-        case .storage: "models storage hugging face cache clear download folder modèles stockage cache téléchargement dossier"
-        case .modelDefaults: "model defaults context length guardrails memory limit modèle défauts contexte garde-fous limite mémoire"
-        case .iCloud: "icloud sync drive backup conversations container conflict tombstones synchronisation sauvegarde conteneur conflits"
+        case .performance: "runtime engine moteur performance mlx hardware memory unload benchmark profile gpu bandwidth models context length guardrails memory limit defaults matériel mémoire décharger profil bande passante modèles contexte garde-fous limite défauts"
+        case .storage: "models storage hugging face cache clear download folder icloud sync drive backup conversations container conflict tombstones modèles stockage cache téléchargement dossier synchronisation sauvegarde conteneur conflits"
         case .skills: "skills import markdown zip instructions safety permissions compétences importer sécurité autorisations"
         case .voice: "voice speech dictation read aloud whisper tts voix dictée lecture audio"
         case .memory: "memory remember facts export markdown obsidian mémoire souvenirs informations exporter"
@@ -78,12 +66,9 @@ enum SettingsCategory: String, CaseIterable, Hashable, Identifiable {
     var symbol: String {
         switch self {
         case .general: "gearshape"
-        case .appearance: "paintbrush"
         case .chatAndGeneration: "slider.horizontal.3"
         case .performance: "gauge.with.dots.needle.67percent"
         case .storage: "internaldrive"
-        case .modelDefaults: "cpu.fill"
-        case .iCloud: "icloud"
         case .skills: "sparkles.rectangle.stack"
         case .voice: "waveform"
         case .memory: "brain"

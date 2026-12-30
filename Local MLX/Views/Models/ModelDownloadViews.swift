@@ -108,7 +108,7 @@ struct ModelDownloadToolbarButton: View {
                     .font(.headline)
                 Text(verbatim: error)
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(LocalMLXTheme.Ink.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 Button("Dismiss") {
                     isPresented = false
@@ -126,8 +126,7 @@ struct ModelDownloadToolbarButton: View {
                         isPresented = false
                         _ = modelCenter.useCompletedDownload(in: library)
                     }
-                    .buttonStyle(.borderedProminent)
-                    .tint(LocalMLXTheme.accent)
+                    .localMLXProminentButton()
                     .disabled(isModelBusy)
                     Button("Dismiss") {
                         isPresented = false

@@ -39,7 +39,7 @@ struct OnboardingModelStep: View {
     private var charging: some View {
         Group {
             PointerFollowingAvatar(
-                size: 170,
+                size: 110,
                 mood: isDownloading ? .thinking : .idle,
                 charge: isDownloading ? fraction ?? 0.05 : nil
             )
@@ -47,6 +47,7 @@ struct OnboardingModelStep: View {
 
             if isDownloading {
                 OnboardingHeading(title: "Charging up…", subtitle: "You can leave this screen: the download carries on.")
+                OnboardingMemoryCard(model: recommendation)
                 progress
                 appleShortcut
                 Button("Cancel Download", role: .destructive) { downloads?.cancelDownload() }
@@ -54,6 +55,7 @@ struct OnboardingModelStep: View {
                     .disabled(downloads?.isFinalizingDownload == true)
             } else {
                 OnboardingHeading(title: "One model and we're ready", subtitle: "It is downloaded once, then works offline.")
+                OnboardingMemoryCard(model: recommendation)
                 if let recommendation {
                     offer(recommendation)
                 }
@@ -95,12 +97,12 @@ struct OnboardingModelStep: View {
                 ForEach(confirmation.warnings, id: \.self) { warning in
                     Label(warning.message, systemImage: "exclamationmark.triangle.fill")
                         .font(.subheadline)
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(LocalMLXTheme.warningTint)
                 }
                 Button("Download Anyway") {
                     if let library { downloads?.download(confirmation.model, into: library) }
                 }
-                .buttonStyle(.borderedProminent)
+                .localMLXProminentButton()
                 .controlSize(.large)
                 Button("Cancel") { downloads?.cancelPendingDownload() }
                     .buttonStyle(.borderless)
@@ -109,7 +111,7 @@ struct OnboardingModelStep: View {
             if let error = downloads?.downloadError {
                 Label(error, systemImage: "exclamationmark.triangle.fill")
                     .font(.subheadline)
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(LocalMLXTheme.warningTint)
                     .multilineTextAlignment(.center)
             }
             Button {
@@ -135,7 +137,7 @@ struct OnboardingModelStep: View {
                 }
                 .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.borderedProminent)
+            .localMLXProminentButton()
             .controlSize(.large)
             // Another download, started elsewhere, must end first.
             .disabled(downloads?.isCheckingDownload == true || downloads?.downloadingModelID != nil)
@@ -193,7 +195,7 @@ struct OnboardingModelStep: View {
             } label: {
                 Text("Start Chatting").frame(maxWidth: .infinity)
             }
-            .buttonStyle(.borderedProminent)
+            .localMLXProminentButton()
             .controlSize(.large)
             .keyboardShortcut(.defaultAction)
         }

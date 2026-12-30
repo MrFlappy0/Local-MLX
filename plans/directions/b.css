@@ -1,0 +1,23 @@
+/* B · Page: answers are documents. Serif reading, a margin for facts, no boxes. */
+.b.light { --desk:#e6eae9; --bg:#fbfcfc; --card:#ffffff; --panel:#f1f4f3; --text:#14201d; --soft:#56635f; --line:#d8dfdd; --accent:#0d6550; --on:#fff; --warn:#8a4b00; --wall:linear-gradient(160deg,#9fbab2,#dce6e3); }
+.b.dark { --desk:#080b0a; --bg:#121615; --card:#1a1f1e; --panel:#0e1211; --text:#e9efed; --soft:#98a5a1; --line:#29312f; --accent:#62d0ac; --on:#04160f; --warn:#f0b366; --wall:linear-gradient(160deg,#10221d,#040807); }
+.b .serif { font-family: ui-serif, "New York", Georgia, serif; }
+.b .toc { width:240px; border-right:1px solid var(--line); padding:50px 20px 18px; gap:5px; }
+.b .toc .ch { font-family:ui-serif,"New York",Georgia,serif; font-size:17px; margin-top:14px; border-bottom:1px solid var(--line); padding-bottom:5px; }
+.b .toc .e { white-space:nowrap; padding:2px 0; }
+.b .e.on { color:var(--accent); font-weight:600; }
+.b .page { padding:48px 0 0 56px; gap:14px; overflow:hidden; }
+.b h4 { font-family:ui-serif,"New York",Georgia,serif; font-weight:600; font-size:28px; line-height:1.18; letter-spacing:-.01em; }
+.b .read { font-family:ui-serif,"New York",Georgia,serif; font-size:16px; line-height:1.62; }
+.b .code { border-left:2px solid var(--accent); padding:4px 0 4px 16px; }
+.b .margin { width:190px; padding:60px 24px 0; gap:16px; font-size:11px; color:var(--soft); }
+.b .margin b { display:block; color:var(--text); font-size:12px; }
+.b .prompt { margin:auto 56px 26px 0; border-top:1.5px solid var(--text); padding-top:12px; }
+.b .entry { border-top:1px solid var(--line); padding:12px 0; }
+.b .link { color:var(--accent); font-weight:600; text-decoration:underline; text-underline-offset:3px; white-space:nowrap; }
+.b .btn { background:var(--text); color:var(--bg); border-radius:6px; padding:10px 20px; font-weight:600; align-self:flex-start; }
+.b .phone .page { padding:14px 22px 0; }
+.b .phone .prompt { margin:auto 0 16px; }
+.b .phone h4 { font-size:22px; }
+.b .phone .read { font-size:14.5px; }
+.b .phone .entry { padding:8px 0; }

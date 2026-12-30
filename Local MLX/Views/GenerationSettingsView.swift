@@ -18,90 +18,65 @@ struct GenerationSettingsView: View {
     }
 
     var body: some View {
-        let scrollContent = ScrollView {
-            VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.lg) {
+        let form = SettingsForm {
+            Section {
                 SettingsPageHeader(.chatAndGeneration, detail: "How the model writes: creativity, length and reasoning. Applies to new replies.")
-                    .padding(12)
-                    .localMLXSurface(cornerRadius: LocalMLXTheme.cardCornerRadius)
+            }
 
-                settingsCard(
-                    "Essentials",
-                    subtitle: "Everyday controls for creativity, focus, length, and reasoning visibility."
-                ) {
-                    temperatureControl
-                    Divider()
-                    topPControl
-                    Divider()
-                    outputLengthControl
-                    Divider()
-                    thinkingControl
-                }
+            Section {
+                temperatureControl
+                topPControl
+                outputLengthControl
+                thinkingControl
+            } header: {
+                Text("Essentials")
+            } footer: {
+                Text("Everyday controls for creativity, focus, length, and reasoning visibility.")
+            }
 
-                disclosureCard(
-                    isExpanded: $showsAdvancedEngine,
-                    title: "Advanced MLX Engine",
-                    subtitle: "Memory profile, KV-cache quantization, context rotation window, and prefill batching."
-                ) {
-                    VStack(alignment: .leading, spacing: 18) {
-                        hardwareSummaryRow
-                        Divider()
-                        performanceProfileControl
-                        Divider()
-                        kvCacheBitsControl
-                        Divider()
-                        maxKVSizeControl
-                        Divider()
-                        prefillStepSizeControl
-                    }
-                    .padding(.top, 14)
-                }
+            disclosureSection(
+                isExpanded: $showsAdvancedEngine,
+                title: "Advanced MLX Engine",
+                subtitle: "Memory profile, KV-cache quantization, context rotation window, and prefill batching."
+            ) {
+                hardwareSummaryRow
+                performanceProfileControl
+                kvCacheBitsControl
+                maxKVSizeControl
+                prefillStepSizeControl
+            }
 
-                disclosureCard(
-                    isExpanded: $showsAdvancedSampling,
-                    title: "Advanced Sampling & Structured Output",
-                    subtitle: "Top-k, min-p, penalties, reproducible seeds, stop sequences, and JSON mode.",
-                    note: "When an override is off, the model's own generation config is preserved."
-                ) {
-                    VStack(alignment: .leading, spacing: 18) {
-                        topKControl
-                        Divider()
-                        minPControl
-                        Divider()
-                        repetitionPenaltyControl
-                        Divider()
-                        presencePenaltyControl
-                        Divider()
-                        frequencyPenaltyControl
-                        Divider()
-                        seedControl
-                        Divider()
-                        stopSequencesControl
-                        Divider()
-                        jsonModeControl
-                    }
-                    .padding(.top, 14)
-                }
+            disclosureSection(
+                isExpanded: $showsAdvancedSampling,
+                title: "Advanced Sampling & Structured Output",
+                subtitle: "Top-k, min-p, penalties, reproducible seeds, stop sequences, and JSON mode.",
+                note: "When an override is off, the model's own generation config is preserved."
+            ) {
+                topKControl
+                minPControl
+                repetitionPenaltyControl
+                presencePenaltyControl
+                frequencyPenaltyControl
+                seedControl
+                stopSequencesControl
+                jsonModeControl
+            }
 
+            Section {
                 Button("Reset Defaults", systemImage: "arrow.counterclockwise") {
                     store.update(.default)
                 }
                 .buttonStyle(.bordered)
                 .frame(maxWidth: .infinity)
             }
-            .frame(maxWidth: LocalMLXTheme.contentWidth, alignment: .leading)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 20)
-            .frame(maxWidth: .infinity, alignment: .top)
         }
-        .scrollIndicators(.hidden)
-        .background(LocalMLXTheme.groupedBackground)
-        .tint(LocalMLXTheme.accent)
 
         Group {
             if isEmbeddedInSettings {
-                scrollContent
+                form
             } else {
-                scrollContent
+                form
+                    .readableScrollWidth()
                     .localizedNavigationTitle("Generation")
             }
         }
@@ -143,7 +118,7 @@ struct GenerationSettingsView: View {
             .pickerStyle(.menu)
             Text(store.settings.performanceProfile.summaryDescription)
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(LocalMLXTheme.Ink.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -164,7 +139,7 @@ struct GenerationSettingsView: View {
             .pickerStyle(.segmented)
             Text("Compresses attention memory for longer conversations on Apple Silicon.")
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(LocalMLXTheme.Ink.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             if store.settings.kvCacheBits != nil {
                 LocalMLXInlineNotice(
@@ -189,7 +164,7 @@ struct GenerationSettingsView: View {
                         .font(.subheadline.weight(.semibold))
                     Text("Caps rotating KV cache tokens to keep memory predictable on long chats.")
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(LocalMLXTheme.Ink.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -215,7 +190,7 @@ struct GenerationSettingsView: View {
                         .font(.subheadline.weight(.semibold))
                     Text("Larger steps accelerate long prompts; smaller steps reduce peak GPU memory.")
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(LocalMLXTheme.Ink.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -269,7 +244,7 @@ struct GenerationSettingsView: View {
                     .font(.subheadline.weight(.semibold))
                 Text("For reasoning models, enables thinking tags so step-by-step reasoning appears in collapsible sections.")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(LocalMLXTheme.Ink.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -286,7 +261,7 @@ struct GenerationSettingsView: View {
                         .font(.subheadline.weight(.semibold))
                     Text("Limits each sampling step to the most likely token choices. Set 0 to disable the filter.")
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(LocalMLXTheme.Ink.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -312,7 +287,7 @@ struct GenerationSettingsView: View {
                         .font(.subheadline.weight(.semibold))
                     Text("Filters unlikely tokens relative to the most likely choice. Set 0 to disable the filter.")
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(LocalMLXTheme.Ink.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -383,7 +358,7 @@ struct GenerationSettingsView: View {
                         .font(.subheadline.weight(.semibold))
                     Text("Use the same seed to make sampling repeatable for the same model and prompt.")
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(LocalMLXTheme.Ink.secondary)
                 }
             }
             if let seed = store.settings.seed {
@@ -405,14 +380,17 @@ struct GenerationSettingsView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Stop sequences")
                 .font(.subheadline.weight(.semibold))
-            TextField("Comma-separated stop tokens (up to 8)", text: $stopSequencesText)
+            TextField(text: $stopSequencesText, prompt: Text("Comma-separated stop tokens (up to 8)")) {
+                Text("Comma-separated stop tokens (up to 8)")
+            }
+                .labelsHidden()
                 .textFieldStyle(.roundedBorder)
                 .onChange(of: stopSequencesText) { _, next in
                     store.setStopSequences(parseStopSequences(next))
                 }
             Text("Stops generation immediately if any specified sequence is produced.")
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(LocalMLXTheme.Ink.secondary)
         }
     }
 
@@ -427,20 +405,23 @@ struct GenerationSettingsView: View {
                         .font(.subheadline.weight(.semibold))
                     Text("Instructs compatible models to format replies as valid JSON.")
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(LocalMLXTheme.Ink.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
 
             if store.settings.jsonModeEnabled {
                 TextField(
-                    "Optional JSON Schema (e.g. {\"type\":\"object\"})",
                     text: Binding(
                         get: { store.settings.jsonSchema },
                         set: store.setJSONSchema
                     ),
+                    prompt: Text("Optional JSON Schema (e.g. {\"type\":\"object\"})"),
                     axis: .vertical
-                )
+                ) {
+                    Text("Optional JSON Schema (e.g. {\"type\":\"object\"})")
+                }
+                .labelsHidden()
                 .lineLimit(2...5)
                 .font(.caption.monospaced())
                 .textFieldStyle(.roundedBorder)
@@ -469,12 +450,12 @@ struct GenerationSettingsView: View {
                 Spacer()
                 Text(value.wrappedValue, format: .number.precision(.fractionLength(2)))
                     .font(.body.monospacedDigit())
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(LocalMLXTheme.Ink.secondary)
             }
             Slider(value: value, in: range, step: step)
             Text(detail)
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(LocalMLXTheme.Ink.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -500,7 +481,7 @@ struct GenerationSettingsView: View {
                         .font(.subheadline.weight(.semibold))
                     Text(detail)
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(LocalMLXTheme.Ink.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -519,48 +500,35 @@ struct GenerationSettingsView: View {
         }
     }
 
-    private func settingsCard<Content: View>(
-        _ title: LocalizedStringKey,
-        subtitle: LocalizedStringKey,
-        @ViewBuilder content: () -> Content
-    ) -> some View {
-        VStack(alignment: .leading, spacing: 16) {
-            LocalMLXSectionHeader(title, subtitle: subtitle)
-            content()
-        }
-        .padding(16)
-        .localMLXSurface(cornerRadius: LocalMLXTheme.cardCornerRadius)
-    }
-
-    private func disclosureCard<Content: View>(
+    private func disclosureSection<Content: View>(
         isExpanded: Binding<Bool>,
         title: LocalizedStringKey,
         subtitle: LocalizedStringKey,
         note: LocalizedStringKey? = nil,
         @ViewBuilder content: @escaping () -> Content
     ) -> some View {
-        DisclosureGroup(isExpanded: isExpanded) {
-            content()
-        } label: {
-            VStack(alignment: .leading, spacing: 3) {
-                Text(title)
-                    .font(.headline)
-                    .foregroundStyle(Color.primary)
-                Text(subtitle)
-                    .font(.caption)
-                    .foregroundStyle(Color.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                if let note {
-                    Text(note)
-                        .font(.caption2)
-                        .foregroundStyle(Color.secondary)
+        Section {
+            DisclosureGroup(isExpanded: isExpanded) {
+                content()
+            } label: {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(title)
+                        .font(.headline)
+                        .foregroundStyle(LocalMLXTheme.Ink.primary)
+                    Text(subtitle)
+                        .font(.caption)
+                        .foregroundStyle(LocalMLXTheme.Ink.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if let note {
+                        Text(note)
+                            .font(.caption)
+                            .foregroundStyle(LocalMLXTheme.Ink.secondary)
+                    }
                 }
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .multilineTextAlignment(.leading)
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(16)
-        .localMLXSurface(cornerRadius: LocalMLXTheme.cardCornerRadius)
     }
 
     private func controlLabel(_ title: LocalizedStringKey, value: String) -> some View {
@@ -569,7 +537,7 @@ struct GenerationSettingsView: View {
             Spacer()
             Text(value)
                 .font(.body.monospacedDigit())
-                .foregroundStyle(.secondary)
+                .foregroundStyle(LocalMLXTheme.Ink.secondary)
         }
     }
 }

@@ -24,8 +24,7 @@ struct RenameConversationSheet: View {
                 Button("Cancel", role: .cancel) { dismiss() }
                 Button("Save", action: save)
                     .keyboardShortcut(.defaultAction)
-                    .buttonStyle(.borderedProminent)
-                    .tint(LocalMLXTheme.accent)
+                    .localMLXProminentButton()
                     .disabled(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
         }

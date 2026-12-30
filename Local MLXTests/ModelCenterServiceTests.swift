@@ -136,26 +136,38 @@ struct ModelCenterServiceTests {
         #expect(
             ModelCenterCatalogPolicy.memoryFit(
                 weightBytes: 1_000_000_000,
-                physicalMemoryBytes: physicalMemory
+                physicalMemoryBytes: physicalMemory,
+                platform: .macOS
             ) == .likelyFits
         )
         #expect(
             ModelCenterCatalogPolicy.memoryFit(
                 weightBytes: 5_000_000_000,
-                physicalMemoryBytes: physicalMemory
+                physicalMemoryBytes: physicalMemory,
+                platform: .macOS
             ) == .tight
         )
         #expect(
             ModelCenterCatalogPolicy.memoryFit(
                 weightBytes: 7_000_000_000,
-                physicalMemoryBytes: physicalMemory
+                physicalMemoryBytes: physicalMemory,
+                platform: .macOS
             ) == .mayExceed
         )
         #expect(
             ModelCenterCatalogPolicy.memoryFit(
                 weightBytes: nil,
-                physicalMemoryBytes: physicalMemory
+                physicalMemoryBytes: physicalMemory,
+                platform: .macOS
             ) == .unknown
+        )
+        // An app gets a smaller share of the memory on iPhone and iPad.
+        #expect(
+            ModelCenterCatalogPolicy.memoryFit(
+                weightBytes: 5_000_000_000,
+                physicalMemoryBytes: physicalMemory,
+                platform: .iOS
+            ) == .mayExceed
         )
     }
 

@@ -73,11 +73,38 @@ extension LocalChatViewModel {
         )
     }
 
+    /// How full the context of the open chat is, once the model has reported it.
+    func contextUsage(for settings: GenerationSettings) -> ContextUsage? {
+        guard loadedModelID != nil else { return nil }
+        return ContextUsage(
+            tokens: contextTokenCount,
+            window: contextWindow(for: settings),
+            maxOutputTokens: settings.maxOutputTokens
+        )
+    }
+
+    /// What the runtime holds now, for the memory gauge.
+    var memoryReading: MemoryReading {
+        MemoryReading(
+            snapshot: gpuMemorySnapshot,
+            isModelLoaded: loadedModelID != nil,
+            isLoading: isLoadingModel,
+            isAppleModel: isAppleModelLoaded
+        )
+    }
+
+    /// Read from the model's files once per model: views ask for it on every update.
+    private var modelContextLimit: Int? {
+        guard let request = activeModelRequest else { return nil }
+        if let cached = cachedContextLimit, cached.directoryURL == request.directoryURL { return cached.tokens }
+        let tokens = ModelLibraryRepository.maximumContextTokens(inModelAt: request.directoryURL)
+        cachedContextLimit = (request.directoryURL, tokens)
+        return tokens
+    }
+
     private func contextWindow(for settings: GenerationSettings) -> Int {
         if isAppleModelLoaded { return ContextCompaction.appleModelWindow }
-        let modelLimit = activeModelRequest.flatMap {
-            ModelLibraryRepository.maximumContextTokens(inModelAt: $0.directoryURL)
-        }
+        let modelLimit = modelContextLimit
         return ContextCompaction.window(maxKVSize: settings.effectiveMaxKVSize, modelLimit: modelLimit)
     }
 

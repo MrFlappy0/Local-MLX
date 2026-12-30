@@ -31,14 +31,28 @@ struct LocalMLXLiveActivityWidget: Widget {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
+                DynamicIslandExpandedRegion(.trailing) {
+                    if state.phase != .completed {
+                        ElapsedTime(startedAt: context.attributes.startedAt)
+                            .font(.subheadline.monospacedDigit())
+                    }
+                }
                 DynamicIslandExpandedRegion(.bottom) {
-                    VStack(spacing: 8) {
-                        ActivityMetrics(attributes: context.attributes, state: state)
-                        Text(context.attributes.modelName)
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
-                            .truncationMode(.middle)
+                    // One row with Stop: the island clips anything taller.
+                    HStack(spacing: 12) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            ActivityMetrics(state: state)
+                                .minimumScaleFactor(0.8)
+                            Text(context.attributes.modelName)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
+                                .truncationMode(.middle)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        if state.phase != .completed {
+                            StopButton()
+                        }
                     }
                     .padding(.horizontal, 6)
                 }
@@ -70,72 +84,80 @@ private struct LockScreenActivityView: View {
     let state: GenerationState
 
     var body: some View {
-        VStack(spacing: 12) {
-            HStack(spacing: 10) {
-                LocalMLXAvatar(size: 40, mood: state.mood)
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .top, spacing: 12) {
+                LocalMLXAvatar(size: 36, mood: state.mood)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(state.conversationTitle)
                         .font(.headline)
                         .lineLimit(1)
-                    Text(attributes.modelName)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                        .truncationMode(.middle)
+                    HStack(spacing: 4) {
+                        PhaseLabel(phase: state.phase)
+                        Text(verbatim: "·")
+                            .foregroundStyle(.secondary)
+                            .accessibilityHidden(true)
+                        Text(attributes.modelName)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                    }
+                    .font(.caption)
                 }
                 Spacer(minLength: 8)
-                PhaseLabel(phase: state.phase)
+                if state.phase != .completed {
+                    ElapsedTime(startedAt: attributes.startedAt)
+                        .font(.subheadline.monospacedDigit())
+                }
             }
-            ActivityMetrics(attributes: attributes, state: state)
+            ActivityMetrics(state: state)
+            if state.phase != .completed {
+                StopButton()
+            }
         }
         .padding(16)
     }
 }
 
-/// Elapsed time, speed and length, with Stop while the reply is being written.
+/// Speed and length of the reply.
 private struct ActivityMetrics: View {
-    let attributes: LocalMLXGenerationAttributes
     let state: GenerationState
 
     var body: some View {
-        HStack(spacing: 18) {
-            if state.phase != .completed {
-                metric("Elapsed") {
-                    ElapsedTime(startedAt: attributes.startedAt)
-                        .frame(maxWidth: 56, alignment: .leading)
-                }
-            }
-            metric("tok/s") {
-                Text(state.tokensPerSecond.map { $0.formatted(.number.precision(.fractionLength(1))) } ?? "–")
-            }
-            metric("characters") {
-                Text(state.generatedCharacters.formatted())
-                    .contentTransition(.numericText())
-            }
-            Spacer(minLength: 0)
-            if state.phase != .completed {
-                Button(intent: StopGenerationIntent()) {
-                    Image(systemName: "stop.fill")
-                        .font(.body.weight(.semibold))
-                        .frame(width: 36, height: 36)
-                        .background(.red, in: Circle())
-                        .foregroundStyle(.white)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Stop")
-            }
+        HStack(spacing: 6) {
+            metric(state.tokensPerSecond.map { $0.formatted(.number.precision(.fractionLength(1))) } ?? "–", "tok/s")
+            Text(verbatim: "·")
+                .accessibilityHidden(true)
+            metric(state.generatedCharacters.formatted(), "characters")
         }
+        .font(.subheadline.monospacedDigit())
+        .foregroundStyle(.secondary)
+        .lineLimit(1)
     }
 
-    private func metric(_ caption: LocalizedStringKey, @ViewBuilder value: () -> some View) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            value()
-                .font(.title3.weight(.semibold).monospacedDigit())
-                .lineLimit(1)
-            Text(caption)
-                .font(.caption2)
-                .foregroundStyle(.secondary)
+    private func metric(_ value: String, _ unit: LocalizedStringKey) -> some View {
+        HStack(spacing: 4) {
+            Text(verbatim: value)
+                .foregroundStyle(.primary)
+                .contentTransition(.numericText())
+            Text(unit)
         }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Neutral: stopping loses nothing, and red is kept for errors.
+private struct StopButton: View {
+    var body: some View {
+        Button(intent: StopGenerationIntent()) {
+            Label("Stop", systemImage: "stop.fill")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.white)
+                .padding(.horizontal, 16)
+                .frame(minHeight: 36)
+                .background(.white.opacity(0.14), in: Capsule())
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
     }
 }
 
@@ -145,6 +167,10 @@ private struct ElapsedTime: View {
 
     var body: some View {
         Text(timerInterval: startedAt...startedAt.addingTimeInterval(3_600), countsDown: false)
+            .multilineTextAlignment(.trailing)
+            .frame(maxWidth: 56, alignment: .trailing)
+            .accessibilityLabel("Elapsed")
+            .accessibilityValue(Text(timerInterval: startedAt...startedAt.addingTimeInterval(3_600), countsDown: false))
     }
 }
 
@@ -156,17 +182,20 @@ private struct CompactStatus: View {
         Group {
             if state.phase == .completed {
                 Image(systemName: "checkmark.circle.fill")
-                    .foregroundStyle(.green)
+                    .foregroundStyle(GaugePalette.success.color)
+                    .accessibilityLabel("Done")
             } else if let speed = state.tokensPerSecond {
                 Text("\(speed.formatted(.number.precision(.fractionLength(0)))) t/s")
+                    .foregroundStyle(LocalMLXWidgetStyle.accent)
             } else {
                 ElapsedTime(startedAt: startedAt)
-                    .multilineTextAlignment(.trailing)
+                    .foregroundStyle(LocalMLXWidgetStyle.accent)
                     .frame(maxWidth: 40)
             }
         }
         .font(.caption.weight(.semibold).monospacedDigit())
-        .foregroundStyle(LocalMLXWidgetStyle.accent)
+        // The island is black in both appearances.
+        .environment(\.colorScheme, .dark)
     }
 }
 
@@ -177,38 +206,51 @@ private struct PhaseLabel: View {
         Group {
             switch phase {
             case .loading:
-                Label("Loading", systemImage: "hourglass").foregroundStyle(.orange)
+                Label("Loading", systemImage: "hourglass").foregroundStyle(GaugePalette.warning.color)
             case .thinking:
                 Label("Thinking", systemImage: "sparkles").foregroundStyle(LocalMLXWidgetStyle.accent)
             case .generating:
                 Label("Generating", systemImage: "waveform").foregroundStyle(LocalMLXWidgetStyle.accent)
             case .completed:
-                Label("Done", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
+                Label("Done", systemImage: "checkmark.circle.fill").foregroundStyle(GaugePalette.success.color)
             }
         }
         .font(.caption)
+        .lineLimit(1)
+        .fixedSize()
+        .environment(\.colorScheme, .dark)
     }
 }
 
 #if DEBUG
-private let previewAttributes = LocalMLXGenerationAttributes(modelName: "Qwen3-4B-4bit", startedAt: .now.addingTimeInterval(-12))
+private let previewAttributes = LocalMLXGenerationAttributes(
+    modelName: "Qwen3-4B-4bit",
+    startedAt: .now.addingTimeInterval(-12)
+)
+
+private let previewState = GenerationState(
+    phase: .generating,
+    generatedCharacters: 1240,
+    tokensPerSecond: 44,
+    conversationTitle: "Bread recipe"
+)
 
 #Preview("Expanded", as: .dynamicIsland(.expanded), using: previewAttributes) {
     LocalMLXLiveActivityWidget()
 } contentStates: {
-    GenerationState(phase: .generating, generatedCharacters: 842, tokensPerSecond: 31.4, conversationTitle: "Bread recipe")
+    previewState
 }
 
 #Preview("Compact", as: .dynamicIsland(.compact), using: previewAttributes) {
     LocalMLXLiveActivityWidget()
 } contentStates: {
-    GenerationState(phase: .generating, generatedCharacters: 842, tokensPerSecond: 31.4, conversationTitle: "Bread recipe")
+    previewState
 }
 
 #Preview("Lock Screen", as: .content, using: previewAttributes) {
     LocalMLXLiveActivityWidget()
 } contentStates: {
-    GenerationState(phase: .generating, generatedCharacters: 842, tokensPerSecond: 31.4, conversationTitle: "Bread recipe")
+    previewState
 }
 #endif
 #endif

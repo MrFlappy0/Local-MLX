@@ -247,8 +247,7 @@ struct DocumentWorkspaceView: View {
                 Button("Create Workspace") {
                     isCreateSheetPresented = true
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(LocalMLXTheme.accent)
+                .localMLXProminentButton()
             }
         }
         .padding(24)

@@ -7,28 +7,22 @@ struct SettingsSidebar: View {
     let selectedCategory: SettingsCategory
     let onSelect: (SettingsCategory) -> Void
 
-    private var listed: [SettingsHub] {
-        SettingsHub.all.filter { !$0.categories.filter(categories.contains).isEmpty }
+    private var listed: [SettingsGroup] {
+        SettingsGroup.all.filter { !$0.categories.filter(categories.contains).isEmpty }
     }
 
-    private var selection: Binding<String?> {
+    private var selection: Binding<SettingsCategory?> {
         Binding(
-            get: { SettingsHub.containing(.category(selectedCategory))?.id },
-            set: { id in
-                guard let hub = SettingsHub.all.first(where: { $0.id == id }),
-                      !hub.categories.contains(selectedCategory),
-                      let first = hub.categories.first(where: categories.contains)
-                else { return }
-                onSelect(first)
-            }
+            get: { selectedCategory },
+            set: { if let category = $0 { onSelect(category) } }
         )
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 8) {
+            HStack(spacing: LocalMLXTheme.Spacing.sm) {
                 Image(systemName: "magnifyingglass")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(LocalMLXTheme.Ink.secondary)
                     .accessibilityHidden(true)
                 TextField("Search settings", text: $searchText)
                     .textFieldStyle(.plain)
@@ -37,7 +31,7 @@ struct SettingsSidebar: View {
                         searchText = ""
                     } label: {
                         Image(systemName: "xmark.circle.fill")
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(LocalMLXTheme.Ink.secondary)
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Clear search")
@@ -46,22 +40,29 @@ struct SettingsSidebar: View {
             .padding(.horizontal, 10)
             .padding(.vertical, 7)
             .localMLXSurface(cornerRadius: LocalMLXTheme.compactCornerRadius)
-            .padding(.horizontal, 12)
-            .padding(.top, 12)
+            .padding(.horizontal, LocalMLXTheme.Spacing.md)
+            .padding(.top, LocalMLXTheme.Spacing.md)
 
             if categories.isEmpty {
                 ContentUnavailableView.search(text: searchText)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                // Same entries and order as the settings shell of the main window.
-                List(listed, selection: selection) { hub in
-                    Label(hub.title, systemImage: hub.destinations[0].symbol)
-                        .tag(hub.id)
+                // Same groups and order as the settings list of the main window.
+                List(selection: selection) {
+                    ForEach(listed) { group in
+                        Section(group.title) {
+                            ForEach(group.categories.filter(categories.contains)) { category in
+                                Label(category.title, systemImage: category.symbol)
+                                    .listItemTint(.monochrome)
+                                    .tag(category)
+                            }
+                        }
+                    }
                 }
                 .listStyle(.sidebar)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(LocalMLXTheme.surface)
+        .background(LocalMLXTheme.Surface.sidebar)
     }
 }

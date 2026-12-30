@@ -11,7 +11,7 @@ struct PrivacySettingsPage: View {
     var body: some View {
         let appVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
         let buildNumber = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"
-        return Form {
+        return SettingsForm {
             Section {
                 SettingsPageHeader(.privacy, detail: "Everything runs on this device. Here is what can leave it, and when.")
             }
@@ -20,7 +20,7 @@ struct PrivacySettingsPage: View {
                 Label {
                     Text("Inference, document extraction, OCR, and BM25/NaturalLanguage retrieval run locally on Apple Silicon. Hugging Face is contacted only when browsing or downloading models. The optional Local API binds strictly to 127.0.0.1 with a bearer token.")
                         .font(.callout)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(LocalMLXTheme.Ink.secondary)
                 } icon: {
                     Image(systemName: "lock.shield")
                 }
@@ -29,7 +29,7 @@ struct PrivacySettingsPage: View {
                 Label {
                     Text("Web search is off until you turn it on. Search words then go to the provider chosen in the Web Search settings, and this device downloads the pages it reads.")
                         .font(.callout)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(LocalMLXTheme.Ink.secondary)
                 } icon: {
                     Image(systemName: "globe")
                 }
@@ -75,7 +75,6 @@ struct PrivacySettingsPage: View {
                 }
             }
         }
-        .formStyle(.grouped)
         .alert("Are you 18 or older?", isPresented: $isConfirmingAge) {
             Button("I Am 18 or Older") { showsUnfiltered = true }
             Button("Cancel", role: .cancel) {}

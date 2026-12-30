@@ -10,44 +10,28 @@ struct ModelCatalogRow: View {
 
     var body: some View {
         Button(action: onSelect) {
-            HStack(alignment: .top, spacing: 10) {
-                ModelFamilyIcon(repositoryID: model.id, size: 36)
-                VStack(alignment: .leading, spacing: 3) {
-                    HStack(spacing: 6) {
-                        Text(verbatim: model.title)
-                            .font(.subheadline.weight(.semibold))
-                            .lineLimit(1)
-                            .truncationMode(.middle)
-                        Spacer(minLength: 4)
-                        status
+            ModelRow(repositoryID: model.id, title: model.title) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: facts)
+                        .foregroundStyle(LocalMLXTheme.Ink.secondary)
+                        .monospacedDigit()
+                        .lineLimit(1)
+                    ModelRowGauge(
+                        weightBytes: model.estimatedWeightBytes,
+                        kvCacheBytesPerToken: model.estimatedKVCacheBytesPerToken
+                    )
+                }
+            } accessory: {
+                HStack(spacing: LocalMLXTheme.Spacing.sm) {
+                    ForEach(model.capabilities) {
+                        ModelCapabilityBadge(capability: $0, showsTitle: false)
                     }
-                    HStack(spacing: 6) {
-                        Text(verbatim: facts)
-                            .font(.caption)
-                            .foregroundStyle(isSelected ? AnyShapeStyle(.white.opacity(0.85)) : AnyShapeStyle(.secondary))
-                            .monospacedDigit()
-                            .lineLimit(1)
-                        Spacer(minLength: 4)
-                        if !model.capabilities.isEmpty {
-                            HStack(spacing: 4) {
-                                ForEach(model.capabilities) { ModelCapabilityBadge(capability: $0, showsTitle: false) }
-                            }
-                            .padding(2)
-                            .background(isSelected ? AnyShapeStyle(.white) : AnyShapeStyle(.clear), in: Capsule())
-                        }
-                    }
+                    status
                 }
             }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 9)
-            .foregroundStyle(isSelected ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
-            .background(
-                isSelected ? LocalMLXTheme.accent : Color.clear,
-                in: RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.medium, style: .continuous)
-            )
-            .contentShape(Rectangle())
+            .padding(.vertical, LocalMLXTheme.Spacing.sm)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.gaugeRow(isSelected: isSelected))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 

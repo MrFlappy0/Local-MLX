@@ -68,6 +68,7 @@ extension ChatView {
                 tone: .info,
                 message: localizedString("A model comparison is running. Chat resumes when it finishes.", locale: locale)
             )
+            .frame(maxWidth: ChatStyle.columnWidth)
             .padding(.horizontal, 16)
             .padding(.top, 8)
         }
@@ -172,7 +173,8 @@ extension ChatView {
                     Task { await viewModel.send(followUp.prompt, settings: generationSettings.settings) }
                 },
                 speechCoordinator: .shared,
-                findTarget: find.target
+                findTarget: find.target,
+                prefillProgress: viewModel.isGenerating ? viewModel.prefillProgress : nil
             )
             .safeAreaInset(edge: .top, spacing: 0) {
                 if find.isPresented {
