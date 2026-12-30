@@ -217,6 +217,8 @@ extension LocalChatViewModel {
             }
         }
 
+        // Before the load ends: the widgets must not receive the previous model's measure.
+        await refreshMemorySnapshot()
         finishModelLoad()
         recordModelActivity()
 

@@ -332,6 +332,7 @@ final class AppCoordinator {
         await chatViewModel.refreshRecentConversations()
         await chatViewModel.refreshSkills()
         await chatViewModel.refreshMemorySnapshot()
+        chatViewModel.publishWidgetSnapshot()
         await sync.refreshAvailability()
 
         if sync.availability == .available {

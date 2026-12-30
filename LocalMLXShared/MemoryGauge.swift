@@ -20,8 +20,13 @@ struct MemoryGauge: View {
         }
     }
 
+    /// Fills. No bounce: a measure never overshoots its value.
+    nonisolated static let animation: Animation = .spring(duration: 0.5, bounce: 0)
+
     let scale: MemoryScale
     var size = Size.bar
+    /// For tinted and vibrant widgets, where the system keeps only the opacity of a colour.
+    var isMonochrome = false
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -29,14 +34,14 @@ struct MemoryGauge: View {
         GeometryReader { proxy in
             let width = proxy.size.width
             ZStack(alignment: .leading) {
-                Capsule().fill(LocalMLXTheme.GaugeColor.track)
+                Capsule().fill(trackColor)
 
                 HStack(spacing: 0) {
                     Rectangle()
-                        .fill(scale.isOverLimit ? LocalMLXTheme.dangerTint : LocalMLXTheme.GaugeColor.weights)
+                        .fill(weightsColor)
                         .frame(width: segment(scale.weights, of: width))
                     // Hatched, so the two parts differ without their colour.
-                    HatchedSegment(lineSpacing: size == .line ? 3 : 4)
+                    HatchedSegment(lineSpacing: size == .line ? 3 : 4, fill: workingColor)
                         .frame(width: segment(scale.working, of: width))
                 }
                 .clipShape(Capsule())
@@ -48,31 +53,33 @@ struct MemoryGauge: View {
                         .frame(width: segment(scale.estimate, of: width))
                 }
 
-                Capsule().strokeBorder(LocalMLXTheme.GaugeColor.outline, lineWidth: size == .line ? 0.5 : 1)
+                Capsule().strokeBorder(outlineColor, lineWidth: size == .line ? 0.5 : 1)
             }
             .frame(height: size.height)
             // Over the bar rather than in it: the tick is taller and must not stretch it.
             .overlay(alignment: .leading) {
                 if let limit = scale.limit {
                     Capsule()
-                        .fill(LocalMLXTheme.Ink.primary)
+                        .fill(tickColor)
                         .frame(width: 1.5, height: size.height + (size == .line ? 4 : 8))
                         .offset(x: width * limit - 0.75)
                 }
             }
-            .animation(
-                LocalMLXTheme.Motion.resolved(LocalMLXTheme.Motion.gauge, reduceMotion: reduceMotion),
-                value: scale
-            )
+            .animation(reduceMotion ? nil : Self.animation, value: scale)
         }
         .frame(height: size.height)
         // The text beside a gauge carries its value.
         .accessibilityHidden(true)
     }
 
-    private var estimateColor: Color {
-        scale.isOverLimit ? LocalMLXTheme.dangerTint : LocalMLXTheme.accent
-    }
+    private var accentColor: Color { isMonochrome ? .primary : GaugePalette.accent.color }
+    private var dangerColor: Color { isMonochrome ? .primary : GaugePalette.critical.color }
+    private var trackColor: Color { isMonochrome ? .primary.opacity(0.2) : GaugePalette.gaugeTrack.color }
+    private var workingColor: Color { isMonochrome ? .primary.opacity(0.55) : GaugePalette.gaugeWorking.color }
+    private var outlineColor: Color { isMonochrome ? .primary.opacity(0.4) : GaugePalette.gaugeOutline.color }
+    private var tickColor: Color { isMonochrome ? .primary : GaugePalette.ink.color }
+    private var weightsColor: Color { scale.isOverLimit ? dangerColor : accentColor }
+    private var estimateColor: Color { weightsColor }
 
     /// Anything measured stays visible, however small.
     private func segment(_ share: Double, of width: CGFloat) -> CGFloat {
@@ -83,9 +90,10 @@ struct MemoryGauge: View {
 /// Diagonal lines over the lighter gauge blue.
 struct HatchedSegment: View {
     var lineSpacing: CGFloat = 4
+    var fill = GaugePalette.gaugeWorking.color
 
     var body: some View {
-        LocalMLXTheme.GaugeColor.working
+        fill
             .overlay {
                 HatchLines(spacing: lineSpacing)
                     .stroke(.white.opacity(0.55), lineWidth: 1)
@@ -111,19 +119,28 @@ nonisolated private struct HatchLines: Shape {
 
 #Preview("Memory Gauge") {
     let gigabyte: Int64 = 1_073_741_824
-    let loaded = MemoryScale(.sample(.loaded))
+    let scale = { (weights: Int64, working: Int64) in
+        MemoryScale(
+            weightsBytes: weights * gigabyte,
+            workingBytes: working * gigabyte,
+            limitBytes: 12 * gigabyte,
+            physicalBytes: 16 * gigabyte,
+            isOverLimit: weights + working > 12
+        )
+    }
     VStack(spacing: 24) {
-        MemoryGauge(scale: loaded, size: .line)
-        MemoryGauge(scale: loaded)
-        MemoryGauge(scale: loaded, size: .scale)
-        MemoryGauge(scale: MemoryScale(.sample(.noModel)))
-        MemoryGauge(scale: MemoryScale(.sample(.overLimit)))
+        MemoryGauge(scale: scale(5, 1), size: .line)
+        MemoryGauge(scale: scale(5, 1))
+        MemoryGauge(scale: scale(5, 1), size: .scale)
+        MemoryGauge(scale: scale(0, 0))
+        MemoryGauge(scale: scale(12, 1))
         MemoryGauge(scale: MemoryScale(
             estimatedBytes: 6 * gigabyte, physicalBytes: 16 * gigabyte, limitBytes: 12 * gigabyte
         ), size: .scale)
-        MemoryGauge(scale: loaded).environment(\.layoutDirection, .rightToLeft)
+        MemoryGauge(scale: scale(5, 1)).environment(\.layoutDirection, .rightToLeft)
+        MemoryGauge(scale: scale(5, 1), isMonochrome: true)
     }
     .padding(24)
     .frame(width: 320)
-    .background(LocalMLXTheme.Surface.sidebar)
+    .background(GaugePalette.sidebar.color)
 }

@@ -342,6 +342,7 @@ final class LocalChatViewModel {
             pinnedConversations: chats.pinned,
             projects: chats.projects,
             isLocked: UserDefaults.standard.bool(forKey: LocalMLXPreferenceKeys.appLockEnabled),
+            memory: LocalMLXWidgetMemory(memoryReading),
             updatedAt: .now
         )
         let publisher = widgetPublisher

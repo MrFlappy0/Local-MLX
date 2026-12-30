@@ -64,7 +64,7 @@ Light / dark.
 | Opaque sidebar | System material on Mac and iPad, `sidebar` colour in the iPhone drawer | Native look, same ink colours. |
 
 ## Before / after
-Built (chat, sidebar, Models and Settings, first launch):
+Built (chat, sidebar, Models and Settings, first launch, widgets, menu bar):
 
 | Surface | Before | After | Preserved |
 | --- | --- | --- | --- |
@@ -74,18 +74,21 @@ Built (chat, sidebar, Models and Settings, first launch):
 | Models | Grouped list with repeated memory wording | Device budget once, a thin gauge and verdict on each row, redacted placeholders while loading | Catalogue, downloads, filters, verdict logic |
 | Settings | Mixed card styles, coloured icon tiles | One grouped form style, monochrome icons, memory gauge and legend in Runtime | Every setting |
 | First launch | Gradient backdrop, large companion, text-only recommendation | Plain canvas, smaller companion, device memory card with the model estimate on wake, goal and model steps | Five steps, Skip, download states |
+| Widgets, Live Activity | Gradient cards, coloured action tiles, memory as a number | Gauge surfaces, the device memory bar and its value, neutral actions, a notice when measures are older than 15 min | Families, actions, chat lists, app lock |
+| Menu bar | GPU memory as a text row | Device memory card with the bar, restyled reply, recent chats and footer | Every action and section |
 
 Known difference: the prompt token count is hidden while the model is unloaded.
+
+Known limits: after quitting the app, a widget keeps the last measure until it flags it as out of date. The lock screen widget and the light Live Activity were not rendered faithfully by Xcode previews.
 
 Planned:
 
 | Surface | Changes | Preserved |
 | --- | --- | --- |
-| Widgets, menu bar | Same bar everywhere | Families, actions |
 | Website | Real screenshot, memory scale | Copy, legal pages |
 
 ## Implementation batches
-Batches 1 to 8 are done. Batches 4 and 5 were the packages in `../chat-sidebar-packages.md`, which also orders the others.
+Batches 1 to 9 are done. Batches 4 and 5 were the packages in `../chat-sidebar-packages.md`, which also orders the others.
 
 1 tokens and contrast · 2 gauge and tests · 3 live memory · 4 sidebar and composer · 5 conversation and compare · 6 models · 7 settings · 8 first launch and states · 9 widgets and menu bar · 10 website.
 

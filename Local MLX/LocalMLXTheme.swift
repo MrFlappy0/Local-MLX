@@ -58,8 +58,8 @@ enum LocalMLXTheme {
     enum Motion {
         static let quick: Animation = .easeOut(duration: 0.15)
         static let standard: Animation = .smooth(duration: 0.25)
-        /// Gauge fills. No bounce: a measure never overshoots its value.
-        static let gauge: Animation = .spring(duration: 0.5, bounce: 0)
+        /// Gauge fills, shared with the widgets.
+        static let gauge: Animation = MemoryGauge.animation
 
         /// Returns nil (no animation) when Reduce Motion is on.
         static func resolved(_ animation: Animation, reduceMotion: Bool) -> Animation? {
@@ -69,37 +69,12 @@ enum LocalMLXTheme {
 
     /// Builds a colour that adapts to light and dark appearance without asset catalog entries.
     nonisolated static func adaptive(light: (Double, Double, Double), dark: (Double, Double, Double)) -> Color {
-        resolved { isDark, _ in isDark ? dark : light }
+        Color.dynamic { isDark, _ in isDark ? dark : light }
     }
 
     /// A palette role, following the appearance and Increase Contrast.
     nonisolated static func color(_ role: PaletteColor) -> Color {
-        resolved { isDark, isHighContrast in
-            PaletteColor.components(role.hex(isDark: isDark, isHighContrast: isHighContrast))
-        }
-    }
-
-    /// Nonisolated on purpose: the system resolves these colours from its rendering thread too, and a
-    /// main-actor closure stops the app there.
-    private nonisolated static func resolved(
-        _ components: @escaping @Sendable (_ isDark: Bool, _ isHighContrast: Bool) -> (Double, Double, Double)
-    ) -> Color {
-        #if os(macOS)
-        Color(nsColor: NSColor(name: nil) { appearance in
-            let match = appearance.bestMatch(from: [
-                .aqua, .darkAqua, .accessibilityHighContrastAqua, .accessibilityHighContrastDarkAqua
-            ])
-            let isDark = match == .darkAqua || match == .accessibilityHighContrastDarkAqua
-            let isHighContrast = match == .accessibilityHighContrastAqua || match == .accessibilityHighContrastDarkAqua
-            let (r, g, b) = components(isDark, isHighContrast)
-            return NSColor(srgbRed: r, green: g, blue: b, alpha: 1)
-        })
-        #else
-        Color(uiColor: UIColor { traits in
-            let (r, g, b) = components(traits.userInterfaceStyle == .dark, traits.accessibilityContrast == .high)
-            return UIColor(red: r, green: g, blue: b, alpha: 1)
-        })
-        #endif
+        role.color
     }
 
     /// Named surfaces for screens.

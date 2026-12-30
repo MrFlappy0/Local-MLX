@@ -62,43 +62,34 @@ nonisolated struct MemoryReading: Equatable, Sendable {
     var nominalPhysicalBytes: Int64 { Self.nominal(physicalBytes) }
 
     static func nominal(_ bytes: Int64) -> Int64 {
-        let gigabyte = 1_073_741_824.0
-        return Int64((Double(bytes) / gigabyte).rounded() * gigabyte)
+        MemoryScale.nominalBytes(bytes)
     }
 }
 
-/// The parts of a memory gauge as shares of its length, always between 0 and 1.
-nonisolated struct MemoryScale: Equatable, Sendable {
-    var weights = 0.0
-    var working = 0.0
-    var estimate = 0.0
-    /// Where the limit is marked, when it falls on the scale.
-    var limit: Double?
-    var isOverLimit = false
-
-    init(_ reading: MemoryReading) {
-        let total = Double(reading.physicalBytes)
-        guard total > 0 else { return }
-        weights = Self.share(reading.weightsBytes, of: total)
-        working = min(Self.share(reading.workingBytes, of: total), 1 - weights)
-        limit = Self.limitShare(reading.limitBytes, of: total)
-        isOverLimit = reading.phase == .overLimit
+extension MemoryScale {
+    nonisolated init(_ reading: MemoryReading) {
+        self.init(
+            weightsBytes: reading.weightsBytes,
+            workingBytes: reading.workingBytes,
+            limitBytes: reading.limitBytes,
+            physicalBytes: reading.physicalBytes,
+            isOverLimit: reading.phase == .overLimit
+        )
     }
+}
 
-    /// A model that has not run here yet: drawn as an outline, never as a measure.
-    init(estimatedBytes: Int64, physicalBytes: Int64, limitBytes: Int64? = nil) {
-        let total = Double(physicalBytes)
-        guard total > 0 else { return }
-        estimate = Self.share(estimatedBytes, of: total)
-        limit = Self.limitShare(limitBytes, of: total)
-        isOverLimit = estimatedBytes > min(limitBytes ?? physicalBytes, physicalBytes)
-    }
-
-    private static func share(_ bytes: Int64, of total: Double) -> Double {
-        min(max(Double(bytes) / total, 0), 1)
-    }
-
-    private static func limitShare(_ bytes: Int64?, of total: Double) -> Double? {
-        bytes.map { Double($0) / total }.flatMap { $0 > 0 && $0 < 1 ? $0 : nil }
+extension LocalMLXWidgetMemory {
+    /// Nil when there is nothing measured to show: no gauge is better than an invented one.
+    nonisolated init?(_ reading: MemoryReading) {
+        switch reading.phase {
+        case .unavailable, .systemManaged, .loading: return nil
+        case .noModel, .loaded, .overLimit: break
+        }
+        self.init(
+            weightsBytes: reading.weightsBytes,
+            workingBytes: reading.workingBytes,
+            limitBytes: reading.limitBytes,
+            isOverLimit: reading.phase == .overLimit
+        )
     }
 }
