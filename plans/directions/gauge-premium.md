@@ -64,13 +64,22 @@ Light / dark.
 | Opaque sidebar | System material on Mac and iPad, `sidebar` colour in the iPhone drawer | Native look, same ink colours. |
 
 ## Before / after
+Built and merged locally (chat and sidebar):
+
+| Surface | Before | After | Preserved |
+| --- | --- | --- | --- |
+| Sidebar, iOS drawer | Tinted selection, an icon on every chat | Neutral selection, no chat icons, History at the top, recents by date, actions on hover, memory bar at the foot, pin mark in search results | Sections, search, history |
+| Conversation | Replies in bubbles, thinking expanded | No reply bubble, 720 pt column, collapsed reasoning with its token count, code header | All message actions, Compare |
+| Composer | Controls and memory gauge inside the composer | Solid card over a readout strip: context state left, ring right; stop button neutral | All controls |
+
+Known difference: the prompt token count is hidden while the model is unloaded.
+
+Planned:
+
 | Surface | Changes | Preserved |
 | --- | --- | --- |
-| Sidebar | Neutral selection, no chat icons, History at the top, recents by date, actions on hover, memory foot | Sections, search, history |
-| Conversation | No reply bubble, collapsed thinking, code header | All message actions, Compare |
-| Composer | Solid card on a readout strip: context state left, ring right | All controls |
-| Models | Device budget once, gauge on selected row, redacted loading | Catalogue, verdict logic |
-| Settings | Monochrome icons, Scale in Runtime | All groups and pages |
+| Models | Device budget once, gauge on each row, redacted loading | Catalogue, verdict logic |
+| Settings | Grouped cards, monochrome icons, memory scale in Runtime | Every setting |
 | First launch | Plain canvas, device memory as focal point | Five steps, Skip |
 | Widgets, menu bar | Same bar everywhere | Families, actions |
 | Website | Real screenshot, memory scale | Copy, legal pages |
