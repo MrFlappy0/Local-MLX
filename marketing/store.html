@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="kit.css"><div id="stage"></div>
+<script src="brand.js"></script><script src="stage.js"></script>
+<script>
+// Store screenshot: ?slide=N (from 0). Layouts alternate so the set reads as a series.
+const { s, blobs } = stage();
+const i = +Q.get('slide') || 0, shot = BRAND.shots[i];
+blobs[0].style.transform = `translate(${i * 30 * U}px, ${i * 8 * U}px)`;
+words(s, 'title', shot.title, { top: `${11 * U}px` });
+el(s, 'sub', { position: 'absolute', left: `${11 * U}px`, right: `${11 * U}px`, top: `${36 * U}px` }, shot.sub);
+const width = 74 * U, tilt = [0, -4, 4][i % 3];
+const phoneTop = Math.max(52 * U, H - width * 2.17);
+const p = phone(s, shot.img, width, (W - width) / 2, phoneTop);
+p.style.transform = `perspective(${260 * U}px) rotateY(${tilt * 2}deg) rotate(${tilt / 2}deg)`;
+(shot.chips || []).forEach((text, n) => el(s, 'chip', { [n % 2 ? 'right' : 'left']: `${3 * U}px`, top: `${n % 2 ? H * .87 : phoneTop - 6 * U}px`, transform: `rotate(${n % 2 ? 3 : -3}deg)` }, text));
+</script>

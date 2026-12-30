@@ -1,23 +1,277 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Local MLX | Private AI that runs on your iPhone, iPad and Mac</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title data-fr="Local MLX | Une IA privée sur votre iPhone, iPad et Mac">Local MLX | Private AI that runs on your iPhone, iPad and Mac</title>
 <meta name="description" content="Local MLX runs open AI models on your Apple device with MLX. No account, no tracking, and it works offline once a model is downloaded.">
+<link rel="canonical" href="https://localmlx.mrflappy.com/website/">
 <meta property="og:title" content="Local MLX | Private AI that runs on your iPhone, iPad and Mac">
 <meta property="og:description" content="Local MLX runs open AI models on your Apple device with MLX. No account, no tracking, and it works offline once a model is downloaded.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://localmlx.mrflappy.com/website/">
-<meta property="og:image" content="https://localmlx.mrflappy.com/website/assets/readme-banner.jpg">
+<meta property="og:image" content="https://localmlx.mrflappy.com/website/assets/media/banner.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<link  rel="icon" type="image/png" href="assets/logo-robot.png">
-<script>try{const t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch{}</script>
-  <script type="module" crossorigin src="./assets/build/main-B32Q74ii.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/build/main-DrlXn_y-.css">
+<link rel="icon" type="image/png" href="assets/logo-robot.png">
+<link rel="preload" href="assets/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/motion.css">
+<script src="assets/prefs.js"></script>
+<script defer src="assets/vendor/gsap.min.js"></script>
+<script defer src="assets/vendor/ScrollTrigger.min.js"></script>
+<script defer src="assets/motion.js"></script>
+<script defer src="assets/site.js"></script>
 </head>
-<body data-page="home">
-<div id="root"></div>
-<noscript><p style="padding:2rem">Local MLX runs open AI models on your Apple device. This site needs JavaScript. Source and documentation: <a href="https://github.com/MrFlappy0/Local-MLX">github.com/MrFlappy0/Local-MLX</a></p></noscript>
+<body>
+<a class="skip" href="#main"><span lang="en">Skip to content</span><span lang="fr">Aller au contenu</span></a>
+<header class="bar">
+<div class="bar-in">
+<a class="brand" href="index.html"><img src="assets/logo-robot.png" alt="" width="28" height="28">Local MLX</a>
+<nav aria-label="Main" data-fr-label="Principale">
+<a href="index.html#boundary"><span lang="en">Privacy</span><span lang="fr">Vie privée</span></a>
+<a href="index.html#models"><span lang="en">Models</span><span lang="fr">Modèles</span></a>
+<a href="docs.html"><span lang="en">Docs</span><span lang="fr">Docs</span></a>
+<a href="support.html"><span lang="en">Support</span><span lang="fr">Assistance</span></a>
+</nav>
+<div class="ctl">
+<button type="button" id="lang-toggle" aria-label="Passer en français">FR</button>
+<button type="button" id="theme-toggle" aria-label="Switch light or dark theme" data-fr-label="Basculer le thème clair ou sombre"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
+</div>
+</div>
+</header>
+<main id="main">
+<section class="night hero-stage">
+<div class="wrap hero">
+<div class="hero-copy">
+<h1><span lang="en">AI that stays on your device.</span><span lang="fr">Une IA qui reste sur votre appareil.</span></h1>
+<p class="lede"><span lang="en">Open models running on your iPhone, iPad and Mac. No account, and no connection needed once a model is downloaded.</span><span lang="fr">Des modèles ouverts sur votre iPhone, iPad et Mac. Sans compte, et sans connexion une fois le modèle téléchargé.</span></p>
+<p class="actions">
+<a class="btn" href="#get"><span lang="en">Build it with Xcode</span><span lang="fr">La compiler avec Xcode</span></a>
+<a href="https://github.com/MrFlappy0/Local-MLX"><span lang="en">View the source on GitHub</span><span lang="fr">Voir le code sur GitHub</span></a>
+</p>
+</div>
+<div class="hero-devices">
+<span class="pulse" aria-hidden="true"></span><span class="pulse" aria-hidden="true"></span><span class="pulse" aria-hidden="true"></span>
+<div class="phone back"><img src="assets/shot-iphone-models.jpg" width="640" height="1393" alt="Model suggestions on iPhone" data-fr-alt="Modèles suggérés sur iPhone"></div>
+<div class="phone front"><div class="screen"><img src="assets/shot-iphone-chat.jpg" width="640" height="1393" alt="A three-day travel plan answered on iPhone" data-fr-alt="Un voyage de trois jours planifié sur iPhone" fetchpriority="high"><span class="cover" aria-hidden="true"></span></div></div>
+<p class="chip" aria-hidden="true"><i></i><span lang="en">On device</span><span lang="fr">Sur l’appareil</span></p>
+</div>
+</div>
+</section>
+
+<section class="night offline" id="offline" aria-labelledby="offline-title">
+<div class="wrap offline-stage">
+<div class="offline-text">
+<h2 id="offline-title"><span lang="en">Works with the network off.</span><span lang="fr">Fonctionne réseau coupé.</span></h2>
+<ol class="beats">
+<li class="beat"><h3><span lang="en">Download a model once.</span><span lang="fr">Un seul téléchargement.</span></h3><p><span lang="en">It comes from Hugging Face, over your connection, when you ask for it.</span><span lang="fr">Le modèle vient de Hugging Face, par votre connexion, quand vous le demandez.</span></p></li>
+<li class="beat"><h3><span lang="en">Then cut the network.</span><span lang="fr">Puis coupez le réseau.</span></h3><p><span lang="en">Airplane mode or no signal: a downloaded model keeps working.</span><span lang="fr">Mode Avion ou aucun signal : un modèle téléchargé continue de fonctionner.</span></p></li>
+<li class="beat"><h3><span lang="en">The reply is written here.</span><span lang="fr">La réponse s’écrit ici.</span></h3><p><span lang="en">An MLX model, or Apple Intelligence where available, generates it on the device.</span><span lang="fr">Un modèle MLX, ou Apple Intelligence quand il est disponible, la génère sur l’appareil.</span></p></li>
+</ol>
+</div>
+<div class="orbit">
+<svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="ring-track" cx="50" cy="50" r="48"/><circle class="ring-shut" cx="50" cy="50" r="48" pathLength="1"/></svg>
+<span class="packets" aria-hidden="true"><i style="--a:0deg"></i><i style="--a:30deg"></i><i style="--a:60deg"></i><i style="--a:90deg"></i><i style="--a:120deg"></i><i style="--a:150deg"></i><i style="--a:180deg"></i><i style="--a:210deg"></i><i style="--a:240deg"></i><i style="--a:270deg"></i><i style="--a:300deg"></i><i style="--a:330deg"></i></span>
+<div class="phone solo"><div class="screen"><img src="assets/shot-iphone-chat.jpg" width="640" height="1393" alt="A three-day travel plan answered on iPhone" data-fr-alt="Un voyage de trois jours planifié sur iPhone" loading="lazy"><span class="cover" aria-hidden="true"></span></div></div>
+<p class="chip offline-chip" aria-hidden="true"><i></i><span lang="en">Offline</span><span lang="fr">Hors ligne</span></p>
+</div>
+</div>
+</section>
+
+<section class="wrap section" id="boundary" aria-labelledby="boundary-title">
+<h2 id="boundary-title"><span lang="en">Nothing leaves unless you open the way.</span><span lang="fr">Rien ne sort tant que vous n'ouvrez pas la voie.</span></h2>
+<p class="sub"><span lang="en">Your chats are processed on the device. A few features need the internet, and each one starts with something you do. Try the switches: they only illustrate the app.</span><span lang="fr">Vos discussions sont traitées sur l'appareil. Quelques fonctions ont besoin d'Internet, et chacune commence par une action de votre part. Essayez les interrupteurs : ils ne font qu'illustrer l'application.</span></p>
+<div class="boundary" data-open="none">
+<div class="stays">
+<h3><span lang="en">Stays on your device</span><span lang="fr">Reste sur votre appareil</span></h3>
+<ul>
+<li><span lang="en">Your messages and the replies</span><span lang="fr">Vos messages et les réponses</span></li>
+<li><span lang="en">Your documents, OCR and dictation</span><span lang="fr">Vos documents, l'OCR et la dictée</span></li>
+<li><span lang="en">Downloaded models</span><span lang="fr">Les modèles téléchargés</span></li>
+<li><span lang="en">Keys, in the Keychain</span><span lang="fr">Les clés, dans le trousseau</span></li>
+</ul>
+</div>
+<ul class="routes">
+<li class="route"><span class="wire" aria-hidden="true"></span><label><span><span lang="en">Download a model<small>Search and download from Hugging Face</small></span><span lang="fr">Télécharger un modèle<small>Recherche et téléchargement sur Hugging Face</small></span></span><input type="checkbox" role="switch"></label></li>
+<li class="route"><span class="wire" aria-hidden="true"></span><label><span><span lang="en">Web search<small>Only after you agree</small></span><span lang="fr">Recherche web<small>Seulement après votre accord</small></span></span><input type="checkbox" role="switch"></label></li>
+<li class="route"><span class="wire" aria-hidden="true"></span><label><span><span lang="en">iCloud Drive sync<small>Off until you enable it</small></span><span lang="fr">Synchronisation iCloud Drive<small>Désactivée tant que vous ne l'activez pas</small></span></span><input type="checkbox" role="switch"></label></li>
+<li class="route"><span class="wire" aria-hidden="true"></span><label><span><span lang="en">Import a Skill<small>A text file fetched from GitHub</small></span><span lang="fr">Importer une Skill<small>Un fichier texte récupéré sur GitHub</small></span></span><input type="checkbox" role="switch"></label></li>
+</ul>
+</div>
+<p class="status" role="status"><span data-when="none"><span lang="en">All closed: chats work offline with a downloaded model.</span><span lang="fr">Tout est fermé : les discussions marchent hors ligne avec un modèle téléchargé.</span></span><span data-when="some"><span lang="en">A route is open: this feature uses the internet.</span><span lang="fr">Une voie est ouverte : cette fonction utilise Internet.</span></span></p>
+<p><a href="privacy.html"><span lang="en">Read the privacy policy</span><span lang="fr">Lire la politique de confidentialité</span></a></p>
+</section>
+
+<section id="tour" class="gallery" aria-label="The app" data-fr-label="L'application">
+<div class="track">
+<article class="shot"><div class="shot-text"><h2><span lang="en">Answers written on the device.</span><span lang="fr">Des réponses écrites sur l'appareil.</span></h2><p><span lang="en">An MLX model, or Apple Intelligence where available, writes each reply. Token count and speed sit under every answer.</span><span lang="fr">Un modèle MLX, ou Apple Intelligence quand il est disponible, rédige chaque réponse. Le nombre de jetons et la vitesse s'affichent dessous.</span></p></div><img src="assets/shot-ipad-chat.jpg" width="1033" height="1500" loading="lazy" alt="A chat on iPad" data-fr-alt="Une discussion sur iPad"></article>
+<article class="shot"><div class="shot-text"><h2><span lang="en">Know before you download.</span><span lang="fr">Sachez avant de télécharger.</span></h2><p><span lang="en">Browse MLX models on Hugging Face. See the size, and whether a model is likely to fit in memory.</span><span lang="fr">Parcourez les modèles MLX de Hugging Face. Voyez la taille, et si le modèle devrait tenir en mémoire.</span></p></div><img src="assets/shot-ipad-models.jpg" width="1033" height="1500" loading="lazy" alt="Model details on iPad with size and estimated memory" data-fr-alt="Fiche d'un modèle sur iPad, avec taille et mémoire estimée"></article>
+<article class="shot"><div class="shot-text"><h2><span lang="en">A shortlist for your device.</span><span lang="fr">Une sélection pour votre appareil.</span></h2><p><span lang="en">The app suggests models for chat, documents, code and images.</span><span lang="fr">L’application propose des modèles pour discuter, analyser, coder et lire des images.</span></p></div><img src="assets/shot-iphone-models.jpg" width="640" height="1393" loading="lazy" alt="Recommended models on iPhone" data-fr-alt="Modèles recommandés sur iPhone"></article>
+<article class="shot"><div class="shot-text"><h2><span lang="en">Teach it how you work.</span><span lang="fr">Apprenez-lui votre façon de travailler.</span></h2><p><span lang="en">Skills are reusable instructions for code, writing and planning. They are text: no script ever runs.</span><span lang="fr">Les Skills sont des instructions réutilisables pour le code, la rédaction et la planification. Du texte : aucun script n'est exécuté.</span></p></div><img src="assets/shot-iphone-skills.jpg" width="640" height="1393" loading="lazy" alt="Built-in Skills on iPhone" data-fr-alt="Skills intégrés sur iPhone"></article>
+</div>
+</section>
+
+<section class="night reel-stage section" id="reel" aria-labelledby="reel-title">
+<div class="wrap reel">
+<div><h2 id="reel-title"><span lang="en">Twelve seconds of Local MLX.</span><span lang="fr">Local MLX en douze secondes.</span></h2>
+<p class="sub"><span lang="en">Real screens: a reply, the model catalogue and the built-in Skills. No sound.</span><span lang="fr">De vrais écrans : une réponse, le catalogue de modèles et les Skills intégrées. Sans son.</span></p></div>
+<video controls playsinline preload="none" width="720" height="1280" poster="assets/media/reel-poster.jpg" aria-label="Local MLX product reel, silent" data-fr-label="Vidéo de présentation de Local MLX, sans son"><source src="assets/media/reel.mp4" type="video/mp4"></video>
+</div>
+</section>
+
+<section class="wrap section" id="models">
+<h2><span lang="en">A model that fits your memory.</span><span lang="fr">Un modèle à la taille de votre mémoire.</span></h2>
+<p class="sub"><span lang="en">These are the suggestions the app makes for each amount of memory.</span><span lang="fr">Ce sont les suggestions de l'application selon la mémoire.</span></p>
+<div class="seg" role="group" aria-label="Device memory" data-fr-label="Mémoire de l'appareil"><button type="button" data-tier="0" aria-pressed="false"><span lang="en">iPhone, iPad < 8 GB</span><span lang="fr">iPhone, iPad < 8 Go</span></button><button type="button" data-tier="1" aria-pressed="true"><span lang="en">iPhone, iPad 8 GB+</span><span lang="fr">iPhone, iPad 8 Go +</span></button><button type="button" data-tier="2" aria-pressed="false"><span lang="en">Mac < 16 GB</span><span lang="fr">Mac < 16 Go</span></button><button type="button" data-tier="3" aria-pressed="false"><span lang="en">Mac 16–31 GB</span><span lang="fr">Mac 16–31 Go</span></button><button type="button" data-tier="4" aria-pressed="false"><span lang="en">Mac 32 GB+</span><span lang="fr">Mac 32 Go +</span></button></div>
+<div class="tiers"><table class="models" data-tier="0"><caption><span lang="en">iPhone, iPad < 8 GB</span><span lang="fr">iPhone, iPad < 8 Go</span></caption><tbody><tr><th scope="row"><span lang="en">Quick chat</span><span lang="fr">Discussion</span></th><td class="model">Qwen3-0.6B-4bit</td>
+<td class="size"><span class="gauge" style="--share:0.024" aria-hidden="true"></span><span lang="en">0.4 GB</span><span lang="fr">0,4 Go</span></td></tr>
+<tr><th scope="row"><span lang="en">Documents</span><span lang="fr">Documents</span></th><td class="model">LFM2.5-1.2B-Instruct-4bit</td>
+<td class="size"><span class="gauge" style="--share:0.041" aria-hidden="true"></span><span lang="en">0.7 GB</span><span lang="fr">0,7 Go</span></td></tr>
+<tr><th scope="row"><span lang="en">Coding</span><span lang="fr">Code</span></th><td class="model">Qwen2.5-Coder-1.5B-Instruct-4bit</td>
+<td class="size"><span class="gauge" style="--share:0.053" aria-hidden="true"></span><span lang="en">0.9 GB</span><span lang="fr">0,9 Go</span></td></tr>
+<tr><th scope="row"><span lang="en">Images</span><span lang="fr">Images</span></th><td class="model">SmolVLM2-500M-Video-Instruct-mlx</td>
+<td class="size"><span class="gauge" style="--share:0.059" aria-hidden="true"></span><span lang="en">1 GB</span><span lang="fr">1 Go</span></td></tr></tbody></table>
+<table class="models" data-tier="1"><caption><span lang="en">iPhone, iPad 8 GB+</span><span lang="fr">iPhone, iPad 8 Go +</span></caption><tbody><tr><th scope="row"><span lang="en">Quick chat</span><span lang="fr">Discussion</span></th><td class="model">Llama-3.2-3B-Instruct-4bit</td>
+<td class="size"><span class="gauge" style="--share:0.106" aria-hidden="true"></span><span lang="en">1.8 GB</span><span lang="fr">1,8 Go</span></td></tr>
+<tr><th scope="row"><span lang="en">Documents</span><span lang="fr">Documents</span></th><td class="model">Qwen3-4B-4bit</td>
+<td class="size"><span class="gauge" style="--share:0.135" aria-hidden="true"></span><span lang="en">2.3 GB</span><span lang="fr">2,3 Go</span></td></tr>
+<tr><th scope="row"><span lang="en">Coding</span><span lang="fr">Code</span></th><td class="model">Qwen2.5-Coder-1.5B-Instruct-4bit</td>
+<td class="size"><span class="gauge" style="--share:0.053" aria-hidden="true"></span><span lang="en">0.9 GB</span><span lang="fr">0,9 Go</span></td></tr>
+<tr><th scope="row"><span lang="en">Images</span><span lang="fr">Images</span></th><td class="model">Qwen2.5-VL-3B-Instruct-4bit</td>
+<td class="size"><span class="gauge" style="--share:0.106" aria-hidden="true"></span><span lang="en">1.8 GB</span><span lang="fr">1,8 Go</span></td></tr></tbody></table>
+<table class="models" data-tier="2"><caption><span lang="en">Mac < 16 GB</span><span lang="fr">Mac < 16 Go</span></caption><tbody><tr><th scope="row"><span lang="en">Quick chat</span><span lang="fr">Discussion</span></th><td class="model">Llama-3.2-3B-Instruct-4bit</td>
+<td class="size"><span class="gauge" style="--share:0.106" aria-hidden="true"></span><span lang="en">1.8 GB</span><span lang="fr">1,8 Go</span></td></tr>
+<tr><th scope="row"><span lang="en">Documents</span><span lang="fr">Documents</span></th><td class="model">Qwen3-4B-4bit</td>
+<td class="size"><span class="gauge" style="--share:0.135" aria-hidden="true"></span><span lang="en">2.3 GB</span><span lang="fr">2,3 Go</span></td></tr>
+<tr><th scope="row"><span lang="en">Coding</span><span lang="fr">Code</span></th><td class="model">Qwen2.5-Coder-1.5B-Instruct-4bit</td>
+<td class="size"><span class="gauge" style="--share:0.053" aria-hidden="true"></span><span lang="en">0.9 GB</span><span lang="fr">0,9 Go</span></td></tr>
+<tr><th scope="row"><span lang="en">Images</span><span lang="fr">Images</span></th><td class="model">gemma-4-e2b-it-4bit</td>
+<td class="size"><span class="gauge" style="--share:0.212" aria-hidden="true"></span><span lang="en">3.6 GB</span><span lang="fr">3,6 Go</span></td></tr></tbody></table>
+<table class="models" data-tier="3"><caption><span lang="en">Mac 16–31 GB</span><span lang="fr">Mac 16–31 Go</span></caption><tbody><tr><th scope="row"><span lang="en">Quick chat</span><span lang="fr">Discussion</span></th><td class="model">Qwen3-8B-4bit</td>
+<td class="size"><span class="gauge" style="--share:0.271" aria-hidden="true"></span><span lang="en">4.6 GB</span><span lang="fr">4,6 Go</span></td></tr>
+<tr><th scope="row"><span lang="en">Documents</span><span lang="fr">Documents</span></th><td class="model">Qwen3-14B-4bit</td>
+<td class="size"><span class="gauge" style="--share:0.465" aria-hidden="true"></span><span lang="en">7.9 GB</span><span lang="fr">7,9 Go</span></td></tr>
+<tr><th scope="row"><span lang="en">Coding</span><span lang="fr">Code</span></th><td class="model">Qwen2.5-Coder-7B-Instruct-4bit</td>
+<td class="size"><span class="gauge" style="--share:0.253" aria-hidden="true"></span><span lang="en">4.3 GB</span><span lang="fr">4,3 Go</span></td></tr>
+<tr><th scope="row"><span lang="en">Images</span><span lang="fr">Images</span></th><td class="model">gemma-4-e4b-it-4bit</td>
+<td class="size"><span class="gauge" style="--share:0.306" aria-hidden="true"></span><span lang="en">5.2 GB</span><span lang="fr">5,2 Go</span></td></tr></tbody></table>
+<table class="models" data-tier="4"><caption><span lang="en">Mac 32 GB+</span><span lang="fr">Mac 32 Go +</span></caption><tbody><tr><th scope="row"><span lang="en">Quick chat</span><span lang="fr">Discussion</span></th><td class="model">Qwen3-30B-A3B-4bit</td>
+<td class="size"><span class="gauge" style="--share:1.000" aria-hidden="true"></span><span lang="en">17 GB</span><span lang="fr">17 Go</span></td></tr>
+<tr><th scope="row"><span lang="en">Documents</span><span lang="fr">Documents</span></th><td class="model">Mistral-Small-3.2-24B-Instruct-2506-4bit</td>
+<td class="size"><span class="gauge" style="--share:0.824" aria-hidden="true"></span><span lang="en">14 GB</span><span lang="fr">14 Go</span></td></tr>
+<tr><th scope="row"><span lang="en">Coding</span><span lang="fr">Code</span></th><td class="model">Qwen3-Coder-30B-A3B-Instruct-4bit</td>
+<td class="size"><span class="gauge" style="--share:1.000" aria-hidden="true"></span><span lang="en">17 GB</span><span lang="fr">17 Go</span></td></tr>
+<tr><th scope="row"><span lang="en">Images</span><span lang="fr">Images</span></th><td class="model">gemma-3-27b-it-qat-4bit</td>
+<td class="size"><span class="gauge" style="--share:1.000" aria-hidden="true"></span><span lang="en">17 GB</span><span lang="fr">17 Go</span></td></tr></tbody></table></div>
+<p class="fine"><span lang="en">Download sizes are approximate. Speed depends on your device.</span><span lang="fr">Tailles de téléchargement approximatives. La vitesse dépend de l'appareil.</span></p>
+</section>
+
+<div class="drift" aria-hidden="true"><p class="keep" lang="en"><span>Swift &amp; SwiftUI Engineering</span><span>Code Review</span><span>Systematic Debugging</span><span>Document Summarization</span><span>Research Synthesis</span><span>Technical Documentation</span><span>Writing Polish</span><span>Translation</span><span>Structured Planning</span><span>Data Analysis</span><span>Meeting Notes</span><span>Email Drafting</span><span>Proofreading</span><span>Explain Simply</span><span>Unit Test Design</span><span>API Design</span><span>SQL Queries</span><span>Commit &amp; PR Messages</span><span>Accessibility Review</span><span>Security &amp; Privacy Review</span><span>Decision Matrix</span><span>Fact Check</span><span>Swift &amp; SwiftUI Engineering</span><span>Code Review</span><span>Systematic Debugging</span><span>Document Summarization</span><span>Research Synthesis</span><span>Technical Documentation</span><span>Writing Polish</span><span>Translation</span><span>Structured Planning</span><span>Data Analysis</span><span>Meeting Notes</span><span>Email Drafting</span><span>Proofreading</span><span>Explain Simply</span><span>Unit Test Design</span><span>API Design</span><span>SQL Queries</span><span>Commit &amp; PR Messages</span><span>Accessibility Review</span><span>Security &amp; Privacy Review</span><span>Decision Matrix</span><span>Fact Check</span></p><p class="keep" lang="en"><span>Study Tutor</span><span>Brainstorming</span><span>Product Requirements</span><span>Weekly Planning</span><span>Prompt Writing</span><span>Bug Report</span><span>Code Explanation</span><span>Refactoring</span><span>Performance Analysis</span><span>Shell &amp; Terminal</span><span>Web Research</span><span>Release Notes</span><span>Spreadsheet Formulas</span><span>Data Cleaning</span><span>Project Planning</span><span>Interview Practice</span><span>Daily Review</span><span>Job Application</span><span>Difficult Conversations</span><span>Travel Planning</span><span>Meal Planning</span><span>Study Tutor</span><span>Brainstorming</span><span>Product Requirements</span><span>Weekly Planning</span><span>Prompt Writing</span><span>Bug Report</span><span>Code Explanation</span><span>Refactoring</span><span>Performance Analysis</span><span>Shell &amp; Terminal</span><span>Web Research</span><span>Release Notes</span><span>Spreadsheet Formulas</span><span>Data Cleaning</span><span>Project Planning</span><span>Interview Practice</span><span>Daily Review</span><span>Job Application</span><span>Difficult Conversations</span><span>Travel Planning</span><span>Meal Planning</span></p></div>
+
+<section class="wrap section split">
+<div>
+<h2><span lang="en"><b class="count">43</b> Skills, built in.</span><span lang="fr"><b class="count">43</b> Skills intégrées.</span></h2>
+<p class="sub"><span lang="en">Pick one for the task at hand, or import your own.</span><span lang="fr">Choisissez celle qu'il vous faut, ou importez la vôtre.</span></p>
+</div>
+<div>
+<details><summary><span lang="en">Development</span><span lang="fr">Développement</span></summary><ul><li lang="en" class="keep"><strong>Swift &amp; SwiftUI Engineering</strong> Apple-native Swift 6 concurrency, Observation, and SwiftUI architecture guidance.</li>
+<li lang="en" class="keep"><strong>Code Review</strong> Structured defect-first review covering correctness, concurrency, security, and maintainability.</li>
+<li lang="en" class="keep"><strong>Systematic Debugging</strong> Root-cause investigation workflow: reproduce, isolate state boundaries, verify hypotheses.</li>
+<li lang="en" class="keep"><strong>Unit Test Design</strong> Focused tests covering behaviour, edge cases and failure paths.</li>
+<li lang="en" class="keep"><strong>API Design</strong> Consistent interfaces with explicit types, errors and versioning.</li>
+<li lang="en" class="keep"><strong>SQL Queries</strong> Safe, readable SQL with the assumptions about the schema stated.</li>
+<li lang="en" class="keep"><strong>Commit &amp; PR Messages</strong> Concise commit and pull request descriptions that explain why.</li>
+<li lang="en" class="keep"><strong>Accessibility Review</strong> Checks an interface for VoiceOver, contrast, text size and keyboard use.</li>
+<li lang="en" class="keep"><strong>Bug Report</strong> Turns a vague problem into a short, reproducible bug report.</li>
+<li lang="en" class="keep"><strong>Code Explanation</strong> Explains what code does, block by block, and where it can fail.</li>
+<li lang="en" class="keep"><strong>Refactoring</strong> Improves structure in small safe steps without changing behaviour.</li>
+<li lang="en" class="keep"><strong>Performance Analysis</strong> Finds likely bottlenecks and says how to measure them first.</li>
+<li lang="en" class="keep"><strong>Shell &amp; Terminal</strong> Safe, explained commands for macOS and Linux shells.</li></ul></details>
+<details><summary><span lang="en">Writing</span><span lang="fr">Rédaction</span></summary><ul><li lang="en" class="keep"><strong>Technical Documentation</strong> Clear developer docs with prerequisites, examples, edge cases, and verification steps.</li>
+<li lang="en" class="keep"><strong>Writing Polish</strong> Improve clarity, conciseness, and tone while preserving the author's meaning and voice.</li>
+<li lang="en" class="keep"><strong>Translation</strong> Natural, domain-accurate translation preserving formatting, identifiers, and nuance.</li>
+<li lang="en" class="keep"><strong>Email Drafting</strong> Clear, courteous emails with a subject line and one explicit ask.</li>
+<li lang="en" class="keep"><strong>Proofreading</strong> Fixes spelling, grammar and typography without rewriting, in the text's own language.</li>
+<li lang="en" class="keep"><strong>Explain Simply</strong> Explains a hard topic in plain words with one concrete example.</li>
+<li lang="en" class="keep"><strong>Release Notes</strong> Turns a change list into short notes written for users.</li>
+<li lang="en" class="keep"><strong>Job Application</strong> Tailors a résumé and cover letter to a job, using only true facts.</li></ul></details>
+<details><summary><span lang="en">Research</span><span lang="fr">Recherche</span></summary><ul><li lang="en" class="keep"><strong>Document Summarization</strong> Faithful executive summaries preserving source citations, numbers, and caveats.</li>
+<li lang="en" class="keep"><strong>Research Synthesis</strong> Cross-source comparison highlighting consensus, contradictions, and open questions.</li>
+<li lang="en" class="keep"><strong>Fact Check</strong> Separates supported claims from uncertain or unverifiable ones.</li>
+<li lang="en" class="keep"><strong>Study Tutor</strong> Teaches step by step and checks understanding with short questions.</li>
+<li lang="en" class="keep"><strong>Web Research</strong> Answers from web sources with citations, dates and disagreements.</li></ul></details>
+<details><summary><span lang="en">Analysis</span><span lang="fr">Analyse</span></summary><ul><li lang="en" class="keep"><strong>Data Analysis</strong> Inspect CSV/JSON/tabular metrics rigorously, checking anomalies, units, and denominators.</li>
+<li lang="en" class="keep"><strong>Security &amp; Privacy Review</strong> Finds data exposure, injection and permission risks with practical fixes.</li>
+<li lang="en" class="keep"><strong>Decision Matrix</strong> Compares options against weighted criteria and states a recommendation.</li>
+<li lang="en" class="keep"><strong>Spreadsheet Formulas</strong> Builds and explains formulas for Excel, Numbers and Google Sheets.</li>
+<li lang="en" class="keep"><strong>Data Cleaning</strong> Plans how to tidy messy data without losing information.</li></ul></details>
+<details><summary><span lang="en">Planning</span><span lang="fr">Planification</span></summary><ul><li lang="en" class="keep"><strong>Structured Planning</strong> Break complex goals into sequenced milestones, dependencies, risks, and verification criteria.</li>
+<li lang="en" class="keep"><strong>Brainstorming</strong> Generates varied ideas, then narrows them to the most promising.</li>
+<li lang="en" class="keep"><strong>Product Requirements</strong> Turns an idea into goals, scope, user flows and acceptance criteria.</li>
+<li lang="en" class="keep"><strong>Project Planning</strong> Breaks a goal into milestones, dependencies and risks.</li>
+<li lang="en" class="keep"><strong>Travel Planning</strong> Builds a realistic itinerary around dates, budget and pace.</li></ul></details>
+<details><summary><span lang="en">Productivity</span><span lang="fr">Productivité</span></summary><ul><li lang="en" class="keep"><strong>Meeting Notes</strong> Turns raw notes or a transcript into decisions, owners and next steps.</li>
+<li lang="en" class="keep"><strong>Weekly Planning</strong> Turns a task list into a realistic week with priorities and buffers.</li>
+<li lang="en" class="keep"><strong>Prompt Writing</strong> Writes clear prompts with context, constraints and an expected format.</li>
+<li lang="en" class="keep"><strong>Interview Practice</strong> Runs a mock interview one question at a time with feedback.</li>
+<li lang="en" class="keep"><strong>Daily Review</strong> Turns a brain dump into priorities for today.</li>
+<li lang="en" class="keep"><strong>Difficult Conversations</strong> Prepares a calm, clear message for a disagreement or a negotiation.</li>
+<li lang="en" class="keep"><strong>Meal Planning</strong> Plans meals and a shopping list from what you have and like.</li></ul></details>
+</div>
+</section>
+
+<section class="wrap section split">
+<h2><span lang="en">Also in the app.</span><span lang="fr">Aussi dans l'application.</span></h2>
+<dl class="rows">
+<div><dt><span lang="en">Your documents</span><span lang="fr">Vos documents</span></dt><dd><span lang="en">PDFs, text, photos and scans, read on device, with the source passages shown.</span><span lang="fr">PDF, textes, photos et numérisations, lus sur l'appareil, avec les passages sources.</span></dd></div>
+<div><dt><span lang="en">Projects</span><span lang="fr">Projets</span></dt><dd><span lang="en">Instructions and documents kept per subject.</span><span lang="fr">Instructions et documents propres à chaque sujet.</span></dd></div>
+<div><dt><span lang="en">Voice</span><span lang="fr">Voix</span></dt><dd><span lang="en">Dictation and read aloud.</span><span lang="fr">Dictée et lecture à voix haute.</span></dd></div>
+<div><dt><span lang="en">Lock</span><span lang="fr">Verrou</span></dt><dd><span lang="en">Face ID, Touch ID or passcode.</span><span lang="fr">Face ID, Touch ID ou code.</span></dd></div>
+<div><dt><span lang="en">System</span><span lang="fr">Système</span></dt><dd><span lang="en">Widgets, Live Activities and sharing from other apps.</span><span lang="fr">Widgets, activités en direct et partage depuis d'autres apps.</span></dd></div>
+<div><dt>Export</dt><dd><span lang="en">A reply or a whole chat to PDF, Word or Markdown.</span><span lang="fr">Une réponse ou une discussion en PDF, Word ou Markdown.</span></dd></div>
+<div><dt><span lang="en">For developers</span><span lang="fr">Pour développeurs</span></dt><dd><span lang="en">A local OpenAI-compatible API, and MCP tools you approve call by call.</span><span lang="fr">Une API locale compatible OpenAI et des outils MCP approuvés à chaque appel.</span></dd></div>
+</dl>
+</section>
+
+<section class="band section" id="get">
+<div class="wrap">
+<h2><span lang="en">Get Local MLX.</span><span lang="fr">Obtenir Local MLX.</span></h2>
+<p class="sub"><span lang="en">Free and open source. It is not on the App Store yet: build it with Xcode 27.3 on an Apple silicon Mac, for macOS 27, iOS 27 or iPadOS 27.</span><span lang="fr">Gratuit et open source. Pas encore sur l'App Store : compilez-la avec Xcode 27.3 sur un Mac Apple silicon, pour macOS 27, iOS 27 ou iPadOS 27.</span></p>
+<div class="code">
+<pre><code id="clone">git clone https://github.com/MrFlappy0/Local-MLX.git
+open "Local-MLX/Local MLX.xcodeproj"</code></pre>
+<button type="button" data-copy="#clone"><span class="before"><span lang="en">Copy</span><span lang="fr">Copier</span></span><span class="after"><span lang="en">Copied</span><span lang="fr">Copié</span></span></button>
+</div>
+</div>
+</section>
+
+<section class="wrap section split">
+<h2><span lang="en">Questions and answers.</span><span lang="fr">Questions et réponses.</span></h2>
+<div>
+<details><summary><span lang="en">Does it work offline?</span><span lang="fr">Fonctionne-t-elle sans Internet ?</span></summary><p><span lang="en">Yes, once a model is downloaded. Web search and downloads need a connection.</span><span lang="fr">Oui, une fois le modèle téléchargé. La recherche web et le téléchargement demandent une connexion.</span></p></details>
+<details><summary><span lang="en">Do I need an account?</span><span lang="fr">Faut-il un compte ?</span></summary><p><span lang="en">No.</span><span lang="fr">Non.</span></p></details>
+<details><summary><span lang="en">Which devices run it?</span><span lang="fr">Quels appareils ?</span></summary><p><span lang="en">Apple devices on macOS 27, iOS 27 or iPadOS 27, with an Apple silicon chip on the Mac. The largest usable model depends on memory.</span><span lang="fr">Les appareils Apple sous macOS 27, iOS 27 ou iPadOS 27, avec une puce Apple silicon sur Mac. La taille des modèles utilisables dépend de la mémoire.</span></p></details>
+<details><summary><span lang="en">Can I trust the answers?</span><span lang="fr">Les réponses sont-elles fiables ?</span></summary><p><span lang="en">Models can be wrong. Check anything important.</span><span lang="fr">Les modèles peuvent se tromper. Vérifiez les informations importantes.</span></p></details>
+</div>
+</section>
+
+</main>
+<footer class="foot">
+<div class="wrap">
+<nav aria-label="Footer" data-fr-label="Pied de page">
+<a href="privacy.html"><span lang="en">Privacy policy</span><span lang="fr">Confidentialité</span></a>
+<a href="terms.html"><span lang="en">Terms of use</span><span lang="fr">Conditions</span></a>
+<a href="legal.html"><span lang="en">Legal notice</span><span lang="fr">Mentions légales</span></a>
+<a href="license.html"><span lang="en">MIT License</span><span lang="fr">Licence MIT</span></a>
+<a href="contact.html"><span lang="en">Contact</span><span lang="fr">Contact</span></a>
+<a href="support.html"><span lang="en">Support</span><span lang="fr">Assistance</span></a>
+<a href="https://github.com/MrFlappy0/Local-MLX">GitHub</a>
+<a href="https://github.com/sponsors/MrFlappy0"><span lang="en">Sponsor on GitHub</span><span lang="fr">Soutenir sur GitHub</span></a>
+</nav>
+<p>© 2026 Local MLX</p>
+</div>
+</footer>
 </body>
 </html>
