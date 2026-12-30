@@ -1,16 +1,13 @@
 import SwiftUI
 
-struct AppearanceSettingsPage: View {
+/// The companion, the theme and the interface language. Shown at the top of General.
+struct AppearanceSettingsSections: View {
     @AppStorage(LocalMLXPreferenceKeys.appearance) private var appearance = "system"
     @AppStorage(LocalMLXPreferenceKeys.interfaceLanguage) private var interfaceLanguage = "en"
     @State private var isAvatarStudioPresented = false
 
     var body: some View {
-        Form {
-            Section {
-                SettingsPageHeader(.appearance, detail: "Your companion, the theme and the language.")
-            }
-
+        Group {
             Section("Avatar") {
                 Button {
                     isAvatarStudioPresented = true
@@ -26,6 +23,7 @@ struct AppearanceSettingsPage: View {
                     .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
+                .sheet(isPresented: $isAvatarStudioPresented) { AvatarStudioSheet() }
             }
 
             Section("Appearance & Language") {
@@ -55,7 +53,5 @@ struct AppearanceSettingsPage: View {
                 }
             }
         }
-        .formStyle(.grouped)
-        .sheet(isPresented: $isAvatarStudioPresented) { AvatarStudioSheet() }
     }
 }

@@ -35,4 +35,4 @@ Audit findings below come from static reading. Confirm each one (test or run) be
 
 ## Resume
 
-Next: lot 6 (settings), then 7, 8 (owner asked 5 to 8 in one run; 9 is not requested). Not checked on screen: the running app, iPad, small window. `main` is not pushed.
+Lot 6 is committed on `overhaul-lot6-settings`, not merged. Appearance moved into General, iCloud into "Storage & iCloud", Model Defaults into "Models & Runtime" (the Memory page holds user facts, so it stays). Reviewed; `.sheet` and `.task` fixes applied, macOS build passed after them. To do before merging: rerun tests and the iOS build. Then lot 7, then lot 8 (include the deprecated `submit` call in `Services/Models/ContinuedDownload.swift`, line 62). 9 is not requested. Not checked on screen: the running app, iPad, small window. `main` is not pushed.

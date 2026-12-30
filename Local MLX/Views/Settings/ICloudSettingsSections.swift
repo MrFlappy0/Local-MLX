@@ -1,6 +1,7 @@
 import SwiftUI
 
-struct ICloudSettingsPage: View {
+/// The iCloud sync sections. Shown on the Storage & iCloud page.
+struct ICloudSettingsSections: View {
     let coordinator: AppCoordinator?
     let onOpenHistory: () -> Void
 
@@ -13,7 +14,7 @@ struct ICloudSettingsPage: View {
     private var sync: ICloudSyncController? { coordinator?.sync }
 
     var body: some View {
-        Form {
+        Group {
             if let sync {
                 Section {
                     ICloudSyncStatusCard(sync: sync, isEnabled: isEnabled)
@@ -27,6 +28,7 @@ struct ICloudSettingsPage: View {
                         .labelStyle(.settingsRow)
                 }
                 .onChange(of: isEnabled) { _, _ in syncNow() }
+                .task { await sync?.refreshAvailability() }
 
                 Toggle(isOn: $syncsSkills) {
                     Label("My skills", systemImage: "square.stack.3d.up")
@@ -82,10 +84,6 @@ struct ICloudSettingsPage: View {
                     }
                 }
             }
-        }
-        .formStyle(.grouped)
-        .task {
-            await sync?.refreshAvailability()
         }
     }
 

@@ -4,6 +4,7 @@ import AppKit
 import SwiftUI
 
 struct StorageSettingsPage: View {
+    let coordinator: AppCoordinator?
     let library: LocalModelLibrary?
     let huggingFaceCacheBytes: Int64?
     let huggingFaceCachePath: String?
@@ -89,6 +90,8 @@ struct StorageSettingsPage: View {
                     )
                 }
             }
+
+            ICloudSettingsSections(coordinator: coordinator, onOpenHistory: onOpenHistory)
         }
         .formStyle(.grouped)
     }

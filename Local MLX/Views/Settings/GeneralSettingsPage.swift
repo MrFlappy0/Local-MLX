@@ -17,6 +17,8 @@ struct GeneralSettingsPage: View {
                 SettingsPageHeader(.general, detail: "How Local MLX behaves on this device.")
             }
 
+            AppearanceSettingsSections()
+
             #if DEBUG
             Section {
                 DebugPerformanceBanner()
