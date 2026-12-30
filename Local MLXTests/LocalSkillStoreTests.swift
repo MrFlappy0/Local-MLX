@@ -226,6 +226,21 @@ struct LocalSkillStoreTests {
         #expect(Set(initial.map(\.id)).count == initial.count)
         #expect(Set(initial.map(\.slug)).count == initial.count)
 
+        // Every built-in says how to proceed, what to return and what to verify.
+        for skill in initial {
+            #expect(skill.instructions.contains("Steps:"))
+            #expect(skill.instructions.contains("Output:"))
+            #expect(skill.instructions.contains("Check before answering:"))
+        }
+
+        // A built-in removed from the catalog does not come back as a user skill.
+        let retired = LocalSkill(
+            name: "Retired", summary: "Left the catalog.", instructions: "Old.",
+            category: .development, isBuiltIn: true
+        )
+        _ = try await store.saveSkill(retired)
+        #expect(try await store.load().contains { $0.id == retired.id } == false)
+
         let custom = LocalSkill(
             name: "Swift Testing Helper",
             summary: "Writes Swift Testing suites.",

@@ -7452,6 +7452,16 @@
         }
       }
     },
+    "All Conversations Are Archived" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toutes les conversations sont archivées"
+          }
+        }
+      }
+    },
     "All History" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -12063,6 +12073,98 @@
         }
       }
     },
+    "Builds and launches apps, including the project's build scripts; changes require explicit approval" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يبني التطبيقات ويشغّلها، بما في ذلك سكربتات بناء المشروع؛ تتطلب التغييرات موافقة صريحة"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compila y abre apps, incluidos los scripts de compilación del proyecto; los cambios requieren aprobación explícita"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compile et lance des apps, scripts de build du projet compris ; les changements demandent votre accord"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रोजेक्ट की बिल्ड स्क्रिप्ट सहित ऐप बनाता और चलाता है; बदलावों के लिए स्पष्ट अनुमति चाहिए"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compila e abre apps, incluindo os scripts de compilação do projeto; alterações exigem aprovação explícita"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Собирает и запускает приложения, включая скрипты сборки проекта; изменения требуют явного подтверждения"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "构建并启动 App（包括项目的构建脚本）；更改需要明确批准"
+          }
+        }
+      }
+    },
+    "Builds, tests and runs Xcode projects." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يبني مشاريع Xcode ويختبرها ويشغّلها."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compila, prueba y ejecuta proyectos de Xcode."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compile, teste et exécute des projets Xcode."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xcode प्रोजेक्ट बिल्ड, टेस्ट और रन करता है।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compila, testa e executa projetos do Xcode."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Собирает, тестирует и запускает проекты Xcode."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "构建、测试并运行 Xcode 项目。"
+          }
+        }
+      }
+    },
     "Built in, no download" : {
       "localizations" : {
         "ar" : {
@@ -12741,6 +12843,98 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "相机访问已关闭"
+          }
+        }
+      }
+    },
+    "Can read and write any file of your account; converter filters can run code" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يمكنه قراءة أي ملف في حسابك وكتابته؛ ويمكن لمرشحات المحوّل تنفيذ تعليمات برمجية"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puede leer y escribir cualquier archivo de tu cuenta; los filtros del conversor pueden ejecutar código"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peut lire et écrire tout fichier de votre compte ; les filtres du convertisseur peuvent exécuter du code"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके खाते की कोई भी फ़ाइल पढ़ और लिख सकता है; कन्वर्टर फ़िल्टर कोड चला सकते हैं"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pode ler e gravar qualquer arquivo da sua conta; os filtros do conversor podem executar código"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Может читать и изменять любые файлы вашей учётной записи; фильтры конвертера могут выполнять код"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可以读写您账户中的任何文件；转换器过滤器可以运行代码"
+          }
+        }
+      }
+    },
+    "Can read any file your account can read, and send requests to the internet" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يمكنه قراءة أي ملف يستطيع حسابك قراءته، وإرسال طلبات إلى الإنترنت"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puede leer cualquier archivo que tu cuenta pueda leer y enviar solicitudes a internet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peut lire tout fichier accessible à votre compte et envoyer des requêtes sur Internet"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपका खाता जो भी फ़ाइल पढ़ सकता है उसे पढ़ सकता है और इंटरनेट पर अनुरोध भेज सकता है"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pode ler qualquer arquivo que sua conta possa ler e enviar solicitações à internet"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Может читать любые файлы, доступные вашей учётной записи, и отправлять запросы в интернет"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可以读取您账户有权读取的任何文件，并向互联网发送请求"
           }
         }
       }
@@ -18032,6 +18226,52 @@
         }
       }
     },
+    "Controls a web browser and can run scripts in its pages" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتحكم في متصفح ويب ويمكنه تشغيل نصوص برمجية في صفحاته"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controla un navegador web y puede ejecutar scripts en sus páginas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pilote un navigateur web et peut exécuter des scripts dans ses pages"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वेब ब्राउज़र को नियंत्रित करता है और उसके पेजों में स्क्रिप्ट चला सकता है"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controla um navegador web e pode executar scripts nas páginas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Управляет веб-браузером и может выполнять скрипты на его страницах"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "控制网页浏览器，并可在页面中运行脚本"
+          }
+        }
+      }
+    },
     "Conversation actions" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -18735,6 +18975,52 @@
         }
       }
     },
+    "Converts documents between Markdown, Word, HTML, PDF and more." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يحوّل المستندات بين Markdown وWord وHTML وPDF وغيرها."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Convierte documentos entre Markdown, Word, HTML, PDF y más."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Convertit des documents entre Markdown, Word, HTML, PDF et d’autres formats."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दस्तावेज़ों को Markdown, Word, HTML, PDF आदि के बीच बदलता है।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Converte documentos entre Markdown, Word, HTML, PDF e outros."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Преобразует документы между Markdown, Word, HTML, PDF и другими форматами."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Markdown、Word、HTML、PDF 等格式之间转换文档。"
+          }
+        }
+      }
+    },
     "Converts PDF, Office and web documents to Markdown." : {
       "localizations" : {
         "ar" : {
@@ -19040,6 +19326,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "复制代码"
+          }
+        }
+      }
+    },
+    "Copy Command" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نسخ الأمر"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiar comando"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copier la commande"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कमांड कॉपी करें"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiar comando"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать команду"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拷贝命令"
           }
         }
       }
@@ -35565,6 +35897,16 @@
         }
       }
     },
+    "In Archive" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archivée"
+          }
+        }
+      }
+    },
     "In Use" : {
       "localizations" : {
         "ar" : {
@@ -35901,58 +36243,94 @@
         }
       }
     },
-    "Inspects files in a folder you choose, without external network access." : {
+    "Inspects and edits files in the Documents/LocalMLX folder." : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يفحص الملفات في مجلد تختاره، دون الوصول إلى شبكة خارجية."
+            "value" : "يفحص الملفات في المجلد Documents/LocalMLX ويعدّلها."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inspecciona los archivos de una carpeta que elijas, sin acceso a redes externas."
+            "value" : "Inspecciona y edita archivos en la carpeta Documents/LocalMLX."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Consulte les fichiers d’un dossier que vous choisissez, sans accès au réseau externe."
+            "value" : "Consulte et modifie les fichiers du dossier Documents/LocalMLX."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "आपके चुने फ़ोल्डर की फ़ाइलें देखता है, बाहरी नेटवर्क का उपयोग किए बिना।"
+            "value" : "Documents/LocalMLX फ़ोल्डर की फ़ाइलें देखता और संपादित करता है।"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inspeciona os arquivos de uma pasta escolhida por você, sem acesso à rede externa."
+            "value" : "Inspeciona e edita arquivos na pasta Documents/LocalMLX."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Просматривает файлы в выбранной вами папке без доступа к внешней сети."
+            "value" : "Просматривает и изменяет файлы в папке Documents/LocalMLX."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "查看你所选文件夹中的文件，不访问外部网络。"
+            "value" : "查看并编辑 Documents/LocalMLX 文件夹中的文件。"
           }
         }
       }
     },
-    "In Archive" : {
+    "Inspects and queries a PostgreSQL database without changing it." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يفحص قاعدة بيانات PostgreSQL ويستعلم منها دون تغييرها."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inspecciona y consulta una base de datos PostgreSQL sin modificarla."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Archivée"
+            "value" : "Inspecte et interroge une base PostgreSQL sans la modifier."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PostgreSQL डेटाबेस को बदले बिना जाँचता और क्वेरी करता है।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inspeciona e consulta um banco de dados PostgreSQL sem alterá-lo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изучает базу данных PostgreSQL и выполняет запросы, не изменяя её."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "检查和查询 PostgreSQL 数据库，但不做修改。"
           }
         }
       }
@@ -40404,6 +40782,7 @@
       }
     },
     "Local data access via uvx subprocess (macOS); mutations require approval" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -40445,6 +40824,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "通过 uvx 子进程进行本地数据访问（macOS）；修改操作需要批准"
+          }
+        }
+      }
+    },
+    "Local data access; mutations require approval" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وصول إلى بيانات محلية؛ التعديلات تتطلب موافقة"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acceso a datos locales; los cambios requieren aprobación"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accès à des données locales ; les modifications exigent une approbation"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "स्थानीय डेटा एक्सेस; बदलाव के लिए अनुमति ज़रूरी"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acesso a dados locais; alterações exigem aprovação"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Доступ к локальным данным; изменения требуют подтверждения"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "访问本地数据；修改需要批准"
           }
         }
       }
@@ -51790,6 +52215,16 @@
         }
       }
     },
+    "Open the Archived filter to see them." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrez le filtre Archivées pour les voir."
+          }
+        }
+      }
+    },
     "Open the Hugging Face model discovery hub." : {
       "localizations" : {
         "ar" : {
@@ -52938,6 +53373,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "参数"
+          }
+        }
+      }
+    },
+    "Part of page read" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قُرئ جزء من الصفحة"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parte de la página leída"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Page lue en partie"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पेज का कुछ हिस्सा पढ़ा गया"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parte da página lida"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прочитана часть страницы"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已读取页面部分内容"
           }
         }
       }
@@ -56368,6 +56849,52 @@
         }
       }
     },
+    "Queries an existing DuckDB file, such as local.duckdb in Documents/LocalMLX." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يستعلم من ملف DuckDB موجود، مثل local.duckdb في Documents/LocalMLX."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consulta un archivo DuckDB existente, como local.duckdb en Documents/LocalMLX."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interroge un fichier DuckDB existant, comme local.duckdb dans Documents/LocalMLX."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "किसी मौजूदा DuckDB फ़ाइल से क्वेरी करता है, जैसे Documents/LocalMLX में local.duckdb।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consulta um arquivo DuckDB existente, como local.duckdb em Documents/LocalMLX."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выполняет запросы к существующему файлу DuckDB, например local.duckdb в Documents/LocalMLX."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查询现有的 DuckDB 文件，例如 Documents/LocalMLX 中的 local.duckdb。"
+          }
+        }
+      }
+    },
     "Question" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -57081,6 +57608,98 @@
         }
       }
     },
+    "Read-only database access" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وصول للقراءة فقط إلى قاعدة البيانات"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acceso de solo lectura a la base de datos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accès à la base de données en lecture seule"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "डेटाबेस का केवल-पढ़ने वाला एक्सेस"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acesso somente leitura ao banco de dados"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Доступ к базе данных только для чтения"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "数据库只读访问"
+          }
+        }
+      }
+    },
+    "Read-only database access; queries can also read other files of your account" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وصول للقراءة فقط إلى قاعدة البيانات؛ يمكن للاستعلامات أيضًا قراءة ملفات أخرى من حسابك"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acceso de solo lectura a la base de datos; las consultas también pueden leer otros archivos de tu cuenta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Base en lecture seule ; les requêtes peuvent aussi lire d’autres fichiers de votre compte"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "डेटाबेस तक केवल पढ़ने की पहुँच; क्वेरी आपके खाते की अन्य फ़ाइलें भी पढ़ सकती हैं"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acesso somente leitura ao banco de dados; as consultas também podem ler outros arquivos da sua conta"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Доступ к базе данных только для чтения; запросы могут читать и другие файлы вашей учётной записи"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "数据库只读访问；查询还可以读取您账户中的其他文件"
+          }
+        }
+      }
+    },
     "Reading Local Documents" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -57318,48 +57937,94 @@
         }
       }
     },
-    "Reads and changes a Git repository. Choose its folder after adding the server." : {
+    "Reads and changes a Git repository. Terminal asks for its folder." : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يقرأ مستودع Git ويعدّله. اختر مجلده بعد إضافة الخادم."
+            "value" : "يقرأ مستودع Git ويغيّره. يطلب Terminal مجلده."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lee y modifica un repositorio Git. Elige su carpeta después de añadir el servidor."
+            "value" : "Lee y modifica un repositorio Git. Terminal pide su carpeta."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lit et modifie un dépôt Git. Choisissez son dossier après avoir ajouté le serveur."
+            "value" : "Lit et modifie un dépôt Git. Terminal demande son dossier."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Git रिपॉज़िटरी पढ़ता और बदलता है। सर्वर जोड़ने के बाद उसका फ़ोल्डर चुनें।"
+            "value" : "Git रिपॉज़िटरी पढ़ता और बदलता है। Terminal उसका फ़ोल्डर पूछता है।"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lê e altera um repositório Git. Escolha a pasta depois de adicionar o servidor."
+            "value" : "Lê e altera um repositório Git. O Terminal pede a pasta dele."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Читает и изменяет репозиторий Git. Выберите его папку после добавления сервера."
+            "value" : "Читает и изменяет репозиторий Git. Terminal запрашивает его папку."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "读取并修改 Git 仓库。添加服务器后请选择其文件夹。"
+            "value" : "读取并修改 Git 仓库。Terminal 会询问其文件夹。"
+          }
+        }
+      }
+    },
+    "Reads and edits Markdown notes in the Documents/LocalMLX/Notes folder." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يقرأ ملاحظات Markdown في المجلد Documents/LocalMLX/Notes ويعدّلها."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lee y edita notas Markdown en la carpeta Documents/LocalMLX/Notes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lit et modifie les notes Markdown du dossier Documents/LocalMLX/Notes."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Documents/LocalMLX/Notes फ़ोल्डर के Markdown नोट्स पढ़ता और संपादित करता है।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lê e edita notas Markdown na pasta Documents/LocalMLX/Notes."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Читает и изменяет заметки Markdown в папке Documents/LocalMLX/Notes."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "读取并编辑 Documents/LocalMLX/Notes 文件夹中的 Markdown 笔记。"
           }
         }
       }
@@ -57411,94 +58076,48 @@
         }
       }
     },
-    "Reads Markdown notes in a folder you choose." : {
+    "Reads, creates and edits Excel workbooks in the Documents/LocalMLX folder." : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يقرأ ملاحظات Markdown في مجلد تختاره."
+            "value" : "يقرأ مصنفات Excel وينشئها ويعدّلها في المجلد Documents/LocalMLX."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lee las notas Markdown de una carpeta que elijas."
+            "value" : "Lee, crea y edita libros de Excel en la carpeta Documents/LocalMLX."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lit les notes Markdown d’un dossier que vous choisissez."
+            "value" : "Lit, crée et modifie des classeurs Excel dans le dossier Documents/LocalMLX."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "आपके चुने फ़ोल्डर के Markdown नोट पढ़ता है।"
+            "value" : "Documents/LocalMLX फ़ोल्डर में Excel वर्कबुक पढ़ता, बनाता और संपादित करता है।"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lê notas Markdown de uma pasta escolhida por você."
+            "value" : "Lê, cria e edita planilhas do Excel na pasta Documents/LocalMLX."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Читает заметки Markdown из выбранной вами папки."
+            "value" : "Читает, создаёт и изменяет книги Excel в папке Documents/LocalMLX."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "读取你所选文件夹中的 Markdown 笔记。"
-          }
-        }
-      }
-    },
-    "Reads, creates and edits Excel workbooks in a folder you choose." : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "يقرأ مصنفات Excel وينشئها ويحررها في مجلد تختاره."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lee, crea y edita libros de Excel en una carpeta que elijas."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lit, crée et modifie des classeurs Excel dans un dossier que vous choisissez."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "आपके चुने फ़ोल्डर में Excel वर्कबुक पढ़ता, बनाता और संपादित करता है।"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lê, cria e edita planilhas do Excel em uma pasta escolhida por você."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Читает, создаёт и изменяет книги Excel в выбранной вами папке."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在你所选文件夹中读取、创建和编辑 Excel 工作簿。"
+            "value" : "在 Documents/LocalMLX 文件夹中读取、创建和编辑 Excel 工作簿。"
           }
         }
       }
@@ -60296,6 +60915,7 @@
       }
     },
     "Requires Node.js (npx) on macOS" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -60341,7 +60961,54 @@
         }
       }
     },
+    "Requires Node.js and uv on this Mac" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتطلب Node.js وuv على هذا الـ Mac"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Requiere Node.js y uv en este Mac"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nécessite Node.js et uv sur ce Mac"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस Mac पर Node.js और uv आवश्यक"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Requer Node.js e uv neste Mac"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нужны Node.js и uv на этом Mac"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要在此 Mac 上安装 Node.js 和 uv"
+          }
+        }
+      }
+    },
     "Requires uv (uvx) on macOS" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -60383,6 +61050,98 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOS 上需要 uv (uvx)"
+          }
+        }
+      }
+    },
+    "Requires uv and pandoc on this Mac" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتطلب uv وpandoc على هذا الـ Mac"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Requiere uv y pandoc en este Mac"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nécessite uv et pandoc sur ce Mac"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस Mac पर uv और pandoc आवश्यक"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Requer uv e pandoc neste Mac"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нужны uv и pandoc на этом Mac"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要在此 Mac 上安装 uv 和 pandoc"
+          }
+        }
+      }
+    },
+    "Requires uv on this Mac" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتطلب uv على هذا الـ Mac"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Requiere uv en este Mac"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nécessite uv sur ce Mac"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस Mac पर uv आवश्यक"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Requer uv neste Mac"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нужен uv на этом Mac"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要在此 Mac 上安装 uv"
           }
         }
       }
@@ -62375,6 +63134,52 @@
         }
       }
     },
+    "Run this in Terminal, then test the connection:" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شغّل هذا الأمر في «الطرفية»، ثم اختبر الاتصال:"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ejecuta esto en Terminal y luego prueba la conexión:"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exécutez ceci dans Terminal, puis testez la connexion :"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इसे Terminal में चलाएँ, फिर कनेक्शन जाँचें:"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Execute isto no Terminal e depois teste a conexão:"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выполните это в Терминале, затем проверьте подключение:"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在“终端”中运行此命令，然后测试连接："
+          }
+        }
+      }
+    },
     "Running" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -62562,6 +63367,53 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在运行…"
+          }
+        }
+      }
+    },
+    "Runs builds and tests on this Mac; changes require explicit approval" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يشغّل عمليات البناء والاختبار على هذا الـ Mac؛ التغييرات تتطلب موافقة صريحة"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ejecuta compilaciones y pruebas en este Mac; los cambios requieren aprobación explícita"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lance des compilations et des tests sur ce Mac ; les modifications exigent une approbation explicite"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस Mac पर बिल्ड और टेस्ट चलाता है; बदलाव के लिए स्पष्ट अनुमति ज़रूरी"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Executa compilações e testes neste Mac; alterações exigem aprovação explícita"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запускает сборки и тесты на этом Mac; изменения требуют явного подтверждения"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在此 Mac 上运行构建和测试；更改需要明确批准"
           }
         }
       }
@@ -63575,6 +64427,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "扫描文稿…"
+          }
+        }
+      }
+    },
+    "Scrapes and crawls websites through Firecrawl, with your own API key." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يستخرج محتوى مواقع الويب ويزحف إليها عبر Firecrawl باستخدام مفتاح API الخاص بك."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extrae y rastrea sitios web mediante Firecrawl, con tu propia clave de API."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extrait et explore des sites web via Firecrawl, avec votre propre clé d’API."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपकी अपनी API कुंजी से Firecrawl के ज़रिए वेबसाइटें स्क्रैप और क्रॉल करता है।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extrai e rastreia sites pelo Firecrawl, com sua própria chave de API."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Извлекает и обходит сайты через Firecrawl с вашим API-ключом."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用你自己的 API 密钥，通过 Firecrawl 抓取和爬取网站。"
           }
         }
       }
@@ -67002,6 +67900,16 @@
         }
       }
     },
+    "Show Archived" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher les archivées"
+          }
+        }
+      }
+    },
     "Show in Finder" : {
       "localizations" : {
         "ar" : {
@@ -68910,6 +69818,52 @@
         }
       }
     },
+    "Source and Documentation" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المصدر والوثائق"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Código fuente y documentación"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Source et documentation"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "स्रोत और दस्तावेज़"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Código-fonte e documentação"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Исходный код и документация"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "源代码和文档"
+          }
+        }
+      }
+    },
     "Source Excerpt" : {
       "localizations" : {
         "ar" : {
@@ -70166,52 +71120,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在 %@ 中开始本地聊天"
-          }
-        }
-      }
-    },
-    "Part of page read" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "قُرئ جزء من الصفحة"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Parte de la página leída"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Page lue en partie"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "पेज का कुछ हिस्सा पढ़ा गया"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Parte da página lida"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Прочитана часть страницы"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已读取页面部分内容"
           }
         }
       }
@@ -74142,6 +75050,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "张量内存"
+          }
+        }
+      }
+    },
+    "Terminal Setup" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الإعداد عبر الطرفية"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configuración en Terminal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configuration dans Terminal"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminal सेटअप"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configuração no Terminal"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Настройка в Терминале"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "终端设置"
           }
         }
       }
@@ -87209,6 +88163,52 @@
         }
       }
     },
+    "While it runs, it asks for no password: other apps on this Mac can use it. Press Control-C to stop it." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أثناء تشغيله لا يطلب أي كلمة مرور: يمكن لتطبيقات أخرى على هذا الـ Mac استخدامه. اضغط Control-C لإيقافه."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mientras funciona no pide contraseña: otras apps de este Mac pueden usarlo. Pulsa Control-C para detenerlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tant qu’il tourne, il ne demande aucun mot de passe : d’autres apps de ce Mac peuvent l’utiliser. Appuyez sur Contrôle-C pour l’arrêter."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "चलते समय यह कोई पासवर्ड नहीं माँगता: इस Mac के दूसरे ऐप इसका उपयोग कर सकते हैं। रोकने के लिए Control-C दबाएँ।"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enquanto está em execução, não pede senha: outros apps deste Mac podem usá-lo. Pressione Control-C para interrompê-lo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пока он работает, пароль не требуется: другие приложения на этом Mac могут им пользоваться. Нажмите Control-C, чтобы остановить."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "运行期间它不要求任何密码：此 Mac 上的其他 App 可以使用它。按 Control-C 停止。"
+          }
+        }
+      }
+    },
     "While web search is on, your messages, or words taken from them, are sent to %@. The pages found are read on this device." : {
       "localizations" : {
         "ar" : {
@@ -88846,36 +89846,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Z.ai 面向推理、代码和工具的模型。"
-          }
-        }
-      }
-    },
-    "All Conversations Are Archived" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toutes les conversations sont archivées"
-          }
-        }
-      }
-    },
-    "Open the Archived filter to see them." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ouvrez le filtre Archivées pour les voir."
-          }
-        }
-      }
-    },
-    "Show Archived" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Afficher les archivées"
           }
         }
       }

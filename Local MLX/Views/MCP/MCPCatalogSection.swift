@@ -74,6 +74,16 @@ private struct MCPCatalogRow: View {
 
     /// Exactly what adding the preset will run or contact.
     private var details: some View {
+        // Scrolls only when a long command or large text does not fit.
+        ViewThatFits(in: .vertical) {
+            detailsText
+            ScrollView { detailsText }
+        }
+        .frame(maxHeight: 440)
+        .presentationCompactAdaptation(.popover)
+    }
+
+    private var detailsText: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(preset.displayTitle)
                 .font(.headline)
@@ -85,15 +95,12 @@ private struct MCPCatalogRow: View {
             if !names.isEmpty {
                 Label("Needs a value for \(names.joined(separator: ", "))", systemImage: "key")
             }
-            Text(verbatim: preset.launchSummary)
-                .font(.caption.monospaced())
-                .foregroundStyle(.secondary)
-                .textSelection(.enabled)
+            Divider()
+            MCPSetupGuide(preset: preset)
         }
         .font(.callout)
         .fixedSize(horizontal: false, vertical: true)
-        .frame(width: 280, alignment: .leading)
+        .frame(width: 320, alignment: .leading)
         .padding(LocalMLXTheme.Spacing.lg)
-        .presentationCompactAdaptation(.popover)
     }
 }

@@ -379,7 +379,7 @@ struct MCPIntegrationsView: View {
     }
 
     private func addPreset(_ preset: LocalMCPServerPreset) async {
-        let configuration = preset.defaultConfiguration
+        let configuration = preset.connectionConfiguration
         // The notes server refuses to start when its folder is missing.
         if preset == .markdownKnowledgeBase, let folder = configuration.folderPath {
             try? FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true)
