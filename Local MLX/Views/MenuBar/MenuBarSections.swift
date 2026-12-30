@@ -123,7 +123,7 @@ struct MenuBarRecentList: View {
                     .padding(.horizontal, LocalMLXTheme.Metrics.rowPadding)
                     .accessibilityAddTraits(.isHeader)
 
-                ForEach(chat.recentConversations.prefix(4)) { conversation in
+                ForEach(chat.recentConversations.filter { !$0.archived }.prefix(4)) { conversation in
                     Button {
                         onOpen(conversation)
                     } label: {

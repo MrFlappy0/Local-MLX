@@ -155,6 +155,12 @@ struct ContentView: View {
             ),
             titleVisibility: .visible
         ) {
+            if let target = conversationToDelete {
+                Button("Archive") {
+                    conversationToDelete = nil
+                    Task { await chatViewModel.setArchived(true, for: target) }
+                }
+            }
             Button("Delete", role: .destructive) {
                 if let target = conversationToDelete {
                     conversationToDelete = nil

@@ -329,7 +329,7 @@ final class LocalChatViewModel {
         }
 
         let chats = LocalMLXWidgetChatLists(
-            conversations: recentConversations,
+            conversations: recentConversations.filter { !$0.archived },
             createdProjects: LocalMLXWidgetChatLists.createdProjects()
         )
         let snapshot = LocalMLXWidgetSnapshot(

@@ -112,6 +112,7 @@ extension LocalConversationStore {
                     modelName: source.modelName,
                     systemInstruction: source.systemInstruction,
                     isPinned: source.isPinned,
+                    isArchived: source.isArchived,
                     projectName: source.projectName,
                     activeSkillIDs: source.activeSkillIDs,
                     syncConflictOriginalID: source.syncConflictOriginalID,

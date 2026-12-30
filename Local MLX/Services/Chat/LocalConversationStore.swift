@@ -392,6 +392,15 @@ actor LocalConversationStore {
     }
 
     @discardableResult
+    func setArchived(_ archived: Bool, id: UUID) throws -> LocalConversation {
+        guard var conversation = try readConversation(id: id) else {
+            throw StoreError.conversationNotFound
+        }
+        conversation.isArchived = archived ? true : nil
+        return try save(conversation)
+    }
+
+    @discardableResult
     func setProjectName(_ projectName: String?, id: UUID) throws -> LocalConversation {
         guard var conversation = try readConversation(id: id) else {
             throw StoreError.conversationNotFound

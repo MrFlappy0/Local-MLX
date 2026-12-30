@@ -4,6 +4,7 @@ enum HistoryFilter: Hashable {
     case all
     case pinned
     case conflicts
+    case archived
     case project(String)
 }
 
@@ -11,6 +12,7 @@ enum HistoryFilter: Hashable {
 struct ConversationHistoryFilterBar: View {
     @Binding var selectedFilter: HistoryFilter
     let conflictCount: Int
+    let archivedCount: Int
     let availableProjects: [String]
 
     @Environment(\.locale) private var locale
@@ -22,6 +24,15 @@ struct ConversationHistoryFilterBar: View {
             }
             LocalMLXFilterChip(title: "Pinned", symbol: "pin", isSelected: selectedFilter == .pinned) {
                 selectedFilter = .pinned
+            }
+            if archivedCount > 0 || selectedFilter == .archived {
+                LocalMLXFilterChip(
+                    title: "Archived",
+                    symbol: "archivebox",
+                    isSelected: selectedFilter == .archived
+                ) {
+                    selectedFilter = .archived
+                }
             }
             if conflictCount > 0 || selectedFilter == .conflicts {
                 LocalMLXFilterChip(

@@ -9500,6 +9500,26 @@
         }
       }
     },
+    "Archive" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archiver"
+          }
+        }
+      }
+    },
+    "Archived" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archivées"
+          }
+        }
+      }
+    },
     "Are you 18 or older?" : {
       "localizations" : {
         "ar" : {
@@ -35923,6 +35943,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "查看你所选文件夹中的文件，不访问外部网络。"
+          }
+        }
+      }
+    },
+    "In Archive" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archivée"
           }
         }
       }
@@ -82778,6 +82808,16 @@
         }
       }
     },
+    "Unarchive" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désarchiver"
+          }
+        }
+      }
+    },
     "Unavailable" : {
       "localizations" : {
         "ar" : {
@@ -88806,6 +88846,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Z.ai 面向推理、代码和工具的模型。"
+          }
+        }
+      }
+    },
+    "All Conversations Are Archived" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toutes les conversations sont archivées"
+          }
+        }
+      }
+    },
+    "Open the Archived filter to see them." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrez le filtre Archivées pour les voir."
+          }
+        }
+      }
+    },
+    "Show Archived" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher les archivées"
           }
         }
       }

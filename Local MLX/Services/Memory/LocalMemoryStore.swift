@@ -77,7 +77,16 @@ actor LocalMemoryStore {
     func document() throws -> MemoryDocument {
         let url = try fileURL()
         guard fileManager.fileExists(atPath: url.path) else { return MemoryDocument() }
-        return try JSONDecoder().decode(MemoryDocument.self, from: Data(contentsOf: url))
+        let data = try Data(contentsOf: url)
+        do {
+            return try JSONDecoder().decode(MemoryDocument.self, from: data)
+        } catch {
+            // Set the damaged file aside, untouched, so that new facts can still be saved.
+            let aside = url.deletingPathExtension().appendingPathExtension("damaged-\(UUID().uuidString).json")
+            try fileManager.moveItem(at: url, to: aside)
+            StoreDiagnostics.recordFailure(error, during: "Reading memory")
+            return MemoryDocument()
+        }
     }
 
     func entries() throws -> [MemoryEntry] {
@@ -162,6 +171,12 @@ actor LocalMemoryStore {
         }
         document.entries = []
         try save(document)
+        // Set-aside damaged files still hold personal facts.
+        let folder = try fileURL().deletingLastPathComponent()
+        for file in try fileManager.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
+        where file.lastPathComponent.hasPrefix("memory.damaged-") {
+            try fileManager.removeItem(at: file)
+        }
     }
 
     /// Merges the iCloud copy and returns what both sides should now hold.

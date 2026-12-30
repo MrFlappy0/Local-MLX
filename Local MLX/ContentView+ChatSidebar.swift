@@ -227,6 +227,13 @@ extension ContentView {
             Button("Delete", systemImage: "trash", role: .destructive) {
                 conversationToDelete = conversation
             }
+            archiveButton(conversation)
+        }
+    }
+
+    private func archiveButton(_ conversation: ConversationSummary) -> some View {
+        Button("Archive", systemImage: "archivebox") {
+            Task { await chatViewModel.setArchived(true, for: conversation) }
         }
     }
 
@@ -255,6 +262,7 @@ extension ContentView {
             renameDraft = conversation.title
             conversationToRename = conversation
         }
+        archiveButton(conversation)
         Button("Delete", systemImage: "trash", role: .destructive) {
             conversationToDelete = conversation
         }

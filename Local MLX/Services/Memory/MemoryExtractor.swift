@@ -24,12 +24,25 @@ nonisolated enum MemoryExtractor {
     static func explicitFact(in message: String) -> String? {
         explicitFact(in: message, pattern: latinPattern)
             ?? explicitFact(in: message, pattern: otherPattern)
+            ?? trailingFact(in: message)
+    }
+
+    private static func trailingFact(in message: String) -> String? {
+        let trimmed = message.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard trimmed.count <= trailingMessageLimit, !trimmed.contains("\n") else { return nil }
+        return explicitFact(in: trimmed, pattern: trailingPattern)
     }
 
     /// The same request in the other interface languages; Chinese needs no space after the verb.
     private static let otherPattern = #"(?i)^\s*(?:por favor,?\s+|请|пожалуйста,?\s+)?(?:recuerda que|lembre(?:-se)? (?:de )?que|запомни(?:те)?,? ?(?:что)?|记住|याद (?:रखें|रखो) कि|تذكر أن)\s*[:,，：]?\s*(.+)"#
 
     private static let latinPattern = #"(?i)^\s*(?:please\s+|s'il te pla[iî]t,?\s+)?(?:remember|keep in mind|souviens[- ]toi|retiens|n'oublie pas|m[ée]morise)(?:\s+(?:that|que|qu'|:))?\s*[:,]?\s*(.+)"#
+
+    /// A request that closes a short message: "Thanks. Remember that I live in Lyon."
+    /// It must be the last sentence and follow punctuation, so that "I can't remember the name"
+    /// and pasted text are left alone, as is "remember that time…".
+    private static let trailingPattern = #"(?i)(?:[.!;]\s+|,\s*(?:and\s+|et\s+)?)(?:please\s+)?(?:remember that|keep in mind that|souviens[- ]toi que|retiens que|n'oublie pas que)\s+(?!(?:time|one|day)\b)((?:(?![.!?]\s)[^\n])+)$"#
+    private static let trailingMessageLimit = 200
 
     private static func explicitFact(in message: String, pattern: String) -> String? {
         guard let regex = try? NSRegularExpression(pattern: pattern),

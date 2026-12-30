@@ -96,6 +96,11 @@ nonisolated enum ConversationSyncMerger {
     }
 
     private static func isCleanFastForward(from older: LocalConversation, to newer: LocalConversation) throws -> Bool {
+        // Same transcript and instruction: only settings differ, so the newer ones win and no
+        // second chat appears.
+        if older.messages == newer.messages, older.systemInstruction == newer.systemInstruction {
+            return true
+        }
         guard newer.updatedAt > older.updatedAt,
               older.syncConflictOriginalID == nil,
               newer.syncConflictOriginalID == nil,
@@ -141,6 +146,7 @@ nonisolated enum ConversationSyncMerger {
             modelName: conversation.modelName,
             systemInstruction: conversation.systemInstruction,
             isPinned: conversation.isPinned,
+            isArchived: conversation.isArchived,
             projectName: conversation.projectName,
             activeSkillIDs: conversation.activeSkillIDs,
             syncConflictOriginalID: originalID,

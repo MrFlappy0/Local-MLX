@@ -99,6 +99,16 @@ extension LocalChatViewModel {
         }
     }
 
+    /// Puts a chat away without deleting it, or brings it back.
+    func setArchived(_ archived: Bool, for conversation: ConversationSummary) async {
+        if archived, conversation.id == conversationID {
+            await newConversation()
+        }
+        await applyStoreUpdate {
+            try await conversationStore.setArchived(archived, id: conversation.id)
+        }
+    }
+
     func setProjectName(_ projectName: String?, for conversation: ConversationSummary) async {
         let errorBeforeChange = errorMessage
         await applyStoreUpdate {
@@ -427,6 +437,8 @@ extension LocalChatViewModel {
                 modelName: existing?.modelName ?? savingModelName,
                 systemInstruction: savingInstruction.isEmpty ? nil : savingInstruction,
                 isPinned: existing?.isPinned,
+                // Writing in an archived chat brings it back to the sidebar.
+                isArchived: savingMessages.count > (existing?.messages.count ?? 0) ? nil : existing?.isArchived,
                 projectName: existing == nil ? savingProjectName : existing?.projectName,
                 activeSkillIDs: savingSkillIDs.isEmpty ? nil : savingSkillIDs,
                 syncConflictOriginalID: existing?.syncConflictOriginalID,
@@ -470,7 +482,10 @@ extension LocalChatViewModel {
         func sameText(_ lhs: [ChatMessage], _ rhs: [ChatMessage]) -> Bool {
             lhs.elementsEqual(rhs) { $0.id == $1.id && $0.content == $1.content }
         }
-        guard !sameText(existing.messages, storedMessages), !sameText(existing.messages, savingMessages) else { return }
+        // A version this save carries further loses nothing and needs no copy.
+        guard !sameText(existing.messages, storedMessages),
+              !sameText(existing.messages, Array(savingMessages.prefix(existing.messages.count)))
+        else { return }
         let copy = try ConversationSyncMerger.makeConflictCopy(
             of: existing,
             originalID: existing.syncConflictOriginalID ?? existing.id
