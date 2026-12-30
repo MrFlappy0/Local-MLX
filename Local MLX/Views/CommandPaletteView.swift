@@ -118,7 +118,7 @@ struct CommandPaletteView: View {
         }
 
         // 3. Recent Conversations
-        for conversation in chat.recentConversations.prefix(12) {
+        for conversation in chat.recentConversations.filter({ !$0.archived }).prefix(12) {
             items.append(PaletteItem(
                 id: "conv.\(conversation.id.uuidString)",
                 section: .conversations,

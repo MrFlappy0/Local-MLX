@@ -16,11 +16,12 @@ nonisolated struct SidebarChatLists {
 
     /// - Parameter createdProjects: projects made before any chat was put in them.
     init(conversations: [ConversationSummary], createdProjects: [String]) {
-        let unpinned = conversations.filter { !$0.pinned }
+        let shown = conversations.filter { !$0.archived }
+        let unpinned = shown.filter { !$0.pinned }
         let byProject = Dictionary(grouping: unpinned.filter { $0.normalizedProjectName != nil }) {
             $0.normalizedProjectName ?? ""
         }
-        pinned = conversations.filter(\.pinned)
+        pinned = shown.filter(\.pinned)
         projects = Self.projectNames(conversations: conversations, createdProjects: createdProjects).map {
             Project(name: $0, chats: byProject[$0] ?? [])
         }
@@ -47,6 +48,7 @@ nonisolated struct SidebarChatLists {
         query: String,
         fullTextMatches: Set<UUID>
     ) -> [ConversationSummary] {
+        let conversations = conversations.filter { !$0.archived }
         let immediate = matches(conversations, query: query)
         let listed = Set(immediate.map(\.id))
         return immediate + conversations.filter { fullTextMatches.contains($0.id) && !listed.contains($0.id) }

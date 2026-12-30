@@ -11,6 +11,7 @@ nonisolated struct LocalConversation: Codable, Equatable, Identifiable, Sendable
     var modelName: String?
     var systemInstruction: String?
     var isPinned: Bool?
+    var isArchived: Bool?
     var projectName: String?
     var activeSkillIDs: [UUID]?
     var syncConflictOriginalID: UUID?
@@ -18,6 +19,10 @@ nonisolated struct LocalConversation: Codable, Equatable, Identifiable, Sendable
 
     var pinned: Bool {
         isPinned == true
+    }
+
+    var archived: Bool {
+        isArchived == true
     }
 
     var normalizedProjectName: String? {
@@ -34,6 +39,7 @@ nonisolated struct LocalConversation: Codable, Equatable, Identifiable, Sendable
         modelName: String? = nil,
         systemInstruction: String? = nil,
         isPinned: Bool? = nil,
+        isArchived: Bool? = nil,
         projectName: String? = nil,
         activeSkillIDs: [UUID]? = nil,
         syncConflictOriginalID: UUID? = nil,
@@ -47,6 +53,7 @@ nonisolated struct LocalConversation: Codable, Equatable, Identifiable, Sendable
         self.modelName = modelName
         self.systemInstruction = systemInstruction
         self.isPinned = isPinned
+        self.isArchived = isArchived
         let trimmedProject = projectName?.trimmingCharacters(in: .whitespacesAndNewlines)
         self.projectName = trimmedProject?.isEmpty == false ? trimmedProject : nil
         self.activeSkillIDs = activeSkillIDs?.isEmpty == false ? activeSkillIDs : nil

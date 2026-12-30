@@ -56,9 +56,13 @@ struct ConversationHistoryView: View {
 
     private var filteredConversations: [ConversationSummary] {
         conversations.filter { conversation in
+            // "All" and "Pinned" leave archived chats out; a search still finds them.
+            if searchText.isEmpty, conversation.archived, selectedFilter == .all || selectedFilter == .pinned { return false }
             switch selectedFilter {
             case .all:
                 return true
+            case .archived:
+                return conversation.archived
             case .pinned:
                 return conversation.pinned
             case .conflicts:
@@ -98,6 +102,7 @@ struct ConversationHistoryView: View {
                     ConversationHistoryFilterBar(
                         selectedFilter: $selectedFilter,
                         conflictCount: conflictCount,
+                        archivedCount: conversations.filter(\.archived).count,
                         availableProjects: availableProjects
                     )
                 }
@@ -158,6 +163,12 @@ struct ConversationHistoryView: View {
             ),
             titleVisibility: .visible
         ) {
+            if let conversation = conversationToDelete, !conversation.archived {
+                Button("Archive") {
+                    Task { await toggleArchive(conversation) }
+                    conversationToDelete = nil
+                }
+            }
             Button("Delete", role: .destructive) {
                 guard let conversation = conversationToDelete else { return }
                 Task { await delete(conversation) }
@@ -253,6 +264,7 @@ struct ConversationHistoryView: View {
             onOpen: { onOpenConversation(conversation) },
             onTogglePin: { Task { await togglePin(conversation) } },
             onRename: { conversationToRename = conversation },
+            onToggleArchive: { Task { await toggleArchive(conversation) } },
             onDelete: { conversationToDelete = conversation },
             onExport: { format in Task { await prepareExport(for: conversation, as: format) } },
             onResolveConflictCopy: conversation.syncConflictOriginalID != nil
@@ -335,18 +347,28 @@ struct ConversationHistoryView: View {
         .help("Export or restore all local conversations.")
     }
 
+    /// The list is empty only because every chat is archived.
+    private var isEverythingArchived: Bool {
+        searchText.isEmpty && selectedFilter == .all && !conversations.isEmpty && conversations.allSatisfy(\.archived)
+    }
+
     private var emptyState: some View {
         LocalMLXEmptyState(
             title: conversations.isEmpty
                 ? (searchText.isEmpty ? "No Conversations Yet" : "No Matching Conversations")
-                : "No Conversations in This Filter",
+                : (isEverythingArchived ? "All Conversations Are Archived" : "No Conversations in This Filter"),
             message: conversations.isEmpty
                 ? (searchText.isEmpty
                     ? "Your saved local conversations will appear here."
                     : "Try a different title, model name, or message.")
-                : "Clear the active filter to view all saved conversations."
+                : (isEverythingArchived ? "Open the Archived filter to see them." : "Clear the active filter to view all saved conversations.")
         ) {
-            if selectedFilter != .all {
+            if isEverythingArchived {
+                Button("Show Archived") {
+                    selectedFilter = .archived
+                }
+                .buttonStyle(.bordered)
+            } else if selectedFilter != .all {
                 Button("Show All Conversations") {
                     selectedFilter = .all
                 }
@@ -420,6 +442,10 @@ struct ConversationHistoryView: View {
 
     private func togglePin(_ conversation: ConversationSummary) async {
         await apply { await $0.togglePin(for: conversation) }
+    }
+
+    private func toggleArchive(_ conversation: ConversationSummary) async {
+        await apply { await $0.setArchived(!conversation.archived, for: conversation) }
     }
 
     private func resolveConflictCopy(_ conversation: ConversationSummary) async {

@@ -1,11 +1,13 @@
 import SwiftUI
 
 struct ConversationHistoryRow: View {
+    @Environment(\.locale) private var locale
     @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 14
     let conversation: ConversationSummary
     let onOpen: () -> Void
     let onTogglePin: () -> Void
     let onRename: () -> Void
+    let onToggleArchive: () -> Void
     let onDelete: () -> Void
     let onExport: (ExportFormat) -> Void
     let onResolveConflictCopy: (() -> Void)?
@@ -34,6 +36,10 @@ struct ConversationHistoryRow: View {
                                         symbol: "exclamationmark.triangle.fill",
                                         tint: LocalMLXTheme.warningTint
                                     )
+                                }
+
+                                if conversation.archived {
+                                    LocalMLXMetricBadge(text: localizedString("In Archive", locale: locale), symbol: "archivebox", tint: .secondary)
                                 }
 
                                 if let projectName = conversation.normalizedProjectName {
@@ -75,6 +81,7 @@ struct ConversationHistoryRow: View {
                     }
                     Button(conversation.pinned ? "Unpin" : "Pin", systemImage: conversation.pinned ? "pin.slash" : "pin", action: onTogglePin)
                     Button("Rename", systemImage: "pencil", action: onRename)
+                    ArchiveMenuButton(isArchived: conversation.archived, action: onToggleArchive)
                     ExportMenuButtons(onExport: onExport)
                     Divider()
                     Button("Delete", systemImage: "trash", role: .destructive, action: onDelete)
@@ -113,9 +120,23 @@ struct ConversationHistoryRow: View {
             }
             Button(conversation.pinned ? "Unpin" : "Pin", systemImage: conversation.pinned ? "pin.slash" : "pin", action: onTogglePin)
             Button("Rename", systemImage: "pencil", action: onRename)
+            ArchiveMenuButton(isArchived: conversation.archived, action: onToggleArchive)
             ExportMenuButtons(onExport: onExport)
             Button("Delete", systemImage: "trash", role: .destructive, action: onDelete)
         }
+    }
+}
+
+private struct ArchiveMenuButton: View {
+    let isArchived: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(
+            isArchived ? "Unarchive" : "Archive",
+            systemImage: isArchived ? "tray.and.arrow.up" : "archivebox",
+            action: action
+        )
     }
 }
 

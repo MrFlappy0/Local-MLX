@@ -12,6 +12,7 @@ nonisolated struct ConversationSummary: Equatable, Identifiable, Sendable {
     let modelName: String?
     let projectName: String?
     let pinned: Bool
+    let archived: Bool
     let syncConflictOriginalID: UUID?
     let preview: String
 
@@ -24,6 +25,7 @@ nonisolated struct ConversationSummary: Equatable, Identifiable, Sendable {
         modelName = conversation.modelName
         projectName = conversation.normalizedProjectName
         pinned = conversation.pinned
+        archived = conversation.archived
         syncConflictOriginalID = conversation.syncConflictOriginalID
         preview = String(conversation.preview.prefix(Self.previewLength))
     }
