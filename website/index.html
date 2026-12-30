@@ -42,42 +42,85 @@
 </div>
 </header>
 <main id="main">
-<section class="night hero-stage">
-<div class="wrap hero">
-<div class="hero-copy">
-<h1><span lang="en">AI that stays on your device.</span><span lang="fr">Une IA qui reste sur votre appareil.</span></h1>
-<p class="lede"><span lang="en">Open models running on your iPhone, iPad and Mac. No account, and no connection needed once a model is downloaded.</span><span lang="fr">Des modèles ouverts sur votre iPhone, iPad et Mac. Sans compte, et sans connexion une fois le modèle téléchargé.</span></p>
-<p class="actions">
-<a class="btn" href="#get"><span lang="en">Build it with Xcode</span><span lang="fr">La compiler avec Xcode</span></a>
-<a href="https://github.com/MrFlappy0/Local-MLX"><span lang="en">View the source on GitHub</span><span lang="fr">Voir le code sur GitHub</span></a>
-</p>
-</div>
-<div class="hero-devices">
-<span class="pulse" aria-hidden="true"></span><span class="pulse" aria-hidden="true"></span><span class="pulse" aria-hidden="true"></span>
-<div class="phone back"><img src="assets/shot-iphone-models.jpg" width="640" height="1393" alt="Model suggestions on iPhone" data-fr-alt="Modèles suggérés sur iPhone"></div>
-<div class="phone front"><div class="screen"><img src="assets/shot-iphone-chat.jpg" width="640" height="1393" alt="A three-day travel plan answered on iPhone" data-fr-alt="Un voyage de trois jours planifié sur iPhone" fetchpriority="high"><span class="cover" aria-hidden="true"></span></div></div>
-<p class="chip" aria-hidden="true"><i></i><span lang="en">On device</span><span lang="fr">Sur l’appareil</span></p>
-</div>
-</div>
+<section class="night hero" aria-labelledby="hero-title">
+  <div class="wrap hero-copy">
+    <h1 id="hero-title"><span lang="en">The whole AI, in your device's memory.</span><span lang="fr">Toute l'IA, dans la mémoire de votre appareil.</span></h1>
+    <p class="lede"><span lang="en">Open models run on your iPhone, iPad or Mac. No account, and once a model is downloaded, no connection needed.</span><span lang="fr">Des modèles ouverts tournent sur votre iPhone, iPad ou Mac. Sans compte, et une fois le modèle téléchargé, sans connexion.</span></p>
+    <p class="actions">
+      <a class="btn" href="#get"><span lang="en">Build it with Xcode</span><span lang="fr">La compiler avec Xcode</span></a>
+      <a href="https://github.com/MrFlappy0/Local-MLX"><span lang="en">View the source on GitHub</span><span lang="fr">Voir le code sur GitHub</span></a>
+    </p>
+  </div>
+  <div class="wrap hero-devices">
+    <img src="assets/screen-ipad-chat.jpg" width="1033" height="840" alt="A chat on iPad: a three-day plan for Lisbon written by Qwen3-0.6B" data-fr-alt="Une discussion sur iPad : trois jours à Lisbonne rédigés par Qwen3-0.6B" class="hero-pad">
+    <div class="phone hero-phone"><div class="screen">
+      <img src="assets/shot-iphone-chat.jpg" width="640" height="1393" alt="The same chat on iPhone" data-fr-alt="La même discussion sur iPhone">
+      <div class="cover"></div>
+    </div></div>
+  </div>
 </section>
 
-<section class="night offline" id="offline" aria-labelledby="offline-title">
-<div class="wrap offline-stage">
-<div class="offline-text">
-<h2 id="offline-title"><span lang="en">Works with the network off.</span><span lang="fr">Fonctionne réseau coupé.</span></h2>
-<ol class="beats">
-<li class="beat"><h3><span lang="en">Download a model once.</span><span lang="fr">Un seul téléchargement.</span></h3><p><span lang="en">It comes from Hugging Face, over your connection, when you ask for it.</span><span lang="fr">Le modèle vient de Hugging Face, par votre connexion, quand vous le demandez.</span></p></li>
-<li class="beat"><h3><span lang="en">Then cut the network.</span><span lang="fr">Puis coupez le réseau.</span></h3><p><span lang="en">Airplane mode or no signal: a downloaded model keeps working.</span><span lang="fr">Mode Avion ou aucun signal : un modèle téléchargé continue de fonctionner.</span></p></li>
-<li class="beat"><h3><span lang="en">The reply is written here.</span><span lang="fr">La réponse s’écrit ici.</span></h3><p><span lang="en">An MLX model, or Apple Intelligence where available, generates it on the device.</span><span lang="fr">Un modèle MLX, ou Apple Intelligence quand il est disponible, la génère sur l’appareil.</span></p></li>
-</ol>
-</div>
-<div class="orbit">
-<svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="ring-track" cx="50" cy="50" r="48"/><circle class="ring-shut" cx="50" cy="50" r="48" pathLength="1"/></svg>
-<span class="packets" aria-hidden="true"><i style="--a:0deg"></i><i style="--a:30deg"></i><i style="--a:60deg"></i><i style="--a:90deg"></i><i style="--a:120deg"></i><i style="--a:150deg"></i><i style="--a:180deg"></i><i style="--a:210deg"></i><i style="--a:240deg"></i><i style="--a:270deg"></i><i style="--a:300deg"></i><i style="--a:330deg"></i></span>
-<div class="phone solo"><div class="screen"><img src="assets/shot-iphone-chat.jpg" width="640" height="1393" alt="A three-day travel plan answered on iPhone" data-fr-alt="Un voyage de trois jours planifié sur iPhone" loading="lazy"><span class="cover" aria-hidden="true"></span></div></div>
-<p class="chip offline-chip" aria-hidden="true"><i></i><span lang="en">Offline</span><span lang="fr">Hors ligne</span></p>
-</div>
-</div>
+<section class="night scene" id="how" aria-labelledby="how-title">
+  <div class="wrap scene-in">
+    <div class="scene-head">
+      <h2 id="how-title"><span lang="en">See where your model lives.</span><span lang="fr">Voyez où vit votre modèle.</span></h2>
+      <p class="sub"><span lang="en">One example: Qwen3-8B on a Mac with 16 GB of memory.</span><span lang="fr">Un exemple : Qwen3-8B sur un Mac de 16 Go de mémoire.</span></p>
+    </div>
+    <div class="scene-stage">
+      <ol class="steps">
+        <li class="step">
+          <div class="step-text"><h3><span lang="en">Load a model.</span><span lang="fr">Chargez un modèle.</span></h3><p><span lang="en">Before you download, the app shows what is likely to fit your device. The model then loads its weights into memory, and stays there.</span><span lang="fr">Avant le téléchargement, l'application indique ce qui devrait tenir sur votre appareil. Le modèle charge ensuite ses poids en mémoire, et y reste.</span></p></div>
+          <figure class="step-shot step-1"><img src="assets/shot-iphone-models.jpg" width="640" height="1393" alt="The Discover screen with recommended models and a memory bar for each" data-fr-alt="L'écran Découvrir avec les modèles recommandés et une barre de mémoire pour chacun"></figure>
+          <div class="mem" data-step="0"><p class="mem-read"><strong class=""><span lang="en">4.6 GB</span><span lang="fr">4,6 Go</span></strong> <span lang="en">of 16 GB</span><span lang="fr">sur 16 Go</span></p><div class="mem-bar" aria-hidden="true"><i class="mem-w"></i><i class="mem-k"></i><i class="mem-grid"></i><i class="mem-l"></i></div><ul class="mem-key"><li class="key-w"><span lang="en">Weights 4.59 GB</span><span lang="fr">Poids 4,59 Go</span></li></ul></div>
+        </li>
+        <li class="step">
+          <div class="step-text"><h3><span lang="en">Cut the network. Then ask.</span><span lang="fr">Coupez le réseau. Puis demandez.</span></h3><p><span lang="en">The reply is computed on your machine, and takes a little more memory while it works. On Mac it waits for you in the menu bar.</span><span lang="fr">La réponse est calculée sur votre machine, et prend un peu plus de mémoire pendant ce temps. Sur Mac, elle vous attend dans la barre des menus.</span></p></div>
+          <figure class="step-shot step-2"><p class="offline-chip"><span lang="en">Network off</span><span lang="fr">Réseau coupé</span></p><img src="assets/screen-menubar.png" width="699" height="499" alt="The Mac menu bar panel showing the last reply, a bread recipe, and recent chats" data-fr-alt="Le panneau de la barre des menus sur Mac avec la dernière réponse, une recette de pain, et les discussions récentes"></figure>
+          <div class="mem" data-step="1"><p class="mem-read"><strong class=""><span lang="en">5.2 GB</span><span lang="fr">5,2 Go</span></strong> <span lang="en">of 16 GB</span><span lang="fr">sur 16 Go</span></p><div class="mem-bar" aria-hidden="true"><i class="mem-w"></i><i class="mem-k"></i><i class="mem-grid"></i><i class="mem-l"></i></div><ul class="mem-key"><li class="key-w"><span lang="en">Weights 4.59 GB</span><span lang="fr">Poids 4,59 Go</span></li><li class="key-k"><span lang="en">Working memory 620 MB</span><span lang="fr">Mémoire de travail 620 Mo</span></li></ul></div>
+        </li>
+        <li class="step">
+          <div class="step-text"><h3><span lang="en">Read every gigabyte.</span><span lang="fr">Lisez chaque gigaoctet.</span></h3><p><span lang="en">The memory screen separates the weights, the working memory and the cache, and marks the GPU limit. One tap unloads the model.</span><span lang="fr">L'écran mémoire sépare les poids, la mémoire de travail et le cache, et marque la limite du GPU. Un geste décharge le modèle.</span></p></div>
+          <figure class="step-shot step-3"><img src="assets/screen-memory.png" width="540" height="545" alt="The memory screen: Qwen3-8B loaded, 5.2 GB of 16 GB, with an Unload Model button" data-fr-alt="L'écran mémoire : Qwen3-8B chargé, 5,2 Go sur 16 Go, avec un bouton pour décharger le modèle"></figure>
+          <div class="mem" data-step="2"><p class="mem-read"><strong class=""><span lang="en">5.2 GB</span><span lang="fr">5,2 Go</span></strong> <span lang="en">of 16 GB</span><span lang="fr">sur 16 Go</span></p><div class="mem-bar" aria-hidden="true"><i class="mem-w"></i><i class="mem-k"></i><i class="mem-grid"></i><i class="mem-l"></i></div><ul class="mem-key"><li class="key-w"><span lang="en">Weights 4.59 GB</span><span lang="fr">Poids 4,59 Go</span></li><li class="key-k"><span lang="en">Working memory 620 MB</span><span lang="fr">Mémoire de travail 620 Mo</span></li><li class="key-l"><span lang="en">GPU limit 12 GB</span><span lang="fr">Limite GPU 12 Go</span></li></ul></div>
+        </li>
+      </ol>
+      <div class="mem mem-live" data-step="0" aria-hidden="true"><p class="mem-read"><strong class="r0"><span lang="en">4.6 GB</span><span lang="fr">4,6 Go</span></strong><strong class="r1"><span lang="en">5.2 GB</span><span lang="fr">5,2 Go</span></strong> <span lang="en">of 16 GB</span><span lang="fr">sur 16 Go</span></p><div class="mem-bar" aria-hidden="true"><i class="mem-w"></i><i class="mem-k"></i><i class="mem-grid"></i><i class="mem-l"></i></div><ul class="mem-key"><li class="key-w"><span lang="en">Weights 4.59 GB</span><span lang="fr">Poids 4,59 Go</span></li><li class="key-k"><span lang="en">Working memory 620 MB</span><span lang="fr">Mémoire de travail 620 Mo</span></li><li class="key-l"><span lang="en">GPU limit 12 GB</span><span lang="fr">Limite GPU 12 Go</span></li></ul></div>
+    </div>
+    <p class="fine"><span lang="en">Real app views filled with sample data. Actual memory use depends on the model and the device.</span><span lang="fr">Vraies vues de l'application remplies de données d'exemple. La mémoire réelle dépend du modèle et de l'appareil.</span></p>
+  </div>
+</section>
+
+<section id="tour" class="gallery" aria-label="The app" data-fr-label="L'application">
+  <div class="track">
+    <figure class="shot">
+      <figcaption><h2><span lang="en">Your model, at a glance.</span><span lang="fr">Votre modèle, d'un coup d'œil.</span></h2><p><span lang="en">A widget shows which model is loaded, the memory it takes and your recent chats.</span><span lang="fr">Un widget montre le modèle chargé, la mémoire qu'il occupe et vos discussions récentes.</span></p></figcaption>
+      <div class="shot-media"><img src="assets/screen-widget-large.png" width="720" height="751" alt="Large widget: loaded model, memory bar, Talk, Write and Summarize buttons, recent chats" data-fr-alt="Grand widget : modèle chargé, barre de mémoire, boutons Parler, Écrire et Résumer, discussions récentes" class="widget"></div>
+    </figure>
+    <figure class="shot">
+      <figcaption><h2><span lang="en">Start from the Home Screen.</span><span lang="fr">Partez de l'écran d'accueil.</span></h2><p><span lang="en">Talk, write or summarize straight from the widget. iPhone and iPad also have Lock Screen widgets and a Live Activity.</span><span lang="fr">Parlez, écrivez ou résumez directement depuis le widget. L'iPhone et l'iPad ont aussi des widgets sur l'écran verrouillé et une activité en direct.</span></p></figcaption>
+      <div class="shot-media"><img src="assets/screen-widget-medium.png" width="900" height="423" alt="Medium widget in dark mode with the memory gauge and three actions" data-fr-alt="Widget moyen en mode sombre avec la jauge mémoire et trois actions" class="widget"></div>
+    </figure>
+    <figure class="shot">
+      <figcaption><h2><span lang="en">Teach it how you work.</span><span lang="fr">Apprenez-lui votre façon de travailler.</span></h2><p><span lang="en">43 Skills are built in. Import your own from a ZIP or from GitHub. They are text: no script ever runs.</span><span lang="fr">43 Skills sont intégrées. Importez les vôtres depuis un ZIP ou GitHub. Ce sont des textes : aucun script ne s'exécute.</span></p></figcaption>
+      <div class="shot-media"><img src="assets/shot-iphone-skills.jpg" width="640" height="1393" alt="The Skills screen with the built-in list and its filters" data-fr-alt="L'écran Skills avec la liste intégrée et ses filtres" class="device"></div>
+    </figure>
+    <figure class="shot">
+      <figcaption><h2><span lang="en">Know before you download.</span><span lang="fr">Sachez avant de télécharger.</span></h2><p><span lang="en">Search Hugging Face, see the download size and whether the model is likely to fit, then decide.</span><span lang="fr">Cherchez sur Hugging Face, voyez la taille à télécharger et si le modèle devrait tenir, puis décidez.</span></p></figcaption>
+      <div class="shot-media"><img src="assets/shot-ipad-models.jpg" width="1033" height="1500" alt="The Discover screen on iPad with a model's download options" data-fr-alt="L'écran Découvrir sur iPad avec les options de téléchargement d'un modèle" class="device"></div>
+    </figure>
+  </div>
+</section>
+
+<section class="wrap section features" id="features" aria-labelledby="features-title">
+  <h2 id="features-title"><span lang="en">Everything else it does.</span><span lang="fr">Tout le reste de ce qu'elle fait.</span></h2>
+  <dl class="rows">
+    <div><dt><span lang="en">Chat</span><span lang="fr">Discuter</span></dt><dd><span lang="en">Replies appear as they are written, with code blocks, tables and the model's reasoning. Slash commands, branches, private chats and side-by-side model comparison.</span><span lang="fr">Les réponses s'affichent au fil de l'écriture, avec blocs de code, tableaux et raisonnement du modèle. Commandes barre oblique, branches, discussions privées et comparaison de deux modèles.</span></dd></div>
+    <div><dt><span lang="en">Your files</span><span lang="fr">Vos fichiers</span></dt><dd><span lang="en">PDFs, text, photos and scans are read on the device, with the source passages shown. Attach audio to get a transcript.</span><span lang="fr">Les PDF, textes, photos et numérisations sont lus sur l'appareil, avec les passages sources. Joignez un audio pour obtenir sa transcription.</span></dd></div>
+    <div><dt><span lang="en">Voice</span><span lang="fr">Voix</span></dt><dd><span lang="en">Dictate on the device, hold a spoken conversation, or have any reply read aloud.</span><span lang="fr">Dictez sur l'appareil, tenez une conversation orale, ou faites lire une réponse à voix haute.</span></dd></div>
+    <div><dt><span lang="en">Tools you allow</span><span lang="fr">Outils que vous autorisez</span></dt><dd><span lang="en">Web search, MCP tools approved call by call, Calendar and Reminders, and a local OpenAI-compatible API.</span><span lang="fr">Recherche web, outils MCP approuvés appel par appel, Calendrier et Rappels, et une API locale compatible OpenAI.</span></dd></div>
+    <div><dt><span lang="en">Yours to keep</span><span lang="fr">Vos données vous restent</span></dt><dd><span lang="en">Lock with Face ID, Touch ID or a passcode. Export to PDF, Word or Markdown. iCloud sync stays off until you turn it on.</span><span lang="fr">Verrouillage par Face ID, Touch ID ou code. Export en PDF, Word ou Markdown. La synchronisation iCloud reste coupée tant que vous ne l'activez pas.</span></dd></div>
+    <div><dt><span lang="en">Eight languages</span><span lang="fr">Huit langues</span></dt><dd><span lang="en">English, French, Spanish, Portuguese, Arabic, Hindi, Russian and Simplified Chinese.</span><span lang="fr">Anglais, français, espagnol, portugais, arabe, hindi, russe et chinois simplifié.</span></dd></div>
+  </dl>
 </section>
 
 <section class="wrap section" id="boundary" aria-labelledby="boundary-title">
@@ -102,23 +145,6 @@
 </div>
 <p class="status" role="status"><span data-when="none"><span lang="en">All closed: chats work offline with a downloaded model.</span><span lang="fr">Tout est fermé : les discussions marchent hors ligne avec un modèle téléchargé.</span></span><span data-when="some"><span lang="en">A route is open: this feature uses the internet.</span><span lang="fr">Une voie est ouverte : cette fonction utilise Internet.</span></span></p>
 <p><a href="privacy.html"><span lang="en">Read the privacy policy</span><span lang="fr">Lire la politique de confidentialité</span></a></p>
-</section>
-
-<section id="tour" class="gallery" aria-label="The app" data-fr-label="L'application">
-<div class="track">
-<article class="shot"><div class="shot-text"><h2><span lang="en">Answers written on the device.</span><span lang="fr">Des réponses écrites sur l'appareil.</span></h2><p><span lang="en">An MLX model, or Apple Intelligence where available, writes each reply. Token count and speed sit under every answer.</span><span lang="fr">Un modèle MLX, ou Apple Intelligence quand il est disponible, rédige chaque réponse. Le nombre de jetons et la vitesse s'affichent dessous.</span></p></div><img src="assets/shot-ipad-chat.jpg" width="1033" height="1500" loading="lazy" alt="A chat on iPad" data-fr-alt="Une discussion sur iPad"></article>
-<article class="shot"><div class="shot-text"><h2><span lang="en">Know before you download.</span><span lang="fr">Sachez avant de télécharger.</span></h2><p><span lang="en">Browse MLX models on Hugging Face. See the size, and whether a model is likely to fit in memory.</span><span lang="fr">Parcourez les modèles MLX de Hugging Face. Voyez la taille, et si le modèle devrait tenir en mémoire.</span></p></div><img src="assets/shot-ipad-models.jpg" width="1033" height="1500" loading="lazy" alt="Model details on iPad with size and estimated memory" data-fr-alt="Fiche d'un modèle sur iPad, avec taille et mémoire estimée"></article>
-<article class="shot"><div class="shot-text"><h2><span lang="en">A shortlist for your device.</span><span lang="fr">Une sélection pour votre appareil.</span></h2><p><span lang="en">The app suggests models for chat, documents, code and images.</span><span lang="fr">L’application propose des modèles pour discuter, analyser, coder et lire des images.</span></p></div><img src="assets/shot-iphone-models.jpg" width="640" height="1393" loading="lazy" alt="Recommended models on iPhone" data-fr-alt="Modèles recommandés sur iPhone"></article>
-<article class="shot"><div class="shot-text"><h2><span lang="en">Teach it how you work.</span><span lang="fr">Apprenez-lui votre façon de travailler.</span></h2><p><span lang="en">Skills are reusable instructions for code, writing and planning. They are text: no script ever runs.</span><span lang="fr">Les Skills sont des instructions réutilisables pour le code, la rédaction et la planification. Du texte : aucun script n'est exécuté.</span></p></div><img src="assets/shot-iphone-skills.jpg" width="640" height="1393" loading="lazy" alt="Built-in Skills on iPhone" data-fr-alt="Skills intégrés sur iPhone"></article>
-</div>
-</section>
-
-<section class="night reel-stage section" id="reel" aria-labelledby="reel-title">
-<div class="wrap reel">
-<div><h2 id="reel-title"><span lang="en">Twelve seconds of Local MLX.</span><span lang="fr">Local MLX en douze secondes.</span></h2>
-<p class="sub"><span lang="en">Real screens: a reply, the model catalogue and the built-in Skills. No sound.</span><span lang="fr">De vrais écrans : une réponse, le catalogue de modèles et les Skills intégrées. Sans son.</span></p></div>
-<video controls playsinline preload="none" width="720" height="1280" poster="assets/media/reel-poster.jpg" aria-label="Local MLX product reel, silent" data-fr-label="Vidéo de présentation de Local MLX, sans son"><source src="assets/media/reel.mp4" type="video/mp4"></video>
-</div>
 </section>
 
 <section class="wrap section" id="models">
@@ -220,19 +246,6 @@
 <li lang="en" class="keep"><strong>Difficult Conversations</strong> Prepares a calm, clear message for a disagreement or a negotiation.</li>
 <li lang="en" class="keep"><strong>Meal Planning</strong> Plans meals and a shopping list from what you have and like.</li></ul></details>
 </div>
-</section>
-
-<section class="wrap section split">
-<h2><span lang="en">Also in the app.</span><span lang="fr">Aussi dans l'application.</span></h2>
-<dl class="rows">
-<div><dt><span lang="en">Your documents</span><span lang="fr">Vos documents</span></dt><dd><span lang="en">PDFs, text, photos and scans, read on device, with the source passages shown.</span><span lang="fr">PDF, textes, photos et numérisations, lus sur l'appareil, avec les passages sources.</span></dd></div>
-<div><dt><span lang="en">Projects</span><span lang="fr">Projets</span></dt><dd><span lang="en">Instructions and documents kept per subject.</span><span lang="fr">Instructions et documents propres à chaque sujet.</span></dd></div>
-<div><dt><span lang="en">Voice</span><span lang="fr">Voix</span></dt><dd><span lang="en">Dictation and read aloud.</span><span lang="fr">Dictée et lecture à voix haute.</span></dd></div>
-<div><dt><span lang="en">Lock</span><span lang="fr">Verrou</span></dt><dd><span lang="en">Face ID, Touch ID or passcode.</span><span lang="fr">Face ID, Touch ID ou code.</span></dd></div>
-<div><dt><span lang="en">System</span><span lang="fr">Système</span></dt><dd><span lang="en">Widgets, Live Activities and sharing from other apps.</span><span lang="fr">Widgets, activités en direct et partage depuis d'autres apps.</span></dd></div>
-<div><dt>Export</dt><dd><span lang="en">A reply or a whole chat to PDF, Word or Markdown.</span><span lang="fr">Une réponse ou une discussion en PDF, Word ou Markdown.</span></dd></div>
-<div><dt><span lang="en">For developers</span><span lang="fr">Pour développeurs</span></dt><dd><span lang="en">A local OpenAI-compatible API, and MCP tools you approve call by call.</span><span lang="fr">Une API locale compatible OpenAI et des outils MCP approuvés à chaque appel.</span></dd></div>
-</dl>
 </section>
 
 <section class="band section" id="get">
