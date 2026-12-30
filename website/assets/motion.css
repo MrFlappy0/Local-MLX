@@ -130,7 +130,11 @@
 }
 
 /* Short phones: the whole pinned screen, footnote included, must still fit. */
-@media (max-width: 40rem) and (max-height: 42rem) {
+@media (max-width: 40rem) and (max-height: 42rem), (max-width: 22rem) and (max-height: 46rem) {
   .live .step-shot { --shot-h: 21svh; }
   .live .step-text p { font-size: 0.875rem; }
+}
+
+@media (max-width: 22rem) and (max-height: 41rem) {
+  .live .step-shot { --shot-h: 18svh; }
 }

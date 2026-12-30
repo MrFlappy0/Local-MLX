@@ -1,6 +1,6 @@
 const BRAND = {
-  name: 'Local MLX', tagline: 'AI that stays on your device.', icon: 'icon.png', font: 'brand.woff2',
-  colors: { bg: '#0b0e24', surface: '#1a1e40', ink: '#eef0ff', muted: '#b3b8dc', line: '#32386a', accent: '#aeb4ff', local: '#8dffd9' },
+  name: 'Local MLX', tagline: 'AI that stays on your device.', icon: 'icon.png', font: '../website/assets/fonts/bricolage.woff2',
+  colors: { bg: '#16181c', surface: '#1f2228', ink: '#f1f2f5', muted: '#a3a9b5', line: '#2e323a', accent: '#5b9bff', local: '#5fcf86' },
   hook: 'AI that / stays on / *your device.*',
   shots: [
     { img: 'chat.png', title: 'Answers written / *on the device.*', sub: 'Nothing leaves unless you open the way.', chips: ['On device'] },
