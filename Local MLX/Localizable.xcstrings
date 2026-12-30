@@ -70170,48 +70170,48 @@
         }
       }
     },
-    "Start of page read" : {
+    "Part of page read" : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "قُرئت بداية الصفحة"
+            "value" : "قُرئ جزء من الصفحة"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inicio de página leído"
+            "value" : "Parte de la página leída"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Début de page lu"
+            "value" : "Page lue en partie"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "पेज की शुरुआत पढ़ी गई"
+            "value" : "पेज का कुछ हिस्सा पढ़ा गया"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Início da página lido"
+            "value" : "Parte da página lida"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Прочитано начало страницы"
+            "value" : "Прочитана часть страницы"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已读取页面开头"
+            "value" : "已读取页面部分内容"
           }
         }
       }
