@@ -60,7 +60,7 @@ struct ChatWebSourcesView: View {
     private func label(for reading: WebPageReading) -> LocalizedStringKey {
         switch reading {
         case .page: "Page read"
-        case .partialPage: "Start of page read"
+        case .partialPage: "Part of page read"
         case .snippet: "Snippet only"
         }
     }

@@ -74,7 +74,7 @@ nonisolated enum WebSearchParser {
             .map { $0 }
     }
 
-    /// The readable text of a page: scripts, styles, navigation and tags removed.
+    /// The readable text of a page, one block per line: scripts, styles, navigation and tags removed.
     static func readableText(html: String, maximumCharacters: Int) -> String {
         var body = html
         for tag in ["script", "style", "noscript", "svg", "head", "nav", "footer", "form", "aside"] {
@@ -86,12 +86,20 @@ nonisolated enum WebSearchParser {
             guard let pattern = try? Regex("<\(tag)\\b[^>]*>(.*)</\(tag)>", as: (Substring, Substring).self),
                   let match = body.firstMatch(of: pattern.dotMatchesNewlines().ignoresCase())
             else { continue }
-            let text = plainText(String(match.output.1))
+            let text = blockText(String(match.output.1))
             if text.count >= minimumMainCharacters {
                 return String(text.prefix(maximumCharacters))
             }
         }
-        return String(plainText(body).prefix(maximumCharacters))
+        return String(blockText(body).prefix(maximumCharacters))
+    }
+
+    /// Plain text that keeps paragraphs, list items and table rows on their own lines.
+    private static func blockText(_ html: String) -> String {
+        html.split(separator: /<\/?(?:p|div|li|tr|h[1-6]|br|section|ul|ol|table|blockquote|pre)\b[^>]*>/.ignoresCase())
+            .map { plainText(String($0)) }
+            .filter { !$0.isEmpty }
+            .joined(separator: "\n")
     }
 
     static func title(html: String) -> String? {

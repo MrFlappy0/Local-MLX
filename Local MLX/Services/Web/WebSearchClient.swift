@@ -46,9 +46,11 @@ nonisolated enum WebSearchError: LocalizedError {
 /// pages on the caller's actor, which is the main one.
 nonisolated struct WebSearchClient: WebSearching {
     static let resultLimit = 5
-    static let pagesToRead = 3
+    static let pagesToRead = 4
     static let maximumPageBytes = 600_000
-    static let maximumPageCharacters = 2_600
+    static let maximumPageCharacters = 2_000
+    /// How much of a page is looked through for the passages about the question.
+    private static let maximumScannedCharacters = 40_000
     private static let maximumAnswerBytes = 2_000_000
 
     private let session: URLSession
@@ -78,12 +80,13 @@ nonisolated struct WebSearchClient: WebSearching {
             ? try await freeSources(query, languageCode: languageCode)
             : try await providerSources(query, languageCode: languageCode, configuration: configuration)
 
-        let pages = await pageTexts(at: sources.map(\.url))
+        let pages = await pageTexts(at: sources.map(\.url), query: query)
         try Task.checkCancellation()
         return sources.map { source in
             var source = source
             let page = pages[source.url]
             source.reading = page.map { $0.isCut ? .partialPage : .page } ?? .snippet
+            source.date = page?.date
             return WebSearchResult(source: source, pageText: page?.text)
         }
     }
@@ -145,8 +148,9 @@ nonisolated struct WebSearchClient: WebSearching {
                     let source = WebSource(
                         title: title,
                         url: link,
-                        snippet: String(page.text.prefix(WebSearchParser.maximumSnippetCharacters)),
-                        reading: page.isCut ? .partialPage : .page
+                        snippet: String(page.text.replacing("\n", with: " ").prefix(WebSearchParser.maximumSnippetCharacters)),
+                        reading: page.isCut ? .partialPage : .page,
+                        date: WebPageDate.written(in: html.text)
                     )
                     return (link, WebSearchResult(source: source, pageText: page.text))
                 }
@@ -161,9 +165,15 @@ nonisolated struct WebSearchClient: WebSearching {
     }
 
     /// The text of a downloaded page, and whether something was left out of it.
-    static func readable(_ html: (text: String, isCut: Bool), maximumCharacters: Int) -> (text: String, isCut: Bool) {
-        let text = WebSearchParser.readableText(html: html.text, maximumCharacters: maximumCharacters + 1)
-        return (String(text.prefix(maximumCharacters)), html.isCut || text.count > maximumCharacters)
+    static func readable(
+        _ html: (text: String, isCut: Bool),
+        maximumCharacters: Int,
+        query: String = ""
+    ) -> (text: String, isCut: Bool) {
+        let scanned = max(maximumScannedCharacters, maximumCharacters + 1)
+        let text = WebSearchParser.readableText(html: html.text, maximumCharacters: scanned)
+        let passages = WebPassages.select(from: text, for: query, maximumCharacters: maximumCharacters)
+        return (passages.text, html.isCut || passages.isCut)
     }
 
     static func wikipediaLanguages(preferred: String) -> [String] {
@@ -172,20 +182,20 @@ nonisolated struct WebSearchClient: WebSearching {
     }
 
     /// Reads the first pages that answer, a few at a time.
-    private func pageTexts(at urls: [URL]) async -> [URL: (text: String, isCut: Bool)] {
-        await withTaskGroup(of: (URL, (text: String, isCut: Bool)?).self) { group in
+    private func pageTexts(at urls: [URL], query: String) async -> [URL: PageExtract] {
+        await withTaskGroup(of: (URL, PageExtract?).self) { group in
             var waiting = urls.makeIterator()
             for url in urls.prefix(Self.pagesToRead) {
                 _ = waiting.next()
-                group.addTask { (url, await pageText(at: url)) }
+                group.addTask { (url, await pageText(at: url, query: query)) }
             }
-            var texts: [URL: (text: String, isCut: Bool)] = [:]
+            var texts: [URL: PageExtract] = [:]
             for await (url, text) in group {
                 if let text {
                     texts[url] = text
                 } else if !Task.isCancelled, let next = waiting.next() {
                     // A page that refuses to be read gives its place to the next result.
-                    group.addTask { (next, await pageText(at: next)) }
+                    group.addTask { (next, await pageText(at: next, query: query)) }
                 }
             }
             return texts
@@ -229,10 +239,11 @@ nonisolated struct WebSearchClient: WebSearching {
     }
 
     /// Best effort: a page that cannot be read leaves only its snippet.
-    private func pageText(at url: URL) async -> (text: String, isCut: Bool)? {
+    private func pageText(at url: URL, query: String) async -> PageExtract? {
         guard let html = try? await page(at: url) else { return nil }
-        let readable = Self.readable(html, maximumCharacters: Self.maximumPageCharacters)
-        return readable.text.isEmpty ? nil : readable
+        let readable = Self.readable(html, maximumCharacters: Self.maximumPageCharacters, query: query)
+        guard !readable.text.isEmpty else { return nil }
+        return PageExtract(text: readable.text, isCut: readable.isCut, date: WebPageDate.written(in: html.text))
     }
 
     /// A page named by a search result or a link: its name must not lead to the local network.
@@ -278,6 +289,13 @@ nonisolated struct WebSearchClient: WebSearching {
             throw WebSearchError.serviceUnavailable
         }
     }
+}
+
+/// What the model is given of one page.
+nonisolated private struct PageExtract: Sendable {
+    let text: String
+    let isCut: Bool
+    let date: String?
 }
 
 /// A redirect must never lead to this device or the local network.

@@ -7,6 +7,8 @@ nonisolated struct WebSource: Codable, Equatable, Hashable, Identifiable, Sendab
     let snippet: String
     /// How much of the page the model was given. Absent in chats saved before it was recorded.
     var reading: WebPageReading? = nil
+    /// `yyyy-MM-dd`, when the page says when it was written.
+    var date: String? = nil
 
     var id: URL { url }
 
@@ -20,7 +22,7 @@ nonisolated struct WebSource: Codable, Equatable, Hashable, Identifiable, Sendab
 nonisolated enum WebPageReading: String, Codable, Sendable {
     /// All the readable text of the page.
     case page
-    /// The page was too long: only its beginning.
+    /// The page was too long: only its beginning, or the passages about the question.
     case partialPage
     /// The page was not read: only what the search engine quoted.
     case snippet
