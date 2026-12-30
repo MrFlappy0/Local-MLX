@@ -96,9 +96,9 @@
       if ($(".hero")) hero();
       // A pinned screen must fit: short viewports keep the static scene.
       if ($(".scene") && conditions.tall) cleanups.push(scene());
-      if ($(".boundary")) gsap.from(".stays li, .route", { x: (i, el) => (el.matches("li") ? -30 : 30), opacity: 0, stagger: 0.07, duration: 0.6, ...reveal(".boundary", "top 70%") });
       if ($(".gallery") && conditions.wide) cleanups.push(gallery());
       else $$(".shot img").forEach((img) => gsap.from(img, { y: 70, rotation: 4, autoAlpha: 0, duration: 0.9, ease: "expo.out", ...reveal(img, "top 90%") }));
+      if ($(".boundary")) gsap.from(".stays li, .route", { x: (i, el) => (el.matches("li") ? -30 : 30), opacity: 0, stagger: 0.07, duration: 0.6, ...reveal(".boundary", "top 70%") });
       if ($(".tiers")) gsap.fromTo(".gauge", { "--grow": 0 }, { "--grow": 1, duration: 0.9, ease: "power3.out", stagger: 0.05, ...reveal(".tiers", "top 80%") });
       if ($(".drift")) drift();
       return () => cleanups.forEach((cleanup) => cleanup());
