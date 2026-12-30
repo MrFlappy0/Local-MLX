@@ -11,6 +11,8 @@ struct ModelLibraryRow: View {
     let onSelect: () -> Void
     let onUnload: () -> Void
     let onUninstall: () -> Void
+    /// Live memory, used only while this model is the loaded one.
+    var reading: MemoryReading?
 
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -26,6 +28,7 @@ struct ModelLibraryRow: View {
             ) {
                 VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.sm) {
                     facts
+                    gauge
                     if stacksState { state }
                 }
             } accessory: {
@@ -33,8 +36,8 @@ struct ModelLibraryRow: View {
             }
             optionsMenu
         }
-        .padding(.horizontal, 4)
-        .padding(.vertical, 12)
+        .padding(.horizontal, LocalMLXTheme.Spacing.xs)
+        .padding(.vertical, LocalMLXTheme.Spacing.md)
         .overlay(alignment: .bottom) {
             LocalMLXTheme.hairline
                 .frame(height: 1)
@@ -47,6 +50,15 @@ struct ModelLibraryRow: View {
     /// Narrow or very large text: the state moves under the facts.
     private var stacksState: Bool {
         horizontalSizeClass == .compact || dynamicTypeSize.isAccessibilitySize
+    }
+
+    @ViewBuilder
+    private var gauge: some View {
+        if isLoaded, let reading, reading.weightsBytes > 0 {
+            ModelRowGauge(measured: reading)
+        } else {
+            ModelRowGauge(weightBytes: storageDetails?.byteCount)
+        }
     }
 
     /// The repository owner, not the model's original publisher.
@@ -74,7 +86,7 @@ struct ModelLibraryRow: View {
             Text("Imported \(model.importedAt, format: .dateTime.month(.abbreviated).day().year())")
                 .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
         }
-        .foregroundStyle(.secondary)
+        .foregroundStyle(LocalMLXTheme.Ink.secondary)
     }
 
     /// Plain words for the current state; a single quiet button otherwise.
@@ -83,11 +95,11 @@ struct ModelLibraryRow: View {
         if isLoaded {
             Text("Loaded")
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(LocalMLXTheme.Ink.secondary)
         } else if isSelected {
             Text("Selected")
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(LocalMLXTheme.Ink.secondary)
         } else {
             Button("Use", action: onSelect)
                 .buttonStyle(.bordered)
@@ -111,16 +123,12 @@ struct ModelLibraryRow: View {
             }
             .disabled(isModelBusy || isOperationInProgress)
         } label: {
-            Image(systemName: "ellipsis")
-                .font(.body.weight(.medium))
-                #if os(iOS)
-                .frame(width: 44, height: 44)
-                #else
-                .frame(width: 30, height: 30)
-                #endif
-                .contentShape(Rectangle())
+            Label("Model options", systemImage: "ellipsis")
         }
-        .menuStyle(.borderlessButton)
+        .menuStyle(.button)
+        .buttonStyle(.gaugeIcon)
+        .menuIndicator(.hidden)
+        .fixedSize()
         .accessibilityLabel("Model options for \(model.name)")
         .help("Model options")
     }

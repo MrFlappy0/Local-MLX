@@ -8,12 +8,11 @@ struct LocalAPISettingsPage: View {
         if let coordinator {
             LocalAPIServerSettingsView(server: coordinator.localAPIServer, isEmbeddedInSettings: true)
         } else {
-            Form {
+            SettingsForm {
                 Section("Local API") {
                     SettingsNavigationRow(title: "Open Local API Settings…", symbol: "network", action: onOpenLocalAPI)
                 }
             }
-            .formStyle(.grouped)
         }
     }
 }

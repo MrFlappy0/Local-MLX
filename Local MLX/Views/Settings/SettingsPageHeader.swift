@@ -11,29 +11,28 @@ struct SettingsPageHeader: View {
     }
 
     var body: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: LocalMLXTheme.Spacing.sm) {
             SettingsIconTile(destination: destination, scale: 1.9)
                 .padding(.bottom, 2)
             Text(destination.title)
                 .font(.title3.weight(.semibold))
             Text(detail)
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(LocalMLXTheme.Ink.secondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 10)
-        .padding(.horizontal, 8)
+        .padding(.horizontal, LocalMLXTheme.Spacing.sm)
         .accessibilityElement(children: .combine)
     }
 }
 
 #Preview("Settings Page Header") {
-    Form {
+    SettingsForm {
         Section {
             SettingsPageHeader(.voice, detail: "Spoken language, reading voice and voice conversations.")
         }
     }
-    .formStyle(.grouped)
 }

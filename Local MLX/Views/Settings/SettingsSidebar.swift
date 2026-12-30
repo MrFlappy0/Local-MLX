@@ -20,9 +20,9 @@ struct SettingsSidebar: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 8) {
+            HStack(spacing: LocalMLXTheme.Spacing.sm) {
                 Image(systemName: "magnifyingglass")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(LocalMLXTheme.Ink.secondary)
                     .accessibilityHidden(true)
                 TextField("Search settings", text: $searchText)
                     .textFieldStyle(.plain)
@@ -31,7 +31,7 @@ struct SettingsSidebar: View {
                         searchText = ""
                     } label: {
                         Image(systemName: "xmark.circle.fill")
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(LocalMLXTheme.Ink.secondary)
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Clear search")
@@ -40,8 +40,8 @@ struct SettingsSidebar: View {
             .padding(.horizontal, 10)
             .padding(.vertical, 7)
             .localMLXSurface(cornerRadius: LocalMLXTheme.compactCornerRadius)
-            .padding(.horizontal, 12)
-            .padding(.top, 12)
+            .padding(.horizontal, LocalMLXTheme.Spacing.md)
+            .padding(.top, LocalMLXTheme.Spacing.md)
 
             if categories.isEmpty {
                 ContentUnavailableView.search(text: searchText)
@@ -53,6 +53,7 @@ struct SettingsSidebar: View {
                         Section(group.title) {
                             ForEach(group.categories.filter(categories.contains)) { category in
                                 Label(category.title, systemImage: category.symbol)
+                                    .listItemTint(.monochrome)
                                     .tag(category)
                             }
                         }
@@ -62,6 +63,6 @@ struct SettingsSidebar: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(LocalMLXTheme.surface)
+        .background(LocalMLXTheme.Surface.sidebar)
     }
 }

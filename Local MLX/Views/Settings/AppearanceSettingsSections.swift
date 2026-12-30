@@ -12,13 +12,13 @@ struct AppearanceSettingsSections: View {
                 Button {
                     isAvatarStudioPresented = true
                 } label: {
-                    HStack(spacing: 12) {
+                    HStack(spacing: LocalMLXTheme.Spacing.md) {
                         LocalMLXAvatar(size: 44)
                         Text("Customize Avatar…")
                         Spacer()
                         Image(systemName: "chevron.forward")
                             .font(.footnote.weight(.semibold))
-                            .foregroundStyle(.tertiary)
+                            .foregroundStyle(LocalMLXTheme.Ink.tertiary)
                     }
                     .contentShape(.rect)
                 }

@@ -51,7 +51,7 @@ Light / dark.
 - `ContextRing`: 14 pt (composer), 28 pt (panel). Turns to the warning colour, with words, when older messages are about to be summarized.
 - Gauge states: no model, loading, loaded, generating, context nearly full, over budget, exceeds memory, Apple Intelligence (hidden), unknown, stale widget.
 - `MemoryLegend`, `DeviceMemoryFooter`, `ModelMemoryPanel`, `ContextMeterButton`; button styles `.gaugeRow()`, `.gaugeIcon`, `.gaugeChip`, and `localMLXProminentButton()`.
-- Still to build: `FitVerdictLabel` (models).
+- `FitVerdictLabel`: the fit verdict in model lists, the catalogue and its detail.
 
 ## Changes from the mockups
 | Mockup | Built | Why |
@@ -64,13 +64,15 @@ Light / dark.
 | Opaque sidebar | System material on Mac and iPad, `sidebar` colour in the iPhone drawer | Native look, same ink colours. |
 
 ## Before / after
-Built and merged locally (chat and sidebar):
+Built (chat, sidebar, Models and Settings):
 
 | Surface | Before | After | Preserved |
 | --- | --- | --- | --- |
 | Sidebar, iOS drawer | Tinted selection, an icon on every chat | Neutral selection, no chat icons, History at the top, recents by date, actions on hover, memory bar at the foot, pin mark in search results | Sections, search, history |
 | Conversation | Replies in bubbles, thinking expanded | No reply bubble, 720 pt column, collapsed reasoning with its token count, code header | All message actions, Compare |
 | Composer | Controls and memory gauge inside the composer | Solid card over a readout strip: context state left, ring right; stop button neutral | All controls |
+| Models | Grouped list with repeated memory wording | Device budget once, a thin gauge and verdict on each row, redacted placeholders while loading | Catalogue, downloads, filters, verdict logic |
+| Settings | Mixed card styles, coloured icon tiles | One grouped form style, monochrome icons, memory gauge and legend in Runtime | Every setting |
 
 Known difference: the prompt token count is hidden while the model is unloaded.
 
@@ -78,20 +80,17 @@ Planned:
 
 | Surface | Changes | Preserved |
 | --- | --- | --- |
-| Models | Device budget once, gauge on each row, redacted loading | Catalogue, verdict logic |
-| Settings | Grouped cards, monochrome icons, memory scale in Runtime | Every setting |
 | First launch | Plain canvas, device memory as focal point | Five steps, Skip |
 | Widgets, menu bar | Same bar everywhere | Families, actions |
 | Website | Real screenshot, memory scale | Copy, legal pages |
 
 ## Implementation batches
-Batches 1 to 3 are done. Batches 4 and 5 are the packages in `../chat-sidebar-packages.md`, which also orders the others.
+Batches 1 to 7 are done. Batches 4 and 5 were the packages in `../chat-sidebar-packages.md`, which also orders the others.
 
 1 tokens and contrast · 2 gauge and tests · 3 live memory · 4 sidebar and composer · 5 conversation and compare · 6 models · 7 settings · 8 first launch and states · 9 widgets and menu bar · 10 website.
 
 ## Open questions
 1. Website: build on the unmerged `site-refonte-2026-12`?
-2. Merge `overhaul-lot6-settings` before batch 7?
-3. The 40 % memory budget on iPhone may be too strict.
+2. The 40 % memory budget on iPhone may be too strict.
 4. Placeholders to confirm: "Not used by Local MLX", "about", the budget sentence, model card text, "Updated 12 min ago".
 5. Not included without approval: project page, measured speed per model.

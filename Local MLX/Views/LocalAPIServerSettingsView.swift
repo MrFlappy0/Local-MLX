@@ -9,31 +9,23 @@ struct LocalAPIServerSettingsView: View {
     @State private var selectedPreset: LocalAPIIntegrationPreset = .continueDev
 
     var body: some View {
-        let scrollContent = ScrollView {
-            VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.lg) {
+        let form = SettingsForm {
+            Section {
                 SettingsPageHeader(.localAPI, detail: "Use the loaded model from your editor, scripts and command-line tools on this device.")
-                    .padding(12)
-                    .localMLXSurface(cornerRadius: LocalMLXTheme.cardCornerRadius)
-
-                connectionCard
-                securityCard
-                presetsCard
-                routesCard
             }
-            .frame(maxWidth: LocalMLXTheme.contentWidth, alignment: .leading)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 20)
-            .frame(maxWidth: .infinity, alignment: .top)
+
+            connectionCard
+            securityCard
+            presetsCard
+            routesCard
         }
-        .scrollIndicators(.hidden)
-        .background(LocalMLXTheme.groupedBackground)
-        .tint(LocalMLXTheme.accent)
 
         Group {
             if isEmbeddedInSettings {
-                scrollContent
+                form
             } else {
-                scrollContent
+                form
+                    .readableScrollWidth()
                     .localizedNavigationTitle("Local API")
             }
         }
@@ -46,7 +38,7 @@ struct LocalAPIServerSettingsView: View {
     }
 
     private var connectionCard: some View {
-        VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.md) {
+        Section {
             LocalMLXSectionHeader(
                 server.isRunning ? "Server running on this device" : "Server is off",
                 subtitle: "Accepts requests through 127.0.0.1 only, serialized one completion at a time (up to 30 requests/min, 5 min max per turn)."
@@ -80,12 +72,10 @@ struct LocalAPIServerSettingsView: View {
                 )
             }
         }
-        .padding(16)
-        .localMLXSurface(cornerRadius: LocalMLXTheme.cardCornerRadius)
     }
 
     private var securityCard: some View {
-        VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.md) {
+        Section {
             LocalMLXSectionHeader(
                 "Connection & Authentication",
                 subtitle: "Every request requires a Bearer token on loopback HTTP."
@@ -97,7 +87,7 @@ struct LocalAPIServerSettingsView: View {
                         .font(.subheadline.weight(.medium))
                     Text("Keep the same bearer token across restarts for IDE integrations (saved in Keychain).")
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(LocalMLXTheme.Ink.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -121,34 +111,29 @@ struct LocalAPIServerSettingsView: View {
             }
 
             if server.isRunning, let token = server.accessToken {
-                VStack(alignment: .leading, spacing: 14) {
-                    credentialRow(
-                        title: "Base URL",
-                        value: server.baseURL,
-                        copyLabel: "Copy URL"
-                    )
-                    credentialRow(
-                        title: server.useStaticToken ? "Static token" : "Session token",
-                        value: token,
-                        copyLabel: "Copy Token"
-                    )
-                }
+                credentialRow(
+                    title: "Base URL",
+                    value: server.baseURL,
+                    copyLabel: "Copy URL"
+                )
+                credentialRow(
+                    title: server.useStaticToken ? "Static token" : "Session token",
+                    value: token,
+                    copyLabel: "Copy Token"
+                )
 
                 if !server.useStaticToken {
                     Text("The token is temporary and rotates each time you start the server.")
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(LocalMLXTheme.Ink.secondary)
                 }
             } else if !server.useStaticToken {
                 Text("Start the server above to generate a base URL and a temporary session token.")
                     .font(.callout)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(LocalMLXTheme.Ink.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .localMLXSurface(cornerRadius: LocalMLXTheme.cardCornerRadius)
     }
 
     private var presetsCard: some View {
@@ -160,7 +145,7 @@ struct LocalAPIServerSettingsView: View {
             token: token
         )
 
-        return VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.md) {
+        return Section {
             LocalMLXSectionHeader("Quick Integration Presets") {
                 Button {
                     LocalMLXClipboard.copy(snippet)
@@ -188,17 +173,14 @@ struct LocalAPIServerSettingsView: View {
                 Text(snippet)
                     .font(.caption.monospaced())
                     .textSelection(.enabled)
-                    .padding(12)
+                    .padding(LocalMLXTheme.Spacing.md)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             .background(
-                LocalMLXTheme.subtleFill,
+                LocalMLXTheme.Surface.well,
                 in: RoundedRectangle(cornerRadius: LocalMLXTheme.compactCornerRadius, style: .continuous)
             )
         }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .localMLXSurface(cornerRadius: LocalMLXTheme.cardCornerRadius)
     }
 
     private var serverControls: some View {
@@ -219,32 +201,35 @@ struct LocalAPIServerSettingsView: View {
     }
 
     private var portStepper: some View {
-        Stepper(value: $server.port, in: 1...65_535) {
-            LabeledContent("Local port") {
-                TextField(
-                    "Port",
-                    value: Binding(
-                        get: { server.port },
-                        set: { server.port = min(max($0, 1), 65_535) }
-                    ),
-                    format: .number.grouping(.never)
-                )
-                .textFieldStyle(.roundedBorder)
-                .monospacedDigit()
-                .frame(minWidth: 82)
-                .fixedSize(horizontal: true, vertical: false)
-                .multilineTextAlignment(.trailing)
-                #if os(iOS)
-                .keyboardType(.numberPad)
-                #endif
-                .accessibilityLabel("Local port")
-            }
+        HStack(spacing: 8) {
+            Text("Local port")
+            TextField(
+                "Port",
+                value: Binding(
+                    get: { server.port },
+                    set: { server.port = min(max($0, 1), 65_535) }
+                ),
+                format: .number.grouping(.never)
+            )
+            .labelsHidden()
+            .textFieldStyle(.roundedBorder)
+            .monospacedDigit()
+            .frame(minWidth: 82)
+            .fixedSize(horizontal: true, vertical: false)
+            .multilineTextAlignment(.trailing)
+            #if os(iOS)
+            .keyboardType(.numberPad)
+            #endif
+            .accessibilityLabel("Local port")
+            Stepper("Local port", value: $server.port, in: 1...65_535)
+                .labelsHidden()
         }
         .disabled(server.isRunning)
     }
 
+    @ViewBuilder
     private var startStopButton: some View {
-        Button {
+        let button = Button {
             if server.isRunning {
                 server.stop()
             } else {
@@ -256,30 +241,31 @@ struct LocalAPIServerSettingsView: View {
                 systemImage: server.isRunning ? "stop.fill" : "play.fill"
             )
         }
-        .buttonStyle(.borderedProminent)
-        .tint(server.isRunning ? .secondary : LocalMLXTheme.accentFill)
         .disabled(!server.isRunning && (!server.isConfigured || server.currentModel == nil))
         .help(server.isRunning ? "Stop the local API server" : "Start the local API server")
+
+        if server.isRunning {
+            button.buttonStyle(.bordered)
+        } else {
+            button.localMLXProminentButton()
+        }
     }
 
     private var routesCard: some View {
-        VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.sm) {
+        Section {
             LocalMLXSectionHeader("Supported Routes")
             Text("GET /v1/health, GET /v1/models, and POST /v1/chat/completions. Text messages and streaming responses use the model already loaded in Local MLX.")
                 .font(.callout)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(LocalMLXTheme.Ink.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .localMLXSurface(cornerRadius: LocalMLXTheme.cardCornerRadius)
     }
 
     private func credentialRow(title: LocalizedStringKey, value: String, copyLabel: LocalizedStringKey) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(title)
                 .font(.subheadline.weight(.semibold))
-            HStack(spacing: 12) {
+            HStack(spacing: LocalMLXTheme.Spacing.md) {
                 Text(value)
                     .font(.system(.body, design: .monospaced))
                     .textSelection(.enabled)
@@ -288,9 +274,9 @@ struct LocalAPIServerSettingsView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 copyButton(value: value, label: copyLabel)
             }
-            .padding(12)
+            .padding(LocalMLXTheme.Spacing.md)
             .background(
-                LocalMLXTheme.subtleFill,
+                LocalMLXTheme.Surface.well,
                 in: RoundedRectangle(cornerRadius: LocalMLXTheme.compactCornerRadius, style: .continuous)
             )
         }

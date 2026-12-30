@@ -11,28 +11,27 @@ struct ModelCatalogRow: View {
     var body: some View {
         Button(action: onSelect) {
             ModelRow(repositoryID: model.id, title: model.title) {
-                Text(verbatim: facts)
-                    .foregroundStyle(isSelected ? AnyShapeStyle(.white.opacity(0.85)) : AnyShapeStyle(.secondary))
-                    .monospacedDigit()
-                    .lineLimit(1)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: facts)
+                        .foregroundStyle(LocalMLXTheme.Ink.secondary)
+                        .monospacedDigit()
+                        .lineLimit(1)
+                    ModelRowGauge(
+                        weightBytes: model.estimatedWeightBytes,
+                        kvCacheBytesPerToken: model.estimatedKVCacheBytesPerToken
+                    )
+                }
             } accessory: {
-                HStack(spacing: 6) {
+                HStack(spacing: LocalMLXTheme.Spacing.sm) {
                     ForEach(model.capabilities) {
-                        ModelCapabilityBadge(capability: $0, showsTitle: false, isOnAccent: isSelected)
+                        ModelCapabilityBadge(capability: $0, showsTitle: false)
                     }
                     status
                 }
             }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 9)
-            .foregroundStyle(isSelected ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
-            .background(
-                isSelected ? LocalMLXTheme.accent : Color.clear,
-                in: RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.medium, style: .continuous)
-            )
-            .contentShape(Rectangle())
+            .padding(.vertical, LocalMLXTheme.Spacing.sm)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.gaugeRow(isSelected: isSelected))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 

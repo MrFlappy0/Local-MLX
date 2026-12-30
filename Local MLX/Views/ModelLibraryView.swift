@@ -11,6 +11,8 @@ struct ModelLibraryView: View {
     let isModelBusy: Bool
     let onUnloadSelectedModel: @MainActor @Sendable () async -> Bool
     let onOpenDiscover: (() -> Void)?
+    /// Without it the screen shows no memory bar.
+    let deviceMemory: ModelDeviceMemory?
     /// Fixed facts for previews, so rows never read model storage.
     private let previewStorageDetails: [UUID: LocalModelStorageDetails]?
 
@@ -31,7 +33,8 @@ struct ModelLibraryView: View {
         isModelBusy: Bool = false,
         onUnloadSelectedModel: @escaping @MainActor @Sendable () async -> Bool = { true },
         onOpenDiscover: (() -> Void)? = nil,
-        previewStorageDetails: [UUID: LocalModelStorageDetails]? = nil
+        previewStorageDetails: [UUID: LocalModelStorageDetails]? = nil,
+        deviceMemory: ModelDeviceMemory? = nil
     ) {
         self.library = library
         self.modelCenter = modelCenter
@@ -40,6 +43,7 @@ struct ModelLibraryView: View {
         self.onUnloadSelectedModel = onUnloadSelectedModel
         self.onOpenDiscover = onOpenDiscover
         self.previewStorageDetails = previewStorageDetails
+        self.deviceMemory = deviceMemory
     }
 
     private var filteredModels: [LocalModel] {
@@ -58,6 +62,10 @@ struct ModelLibraryView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.md) {
+                if let deviceMemory {
+                    ModelDeviceMemoryHeader(memory: deviceMemory)
+                }
+
                 if !library.models.isEmpty {
                     ModelFilterBar(
                         searchText: $searchText,
@@ -86,8 +94,8 @@ struct ModelLibraryView: View {
                 }
 
                 if library.isLoading {
-                    ProgressView("Loading Models")
-                        .frame(maxWidth: .infinity, minHeight: 320)
+                    ModelPlaceholderRows(accessibilityTitle: "Loading Models")
+                        .frame(minHeight: 320, alignment: .top)
                 } else if library.models.isEmpty {
                     emptyModelsState
                 } else if filteredModels.isEmpty {
@@ -113,12 +121,12 @@ struct ModelLibraryView: View {
                 }
             }
             .padding(.horizontal, horizontalSizeClass == .compact ? LocalMLXTheme.Spacing.lg : LocalMLXTheme.Spacing.xl)
-            .padding(.vertical, 20)
+            .padding(.vertical, LocalMLXTheme.Spacing.xl)
             .frame(maxWidth: LocalMLXTheme.wideContentWidth, alignment: .topLeading)
             .frame(maxWidth: .infinity, alignment: .top)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(LocalMLXTheme.canvasBackground)
+        .background(LocalMLXTheme.Surface.canvas)
         .localizedNavigationTitle("Models")
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
@@ -138,8 +146,8 @@ struct ModelLibraryView: View {
         .overlay {
             if library.isImporting || library.isUninstallingModel {
                 ProgressView(library.isImporting ? "Importing Model" : "Uninstalling Model")
-                    .padding(22)
-                    .localMLXSurface(cornerRadius: LocalMLXTheme.cardCornerRadius)
+                    .padding(LocalMLXTheme.Spacing.xl)
+                    .localMLXSurface(cornerRadius: LocalMLXTheme.Radius.card)
             }
         }
         .sheet(isPresented: $isModelCenterPresented, onDismiss: {
@@ -150,7 +158,14 @@ struct ModelLibraryView: View {
                 library: library,
                 initialSearchText: pendingSearchQuery ?? "",
                 initialKind: pendingModelKind,
-                viewModel: modelCenter
+                viewModel: modelCenter,
+                deviceMemory: deviceMemory.map { memory in
+                    ModelDeviceMemory(viewModel: memory.viewModel, settings: memory.settings) {
+                        // Settings open behind this sheet, so it has to close first.
+                        isModelCenterPresented = false
+                        memory.onOpenRuntimeSettings()
+                    }
+                }
             )
         }
         .sheet(isPresented: $isSetupGuidePresented, onDismiss: {
@@ -222,7 +237,8 @@ struct ModelLibraryView: View {
                             _ = await onUnloadSelectedModel()
                         }
                     },
-                    onUninstall: { modelPendingUninstall = model }
+                    onUninstall: { modelPendingUninstall = model },
+                    reading: deviceMemory?.viewModel.memoryReading
                 )
             }
         }
@@ -277,7 +293,7 @@ struct ModelLibraryView: View {
 
             Text("Model discovery and downloads use the internet. Generation runs on this device after the model is installed.")
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(LocalMLXTheme.Ink.secondary)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 440)
                 .fixedSize(horizontal: false, vertical: true)

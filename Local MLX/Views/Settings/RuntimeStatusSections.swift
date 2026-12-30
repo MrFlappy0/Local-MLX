@@ -6,51 +6,24 @@ struct RuntimeStatusSections: View {
     private let monitor = PlatformRuntimeMonitor.shared
 
     var body: some View {
-        Section("Loaded Model") {
-            if let name = viewModel.loadedModelName, viewModel.loadedModelID != nil {
-                HStack(spacing: 12) {
-                    ModelFamilyIcon(repositoryID: name, size: 34)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: name)
-                            .font(.subheadline.weight(.medium))
-                            .lineLimit(1)
-                            .truncationMode(.middle)
-                        if !facts.isEmpty {
-                            Text(verbatim: facts)
-                                .font(.caption.monospacedDigit())
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                    Spacer(minLength: 4)
-                    Button("Unload") {
-                        Task { _ = await viewModel.unloadModel() }
-                    }
-                    .disabled(viewModel.isBusy)
-                }
-            } else {
-                Text("No model is loaded. Choose one in Chat.")
-                    .foregroundStyle(.secondary)
-            }
-            LabeledContent {
-                Text(thermalTitle)
-                    .foregroundStyle(monitor.isThermallyConstrained ? AnyShapeStyle(LocalMLXTheme.warningTint) : AnyShapeStyle(.secondary))
-            } label: {
-                Label("Thermal State", systemImage: "thermometer.medium")
-                    .labelStyle(.settingsRow)
-            }
-        }
-
         Section {
+            VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.md) {
+                LabeledContent("Device Memory") {
+                    Text(verbatim: viewModel.memoryReading.summary)
+                        .font(LocalMLXTheme.Typography.readout)
+                }
+                MemoryGauge(scale: MemoryScale(viewModel.memoryReading), size: .scale)
+                    // The limit tick is taller than the bar.
+                    .padding(.vertical, LocalMLXTheme.Spacing.xs)
+                MemoryLegend(reading: viewModel.memoryReading)
+            }
+
             if let snapshot = viewModel.gpuMemorySnapshot {
                 if let limit = snapshot.recommendedMaxBytes, limit > 0 {
-                    Gauge(value: min(Double(snapshot.totalResidentBytes) / Double(limit), 1)) {
-                        Text("GPU Memory")
-                    } currentValueLabel: {
+                    LabeledContent("GPU Memory") {
                         Text("\(memory(snapshot.totalResidentBytes)) of \(memory(limit))")
                             .monospacedDigit()
                     }
-                    .gaugeStyle(.linearCapacity)
-                    .tint(LocalMLXTheme.accent)
                 }
                 row("In Use", bytes: snapshot.activeBytes)
                 row("Reusable Cache", bytes: snapshot.cacheBytes)
@@ -64,7 +37,7 @@ struct RuntimeStatusSections: View {
                 .disabled(viewModel.isBusy || snapshot.cacheBytes == 0)
             } else {
                 Text("Reading memory…")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(LocalMLXTheme.Ink.secondary)
             }
         } header: {
             Text("Live Memory")
@@ -75,6 +48,40 @@ struct RuntimeStatusSections: View {
             while !Task.isCancelled {
                 await viewModel.refreshMemorySnapshot()
                 try? await Task.sleep(for: .seconds(2))
+            }
+        }
+
+        Section("Loaded Model") {
+            if let name = viewModel.loadedModelName, viewModel.loadedModelID != nil {
+                HStack(spacing: LocalMLXTheme.Spacing.md) {
+                    ModelFamilyIcon(repositoryID: name, size: 34)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(verbatim: name)
+                            .font(.subheadline.weight(.medium))
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                        if !facts.isEmpty {
+                            Text(verbatim: facts)
+                                .font(.caption.monospacedDigit())
+                                .foregroundStyle(LocalMLXTheme.Ink.secondary)
+                        }
+                    }
+                    Spacer(minLength: 4)
+                    Button("Unload") {
+                        Task { _ = await viewModel.unloadModel() }
+                    }
+                    .disabled(viewModel.isBusy)
+                }
+            } else {
+                Text("No model is loaded. Choose one in Chat.")
+                    .foregroundStyle(LocalMLXTheme.Ink.secondary)
+            }
+            LabeledContent {
+                Text(thermalTitle)
+                    .foregroundStyle(monitor.isThermallyConstrained ? AnyShapeStyle(LocalMLXTheme.warningTint) : AnyShapeStyle(LocalMLXTheme.Ink.secondary))
+            } label: {
+                Label("Thermal State", systemImage: "thermometer.medium")
+                    .labelStyle(.settingsRow)
             }
         }
     }

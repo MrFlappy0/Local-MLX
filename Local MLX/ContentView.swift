@@ -299,7 +299,12 @@ struct ContentView: View {
                 viewModel: coordinator.modelCenter,
                 onSelectInstalledModel: { _ in
                     coordinator.selectedSection = .chat
-                }
+                },
+                deviceMemory: ModelDeviceMemory(
+                    viewModel: chatViewModel,
+                    settings: coordinator.generationSettings.settings,
+                    onOpenRuntimeSettings: { openSettings(.category(.performance)) }
+                )
             )
         case .compare:
             ModelComparisonView(
@@ -329,7 +334,12 @@ struct ContentView: View {
                 loadedModelID: chatViewModel.loadedModelID,
                 isModelBusy: chatViewModel.isBusy,
                 onUnloadSelectedModel: { await chatViewModel.unloadModel() },
-                onOpenDiscover: { coordinator.selectedSection = .discover }
+                onOpenDiscover: { coordinator.selectedSection = .discover },
+                deviceMemory: ModelDeviceMemory(
+                    viewModel: chatViewModel,
+                    settings: coordinator.generationSettings.settings,
+                    onOpenRuntimeSettings: { openSettings(.category(.performance)) }
+                )
             )
         case .settings:
             AppSettingsView(

@@ -17,7 +17,7 @@ struct StorageSettingsPage: View {
     @State private var installedModelBytes: Int64?
 
     var body: some View {
-        Form {
+        SettingsForm {
             Section {
                 SettingsPageHeader(.storage, detail: "What downloads and backups take up on this device.")
             }
@@ -36,7 +36,7 @@ struct StorageSettingsPage: View {
                                 .monospacedDigit()
                         } else {
                             Text("Calculating…")
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(LocalMLXTheme.Ink.secondary)
                         }
                     } label: {
                         Label("Space used by models", systemImage: "internaldrive")
@@ -63,7 +63,7 @@ struct StorageSettingsPage: View {
                             .monospacedDigit()
                     } else {
                         Text("Calculating…")
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(LocalMLXTheme.Ink.secondary)
                     }
                 } label: {
                     Label("Cached Download Data", systemImage: "internaldrive")
@@ -93,6 +93,5 @@ struct StorageSettingsPage: View {
 
             ICloudSettingsSections(coordinator: coordinator, onOpenHistory: onOpenHistory)
         }
-        .formStyle(.grouped)
     }
 }

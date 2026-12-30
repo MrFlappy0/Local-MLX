@@ -74,7 +74,7 @@ struct AppSettingsView: View {
             }
         }
         .scrollContentBackground(.hidden)
-        .background(LocalMLXTheme.groupedBackground)
+        .background(LocalMLXTheme.Surface.sidebar)
         .tint(LocalMLXTheme.accent)
         .onChange(of: settingsSearch) { _, _ in
             if let firstMatch = filteredCategories.first, !filteredCategories.contains(selectedCategory) {
@@ -144,16 +144,16 @@ struct AppSettingsView: View {
 
     private var compactCategoryLayout: some View {
         VStack(spacing: 0) {
-            VStack(spacing: 8) {
+            VStack(spacing: LocalMLXTheme.Spacing.sm) {
                 TextField("Search settings", text: $settingsSearch)
                     .textFieldStyle(.plain)
-                    .padding(.horizontal, 12)
+                    .padding(.horizontal, LocalMLXTheme.Spacing.md)
                     .padding(.vertical, 7)
                     .localMLXGlass(in: Capsule(), interactive: true)
 
                 if !filteredCategories.isEmpty {
                     ScrollView(.horizontal) {
-                        HStack(spacing: 8) {
+                        HStack(spacing: LocalMLXTheme.Spacing.sm) {
                             ForEach(filteredCategories) { category in
                                 LocalMLXFilterChip(
                                     title: category.title,
@@ -169,8 +169,8 @@ struct AppSettingsView: View {
                     .scrollIndicators(.hidden)
                 }
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 8)
+            .padding(.horizontal, LocalMLXTheme.Spacing.lg)
+            .padding(.vertical, LocalMLXTheme.Spacing.sm)
 
             Divider()
 

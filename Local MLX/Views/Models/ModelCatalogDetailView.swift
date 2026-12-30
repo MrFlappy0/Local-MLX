@@ -31,11 +31,11 @@ struct ModelCatalogDetailView: View {
                 filesSection
                 readmeCard
             }
-            .padding(24)
+            .padding(LocalMLXTheme.Spacing.xl)
             .frame(maxWidth: 760, alignment: .leading)
             .frame(maxWidth: .infinity)
         }
-        .background(LocalMLXTheme.canvasBackground)
+        .background(LocalMLXTheme.Surface.canvas)
         .task(id: model.id) {
             readme = nil
             guard loadsReadme else { return }
@@ -58,7 +58,7 @@ struct ModelCatalogDetailView: View {
                         .textSelection(.enabled)
                     Text(verbatim: model.id)
                         .font(.caption.monospaced())
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(LocalMLXTheme.Ink.secondary)
                         .textSelection(.enabled)
                     if let url = model.hubURL {
                         Link(destination: url) {
@@ -88,7 +88,7 @@ struct ModelCatalogDetailView: View {
     private func statistic(_ value: String, symbol: String, label: LocalizedStringKey) -> some View {
         Label(value, systemImage: symbol)
             .font(.caption)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(LocalMLXTheme.Ink.secondary)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(label))
             .accessibilityValue(value)
@@ -101,9 +101,9 @@ struct ModelCatalogDetailView: View {
                 .accessibilityAddTraits(.isHeader)
             content()
         }
-        .padding(16)
+        .padding(LocalMLXTheme.Spacing.lg)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .localMLXSurface(cornerRadius: LocalMLXTheme.cardCornerRadius)
+        .localMLXSurface(cornerRadius: LocalMLXTheme.Radius.card)
     }
 
     private var downloadCard: some View {
@@ -117,7 +117,7 @@ struct ModelCatalogDetailView: View {
                 if let size = model.estimatedSizeBytes, size > 0 {
                     Text(verbatim: formattedBytes(size, style: .file))
                 }
-                ModelMemoryFitLabel(
+                FitVerdictLabel(
                     weightBytes: model.estimatedWeightBytes,
                     kvCacheBytesPerToken: model.estimatedKVCacheBytesPerToken
                 )
@@ -170,7 +170,7 @@ struct ModelCatalogDetailView: View {
             ) {
             HStack(spacing: 6) {
                 Text("Minimum Mac memory")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(LocalMLXTheme.Ink.secondary)
                 Text(verbatim: formattedBytes(Int64(gigabytes) << 30, style: .memory))
                     .fontWeight(.semibold)
                     .monospacedDigit()
@@ -267,7 +267,7 @@ struct ModelCatalogDetailView: View {
             .font(.subheadline.weight(.medium))
             Text("Repository checks verify config.json, tokenizer, and safetensors weights. They cannot promise that MLX will load this model cleanly until loading runs on this device.")
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(LocalMLXTheme.Ink.secondary)
         }
     }
 
@@ -294,7 +294,7 @@ struct ModelCatalogDetailView: View {
             if model.mixtureOfExperts != nil {
                 Text("Mixture of experts: only some experts compute each token, but every weight still loads into memory.")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(LocalMLXTheme.Ink.secondary)
                     .padding(.top, LocalMLXTheme.Spacing.sm)
             }
         }
@@ -311,14 +311,14 @@ struct ModelCatalogDetailView: View {
         ViewThatFits(in: .horizontal) {
             HStack(alignment: .firstTextBaseline, spacing: 12) {
                 Text(label)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(LocalMLXTheme.Ink.secondary)
                 Spacer(minLength: 8)
                 Text(verbatim: value)
                     .lineLimit(1)
             }
             VStack(alignment: .leading, spacing: 3) {
                 Text(label)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(LocalMLXTheme.Ink.secondary)
                 Text(verbatim: value)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -347,11 +347,11 @@ struct ModelCatalogDetailView: View {
                         if let size = model.selectedFileSizes[file] {
                             Text(formattedBytes(size, style: .file))
                                 .font(.caption.monospacedDigit())
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(LocalMLXTheme.Ink.secondary)
                         } else {
                             Text("Size unknown")
                                 .font(.caption)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(LocalMLXTheme.Ink.secondary)
                         }
                     }
                 }
@@ -360,7 +360,7 @@ struct ModelCatalogDetailView: View {
         }
         .font(.subheadline.weight(.medium))
         .padding(14)
-        .localMLXSurface(cornerRadius: LocalMLXTheme.mediumCornerRadius)
+        .localMLXSurface(cornerRadius: LocalMLXTheme.Radius.control)
     }
 
     @ViewBuilder

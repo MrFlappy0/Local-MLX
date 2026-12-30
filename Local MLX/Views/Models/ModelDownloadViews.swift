@@ -108,7 +108,7 @@ struct ModelDownloadToolbarButton: View {
                     .font(.headline)
                 Text(verbatim: error)
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(LocalMLXTheme.Ink.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 Button("Dismiss") {
                     isPresented = false

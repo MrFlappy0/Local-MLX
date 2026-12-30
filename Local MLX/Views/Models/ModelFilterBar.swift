@@ -17,12 +17,11 @@ struct ModelFilterBar<Filters: View>: View {
                 Label("Filter and Sort", systemImage: isFiltering
                     ? "line.3.horizontal.decrease.circle.fill"
                     : "line.3.horizontal.decrease.circle")
-                    .labelStyle(.iconOnly)
                     .font(.title3)
-                    .localMLXTouchTarget()
             }
             .pickerStyle(.menu)
-            .menuStyle(.borderlessButton)
+            .menuStyle(.button)
+            .buttonStyle(.gaugeIcon(isActive: isFiltering))
             .menuIndicator(.hidden)
             .fixedSize()
             .accessibilityValue(isFiltering ? Text("Filters active") : Text(verbatim: ""))
@@ -30,9 +29,9 @@ struct ModelFilterBar<Filters: View>: View {
     }
 
     private var searchField: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: LocalMLXTheme.Spacing.sm) {
             Image(systemName: "magnifyingglass")
-                .foregroundStyle(.secondary)
+                .foregroundStyle(LocalMLXTheme.Ink.secondary)
                 .accessibilityHidden(true)
             TextField(prompt, text: $searchText)
                 .textFieldStyle(.plain)
@@ -43,7 +42,7 @@ struct ModelFilterBar<Filters: View>: View {
                     searchText = ""
                 } label: {
                     Image(systemName: "xmark.circle.fill")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(LocalMLXTheme.Ink.secondary)
                         #if os(iOS)
                         .frame(minWidth: 44, minHeight: 44)
                         #endif
@@ -53,12 +52,12 @@ struct ModelFilterBar<Filters: View>: View {
                 .accessibilityLabel("Clear Search")
             }
         }
-        .padding(.horizontal, 12)
+        .padding(.horizontal, LocalMLXTheme.Spacing.md)
         #if os(iOS)
         .frame(minHeight: 44)
         #else
         .padding(.vertical, 7)
         #endif
-        .background(LocalMLXTheme.subtleFill, in: Capsule())
+        .background(LocalMLXTheme.Surface.well, in: Capsule())
     }
 }

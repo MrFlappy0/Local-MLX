@@ -9,6 +9,7 @@ struct SettingsIconTile: View {
     var body: some View {
         Image(systemName: destination.symbol)
             .font(.system(size: side * scale * 0.52, weight: .semibold))
+            .foregroundStyle(LocalMLXTheme.Ink.primary)
             .frame(width: side * scale, height: side * scale)
             .background(scale > 1 ? LocalMLXTheme.subtleFill : .clear, in: .rect(cornerRadius: LocalMLXTheme.Radius.card))
             .accessibilityHidden(true)

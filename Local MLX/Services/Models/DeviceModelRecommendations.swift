@@ -89,7 +89,7 @@ nonisolated enum DeviceModelRecommendations {
     }
 
     /// A typical cache size, used until the repository's configuration is read.
-    private static let nominalCacheBytesPerToken: Int64 = 100_000
+    static let nominalCacheBytesPerToken: Int64 = 100_000
 
     private static func model(_ name: String, _ useCase: ModelSetupUseCase, _ gigabytes: Double) -> RecommendedModel {
         RecommendedModel(id: "mlx-community/\(name)", useCase: useCase, approximateGigabytes: gigabytes)

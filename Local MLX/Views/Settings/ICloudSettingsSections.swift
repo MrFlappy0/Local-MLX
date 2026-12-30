@@ -62,7 +62,7 @@ struct ICloudSettingsSections: View {
                         LabeledContent {
                             Text(record.date, format: .dateTime.month(.abbreviated).day().hour().minute())
                                 .font(LocalMLXTheme.Typography.metadata)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(LocalMLXTheme.Ink.secondary)
                         } label: {
                             Label(
                                 ICloudSyncController.describe(record),
@@ -79,7 +79,7 @@ struct ICloudSettingsSections: View {
                     LabeledContent("Container ID") {
                         Text(iCloudConversationSyncService.containerIdentifier)
                             .font(.caption.monospaced())
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(LocalMLXTheme.Ink.secondary)
                             .textSelection(.enabled)
                     }
                 }
@@ -138,7 +138,7 @@ private struct ICloudSyncStatusCard: View {
                     .font(.headline)
                 detail
                     .font(.callout)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(LocalMLXTheme.Ink.secondary)
                     .multilineTextAlignment(.center)
             }
 
@@ -164,7 +164,7 @@ private struct ICloudSyncStatusCard: View {
     }
 
     private var tint: Color {
-        if !isEnabled { return .secondary }
+        if !isEnabled { return LocalMLXTheme.Ink.secondary }
         if sync.availability != .available || sync.error != nil { return LocalMLXTheme.warningTint }
         return sync.isSyncing || sync.isWaitingForDownloads ? LocalMLXTheme.accent : LocalMLXTheme.successTint
     }

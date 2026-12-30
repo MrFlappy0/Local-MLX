@@ -37,7 +37,7 @@ struct ModelDefaultsSettingsSections: View {
                             Text(option.title)
                             Text(option.detail)
                                 .font(.caption)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(LocalMLXTheme.Ink.secondary)
                         }
                         .tag(option)
                     }
@@ -80,8 +80,7 @@ struct ModelDefaultsSettingsSections: View {
 }
 
 #Preview("Model Defaults") {
-    Form {
+    SettingsForm {
         ModelDefaultsSettingsSections(coordinator: nil)
     }
-    .formStyle(.grouped)
 }

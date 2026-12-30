@@ -14,7 +14,7 @@ struct ModelDownloadProgressSection: View {
                     if let currentFile = progress.currentFileName {
                         Text(currentFile)
                             .font(.caption2.monospaced())
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(LocalMLXTheme.Ink.secondary)
                             .lineLimit(1)
                             .truncationMode(.middle)
                     }
@@ -57,7 +57,7 @@ struct ModelDownloadProgressSection: View {
                     }
                 }
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(LocalMLXTheme.Ink.secondary)
 
                 let inactiveDuration = progress.secondsSinceLastByteUpdate
                     ?? progress.secondsSinceTransferStarted
@@ -69,11 +69,11 @@ struct ModelDownloadProgressSection: View {
                         systemImage: "clock"
                     )
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(LocalMLXTheme.Ink.secondary)
                 }
             }
-            .padding(12)
-            .localMLXSurface(cornerRadius: LocalMLXTheme.mediumCornerRadius)
+            .padding(LocalMLXTheme.Spacing.md)
+            .localMLXSurface(cornerRadius: LocalMLXTheme.Radius.control)
         } else if isFinalizingDownload {
             ProgressView("Installing model…")
                 .controlSize(.small)

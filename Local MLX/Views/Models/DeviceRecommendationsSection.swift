@@ -19,7 +19,7 @@ struct DeviceRecommendationsSection: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.sm) {
             Text(title)
                 .font(.headline)
                 .accessibilityAddTraits(.isHeader)
@@ -27,8 +27,8 @@ struct DeviceRecommendationsSection: View {
                 row(recommendation)
             }
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 10)
+        .padding(.horizontal, LocalMLXTheme.Spacing.xs)
+        .padding(.vertical, LocalMLXTheme.Spacing.md)
     }
 
     private func row(_ recommendation: RecommendedModel) -> some View {
@@ -36,23 +36,28 @@ struct DeviceRecommendationsSection: View {
             onSelect(recommendation)
         } label: {
             ModelRow(repositoryID: recommendation.id, title: recommendation.name, iconSize: 32) {
-                Text("\(recommendation.useCase.title) · about \(recommendation.approximateGigabytes, format: .number.precision(.fractionLength(0...1))) GB")
-                    .foregroundStyle(.secondary)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("\(recommendation.useCase.title) · about \(recommendation.approximateGigabytes, format: .number.precision(.fractionLength(0...1))) GB")
+                        .foregroundStyle(LocalMLXTheme.Ink.secondary)
+                    ModelRowGauge(
+                        weightBytes: ModelCenterCatalogPolicy.saturatingBytes(recommendation.approximateGigabytes * 1_000_000_000),
+                        kvCacheBytesPerToken: DeviceModelRecommendations.nominalCacheBytesPerToken
+                    )
+                }
             } accessory: {
                 if installedNames.contains(recommendation.id) {
                     Image(systemName: "checkmark.circle.fill")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(LocalMLXTheme.Ink.secondary)
                         .accessibilityLabel("Installed")
                 } else {
                     Image(systemName: "chevron.forward")
                         .font(.caption.weight(.semibold))
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(LocalMLXTheme.Ink.tertiary)
                         .accessibilityHidden(true)
                 }
             }
-            .padding(.vertical, 6)
-            .contentShape(Rectangle())
+            .padding(.vertical, LocalMLXTheme.Spacing.sm)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.gaugeRow())
     }
 }

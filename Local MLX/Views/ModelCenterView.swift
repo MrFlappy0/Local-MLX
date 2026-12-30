@@ -8,6 +8,8 @@ struct ModelCenterView: View {
     let library: LocalModelLibrary
     let isPresentedAsSheet: Bool
     let onSelectInstalledModel: ((LocalModel) -> Void)?
+    /// Without it the screen shows no memory bar.
+    let deviceMemory: ModelDeviceMemory?
 
     private let initialSearchText: String
     private let initialKind: LocalModelKind
@@ -34,11 +36,13 @@ struct ModelCenterView: View {
         isPresentedAsSheet: Bool = true,
         previewModels: [ModelCatalogEntry]? = nil,
         viewModel: ModelCenterViewModel? = nil,
-        onSelectInstalledModel: ((LocalModel) -> Void)? = nil
+        onSelectInstalledModel: ((LocalModel) -> Void)? = nil,
+        deviceMemory: ModelDeviceMemory? = nil
     ) {
         self.library = library
         self.isPresentedAsSheet = isPresentedAsSheet
         self.onSelectInstalledModel = onSelectInstalledModel
+        self.deviceMemory = deviceMemory
         self.initialSearchText = initialSearchText
         self.initialKind = initialKind
         _viewModel = State(initialValue: viewModel ?? previewModels.map {
@@ -68,16 +72,24 @@ struct ModelCenterView: View {
     private var catalog: some View {
         let items = filters.apply(to: ContentPolicy.listed(viewModel.models, showsUnfiltered: showsUnfiltered), physicalMemoryBytes: ProcessInfo.processInfo.physicalMemory)
 
-        return HStack(spacing: 0) {
-            listColumn(items: items)
-                .frame(width: isWide ? 330 : nil)
-            if isWide {
+        return VStack(spacing: 0) {
+            if let deviceMemory {
+                ModelDeviceMemoryHeader(memory: deviceMemory)
+                    .padding(.horizontal, LocalMLXTheme.Spacing.sm)
+                    .padding(.vertical, LocalMLXTheme.Spacing.xs)
                 Divider()
-                detailColumn(items: items)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            HStack(spacing: 0) {
+                listColumn(items: items)
+                    .frame(width: isWide ? 330 : nil)
+                if isWide {
+                    Divider()
+                    detailColumn(items: items)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
             }
         }
-        .background(LocalMLXTheme.canvasBackground)
+        .background(LocalMLXTheme.Surface.canvas)
         .onGeometryChange(for: Bool.self) { proxy in
             proxy.size.width >= Self.twoColumnWidth
         } action: { wide in
@@ -186,7 +198,7 @@ struct ModelCenterView: View {
             Spacer()
         }
         .font(.caption)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(LocalMLXTheme.Ink.secondary)
     }
 
     private var catalogFilters: some View {
@@ -247,9 +259,7 @@ struct ModelCenterView: View {
     @ViewBuilder
     private func results(items: [ModelCatalogEntry]) -> some View {
         if items.isEmpty, viewModel.isSearching || viewModel.isLoadingMore {
-            ProgressView("Searching Hugging Face…")
-                .controlSize(.small)
-                .frame(maxWidth: .infinity, minHeight: 240)
+            ModelPlaceholderRows(accessibilityTitle: "Searching Hugging Face…")
         } else if let error = viewModel.searchError, viewModel.models.isEmpty {
             ContentUnavailableView {
                 Label("Hugging Face Unavailable", systemImage: "wifi.exclamationmark")
@@ -286,7 +296,7 @@ struct ModelCenterView: View {
             if !showsUnfiltered {
                 Text("Uncensored models are hidden. You can show them in Settings, under Privacy & About.")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(LocalMLXTheme.Ink.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
@@ -355,7 +365,7 @@ struct ModelCenterView: View {
             VStack(spacing: 14) {
                 PointerFollowingAvatar(size: 96, mood: viewModel.isSearching ? .thinking : .idle)
                 Text("Choose a model to see its details.")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(LocalMLXTheme.Ink.secondary)
             }
         }
     }
