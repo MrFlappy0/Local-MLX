@@ -7,10 +7,16 @@ nonisolated extension LocalMCPServerConfiguration {
         if let flag = arguments.firstIndex(where: { $0 == "--repository" || $0 == "--allow-dir" }) {
             return flag + 1 < arguments.count ? flag + 1 : nil
         }
-        guard let package = arguments.firstIndex(of: "@modelcontextprotocol/server-filesystem"),
+        guard let package = arguments.firstIndex(where: isFilesystemPackage),
               package + 1 < arguments.count
         else { return nil }
         return package + 1
+    }
+
+    /// The package is named with or without a pinned version.
+    private static func isFilesystemPackage(_ argument: String) -> Bool {
+        let package = "@modelcontextprotocol/server-filesystem"
+        return argument == package || argument.hasPrefix(package + "@")
     }
 
     var folderPath: String? {
@@ -29,7 +35,7 @@ nonisolated extension LocalMCPServerConfiguration {
         #endif
         updated.arguments[index] = folder.path
         // The filesystem server reads every folder that follows its name: keep only the chosen one.
-        if arguments.contains("@modelcontextprotocol/server-filesystem") {
+        if arguments.contains(where: Self.isFilesystemPackage) {
             updated.arguments.removeSubrange((index + 1)...)
         }
         return updated

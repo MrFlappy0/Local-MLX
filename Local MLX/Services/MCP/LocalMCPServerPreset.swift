@@ -26,16 +26,23 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
     case awsDocs
     case notion
     case tavilySearch
+    // New presets go at the end: the bridge port follows the order.
+    case firecrawl
+    case xcodeBuild
+    case postgresReadOnly
+    case duckDB
+    case pandoc
 
     var id: String { rawValue }
 
     var category: LocalMCPIntegrationCategory {
         switch self {
-        case .filesystemReadOnly, .markdownKnowledgeBase, .documentConverter: .filesAndDocuments
-        case .gitReadOnly, .appleDocsLocal, .protocolTestServer, .libraryDocs, .chromeDevTools, .awsDocs: .development
-        case .sqliteLocal, .spreadsheets: .data
+        case .filesystemReadOnly, .markdownKnowledgeBase, .documentConverter, .pandoc: .filesAndDocuments
+        case .gitReadOnly, .appleDocsLocal, .protocolTestServer, .libraryDocs, .chromeDevTools, .awsDocs,
+             .xcodeBuild: .development
+        case .sqliteLocal, .spreadsheets, .postgresReadOnly, .duckDB: .data
         case .wikipediaLocal, .fetchLocal, .webSearch, .webFetch, .browserAutomation,
-             .arxivPapers, .wikipediaSearch, .braveSearch, .tavilySearch: .research
+             .arxivPapers, .wikipediaSearch, .braveSearch, .tavilySearch, .firecrawl: .research
         case .knowledgeMemory, .sequentialThinking, .timeZones, .calculator, .notion: .productivity
         }
     }
@@ -67,6 +74,11 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
         case .awsDocs: "cloud"
         case .notion: "doc.richtext"
         case .tavilySearch: "sparkle.magnifyingglass"
+        case .firecrawl: "flame"
+        case .xcodeBuild: "wrench.and.screwdriver"
+        case .postgresReadOnly: "server.rack"
+        case .duckDB: "tablecells"
+        case .pandoc: "arrow.left.arrow.right"
         }
     }
 
@@ -89,7 +101,7 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
         switch self {
         case .documentConverter, .webSearch, .webFetch, .libraryDocs, .browserAutomation,
              .arxivPapers, .wikipediaSearch, .braveSearch,
-             .chromeDevTools, .awsDocs, .notion, .tavilySearch: true
+             .chromeDevTools, .awsDocs, .notion, .tavilySearch, .firecrawl: true
         default: false
         }
     }
@@ -121,17 +133,22 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
         case .awsDocs: "AWS Documentation"
         case .notion: "Notion"
         case .tavilySearch: "Tavily Search"
+        case .firecrawl: "Firecrawl"
+        case .xcodeBuild: "Xcode Builds (XcodeBuildMCP)"
+        case .postgresReadOnly: "PostgreSQL (Read-Only)"
+        case .duckDB: "DuckDB (Read-Only)"
+        case .pandoc: "Document Conversion (Pandoc)"
         }
     }
 
     var summaryDescription: String {
         switch self {
         case .filesystemReadOnly:
-            localizedString("Inspects files in a folder you choose, without external network access.")
+            localizedString("Inspects and edits files in the Documents/LocalMLX folder.")
         case .markdownKnowledgeBase:
-            localizedString("Reads Markdown notes in a folder you choose.")
+            localizedString("Reads and edits Markdown notes in the Documents/LocalMLX/Notes folder.")
         case .gitReadOnly:
-            localizedString("Reads and changes a Git repository. Choose its folder after adding the server.")
+            localizedString("Reads and changes a Git repository. Terminal asks for its folder.")
         case .sqliteLocal:
             localizedString("Queries a local SQLite database with schema inspection.")
         case .appleDocsLocal:
@@ -165,7 +182,7 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
         case .calculator:
             localizedString("Computes exact results, so the model does not guess arithmetic.")
         case .spreadsheets:
-            localizedString("Reads, creates and edits Excel workbooks in a folder you choose.")
+            localizedString("Reads, creates and edits Excel workbooks in the Documents/LocalMLX folder.")
         case .braveSearch:
             localizedString("Searches the web through the Brave Search API, with your own API key.")
         case .chromeDevTools:
@@ -176,6 +193,16 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
             localizedString("Reads and edits your Notion pages, with your own integration token.")
         case .tavilySearch:
             localizedString("Searches the web through the Tavily API, with your own API key.")
+        case .firecrawl:
+            localizedString("Scrapes and crawls websites through Firecrawl, with your own API key.")
+        case .xcodeBuild:
+            localizedString("Builds, tests and runs Xcode projects.")
+        case .postgresReadOnly:
+            localizedString("Inspects and queries a PostgreSQL database without changing it.")
+        case .duckDB:
+            localizedString("Queries an existing DuckDB file, such as local.duckdb in Documents/LocalMLX.")
+        case .pandoc:
+            localizedString("Converts documents between Markdown, Word, HTML, PDF and more.")
         }
     }
 
@@ -186,18 +213,29 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
         case .gitReadOnly:
             localizedString("Runs locally; commits and resets require explicit approval")
         case .sqliteLocal:
-            localizedString("Local data access via uvx subprocess (macOS); mutations require approval")
+            localizedString("Local data access; mutations require approval")
         case .appleDocsLocal:
             localizedString("Loopback 127.0.0.1:3001 only; redirects blocked")
         case .wikipediaLocal:
             localizedString("Loopback 127.0.0.1:3002 only; redirects blocked")
         case .fetchLocal:
             localizedString("Loopback 127.0.0.1 / localhost only; redirects blocked")
+        case .postgresReadOnly:
+            localizedString("Read-only database access")
+        case .duckDB:
+            localizedString("Read-only database access; queries can also read other files of your account")
+        case .xcodeBuild:
+            localizedString("Builds and launches apps, including the project's build scripts; changes require explicit approval")
+        case .documentConverter:
+            localizedString("Can read any file your account can read, and send requests to the internet")
+        case .pandoc:
+            localizedString("Can read and write any file of your account; converter filters can run code")
+        case .browserAutomation, .chromeDevTools:
+            localizedString("Controls a web browser and can run scripts in its pages")
         case .knowledgeMemory, .sequentialThinking, .timeZones, .protocolTestServer, .calculator, .spreadsheets:
             localizedString("Runs locally; changes require explicit approval")
-        case .documentConverter, .webSearch, .webFetch, .libraryDocs, .browserAutomation,
-             .arxivPapers, .wikipediaSearch, .braveSearch,
-             .chromeDevTools, .awsDocs, .notion, .tavilySearch:
+        case .webSearch, .webFetch, .libraryDocs, .arxivPapers, .wikipediaSearch, .braveSearch,
+             .awsDocs, .notion, .tavilySearch, .firecrawl:
             localizedString("Can send requests to the internet")
         }
     }
@@ -206,9 +244,10 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
         if isTemplateOnly {
             return localizedString("Template: requires a local Streamable HTTP MCP server on 127.0.0.1")
         }
+        if self == .pandoc { return localizedString("Requires uv and pandoc on this Mac") }
         return defaultConfiguration.commandOrURL == "npx"
-            ? localizedString("Requires Node.js (npx) on macOS")
-            : localizedString("Requires uv (uvx) on macOS")
+            ? localizedString("Requires Node.js and uv on this Mac")
+            : localizedString("Requires uv on this Mac")
     }
 
     /// Exactly what adding the preset will run or contact.
@@ -232,8 +271,9 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
         defaultConfiguration.transport == .stdio
     }
 
+    /// A Mac can run any of them in Terminal; other devices only reach a server already running.
     var isSupportedOnCurrentPlatform: Bool {
-        #if os(macOS) && LOCALMLX_COMMAND_SERVERS
+        #if os(macOS)
         return true
         #else
         return !requiresMacOS
@@ -248,7 +288,7 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
                 name: "Filesystem",
                 transport: .stdio,
                 commandOrURL: "npx",
-                arguments: ["-y", "@modelcontextprotocol/server-filesystem", documentsPath],
+                arguments: ["-y", "@modelcontextprotocol/server-filesystem@2.6.0", documentsPath],
                 isEnabled: false
             )
         case .markdownKnowledgeBase:
@@ -256,7 +296,7 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
                 name: "Markdown Notes",
                 transport: .stdio,
                 commandOrURL: "npx",
-                arguments: ["-y", "@modelcontextprotocol/server-filesystem", "\(documentsPath)/Notes"],
+                arguments: ["-y", "@modelcontextprotocol/server-filesystem@2.6.0", "\(documentsPath)/Notes"],
                 isEnabled: false
             )
         case .gitReadOnly:
@@ -264,7 +304,7 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
                 name: "Git Local",
                 transport: .stdio,
                 commandOrURL: "uvx",
-                arguments: ["mcp-server-git", "--repository", documentsPath],
+                arguments: ["mcp-server-git@2026.12.25", "--repository", documentsPath],
                 isEnabled: false
             )
         case .sqliteLocal:
@@ -273,7 +313,7 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
                 transport: .stdio,
                 commandOrURL: "uvx",
                 // The server is archived and breaks with version 2 of the MCP library.
-                arguments: ["--with", "mcp<2", "mcp-server-sqlite", "--db-path", "\(documentsPath)/local.db"],
+                arguments: ["--with", "mcp<2", "mcp-server-sqlite@2025.4.25", "--db-path", "\(documentsPath)/local.db"],
                 isEnabled: false
             )
         case .appleDocsLocal:
@@ -305,7 +345,7 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
                 name: "Knowledge Memory",
                 transport: .stdio,
                 commandOrURL: "npx",
-                arguments: ["-y", "@modelcontextprotocol/server-memory"],
+                arguments: ["-y", "@modelcontextprotocol/server-memory@2.2.4"],
                 isEnabled: false
             )
         case .sequentialThinking:
@@ -313,7 +353,7 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
                 name: "Sequential Thinking",
                 transport: .stdio,
                 commandOrURL: "npx",
-                arguments: ["-y", "@modelcontextprotocol/server-sequential-thinking"],
+                arguments: ["-y", "@modelcontextprotocol/server-sequential-thinking@2.2.2"],
                 isEnabled: false
             )
         case .timeZones:
@@ -321,7 +361,7 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
                 name: "Time",
                 transport: .stdio,
                 commandOrURL: "uvx",
-                arguments: ["mcp-server-time"],
+                arguments: ["mcp-server-time@2026.12.25"],
                 isEnabled: false
             )
         case .protocolTestServer:
@@ -329,7 +369,7 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
                 name: "MCP Test Server",
                 transport: .stdio,
                 commandOrURL: "npx",
-                arguments: ["-y", "@modelcontextprotocol/server-everything"],
+                arguments: ["-y", "@modelcontextprotocol/server-everything@2.5.1"],
                 isEnabled: false
             )
         case .documentConverter:
@@ -349,7 +389,7 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
                 name: "Web Search",
                 transport: .stdio,
                 commandOrURL: "uvx",
-                arguments: ["duckduckgo-mcp-server"],
+                arguments: ["duckduckgo-mcp-server@0.8.0"],
                 isEnabled: false
             )
         case .webFetch:
@@ -357,7 +397,7 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
                 name: "Web Reader",
                 transport: .stdio,
                 commandOrURL: "uvx",
-                arguments: ["mcp-server-fetch"],
+                arguments: ["mcp-server-fetch@2026.12.25"],
                 isEnabled: false
             )
         case .libraryDocs:
@@ -365,7 +405,7 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
                 name: "Context7 Docs",
                 transport: .stdio,
                 commandOrURL: "npx",
-                arguments: ["-y", "@upstash/context7-mcp"],
+                arguments: ["-y", "@upstash/context7-mcp@4.9.21"],
                 isEnabled: false
             )
         case .browserAutomation:
@@ -373,7 +413,7 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
                 name: "Playwright Browser",
                 transport: .stdio,
                 commandOrURL: "npx",
-                arguments: ["-y", "@playwright/mcp@latest"],
+                arguments: ["-y", "@playwright/mcp@0.0.88"],
                 isEnabled: false
             )
         case .arxivPapers:
@@ -381,7 +421,7 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
                 name: "arXiv",
                 transport: .stdio,
                 commandOrURL: "uvx",
-                arguments: ["arxiv-mcp-server"],
+                arguments: ["arxiv-mcp-server@0.8.5"],
                 isEnabled: false
             )
         case .wikipediaSearch:
@@ -389,7 +429,7 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
                 name: "Wikipedia",
                 transport: .stdio,
                 commandOrURL: "uvx",
-                arguments: ["wikipedia-mcp"],
+                arguments: ["wikipedia-mcp@2.0.1"],
                 isEnabled: false
             )
         case .calculator:
@@ -397,7 +437,7 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
                 name: "Calculator",
                 transport: .stdio,
                 commandOrURL: "uvx",
-                arguments: ["mcp-server-calculator"],
+                arguments: ["mcp-server-calculator@0.3.0"],
                 isEnabled: false
             )
         case .spreadsheets:
@@ -405,7 +445,7 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
                 name: "Excel",
                 transport: .stdio,
                 commandOrURL: "uvx",
-                arguments: ["excel-mcp-server", "stdio", "--allow-dir", documentsPath],
+                arguments: ["excel-mcp-server@2.6.6", "stdio", "--allow-dir", documentsPath],
                 isEnabled: false
             )
         case .braveSearch:
@@ -414,7 +454,7 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
                 name: "Brave Search",
                 transport: .stdio,
                 commandOrURL: "npx",
-                arguments: ["-y", "@brave/brave-search-mcp-server"],
+                arguments: ["-y", "@brave/brave-search-mcp-server@2.2.0"],
                 isEnabled: false,
                 environmentNames: ["BRAVE_API_KEY"]
             )
@@ -423,7 +463,7 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
                 name: "Chrome DevTools",
                 transport: .stdio,
                 commandOrURL: "npx",
-                arguments: ["-y", "chrome-devtools-mcp@latest"],
+                arguments: ["-y", "chrome-devtools-mcp@1.17.0"],
                 isEnabled: false
             )
         case .awsDocs:
@@ -431,7 +471,7 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
                 name: "AWS Docs",
                 transport: .stdio,
                 commandOrURL: "uvx",
-                arguments: ["awslabs.aws-documentation-mcp-server@latest"],
+                arguments: ["awslabs.aws-documentation-mcp-server@1.2.8"],
                 isEnabled: false
             )
         case .notion:
@@ -439,7 +479,7 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
                 name: "Notion",
                 transport: .stdio,
                 commandOrURL: "npx",
-                arguments: ["-y", "@notionhq/notion-mcp-server"],
+                arguments: ["-y", "@notionhq/notion-mcp-server@2.7.0"],
                 isEnabled: false,
                 environmentNames: ["NOTION_TOKEN"]
             )
@@ -448,9 +488,51 @@ nonisolated enum LocalMCPServerPreset: String, CaseIterable, Identifiable, Senda
                 name: "Tavily",
                 transport: .stdio,
                 commandOrURL: "npx",
-                arguments: ["-y", "tavily-mcp"],
+                arguments: ["-y", "tavily-mcp@0.2.22"],
                 isEnabled: false,
                 environmentNames: ["TAVILY_API_KEY"]
+            )
+        case .firecrawl:
+            return LocalMCPServerConfiguration(
+                name: "Firecrawl",
+                transport: .stdio,
+                commandOrURL: "npx",
+                arguments: ["-y", "firecrawl-mcp@3.47.0"],
+                isEnabled: false,
+                environmentNames: ["FIRECRAWL_API_KEY"]
+            )
+        case .xcodeBuild:
+            return LocalMCPServerConfiguration(
+                name: "XcodeBuildMCP",
+                transport: .stdio,
+                commandOrURL: "npx",
+                arguments: ["-y", "xcodebuildmcp@2.7.0", "mcp"],
+                isEnabled: false
+            )
+        case .postgresReadOnly:
+            return LocalMCPServerConfiguration(
+                name: "PostgreSQL",
+                transport: .stdio,
+                commandOrURL: "uvx",
+                arguments: ["postgres-mcp@0.4.0", "--access-mode=restricted"],
+                isEnabled: false,
+                environmentNames: ["DATABASE_URI"]
+            )
+        case .duckDB:
+            return LocalMCPServerConfiguration(
+                name: "DuckDB",
+                transport: .stdio,
+                commandOrURL: "uvx",
+                arguments: ["mcp-server-motherduck@1.1.1", "--db-path", "\(documentsPath)/local.duckdb"],
+                isEnabled: false
+            )
+        case .pandoc:
+            return LocalMCPServerConfiguration(
+                name: "Pandoc",
+                transport: .stdio,
+                commandOrURL: "uvx",
+                arguments: ["mcp-pandoc@0.11.1"],
+                isEnabled: false
             )
         }
     }

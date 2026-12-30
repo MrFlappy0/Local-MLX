@@ -185,7 +185,8 @@ actor LocalSkillStore {
             }
         }
         let builtInIDs = Set(LocalSkillBuiltIns.all.map(\.id))
-        let userSkills = stored.filter { !builtInIDs.contains($0.id) }
+        // A built-in that left the catalog is dropped, not kept as a user skill.
+        let userSkills = stored.filter { !$0.isBuiltIn && !builtInIDs.contains($0.id) }
         result.append(contentsOf: userSkills)
         return result
     }

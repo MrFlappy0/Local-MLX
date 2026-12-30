@@ -55,6 +55,16 @@ struct MCPServerRow: View {
             }
             #endif
 
+            if server.transport == .httpLocalhost,
+               let preset = LocalMCPServerPreset.matching(server),
+               preset.terminalCommand != nil {
+                DisclosureGroup("Terminal Setup") {
+                    MCPSetupGuide(preset: preset)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .font(.caption)
+            }
+
             if case .failed(let message) = status {
                 LocalMLXInlineNotice(
                     tone: .warning,

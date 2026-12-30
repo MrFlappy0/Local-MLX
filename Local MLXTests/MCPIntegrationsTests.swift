@@ -25,9 +25,39 @@ struct MCPIntegrationsTests {
     func offersNoCommandServer() {
         let offered = LocalMCPServerPreset.allCases.filter(\.isSupportedOnCurrentPlatform)
         #expect(!offered.isEmpty)
-        #expect(offered.allSatisfy { $0.defaultConfiguration.transport == .httpLocalhost })
+        #expect(offered.allSatisfy { $0.connectionConfiguration.transport == .httpLocalhost })
     }
     #endif
+
+    @Test("a server started in Terminal keeps to this Mac, on its own port")
+    func terminalBridge() {
+        let bridged = LocalMCPServerPreset.allCases.filter(\.requiresMacOS)
+        #expect(Set(bridged.map(\.bridgePort)).count == bridged.count)
+        for preset in bridged {
+            let configuration = preset.bridgeConfiguration
+            #expect(configuration.commandOrURL == "http://127.0.0.1:\(preset.bridgePort)/mcp")
+            #expect(LocalMCPServerPreset.matching(configuration) == preset)
+            #expect(preset.terminalCommand?.contains("uvx mcp-proxy@0.15.4 --port \(preset.bridgePort) ") == true)
+            #expect(preset.terminalCommand?.contains("--host") == false)
+            #expect(preset.terminalCommand?.contains(URL.documentsDirectory.path) == false)
+            #expect(preset.sourceURL != nil)
+        }
+    }
+
+    @Test("the Terminal command passes keys without writing them down, and quotes its arguments")
+    func terminalCommandQuoting() throws {
+        let brave = try #require(LocalMCPServerPreset.braveSearch.terminalCommand)
+        #expect(brave.hasPrefix("(\n  printf 'BRAVE_API_KEY: '; read -rs BRAVE_API_KEY; echo; export BRAVE_API_KEY"))
+        #expect(brave.contains("--pass-environment -- npx"))
+        #expect(!brave.contains("$BRAVE_API_KEY"))
+        let sqlite = try #require(LocalMCPServerPreset.sqliteLocal.terminalCommand)
+        #expect(sqlite.contains("'mcp<2'"))
+        #expect(sqlite.contains(#""$HOME/Documents/LocalMLX/local.db""#))
+        let files = try #require(LocalMCPServerPreset.filesystemReadOnly.terminalCommand)
+        #expect(files.contains(#""$HOME/Documents/LocalMLX""#))
+        let git = try #require(LocalMCPServerPreset.gitReadOnly.terminalCommand)
+        #expect(git.contains(#"--repository "$REPOSITORY""#))
+    }
 
     @Test("classifies local model tool-calling compatibility conservatively")
     func modelCompatibilityClassification() {
