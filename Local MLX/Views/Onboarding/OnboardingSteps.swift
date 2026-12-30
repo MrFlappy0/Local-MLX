@@ -23,14 +23,16 @@ struct OnboardingWakeStep: View {
     let mood: AvatarMood
 
     var body: some View {
-        PointerFollowingAvatar(size: 200, mood: mood)
-            .padding(.top, 36)
+        PointerFollowingAvatar(size: 150, mood: mood)
+            .padding(.top, 12)
         if mood != .sleeping {
             OnboardingHeading(
                 title: "Hello! I live on your device.",
                 subtitle: "Your conversations and documents stay here. Touch the screen or move the pointer: I'm watching."
             )
             .transition(.opacity.combined(with: .move(edge: .bottom)))
+            OnboardingMemoryCard()
+                .transition(.opacity)
         }
     }
 }
@@ -50,33 +52,25 @@ struct OnboardingGoalStep: View {
     let style: AvatarStyle
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    /// One column at accessibility text sizes, so a title never breaks mid-word.
+    private var columns: [GridItem] {
+        Array(
+            repeating: GridItem(.flexible(), spacing: 12),
+            count: dynamicTypeSize.isAccessibilitySize ? 1 : 2
+        )
+    }
 
     var body: some View {
-        PointerFollowingAvatar(size: 130, mood: goal == .images ? .thinking : .idle, style: costume)
+        PointerFollowingAvatar(size: 72, mood: goal == .images ? .thinking : .idle, style: costume)
         OnboardingHeading(title: "What shall we do first?", subtitle: "I'll suggest a model that suits this device.")
-        LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+        LazyVGrid(columns: columns, spacing: 12) {
             ForEach(OnboardingGoal.allCases) { item in
                 card(item)
             }
         }
-        if let model = goal.recommendation() {
-            HStack(spacing: 12) {
-                ModelFamilyIcon(repositoryID: model.id, size: 36)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: model.name)
-                        .font(.subheadline.weight(.semibold))
-                        .lineLimit(1)
-                        .truncationMode(.middle)
-                    Text("About \(model.approximateGigabytes, format: .number.precision(.fractionLength(0...1))) GB")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-                Spacer(minLength: 0)
-            }
-            .padding(12)
-            .localMLXSurface(cornerRadius: LocalMLXTheme.mediumCornerRadius)
-            .accessibilityElement(children: .combine)
-        }
+        OnboardingMemoryCard(model: goal.recommendation())
     }
 
     /// The avatar dresses for the job while the person looks at the choices.
@@ -99,9 +93,9 @@ struct OnboardingGoalStep: View {
             #endif
             withAnimation(reduceMotion ? nil : .bouncy) { goal = item }
         } label: {
-            VStack(spacing: 10) {
+            HStack(spacing: LocalMLXTheme.Spacing.sm) {
                 Image(systemName: item.symbol)
-                    .font(.title)
+                    .font(.title3)
                     .foregroundStyle(isSelected ? Color.accentColor : .secondary)
                     .symbolEffect(.bounce, value: isSelected && !reduceMotion)
                     .accessibilityHidden(true)
@@ -109,17 +103,16 @@ struct OnboardingGoalStep: View {
                     .font(.headline)
                     .multilineTextAlignment(.center)
             }
-            .frame(maxWidth: .infinity, minHeight: 108)
+            .frame(maxWidth: .infinity, minHeight: 36)
             .padding(8)
             .background(
-                isSelected ? Color.accentColor.opacity(0.14) : Color.secondary.opacity(0.08),
+                Color.secondary.opacity(isSelected ? 0.16 : 0.07),
                 in: .rect(cornerRadius: LocalMLXTheme.Radius.card)
             )
             .overlay {
                 RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.card)
                     .strokeBorder(isSelected ? Color.accentColor : .clear, lineWidth: 2)
             }
-            .scaleEffect(isSelected && !reduceMotion ? 1.03 : 1)
             .contentShape(.rect(cornerRadius: LocalMLXTheme.Radius.card))
         }
         .buttonStyle(.plain)
@@ -225,4 +218,25 @@ struct OnboardingPreferencesStep: View {
             states[permission] = AppPermissions.state(of: permission)
         }
     }
+}
+
+#Preview("Goal") {
+    @Previewable @State var goal = OnboardingGoal.chat
+    ScrollView {
+        VStack(spacing: 20) {
+            OnboardingGoalStep(goal: $goal, style: AvatarStyle(data: nil))
+        }
+        .padding(24)
+    }
+    .background(LocalMLXTheme.canvasBackground)
+}
+
+#Preview("Model") {
+    ScrollView {
+        VStack(spacing: 20) {
+            OnboardingModelStep(goal: .chat, downloads: nil, library: nil) { _ in }
+        }
+        .padding(24)
+    }
+    .background(LocalMLXTheme.canvasBackground)
 }

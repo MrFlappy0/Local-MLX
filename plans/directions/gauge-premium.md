@@ -64,7 +64,7 @@ Light / dark.
 | Opaque sidebar | System material on Mac and iPad, `sidebar` colour in the iPhone drawer | Native look, same ink colours. |
 
 ## Before / after
-Built (chat, sidebar, Models and Settings):
+Built (chat, sidebar, Models and Settings, first launch):
 
 | Surface | Before | After | Preserved |
 | --- | --- | --- | --- |
@@ -73,6 +73,7 @@ Built (chat, sidebar, Models and Settings):
 | Composer | Controls and memory gauge inside the composer | Solid card over a readout strip: context state left, ring right; stop button neutral | All controls |
 | Models | Grouped list with repeated memory wording | Device budget once, a thin gauge and verdict on each row, redacted placeholders while loading | Catalogue, downloads, filters, verdict logic |
 | Settings | Mixed card styles, coloured icon tiles | One grouped form style, monochrome icons, memory gauge and legend in Runtime | Every setting |
+| First launch | Gradient backdrop, large companion, text-only recommendation | Plain canvas, smaller companion, device memory card with the model estimate on wake, goal and model steps | Five steps, Skip, download states |
 
 Known difference: the prompt token count is hidden while the model is unloaded.
 
@@ -80,12 +81,11 @@ Planned:
 
 | Surface | Changes | Preserved |
 | --- | --- | --- |
-| First launch | Plain canvas, device memory as focal point | Five steps, Skip |
 | Widgets, menu bar | Same bar everywhere | Families, actions |
 | Website | Real screenshot, memory scale | Copy, legal pages |
 
 ## Implementation batches
-Batches 1 to 7 are done. Batches 4 and 5 were the packages in `../chat-sidebar-packages.md`, which also orders the others.
+Batches 1 to 8 are done. Batches 4 and 5 were the packages in `../chat-sidebar-packages.md`, which also orders the others.
 
 1 tokens and contrast · 2 gauge and tests · 3 live memory · 4 sidebar and composer · 5 conversation and compare · 6 models · 7 settings · 8 first launch and states · 9 widgets and menu bar · 10 website.
 

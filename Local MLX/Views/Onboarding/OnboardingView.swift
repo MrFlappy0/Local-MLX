@@ -30,9 +30,7 @@ struct OnboardingView: View {
             .scrollBounceBehavior(.basedOnSize)
             footer
         }
-        .background {
-            OnboardingBackdrop(style: AvatarStyle(data: avatarData), energy: Double(step.rawValue) / 4)
-        }
+        .background(LocalMLXTheme.canvasBackground.ignoresSafeArea())
         .followsTouch()
         .tracksPointer()
         #if os(macOS)
@@ -132,38 +130,6 @@ struct OnboardingView: View {
         IOSHaptics.impactLight()
         #endif
         withAnimation(reduceMotion ? nil : .smooth) { step = next }
-    }
-}
-
-/// A slow wash of the avatar's colours that grows brighter as the introduction advances.
-private struct OnboardingBackdrop: View {
-    let style: AvatarStyle
-    let energy: Double
-
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        TimelineView(.animation(minimumInterval: 1 / 20, paused: reduceMotion)) { context in
-            let time = reduceMotion ? 0 : Float(context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 1_000))
-            MeshGradient(
-                width: 3,
-                height: 3,
-                points: [
-                    [0, 0], [0.5, 0], [1, 0],
-                    [0, 0.5], [0.5 + 0.2 * sin(time * 0.6), 0.45 + 0.16 * cos(time * 0.5)], [1, 0.5],
-                    [0, 1], [0.5, 1], [1, 1]
-                ],
-                colors: [
-                    .clear, style.top.color.opacity(0.55), .clear,
-                    style.bottom.color.opacity(0.35), style.top.color, style.glow.color.opacity(0.35),
-                    .clear, style.bottom.color.opacity(0.55), .clear
-                ]
-            )
-        }
-        .opacity(0.16 + 0.2 * energy)
-        .background(LocalMLXTheme.canvasBackground)
-        .ignoresSafeArea()
-        .accessibilityHidden(true)
     }
 }
 
