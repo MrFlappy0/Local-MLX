@@ -1,21 +1,24 @@
 @font-face { font-family: "Bricolage"; src: url("fonts/bricolage.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
 
-/* Colours come from the app icon: night blue, mint eyes, periwinkle shell. */
+/* Colours mirror the app's Gauge palette (LocalMLXShared/GaugePalette.swift). */
 :root {
-  --bg: #f4f5fb; --surface: #ffffff; --ink: #14173a; --muted: #4b5075; --line: #d5d8ea;
-  --accent: #3c3fb4; --accent-ink: #ffffff; --local: #0a6b52; --local-soft: #dcf5ec;
+  --bg: #ffffff; --surface: #f3f4f7; --ink: #15171c; --muted: #565b67; --line: #dde0e6;
+  --accent: #0a5fe0; --accent-fill: #0a5fe0; --local: #1b7a3d; --local-soft: #e9f5ed;
+  --gauge: #4888ea; --track: #e1e5ec; --outline: #767c88;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #10132b; --surface: #1a1e40; --ink: #eef0ff; --muted: #b3b8dc; --line: #32386a;
-    --accent: #aeb4ff; --accent-ink: #10132b; --local: #8dffd9; --local-soft: #143c3e;
+    --bg: #16181c; --surface: #1f2228; --ink: #f1f2f5; --muted: #a3a9b5; --line: #2e323a;
+    --accent: #5b9bff; --accent-fill: #2a70ea; --local: #5fcf86; --local-soft: #18291f;
+    --gauge: #3a6fc4; --track: #2e333c; --outline: #828996;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #10132b; --surface: #1a1e40; --ink: #eef0ff; --muted: #b3b8dc; --line: #32386a;
-  --accent: #aeb4ff; --accent-ink: #10132b; --local: #8dffd9; --local-soft: #143c3e;
+  --bg: #16181c; --surface: #1f2228; --ink: #f1f2f5; --muted: #a3a9b5; --line: #2e323a;
+  --accent: #5b9bff; --accent-fill: #2a70ea; --local: #5fcf86; --local-soft: #18291f;
+  --gauge: #3a6fc4; --track: #2e333c; --outline: #828996;
   color-scheme: dark;
 }
 [data-lang="en"] body [lang="fr"], [data-lang="fr"] body [lang="en"]:not(.keep) { display: none; }
@@ -56,14 +59,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .ctl { margin-left: auto; }
 }
 
-.btn { display: inline-flex; align-items: center; min-height: 3rem; padding: 0 1.5rem; border-radius: 999px; border: 0; background: var(--accent); color: var(--accent-ink); font-weight: 650; text-decoration: none; }
-.btn:hover { filter: brightness(1.1); }
+.btn { display: inline-flex; align-items: center; min-height: 3rem; padding: 0 1.5rem; border-radius: 999px; border: 0; background: var(--accent-fill); color: #fff; font-weight: 650; text-decoration: none; }
+.btn:hover { filter: brightness(0.92); }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; margin-top: 2rem; }
 
 .hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 2rem; align-items: center; padding-block: clamp(3rem, 7vw, 6rem); }
 .hero .lede { font-size: 1.25rem; color: var(--muted); max-width: 32rem; }
 .hero-devices { display: grid; grid-template-columns: repeat(12, 1fr); align-items: center; }
-.phone { border: 6px solid #05060f; border-radius: 2.4rem; overflow: hidden; background: #05060f; box-shadow: 0 30px 60px -25px rgb(5 6 25 / 0.65), 0 0 0 1px var(--line); }
+.phone { border: 6px solid #08090b; border-radius: 2.4rem; overflow: hidden; background: #08090b; box-shadow: 0 30px 60px -25px rgb(8 9 11 / 0.65), 0 0 0 1px var(--line); }
 .phone img { border-radius: 2rem; }
 .hero-devices .front { grid-area: 1 / 1 / 2 / 9; z-index: 1; rotate: -3deg; }
 .hero-devices .back { grid-area: 1 / 6 / 2 / 13; rotate: 6deg; scale: 0.86; }
@@ -87,7 +90,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .route small { display: block; color: var(--muted); }
 .route input { appearance: none; flex: none; width: 3.25rem; height: 2rem; border-radius: 999px; background: var(--muted); position: relative; margin: 0; cursor: pointer; transition: background 0.2s; }
 .route input::after { content: ""; position: absolute; top: 3px; left: 3px; width: calc(2rem - 6px); height: calc(2rem - 6px); border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgb(0 0 0 / 0.35); transition: transform 0.2s; }
-.route input:checked { background: var(--accent); }
+.route input:checked { background: var(--accent-fill); }
 .route input:checked::after { transform: translateX(1.25rem); }
 .status { margin-top: 1.5rem; font-weight: 650; }
 .status [data-when] { display: none; }
@@ -106,7 +109,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .models th, .models td { text-align: left; padding: 1rem 0.75rem 1rem 0; border-top: 1px solid var(--line); vertical-align: middle; }
 .models .model { overflow-wrap: anywhere; font-weight: 600; }
 .models .size { width: 36%; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.gauge { display: block; height: 0.5rem; width: calc(var(--share) * 100%); background: var(--local); border-radius: 999px; transform-origin: left; margin-bottom: 0.3rem; }
+/* Memory scale: the filled part is the model, the track is what is left. */
+.gauge { display: block; height: 0.625rem; width: 100%; background: linear-gradient(90deg, var(--gauge) max(0.3rem, var(--share) * var(--grow, 1) * 100%), var(--track) 0); border: 1px solid var(--outline); border-radius: 999px; margin-bottom: 0.3rem; }
 @media (max-width: 40rem) {
   .models tr { display: grid; grid-template-columns: 1fr auto; border-top: 1px solid var(--line); padding-block: 0.8rem; }
   .models th, .models td { border: 0; padding: 0.15rem 0; }
@@ -130,9 +134,9 @@ details li strong { display: block; color: var(--ink); }
 @media (max-width: 40rem) { .rows > div { grid-template-columns: 1fr; } }
 
 .band { background: var(--surface); border-block: 1px solid var(--line); }
-.code { position: relative; background: #070919; color: #eef0ff; border-radius: 1rem; padding: 1.25rem 1.25rem 4.25rem; max-width: 44rem; }
+.code { position: relative; background: #111316; color: #f1f2f5; border-radius: 1rem; padding: 1.25rem 1.25rem 4.25rem; max-width: 44rem; }
 .code pre { margin: 0; overflow-x: auto; font-size: 0.9rem; }
-.code button { position: absolute; right: 0.75rem; bottom: 0.75rem; min-height: 2.75rem; padding-inline: 1rem; border-radius: 999px; border: 1px solid #5a61a0; background: #1a1e40; }
+.code button { position: absolute; right: 0.75rem; bottom: 0.75rem; min-height: 2.75rem; padding-inline: 1rem; border-radius: 999px; border: 1px solid #454b57; background: #1f2228; }
 .code button .after, .code button.done .before { display: none; }
 .code button.done .after { display: inline; }
 

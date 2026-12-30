@@ -111,7 +111,7 @@
       if ($(".gallery") && conditions.wide) cleanups.push(gallery());
       else $$(".shot img").forEach((img) => gsap.from(img, { y: 70, rotation: 4, autoAlpha: 0, duration: 0.9, ease: "expo.out", ...reveal(img, "top 90%") }));
       if ($(".reel")) gsap.fromTo(".reel video", { scale: 0.82, rotationY: -22, transformPerspective: 1000 }, { scale: 1, rotationY: 0, ease: "none", scrollTrigger: { trigger: ".reel", start: "top bottom", end: "center center", scrub: true } });
-      if ($(".tiers")) gsap.from(".gauge", { scaleX: 0, duration: 0.9, ease: "power3.out", stagger: 0.05, ...reveal(".tiers", "top 80%") });
+      if ($(".tiers")) gsap.fromTo(".gauge", { "--grow": 0 }, { "--grow": 1, duration: 0.9, ease: "power3.out", stagger: 0.05, ...reveal(".tiers", "top 80%") });
       if ($(".drift")) drift();
       return () => cleanups.forEach((cleanup) => cleanup());
     },

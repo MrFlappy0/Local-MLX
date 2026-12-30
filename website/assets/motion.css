@@ -2,7 +2,7 @@
 @media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
 
 /* Night stages keep the app's dark palette in both themes. */
-.night { --bg: #0b0e24; --surface: #1a1e40; --ink: #eef0ff; --muted: #b3b8dc; --line: #32386a; --accent: #aeb4ff; --accent-ink: #10132b; --local: #8dffd9; background: var(--bg); color: var(--ink); color-scheme: dark; }
+.night { --bg: #111316; --surface: #1f2228; --ink: #f1f2f5; --muted: #a3a9b5; --line: #2e323a; --accent: #5b9bff; --accent-fill: #2a70ea; --local: #5fcf86; --gauge: #3a6fc4; --track: #2e333c; --outline: #828996; background: var(--bg); color: var(--ink); color-scheme: dark; }
 
 .hero-stage, .offline { position: relative; overflow: hidden; }
 .hero-stage .hero { position: relative; min-height: min(46rem, 88vh); }
@@ -13,8 +13,8 @@
 .pulse { position: absolute; left: 50%; top: 50%; width: 70%; aspect-ratio: 1; margin: -35% 0 0 -35%; border: 1px solid var(--local); border-radius: 50%; opacity: 0; pointer-events: none; }
 .screen { position: relative; overflow: hidden; border-radius: 2rem; }
 /* Hides the reply so it can be uncovered line by line. Sits over the text area of the real capture. */
-.cover { position: absolute; left: 0; right: 0; top: 13%; height: 40%; background: #1c1c1e; transform: scaleY(0); transform-origin: bottom; }
-.chip { position: absolute; z-index: 3; display: inline-flex; align-items: center; gap: 0.5rem; margin: 0; padding: 0.5rem 1rem; border-radius: 999px; background: #1a1e40; color: #eef0ff; border: 1px solid #454c8c; font-weight: 650; box-shadow: 0 12px 30px -10px rgb(0 0 0 / 0.6); }
+.cover { position: absolute; left: 0; right: 0; top: 35%; height: 13.5%; background: #16181c; transform: scaleY(0); transform-origin: bottom; }
+.chip { position: absolute; z-index: 3; display: inline-flex; align-items: center; gap: 0.5rem; margin: 0; padding: 0.5rem 1rem; border-radius: 999px; background: #1f2228; color: #f1f2f5; border: 1px solid #454b57; font-weight: 650; box-shadow: 0 12px 30px -10px rgb(0 0 0 / 0.6); }
 .chip i { width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--local); }
 .hero-devices .chip { left: 0; bottom: 12%; }
 
@@ -44,7 +44,7 @@
 .shot { display: grid; justify-items: center; align-content: start; gap: 1.25rem; text-align: center; }
 .shot h2 { font-size: clamp(1.6rem, 3vw, 2.25rem); }
 .shot p { color: var(--muted); max-width: 28rem; margin-inline: auto; }
-.shot img { border: 6px solid #05060f; border-radius: 1.75rem; width: auto; max-width: 100%; max-height: 36rem; box-shadow: 0 30px 60px -30px rgb(5 6 25 / 0.6); }
+.shot img { border: 6px solid #08090b; border-radius: 1.75rem; width: auto; max-width: 100%; max-height: 36rem; box-shadow: 0 30px 60px -30px rgb(8 9 11 / 0.6); }
 /* The top padding clears the sticky header. */
 .live.gallery { padding: 4.5rem 0 1rem; height: 100vh; display: flex; align-items: center; }
 .live .track { display: flex; width: max-content; margin: 0; gap: 6vw; padding-inline: 12vw; }
