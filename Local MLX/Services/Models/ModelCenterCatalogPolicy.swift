@@ -311,6 +311,14 @@ nonisolated enum ModelCenterCatalogPolicy {
         }
     }
 
+    /// Memory this app plans to give a model and its context, out of the device's physical memory.
+    static func planningBudgetBytes(
+        physicalMemoryBytes: UInt64,
+        platform: ModelExecutionPlatform = .current
+    ) -> Int64 {
+        Int64(Double(physicalMemoryBytes) * platform.workingMemoryFraction)
+    }
+
     static func memoryFit(
         weightBytes: Int64?,
         kvCacheBytesPerToken: Int64? = nil,
@@ -322,7 +330,7 @@ nonisolated enum ModelCenterCatalogPolicy {
 
         // Actual use changes with the model, context, and other apps.
         let estimatedWorkingSet = Double(estimate)
-        let conservativeBudget = Double(physicalMemoryBytes) * platform.workingMemoryFraction
+        let conservativeBudget = Double(planningBudgetBytes(physicalMemoryBytes: physicalMemoryBytes, platform: platform))
         if estimatedWorkingSet <= conservativeBudget * 0.70 { return .likelyFits }
         if estimatedWorkingSet <= conservativeBudget { return .tight }
         return .mayExceed

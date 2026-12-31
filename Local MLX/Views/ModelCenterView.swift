@@ -1,9 +1,5 @@
 import SwiftUI
 
-private enum ModelBrowseMode: Hashable {
-    case families, models
-}
-
 struct ModelCenterView: View {
     let library: LocalModelLibrary
     let isPresentedAsSheet: Bool
@@ -18,14 +14,15 @@ struct ModelCenterView: View {
     @State private var viewModel: ModelCenterViewModel
     @State private var filters = ModelCatalogFilters()
     @AppStorage(ContentPolicy.showsUnfilteredModelsKey) private var showsUnfiltered = false
-    @State private var browseMode: ModelBrowseMode
     @State private var isWide = false
     @State private var selectedModel: ModelCatalogEntry?
     @State private var presentedModel: ModelCatalogEntry?
     @State private var isSetupGuidePresented = false
     @State private var isDownloadsPresented = false
+    #if os(iOS)
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    #endif
 
-    private static let organizations = ["mlx-community", "lmstudio-community", "Qwen", "prism-ml"]
     /// Below this width the catalog is a single list and details open in a sheet.
     private nonisolated static let twoColumnWidth: CGFloat = 700
 
@@ -48,7 +45,6 @@ struct ModelCenterView: View {
         _viewModel = State(initialValue: viewModel ?? previewModels.map {
             ModelCenterViewModel(previewModels: $0, searchText: initialSearchText, kind: initialKind)
         } ?? ModelCenterViewModel(searchText: initialSearchText, kind: initialKind))
-        _browseMode = State(initialValue: initialSearchText.isEmpty ? .families : .models)
     }
 
     var body: some View {
@@ -81,7 +77,7 @@ struct ModelCenterView: View {
             }
             HStack(spacing: 0) {
                 listColumn(items: items)
-                    .frame(width: isWide ? 330 : nil)
+                    .frame(width: isWide ? 360 : nil)
                 if isWide {
                     Divider()
                     detailColumn(items: items)
@@ -104,16 +100,12 @@ struct ModelCenterView: View {
                 viewModel.kind = initialKind
                 viewModel.searchText = initialSearchText
             }
-            if !viewModel.searchText.isEmpty { browseMode = .models }
         }
         .onDisappear { viewModel.dismissDownloadMessage() }
         .task {
             if viewModel.models.isEmpty, !viewModel.isSearching { viewModel.search() }
         }
-        .onChange(of: viewModel.searchText) {
-            if !viewModel.searchText.isEmpty { browseMode = .models }
-            viewModel.search()
-        }
+        .onChange(of: viewModel.searchText) { viewModel.search() }
         .onChange(of: viewModel.kind) { viewModel.search() }
         .onChange(of: viewModel.selectedOrganization) { viewModel.search() }
         .modelDownloadConfirmation(viewModel, library: library, isActive: presentedModel == nil)
@@ -124,7 +116,7 @@ struct ModelCenterView: View {
         .sheet(isPresented: $isSetupGuidePresented) {
             ModelSetupWizardView { kind, query in
                 resetFilters()
-                browseMode = .models
+                selectedModel = nil
                 viewModel.kind = kind
                 viewModel.searchText = query
                 viewModel.search()
@@ -136,216 +128,32 @@ struct ModelCenterView: View {
     // MARK: - List column
 
     private func listColumn(items: [ModelCatalogEntry]) -> some View {
-        VStack(spacing: LocalMLXTheme.Spacing.sm) {
-            VStack(spacing: LocalMLXTheme.Spacing.sm) {
-                filterBar
-                Picker("Browse", selection: $browseMode) {
-                    Text("Families").tag(ModelBrowseMode.families)
-                    Text("All Models").tag(ModelBrowseMode.models)
-                }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-                if browseMode == .models {
-                    resultsHeader(count: items.count)
-                }
-            }
-            .padding(.horizontal, 12)
-            .padding(.top, 10)
-
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: 2) {
-                    statusNotices
-                    switch browseMode {
-                    case .families: familyList
-                    case .models: results(items: items)
-                    }
-                }
-                .padding(.horizontal, 8)
-                .padding(.bottom, 12)
-                .frame(maxWidth: 680)
-                .frame(maxWidth: .infinity)
-            }
-            .scrollEdgeEffectStyle(.soft, for: .top)
-            #if os(iOS)
-            .toolbarMinimizationBehavior(.onScrollDown, for: .navigationBar)
-            #endif
-        }
+        ModelCatalogListColumn(
+            viewModel: viewModel,
+            filters: $filters,
+            library: library,
+            items: items,
+            highlightedID: isWide ? selection(in: items)?.id : nil,
+            showsBudgetGauge: !showsDeviceMemoryBar,
+            showsUnfiltered: showsUnfiltered,
+            onSelect: { model in
+                selectedModel = model
+                if !isWide { presentedModel = model }
+            },
+            onBrowse: { selectedModel = nil },
+            onReset: resetFilters,
+            onRetryDownload: retryDownload,
+            onUseDownload: useCompletedDownload
+        )
     }
 
-    private var filterBar: some View {
-        @Bindable var viewModel = viewModel
-
-        return ModelFilterBar(
-            searchText: $viewModel.searchText,
-            prompt: viewModel.kind == .vision ? "Search MLX vision models" : "Search MLX text models",
-            isFiltering: filters.isFiltering || !viewModel.selectedOrganization.isEmpty,
-            onSubmit: { viewModel.search() }
-        ) {
-            catalogFilters
-        }
-        .disabled(viewModel.downloadingModelID != nil)
-    }
-
-    private func resultsHeader(count: Int) -> some View {
-        HStack(spacing: 8) {
-            Text("\(count) models")
-                .monospacedDigit()
-            if viewModel.isHydratingSizes {
-                ProgressView()
-                    .controlSize(.mini)
-                    .accessibilityLabel("Checking sizes…")
-            }
-            Spacer()
-        }
-        .font(.caption)
-        .foregroundStyle(LocalMLXTheme.Ink.secondary)
-    }
-
-    private var catalogFilters: some View {
-        @Bindable var viewModel = viewModel
-
-        return Group {
-            Picker("Model Type", selection: $viewModel.kind) {
-                Text("Text").tag(LocalModelKind.text)
-                Text("Vision").tag(LocalModelKind.vision)
-            }
-            Picker("Sort", selection: $filters.sort) {
-                ForEach(ModelCatalogSortOrder.allCases) { Text($0.title).tag($0) }
-            }
-            Picker("Collection", selection: $filters.section) {
-                ForEach(ModelCuratedSection.allCases) { Text($0.title).tag($0) }
-            }
-            Picker("Quantization", selection: $filters.quantization) {
-                ForEach(ModelCenterCatalogPolicy.ModelQuantizationCategory.allCases) {
-                    Text(verbatim: $0.title).tag($0)
-                }
-            }
-            Picker("Organization", selection: $viewModel.selectedOrganization) {
-                Text("All organizations").tag("")
-                ForEach(Self.organizations, id: \.self) { Text(verbatim: $0).tag($0) }
-            }
-            Picker("Max size", selection: $filters.maxSizeGB) {
-                Text("Any size").tag(0.0)
-                ForEach([4.0, 8, 16, 32], id: \.self) { Text("≤ \(Int($0)) GB").tag($0) }
-            }
-            Toggle("Fits est. RAM (\(physicalMemoryLabel))", isOn: $filters.onlyFitsMemory)
-            if filters.isFiltering || !viewModel.selectedOrganization.isEmpty {
-                Divider()
-                Button("Reset Filters", systemImage: "arrow.counterclockwise") { resetFilters() }
-            }
-        }
-    }
-
-    @ViewBuilder
-    private var familyList: some View {
-        DeviceRecommendationsSection(installedNames: Set(library.models.map(\.name))) { recommendation in
-            browseMode = .models
-            viewModel.kind = recommendation.useCase.modelKind
-            viewModel.searchText = recommendation.name
-        }
-        ForEach(ModelFamily.available()) { family in
-            ModelFamilyRow(
-                family: family,
-                installedCount: library.models.count { ModelFamily.matching(repositoryID: $0.name) == family }
-            ) {
-                browseMode = .models
-                viewModel.searchText = family.query
-            }
-            Divider()
-                .padding(.leading, 68)
-        }
-    }
-
-    @ViewBuilder
-    private func results(items: [ModelCatalogEntry]) -> some View {
-        if items.isEmpty, viewModel.isSearching || viewModel.isLoadingMore {
-            ModelPlaceholderRows(accessibilityTitle: "Searching Hugging Face…")
-        } else if let error = viewModel.searchError, viewModel.models.isEmpty {
-            ContentUnavailableView {
-                Label("Hugging Face Unavailable", systemImage: "wifi.exclamationmark")
-            } description: {
-                Text(error)
-            } actions: {
-                Button("Retry") { viewModel.search() }
-            }
-        } else if items.isEmpty {
-            ContentUnavailableView {
-                Label("No Compatible Models Found", systemImage: "shippingbox")
-            } description: {
-                Text(viewModel.kind == .vision
-                    ? "Try adjusting your filters or search query for public MLX vision repositories."
-                    : "Try adjusting your filters or search query for public MLX text repositories.")
-            } actions: {
-                Button("Reset Filters") { resetFilters() }
-            }
-        } else {
-            let installedNames = Set(library.models.map(\.name))
-            let highlightedID = isWide ? selection(in: items)?.id : nil
-            ForEach(items) { model in
-                ModelCatalogRow(
-                    model: model,
-                    isInstalled: installedNames.contains(model.id),
-                    isDownloading: viewModel.downloadingModelID == model.id,
-                    isSelected: highlightedID == model.id
-                ) {
-                    selectedModel = model
-                    if !isWide { presentedModel = model }
-                }
-            }
-
-            if !showsUnfiltered {
-                Text("Uncensored models are hidden. You can show them in Settings, under Privacy & About.")
-                    .font(.caption)
-                    .foregroundStyle(LocalMLXTheme.Ink.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-
-            if viewModel.canLoadMore {
-                Group {
-                    if viewModel.isLoadingMore {
-                        ProgressView("Loading more models…")
-                            .controlSize(.small)
-                    } else {
-                        Button("Load More Models") { viewModel.loadMore() }
-                            .buttonStyle(.bordered)
-                            .disabled(viewModel.isHydratingSizes || viewModel.downloadingModelID != nil)
-                    }
-                }
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 10)
-            }
-        }
-    }
-
-    @ViewBuilder
-    private var statusNotices: some View {
-        if let downloadError = viewModel.downloadError {
-            LocalMLXInlineNotice(
-                tone: .error,
-                title: "Model Download Failed",
-                message: downloadError,
-                actionTitle: viewModel.canRetryDownload ? "Retry Download" : nil,
-                onAction: viewModel.canRetryDownload ? { retryDownload() } : nil,
-                onDismiss: { viewModel.dismissDownloadError() }
-            )
-        } else if let message = viewModel.downloadMessage {
-            let canUse = viewModel.completedModel(in: library) != nil
-            LocalMLXInlineNotice(
-                tone: viewModel.wasLastDownloadCancelled ? .info : .success,
-                title: viewModel.wasLastDownloadCancelled ? "Download Cancelled" : "Download Complete",
-                message: message,
-                actionTitle: canUse ? "Use in Chat" : nil,
-                onAction: canUse ? { useCompletedDownload() } : nil
-            )
-        }
-
-        if let searchError = viewModel.searchError, !viewModel.models.isEmpty {
-            LocalMLXInlineNotice(
-                tone: .warning,
-                title: "Couldn't Load More Models",
-                message: searchError
-            )
-        }
+    /// The device memory bar above the catalog is drawn on compact widths only.
+    private var showsDeviceMemoryBar: Bool {
+        #if os(iOS)
+        deviceMemory != nil && horizontalSizeClass == .compact
+        #else
+        false
+        #endif
     }
 
     // MARK: - Detail
@@ -426,10 +234,6 @@ struct ModelCenterView: View {
 
     // MARK: - Actions
 
-    private var physicalMemoryLabel: String {
-        formattedBytes(Int64(clamping: ProcessInfo.processInfo.physicalMemory), style: .memory)
-    }
-
     private func useCompletedDownload() {
         guard let model = viewModel.useCompletedDownload(in: library) else { return }
         onSelectInstalledModel?(model)
@@ -441,49 +245,65 @@ struct ModelCenterView: View {
 
     private func resetFilters() {
         filters = ModelCatalogFilters()
+        viewModel.kind = .text
         viewModel.selectedOrganization = ""
         viewModel.searchText = ""
     }
 }
 
+private let catalogPreviewModels: [ModelCatalogEntry] = [
+    ModelCatalogEntry(
+        id: "mlx-community/Qwen3-0.6B-4bit",
+        kind: .text,
+        author: "mlx-community",
+        revision: "main",
+        downloadFiles: ["config.json", "model.safetensors", "tokenizer.json"],
+        estimatedSizeBytes: 350_000_000,
+        estimatedWeightBytes: 335_000_000,
+        parameterCount: 600_000_000,
+        license: "apache-2.0",
+        maximumContextTokens: 32_768,
+        estimatedKVCacheBytesPerToken: nil,
+        downloads: 125_400,
+        likes: 410
+    ),
+    ModelCatalogEntry(
+        id: "mlx-community/Qwen3-4B-4bit",
+        kind: .text,
+        author: "mlx-community",
+        revision: "main",
+        downloadFiles: ["config.json", "model.safetensors", "tokenizer.json"],
+        estimatedSizeBytes: 2_350_000_000,
+        estimatedWeightBytes: 2_300_000_000,
+        parameterCount: 4_000_000_000,
+        license: "apache-2.0",
+        maximumContextTokens: 32_768,
+        estimatedKVCacheBytesPerToken: nil,
+        downloads: 42_500,
+        likes: 180
+    ),
+]
+
 #Preview("Model Catalog") {
-    let previewModels = [
-        ModelCatalogEntry(
-            id: "mlx-community/Qwen3-0.6B-4bit",
-            kind: .text,
-            author: "mlx-community",
-            revision: "main",
-            downloadFiles: ["config.json", "model.safetensors", "tokenizer.json"],
-            estimatedSizeBytes: 350_000_000,
-            estimatedWeightBytes: 335_000_000,
-            parameterCount: 600_000_000,
-            license: "apache-2.0",
-            maximumContextTokens: 32_768,
-            estimatedKVCacheBytesPerToken: nil,
-            downloads: 125_400,
-            likes: 410
-        ),
-        ModelCatalogEntry(
-            id: "mlx-community/Qwen3-4B-4bit",
-            kind: .text,
-            author: "mlx-community",
-            revision: "main",
-            downloadFiles: ["config.json", "model.safetensors", "tokenizer.json"],
-            estimatedSizeBytes: 2_350_000_000,
-            estimatedWeightBytes: 2_300_000_000,
-            parameterCount: 4_000_000_000,
-            license: "apache-2.0",
-            maximumContextTokens: 32_768,
-            estimatedKVCacheBytesPerToken: nil,
-            downloads: 42_500,
-            likes: 180
-        ),
-    ]
     NavigationStack {
         ModelCenterView(
             library: LocalModelLibrary(previewModels: []),
             isPresentedAsSheet: false,
-            previewModels: previewModels
+            previewModels: catalogPreviewModels
+        )
+    }
+    #if os(macOS)
+    .frame(width: 1000, height: 680)
+    #endif
+}
+
+#Preview("Model Catalog, family") {
+    NavigationStack {
+        ModelCenterView(
+            library: LocalModelLibrary(previewModels: []),
+            initialSearchText: "Qwen",
+            isPresentedAsSheet: false,
+            previewModels: catalogPreviewModels
         )
     }
     #if os(macOS)

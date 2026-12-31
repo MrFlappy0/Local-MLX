@@ -87,6 +87,25 @@ Planned:
 | --- | --- | --- |
 | Website | Real screenshot, memory scale | Copy, legal pages |
 
+## Discover
+| | Decision |
+| --- | --- |
+| Intention | Someone choosing a model for this Mac or iPhone, unsure what will run. Verb: choose and download. Impression: calm, precise. |
+| Focal point | List: what fits this device. Detail: the one action and the memory gauge. |
+| Signature | The 0 to physical memory gauge with its limit tick, on top of the list and large in the detail. |
+| Refused | Families / All Models tabs: one scroll. Every filter hidden in a menu: visible chips, the menu keeps the rest. Stacked cards with the download inside one: title, action, gauge, facts, disclosures. |
+
+Variants: A, one scroll in a list and detail (picks, families, models). B, a gallery of cards with the detail in a sheet. A is kept: sizes and verdicts compare in an aligned column, a grid reads as a store template.
+
+```
+list                                detail
+[search]                  [filter]  [icon] Title / author, quantization
+This Mac has 16 GB. ... 8.8 GB      [ Download 4.6 GB ]
+[======gauge==========|------]      Memory on this Mac      about 5.8 GB
+[Fits][Vision][Code][...]           [=========large gauge===|-----]
+Recommended / Families / Models     verdict, facts, about, technical, files
+```
+
 ## Implementation batches
 Batches 1 to 9 are done. Batches 4 and 5 were the packages in `../chat-sidebar-packages.md`, which also orders the others.
 
