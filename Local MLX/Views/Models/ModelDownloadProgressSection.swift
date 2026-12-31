@@ -5,10 +5,19 @@ struct ModelDownloadProgressSection: View {
     let isFinalizingDownload: Bool
     let locale: Locale
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    /// With very large text the parts of a line stack, so no word breaks.
+    private var line: AnyLayout {
+        dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+            : AnyLayout(HStackLayout(spacing: 8))
+    }
+
     var body: some View {
         if let progress {
             VStack(alignment: .leading, spacing: 6) {
-                HStack(spacing: 8) {
+                line {
                     Text(progress.stage.displayTitle)
                         .font(.caption.weight(.semibold))
                     if let currentFile = progress.currentFileName {
@@ -18,7 +27,7 @@ struct ModelDownloadProgressSection: View {
                             .lineLimit(1)
                             .truncationMode(.middle)
                     }
-                    Spacer(minLength: 0)
+                    if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: 0) }
                     if let percentText = progress.formattedPercentage(locale: locale) {
                         Text(percentText)
                             .font(.caption.monospacedDigit().weight(.semibold))
@@ -34,14 +43,14 @@ struct ModelDownloadProgressSection: View {
                         .controlSize(.small)
                 }
 
-                HStack(spacing: 8) {
+                line {
                     if let byteText = progress.formattedByteProgress(locale: locale) {
                         Text(byteText)
                             .monospacedDigit()
                     } else {
                         Text("Calculating download size…")
                     }
-                    Spacer(minLength: 0)
+                    if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: 0) }
                     if let rateText = progress.formattedSpeed(locale: locale) {
                         if let etaText = progress.formattedETA(locale: locale) {
                             Text("\(rateText) · \(etaText)")

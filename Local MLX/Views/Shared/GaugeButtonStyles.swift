@@ -39,6 +39,8 @@ struct GaugeIconButtonStyle: ButtonStyle {
 /// A short text or readout in a strip, with an optional icon.
 struct GaugeChipButtonStyle: ButtonStyle {
     var isActive = false
+    /// Keeps a chip visible as one while it is off, where it stands alone rather than in a strip.
+    var isFramed = false
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -48,7 +50,7 @@ struct GaugeChipButtonStyle: ButtonStyle {
             .frame(minHeight: LocalMLXTheme.Metrics.readoutHeight - 8)
             .modifier(GaugeInteractionFill(
                 shape: .rect(cornerRadius: LocalMLXTheme.Spacing.sm, style: .continuous),
-                rest: isActive ? LocalMLXTheme.accentWash : .clear,
+                rest: isActive ? LocalMLXTheme.accentWash : isFramed ? LocalMLXTheme.Surface.well : .clear,
                 isPressed: configuration.isPressed
             ))
             #if os(iOS)
@@ -70,6 +72,9 @@ extension ButtonStyle where Self == GaugeIconButtonStyle {
 extension ButtonStyle where Self == GaugeChipButtonStyle {
     static var gaugeChip: GaugeChipButtonStyle { GaugeChipButtonStyle() }
     static func gaugeChip(isActive: Bool) -> GaugeChipButtonStyle { GaugeChipButtonStyle(isActive: isActive) }
+    static func gaugeFilterChip(isActive: Bool) -> GaugeChipButtonStyle {
+        GaugeChipButtonStyle(isActive: isActive, isFramed: true)
+    }
 }
 
 /// Rest, hover, pressed and disabled, the same for the three styles.

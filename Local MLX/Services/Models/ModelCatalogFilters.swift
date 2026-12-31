@@ -46,6 +46,16 @@ struct ModelCatalogFilters: Equatable {
         section != .all || quantization != .all || onlyFitsMemory || maxSizeGB > 0
     }
 
+    /// The quick filters under the search field: choosing the current collection clears it.
+    mutating func toggle(_ section: ModelCuratedSection) {
+        self.section = self.section == section ? .all : section
+    }
+
+    /// Recommendations and families show only while nothing narrows the catalog.
+    func showsOverview(searchText: String, organization: String, kind: LocalModelKind) -> Bool {
+        searchText.isEmpty && organization.isEmpty && kind == .text && !isFiltering
+    }
+
     func apply(to models: [ModelCatalogEntry], physicalMemoryBytes: UInt64) -> [ModelCatalogEntry] {
         models
             .filter { matches($0, physicalMemoryBytes: physicalMemoryBytes) }
