@@ -185,6 +185,8 @@ final class LocalChatViewModel {
     @ObservationIgnored
     let automaticWebSearch: @Sendable () -> Bool
     @ObservationIgnored
+    let agentProfile: @Sendable () -> AgentProfile
+    @ObservationIgnored
     let loadRefusal: (URL) -> String?
     let memoryStore: LocalMemoryStore
     @ObservationIgnored
@@ -256,6 +258,7 @@ final class LocalChatViewModel {
         self.mcpClient = dependencies.mcpClient
         self.webSearch = dependencies.webSearch
         self.automaticWebSearch = dependencies.automaticWebSearch
+        self.agentProfile = dependencies.agentProfile
         self.loadRefusal = dependencies.loadRefusal
         self.memoryStore = dependencies.memoryStore
         self.conversationID = initialID

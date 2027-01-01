@@ -12,6 +12,8 @@ struct AppDependencies {
     var webSearch: any WebSearching
     /// Whether the user lets the model decide to search.
     var automaticWebSearch: @Sendable () -> Bool
+    /// The assistant the person set up, read for each reply.
+    var agentProfile: @Sendable () -> AgentProfile
     /// Why the downloaded model in a folder must not be loaded, if it must not.
     var loadRefusal: (URL) -> String?
 
@@ -26,6 +28,7 @@ struct AppDependencies {
             mcpClient: LocalMCPClientService.shared,
             webSearch: WebSearchClient(),
             automaticWebSearch: { ContentPolicy.searchesWebAutomatically() },
+            agentProfile: { AgentProfile.saved() },
             loadRefusal: { ModelLoadingGuardrail.refusal(forModelAt: $0) }
         )
     }
@@ -43,6 +46,7 @@ struct AppDependencies {
             mcpClient: LocalMCPClientService.shared,
             webSearch: WebSearchClient(),
             automaticWebSearch: { false },
+            agentProfile: { AgentProfile() },
             loadRefusal: { _ in nil }
         )
     }

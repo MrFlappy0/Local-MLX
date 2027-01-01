@@ -16,6 +16,7 @@ struct AvatarStudio: View {
             optionRow("Mouth", options: AvatarStyle.Mouth.allCases, path: \.mouth) { $0.title }
             optionRow("Antenna", options: AvatarStyle.Antenna.allCases, path: \.antenna) { $0.title }
             optionRow("Ears", options: AvatarStyle.Ears.allCases, path: \.ears) { $0.title }
+            optionRow("Cheeks", options: AvatarStyle.Cheeks.allCases, path: \.cheeks) { $0.title }
             optionRow("Accessory", options: AvatarStyle.Accessory.allCases, path: \.accessory) { $0.title }
             HStack {
                 Button("Surprise Me", systemImage: "dice") {
@@ -125,71 +126,6 @@ struct AvatarStudio: View {
         var preview = style
         preview[keyPath: path] = option
         return preview
-    }
-}
-
-private extension AvatarStyle.HeadShape {
-    var title: Text {
-        switch self {
-        case .soft: Text("Soft")
-        case .round: Text("Round")
-        case .square: Text("Square")
-        }
-    }
-}
-
-private extension AvatarStyle.Eyes {
-    var title: Text {
-        switch self {
-        case .pill: Text("Capsule")
-        case .round: Text("Round")
-        case .square: Text("Square")
-        case .happy: Text("Happy")
-        }
-    }
-}
-
-private extension AvatarStyle.Mouth {
-    var title: Text {
-        switch self {
-        case .line: Text("Line")
-        case .smile: Text("Smile")
-        case .none: Text("None")
-        }
-    }
-}
-
-private extension AvatarStyle.Antenna {
-    var title: Text {
-        switch self {
-        case .single: Text("Single")
-        case .double: Text("Double")
-        case .bolt: Text("Bolt")
-        case .none: Text("None")
-        }
-    }
-}
-
-private extension AvatarStyle.Ears {
-    var title: Text {
-        switch self {
-        case .capsule: Text("Capsule")
-        case .round: Text("Round")
-        case .cat: Text("Cat")
-        case .none: Text("None")
-        }
-    }
-}
-
-private extension AvatarStyle.Accessory {
-    var title: Text {
-        switch self {
-        case .none: Text("None")
-        case .glasses: Text("Glasses")
-        case .headphones: Text("Headphones")
-        case .crown: Text("Crown")
-        case .bowTie: Text("Bow Tie")
-        }
     }
 }
 
