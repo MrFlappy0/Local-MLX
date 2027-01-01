@@ -111,6 +111,8 @@ final class OnDeviceSpeechInput {
         onTextChange: @escaping @MainActor @Sendable (String, Bool) -> Void
     ) async throws {
         guard state == .idle else { return }
+        // Dictation would take the microphone from the meeting recording.
+        guard !MeetingRecorder.shared.isActive else { throw OnDeviceSpeechInputError.recordingInProgress }
         if recognitionTask != nil { cancelListening() }
 
         if let model = VoiceModelStore.shared.dictationModel(for: locale) {
@@ -464,6 +466,8 @@ final class OnDeviceSpeechInput {
 
     private func deactivateAudioSession() {
         #if os(iOS)
+        // A dictation that ends late must not take the session from a recording.
+        guard !MeetingRecorder.shared.isActive else { return }
         try? AVAudioSession.sharedInstance().setActive(false, options: [.notifyOthersOnDeactivation])
         #endif
     }

@@ -187,6 +187,15 @@ struct CommandPaletteView: View {
                 perform: { coordinator.selectedSection = .documents }
             ),
             PaletteItem(
+                id: "nav.voiceStudio",
+                section: .navigation,
+                title: localizedString("Voice Studio", locale: locale),
+                subtitle: nil,
+                symbol: "waveform",
+                isDisabled: false,
+                perform: { coordinator.selectedSection = .voiceStudio }
+            ),
+            PaletteItem(
                 id: "nav.skills",
                 section: .navigation,
                 title: localizedString("Skills", locale: locale),

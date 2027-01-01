@@ -37,7 +37,7 @@ enum SettingsDestination: Hashable, Identifiable {
         case .discover: .section(.discover)
         case .models: .section(.models)
         case .documents: .section(.documents)
-        case .chat, .compare, .history, nil: nil
+        case .chat, .compare, .history, .voiceStudio, nil: nil
         }
     }
 }

@@ -39,6 +39,7 @@ struct KeyboardShortcutsView: View {
             Entry(title: "Skills", keys: "⌘5"),
             Entry(title: "History", keys: "⌘6"),
             Entry(title: "Compare", keys: "⌘7"),
+            Entry(title: "Voice Studio", keys: "⌘8"),
         ]),
         Group(title: "Chat", entries: [
             Entry(title: "Focus Message Input", keys: "⌘L"),

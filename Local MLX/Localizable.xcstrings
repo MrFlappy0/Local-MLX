@@ -4876,6 +4876,16 @@
         }
       }
     },
+    "A meeting is being recorded. Stop it to use dictation." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une réunion est en cours d’enregistrement. Arrêtez-la pour utiliser la dictée."
+          }
+        }
+      }
+    },
     "A model comparison is running. Chat resumes when it finishes." : {
       "localizations" : {
         "ar" : {
@@ -22523,6 +22533,16 @@
         }
       }
     },
+    "Delete this meeting?" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer cette réunion ?"
+          }
+        }
+      }
+    },
     "Delete this project?" : {
       "localizations" : {
         "ar" : {
@@ -22709,6 +22729,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "详细信息"
+          }
+        }
+      }
+    },
+    "Detect Language" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Détecter la langue"
           }
         }
       }
@@ -23954,6 +23984,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "圆顶"
+          }
+        }
+      }
+    },
+    "Does everyone agree to be recorded?" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout le monde accepte-t-il d’être enregistré ?"
           }
         }
       }
@@ -27691,6 +27731,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "用于调节创造性、专注度、长度和推理过程可见性的常用控件。"
+          }
+        }
+      }
+    },
+    "Everyone Agrees, Start Recording" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout le monde accepte, enregistrer"
           }
         }
       }
@@ -32156,6 +32206,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "亲切"
+          }
+        }
+      }
+    },
+    "From" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De"
           }
         }
       }
@@ -38666,6 +38726,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "打断"
+          }
+        }
+      }
+    },
+    "Interrupted, will resume" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interrompu, reprise automatique"
           }
         }
       }
@@ -45830,6 +45900,46 @@
         }
       }
     },
+    "Meeting Actions" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actions de la réunion"
+          }
+        }
+      }
+    },
+    "Meeting Title" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Titre de la réunion"
+          }
+        }
+      }
+    },
+    "Meeting, %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réunion, %@"
+          }
+        }
+      }
+    },
+    "Meetings" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réunions"
+          }
+        }
+      }
+    },
     "Memory" : {
       "localizations" : {
         "ar" : {
@@ -46548,6 +46658,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "麦克风"
+          }
+        }
+      }
+    },
+    "Microphone access is off for Local MLX. Allow it in System Settings to record a meeting." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’accès au microphone est désactivé pour Local MLX. Autorisez-le dans les réglages pour enregistrer une réunion."
           }
         }
       }
@@ -51173,6 +51293,16 @@
         }
       }
     },
+    "No Meetings Yet" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune réunion pour l’instant"
+          }
+        }
+      }
+    },
     "No messages yet" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -52428,6 +52558,26 @@
         }
       }
     },
+    "Not transcribed" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non transcrite"
+          }
+        }
+      }
+    },
+    "Not Transcribed" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas encore transcrite"
+          }
+        }
+      }
+    },
     "Not Yet Verified" : {
       "localizations" : {
         "ar" : {
@@ -52476,6 +52626,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "尚未验证"
+          }
+        }
+      }
+    },
+    "Notes" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notes"
+          }
+        }
+      }
+    },
+    "Notes need Apple Intelligence, which is not available on this device. The transcript is ready." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les notes nécessitent Apple Intelligence, qui n’est pas disponible sur cet appareil. La transcription est prête."
+          }
+        }
+      }
+    },
+    "Notes ready" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notes prêtes"
           }
         }
       }
@@ -55267,6 +55447,16 @@
         }
       }
     },
+    "Past Meetings" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réunions précédentes"
+          }
+        }
+      }
+    },
     "Paste Image" : {
       "localizations" : {
         "ar" : {
@@ -55315,6 +55505,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "粘贴图片"
+          }
+        }
+      }
+    },
+    "Pause" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause"
+          }
+        }
+      }
+    },
+    "Paused" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En pause"
           }
         }
       }
@@ -59358,6 +59568,16 @@
         }
       }
     },
+    "Read Aloud" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lire à voix haute"
+          }
+        }
+      }
+    },
     "Read Response" : {
       "localizations" : {
         "ar" : {
@@ -60872,6 +61092,56 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "建议上限"
+          }
+        }
+      }
+    },
+    "Record a meeting, then get the transcript and clean notes. Everything stays on this device." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrez une réunion, puis obtenez la transcription et des notes claires. Tout reste sur cet appareil."
+          }
+        }
+      }
+    },
+    "Record Meeting" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrer la réunion"
+          }
+        }
+      }
+    },
+    "Recording" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrement"
+          }
+        }
+      }
+    },
+    "Recording length" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durée de l’enregistrement"
+          }
+        }
+      }
+    },
+    "Recovered Meeting" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réunion récupérée"
           }
         }
       }
@@ -69600,6 +69870,16 @@
         }
       }
     },
+    "Share Recording" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partager l’enregistrement"
+          }
+        }
+      }
+    },
     "Share Response" : {
       "localizations" : {
         "ar" : {
@@ -74015,6 +74295,16 @@
         }
       }
     },
+    "Stop and Transcribe" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrêter et transcrire"
+          }
+        }
+      }
+    },
     "Stop Dictation" : {
       "localizations" : {
         "ar" : {
@@ -77150,6 +77440,16 @@
         }
       }
     },
+    "Tell the people in the meeting before you record. In many places recording without their agreement is against the law." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prévenez les participants avant d’enregistrer. Dans de nombreux pays, enregistrer sans leur accord est illégal."
+          }
+        }
+      }
+    },
     "Temperature" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -77697,6 +77997,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "文本模型会使用从图像中提取的文本。"
+          }
+        }
+      }
+    },
+    "Text to translate" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Texte à traduire"
           }
         }
       }
@@ -79358,6 +79668,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "上次下载未完成。重试时，已缓存的文件仍可复用。"
+          }
+        }
+      }
+    },
+    "The recording could not start. Check that a microphone is available." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’enregistrement n’a pas pu démarrer. Vérifiez qu’un microphone est disponible."
+          }
+        }
+      }
+    },
+    "The recording is saved on this device." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’enregistrement est conservé sur cet appareil."
+          }
+        }
+      }
+    },
+    "The recording, its transcript and its notes are removed from this device. This cannot be undone." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’enregistrement, sa transcription et ses notes seront supprimés de cet appareil. Cette action est irréversible."
           }
         }
       }
@@ -82812,6 +83152,16 @@
         }
       }
     },
+    "This text is already in that language. Choose another one." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce texte est déjà dans cette langue. Choisissez-en une autre."
+          }
+        }
+      }
+    },
     "This tool isn't available." : {
       "localizations" : {
         "ar" : {
@@ -83307,6 +83657,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "微型模型，可在任何设备上即时作答。"
+          }
+        }
+      }
+    },
+    "To" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vers"
           }
         }
       }
@@ -83994,6 +84354,16 @@
         }
       }
     },
+    "Tool" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outil"
+          }
+        }
+      }
+    },
     "Tool Call" : {
       "localizations" : {
         "ar" : {
@@ -84637,6 +85007,16 @@
         }
       }
     },
+    "Transcribe Again" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transcrire à nouveau"
+          }
+        }
+      }
+    },
     "Transcribe Audio…" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -84842,6 +85222,16 @@
         }
       }
     },
+    "Transcribing %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transcription : %@"
+          }
+        }
+      }
+    },
     "Transcript" : {
       "localizations" : {
         "ar" : {
@@ -84884,6 +85274,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "转写文本"
+          }
+        }
+      }
+    },
+    "Transcript ready" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transcription prête"
           }
         }
       }
@@ -85174,6 +85574,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "将下面的文字翻译成%@。如果它已经是%@，则翻译成%@。只返回译文。"
+          }
+        }
+      }
+    },
+    "Translated on this device. A language that is not installed yet is downloaded from Apple once, after asking you." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traduit sur cet appareil. Une langue pas encore installée est téléchargée une fois depuis Apple, après votre accord."
+          }
+        }
+      }
+    },
+    "Translating" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traduction en cours"
           }
         }
       }
@@ -86270,6 +86690,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已在设备设置中关闭。"
+          }
+        }
+      }
+    },
+    "Type or paste text" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisissez ou collez du texte"
           }
         }
       }
@@ -89854,6 +90284,16 @@
         }
       }
     },
+    "Voice Studio" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Studio vocal"
+          }
+        }
+      }
+    },
     "Wait for the active chat or API request to finish before comparing models." : {
       "localizations" : {
         "ar" : {
@@ -91390,6 +91830,16 @@
         }
       }
     },
+    "Write Notes" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rédiger les notes"
+          }
+        }
+      }
+    },
     "Writing" : {
       "localizations" : {
         "ar" : {
@@ -91438,6 +91888,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "写作"
+          }
+        }
+      }
+    },
+    "Writing notes" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rédaction des notes"
           }
         }
       }
@@ -92388,6 +92848,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的模型已就绪。"
+          }
+        }
+      }
+    },
+    "Your recordings and their notes appear here." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos enregistrements et leurs notes apparaissent ici."
           }
         }
       }
