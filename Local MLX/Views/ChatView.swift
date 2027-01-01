@@ -6,11 +6,14 @@ struct ChatWorkspaceHandoff: Identifiable {
     let id: UUID
     let attachments: [DocumentAttachment]
     let query: String
+    /// The question was asked from the Documents screen, so it goes out without another tap.
+    let sends: Bool
 
-    init(id: UUID = UUID(), attachments: [DocumentAttachment], query: String) {
+    init(id: UUID = UUID(), attachments: [DocumentAttachment], query: String, sends: Bool = false) {
         self.id = id
         self.attachments = attachments
         self.query = query
+        self.sends = sends
     }
 }
 
@@ -228,11 +231,17 @@ struct ChatView: View {
         }
         .task(id: workspaceHandoff?.id) {
             guard let workspaceHandoff else { return }
+            // A draft or files already waiting are shown first, never sent unseen.
+            let isComposerEmpty = draftMessage.isEmpty && selectedAttachments.isEmpty
             applyWorkspaceSelection(
                 attachments: workspaceHandoff.attachments,
                 query: workspaceHandoff.query
             )
             self.workspaceHandoff = nil
+            if workspaceHandoff.sends, isComposerEmpty {
+                // Sent as written: a question starting with "/" is not a command.
+                dispatchPrompt(workspaceHandoff.query, for: library.selectedModel, settings: generationSettings.settings)
+            }
         }
         .onChange(of: pendingPromptDraft, initial: true) { _, draft in
             guard let draft, !draft.isEmpty else { return }

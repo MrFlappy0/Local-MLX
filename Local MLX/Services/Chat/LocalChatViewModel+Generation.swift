@@ -504,6 +504,7 @@ extension LocalChatViewModel {
     ) async {
         // Read before suspending: the chat may have been left by the time this turn ends.
         let isPrivate = isPrivateChat
+        let memoryProject = pendingProjectName
         _ = await saveCurrentConversationIfNeeded(isFinalSave: true)
         finishGeneration()
         // The task runs on its own so generation is never held back.
@@ -511,7 +512,7 @@ extension LocalChatViewModel {
             Task { [weak self] in
                 await self?.applyAutomaticTitle(to: activeConversationID)
                 await self?.exportConversationIfRequested(id: activeConversationID)
-                await self?.captureMemory(from: newPrompt)
+                await self?.captureMemory(from: newPrompt, project: memoryProject)
             }
         }
         await refreshMemorySnapshot()

@@ -126,6 +126,8 @@ final class LocalChatViewModel {
     var memoriesUsed: [MemoryEntry] = []
     /// The fact just captured from a message, offered for undo.
     var newlyRemembered: MemoryEntry?
+    /// Where each fact saved since launch went, for its Undo button.
+    @ObservationIgnored var rememberedIn: [UUID: LocalMemoryStore] = [:]
     var pendingMCPApproval: PendingMCPToolApproval?
     var installedSkills: [LocalSkill] = []
     var activeSkillIDs: [UUID] = []

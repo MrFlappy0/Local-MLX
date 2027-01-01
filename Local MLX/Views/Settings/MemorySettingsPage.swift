@@ -140,6 +140,8 @@ struct MemorySettingsPage: View {
             Button("Forget Everything", role: .destructive) {
                 change { try await store.deleteAll() }
             }
+        } message: {
+            Text("Facts kept by projects are removed too.")
         }
     }
 

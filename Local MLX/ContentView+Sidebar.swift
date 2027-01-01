@@ -138,7 +138,6 @@ extension ContentView {
         projectDraft = name
         projectInstructionDraft = ProjectInstructionStore().instruction(for: name) ?? ""
         projectSetupDraft = ProjectSetupStore().setup(for: name)
-        projectWorkspaces = nil
         projectSheet = target
     }
 
@@ -166,6 +165,14 @@ extension ContentView {
         expandedProjects.remove(project)
         ProjectInstructionStore().setInstruction("", for: project)
         ProjectSetupStore().setSetup(ProjectSetup(), for: project)
+        Task {
+            do {
+                try await chatViewModel.memoryStore.forgetProject(project)
+            } catch {
+                StoreDiagnostics.recordFailure(error, during: "Removing project memory")
+                chatViewModel.reportError(error.localizedDescription)
+            }
+        }
         let members = chatViewModel.recentConversations.filter { $0.normalizedProjectName == project }
         Task {
             for conversation in members {
