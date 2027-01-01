@@ -161,10 +161,12 @@ struct ChatEngineTests {
     private func makeViewModel(
         _ engine: FakeChatEngine,
         root: URL,
-        tools: any LocalMCPServing = LocalMCPClientService.shared
+        tools: any LocalMCPServing = LocalMCPClientService.shared,
+        profile: AgentProfile = AgentProfile()
     ) async -> LocalChatViewModel {
         var dependencies = AppDependencies.isolated(in: root)
         dependencies.mcpClient = tools
+        dependencies.agentProfile = { profile }
         let viewModel = LocalChatViewModel(
             engine: engine,
             conversationStore: LocalConversationStore(rootURL: root.appending(path: "chats")),
@@ -204,6 +206,28 @@ struct ChatEngineTests {
 
         #expect(await engine.prompts.count == 2)
         #expect(viewModel.messages.last?.content.hasSuffix("Summary") == true)
+        #expect(viewModel.pendingMCPApproval == nil)
+    }
+
+    @Test("a call to a tool the profile forbids runs nothing", arguments: [
+        #"<tool_call>{"name":"read_note"}</tool_call>"#,
+        #"<tool_call>{"name":"search_documents","arguments":{"query":"tax"}}</tool_call>"#,
+    ])
+    func forbiddenToolCallRunsNothing(reply: String) async {
+        let root = makeRoot()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let engine = FakeChatEngine(replies: [reply, "Summary"])
+        var profile = AgentProfile()
+        profile.allowedTools = []
+        let viewModel = await makeViewModel(engine, root: root, tools: FakeToolClient(), profile: profile)
+        viewModel.isMCPToolsEnabled = true
+        viewModel.activeToolWorkspaceID = UUID()
+        viewModel.activeToolWorkspaceName = "Notes"
+        await viewModel.refreshMCPTools()
+
+        await viewModel.send("read it")
+
+        #expect(await engine.prompts.count == 1)
         #expect(viewModel.pendingMCPApproval == nil)
     }
 

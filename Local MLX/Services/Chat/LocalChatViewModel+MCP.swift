@@ -46,8 +46,9 @@ extension LocalChatViewModel {
 
     /// Tools the model may call now: the MCP ones when turned on, plus Calendar and Reminders.
     var callableTools: [LocalMCPToolDescriptor] {
-        var tools = isMCPToolsEnabled ? availableMCPTools : []
-        if UserDefaults.standard.bool(forKey: AgendaTools.enabledKey) {
+        let profile = agentProfile()
+        var tools = isMCPToolsEnabled && profile.allows(.mcp) ? availableMCPTools : []
+        if UserDefaults.standard.bool(forKey: AgendaTools.enabledKey), profile.allows(.agenda) {
             tools += AgendaTools.descriptors()
         }
         return tools
