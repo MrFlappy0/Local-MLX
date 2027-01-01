@@ -76,6 +76,8 @@ struct AvatarAndProfileTests {
         #expect(newer.allowedTools == [.mcp])
         #expect(AgentProfile(data: Data(#"{"allowedTools":7}"#.utf8)).allowedTools.isEmpty)
         #expect(AgentProfile(data: Data(#"{"name":"Nova"}"#.utf8)).allowedTools.count == 4)
+        #expect(AgentProfile(data: Data("damaged".utf8)).allowedTools.isEmpty)
+        #expect(AgentProfile(data: nil) == AgentProfile())
     }
 
     @Test("A tool the profile forbids is neither offered nor callable")

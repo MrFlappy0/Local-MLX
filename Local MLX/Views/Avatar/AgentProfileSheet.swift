@@ -24,7 +24,13 @@ struct AgentProfileSheet: View {
                 } header: {
                     Text("Instructions")
                 } footer: {
-                    Text("Added to every chat, before that chat’s own instruction.")
+                    HStack(alignment: .firstTextBaseline) {
+                        Text("Added to every chat, before that chat’s own instruction.")
+                        Spacer()
+                        // Longer text is cut, so the room left has to be visible.
+                        Text(verbatim: "\(profile.instructions.count) / \(AgentProfile.instructionsLimit)")
+                            .monospacedDigit()
+                    }
                 }
                 Section {
                     ForEach(AgentProfile.Tool.allCases, id: \.self) { tool in

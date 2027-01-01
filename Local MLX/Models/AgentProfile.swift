@@ -60,9 +60,16 @@ nonisolated struct AgentProfile: Codable, Equatable, Sendable {
         AgentProfile(data: defaults.data(forKey: storageKey))
     }
 
-    /// Saved data that is missing or damaged gives the untouched profile.
+    /// No saved data gives the untouched profile. Data that cannot be read allows no tool, so
+    /// damage never lifts a restriction the person had set.
     init(data: Data?) {
-        self = data.flatMap { try? JSONDecoder().decode(AgentProfile.self, from: $0) } ?? AgentProfile()
+        self.init()
+        guard let data else { return }
+        if let saved = try? JSONDecoder().decode(AgentProfile.self, from: data) {
+            self = saved
+        } else {
+            allowedTools = []
+        }
     }
 
     var data: Data? { try? JSONEncoder().encode(self) }
