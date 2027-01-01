@@ -31,6 +31,9 @@ struct DocumentWorkspaceView: View {
     @State private var isSearching = false
     @State private var noticeTone: LocalMLXNoticeTone = .warning
     @State private var noticeMessage: String?
+    @State private var indexStatus = [UUID: DocumentIndexStatus]()
+    @State private var reading: (workspaceID: UUID, names: [String])?
+    @State private var isDropTargeted = false
 
     init(
         store: LocalDocumentWorkspaceStore = .shared,
@@ -96,8 +99,18 @@ struct DocumentWorkspaceView: View {
                 #endif
             }
         }
+        .overlay {
+            if isDropTargeted {
+                RoundedRectangle(cornerRadius: LocalMLXTheme.mediumCornerRadius, style: .continuous)
+                    .strokeBorder(LocalMLXTheme.accent, style: StrokeStyle(lineWidth: 2, dash: [6, 4]))
+                    .padding(LocalMLXTheme.Spacing.sm)
+                    .allowsHitTesting(false)
+            }
+        }
+        .onDrop(of: DroppedFiles.acceptedTypes, isTargeted: $isDropTargeted, perform: handleDrop)
         .overlay(alignment: .bottom) {
-            if isWorking {
+            // Files being read have a row of their own.
+            if isWorking, reading == nil {
                 ProgressView("Updating Workspace…")
                     .padding()
                     .frame(maxWidth: .infinity)
@@ -148,6 +161,9 @@ struct DocumentWorkspaceView: View {
         }
         .task {
             await reloadWorkspaces()
+        }
+        .task(id: selectedWorkspace?.documents.map(\.id)) {
+            await followIndexing()
         }
         .onChange(of: selectedWorkspaceID) { _, _ in
             invalidateSearchRequest()
@@ -276,6 +292,10 @@ struct DocumentWorkspaceView: View {
             isSearching: isSearching,
             noticeTone: noticeTone,
             noticeMessage: noticeMessage,
+            indexStatus: indexStatus,
+            readingFileNames: reading?.workspaceID == workspace.id ? reading?.names ?? [] : [],
+            // A sheet opened from a chat fills its composer; the screen sends the question.
+            askTitle: isPresentedAsSheet ? "Use in Chat" : "Ask",
             onDismissNotice: { noticeMessage = nil },
             onRename: { workspaceToRename = workspace },
             onAddFiles: {
@@ -283,7 +303,7 @@ struct DocumentWorkspaceView: View {
                 isFileImporterPresented = true
             },
             onSearch: { Task { await searchWorkspace(workspace.id) } },
-            onUseInChat: onUseInChat.map { callback in
+            onAsk: onUseInChat.map { callback in
                 { Task { await useSearchResults(in: workspace.id, callback: callback) } }
             },
             onRemoveDocument: {
@@ -352,7 +372,11 @@ struct DocumentWorkspaceView: View {
 
     private func importFiles(_ urls: [URL], into workspaceID: UUID) async {
         isWorking = true
-        defer { isWorking = false }
+        reading = (workspaceID, urls.map(\.lastPathComponent))
+        defer {
+            isWorking = false
+            reading = nil
+        }
         do {
             let updated = try await store.addDocuments(from: urls, to: workspaceID)
             searchResults = []
@@ -362,6 +386,47 @@ struct DocumentWorkspaceView: View {
             // A cancelled import publishes no workspace change.
         } catch {
             presentError(error.localizedDescription)
+        }
+    }
+
+    private func handleDrop(_ providers: [NSItemProvider]) -> Bool {
+        // Without a workspace the first drop creates one; a list of them needs a choice first.
+        guard !isWorking, !isLoading, !providers.isEmpty,
+              selectedWorkspaceID != nil || workspaces.isEmpty
+        else { return false }
+        // Both are set now: the selection can change, or a second drop arrive, while the items are read.
+        let target = selectedWorkspaceID
+        isWorking = true
+        Task { await importDropped(providers, into: target) }
+        return true
+    }
+
+    private func importDropped(_ providers: [NSItemProvider], into target: UUID?) async {
+        defer { isWorking = false }
+        let loaded: DroppedFiles.Loaded
+        do {
+            loaded = try await DroppedFiles.load(providers)
+        } catch {
+            presentError(localizedString("The dropped item could not be read.", locale: locale))
+            return
+        }
+        defer { loaded.removeCopies() }
+        if target == nil {
+            await createWorkspace(named: localizedString("Documents", locale: locale))
+        }
+        guard let workspaceID = target ?? selectedWorkspaceID else { return }
+        await importFiles(loaded.urls, into: workspaceID)
+    }
+
+    /// Reads the state of each document until none is waiting.
+    private func followIndexing() async {
+        guard let workspaceID = selectedWorkspaceID else { return }
+        while !Task.isCancelled {
+            // A workspace that cannot be read is reported when it is loaded or searched.
+            guard let statuses = try? await store.indexStatus(of: workspaceID), !Task.isCancelled else { return }
+            indexStatus = statuses
+            guard statuses.values.contains(where: \.isIndexing) else { return }
+            try? await Task.sleep(for: .milliseconds(500))
         }
     }
 
@@ -413,10 +478,15 @@ struct DocumentWorkspaceView: View {
             )
             guard activeSearchRequestID == requestID,
                   selectedWorkspaceID == workspaceID,
-                  searchText == query,
-                  !attachments.isEmpty
+                  searchText == query
             else { return }
-            callback(attachments, query)
+            guard !attachments.isEmpty else {
+                noticeTone = .info
+                noticeMessage = localizedString("No passage in these documents matches your question. Try other words.", locale: locale)
+                return
+            }
+            // A message carries up to four documents; the best matches come first.
+            callback(Array(attachments.prefix(4)), query)
         } catch {
             guard activeSearchRequestID == requestID,
                   selectedWorkspaceID == workspaceID

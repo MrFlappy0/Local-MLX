@@ -70,9 +70,8 @@ struct MemorySettingsPage: View {
                 ForEach(visibleEntries) { entry in
                     row(for: entry)
                 }
-                if !entries.isEmpty {
-                    Button("Forget Everything", role: .destructive) { confirmsDeletingAll = true }
-                }
+                // Always offered: projects may keep facts when the shared list is empty.
+                Button("Forget Everything", role: .destructive) { confirmsDeletingAll = true }
             } header: {
                 Text("Remembered (\(entries.count))")
             } footer: {
@@ -140,6 +139,8 @@ struct MemorySettingsPage: View {
             Button("Forget Everything", role: .destructive) {
                 change { try await store.deleteAll() }
             }
+        } message: {
+            Text("Facts kept by projects are removed too.")
         }
     }
 

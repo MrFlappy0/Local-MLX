@@ -102,6 +102,39 @@ struct DocumentSemanticSearchTests {
         #expect(hits.map(\.fileName) == ["b-invoices.txt"])
     }
 
+    @Test("reports each document as searchable by meaning once it was read", arguments: [true, false])
+    func reportsIndexState(hasModel: Bool) async throws {
+        let root = try makeTempDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let files = try write(handbook, in: root)
+        let embedding: any DocumentEmbedding = hasModel ? ConceptEmbedding() : NoEmbedding()
+        let store = LocalDocumentWorkspaceStore(rootURL: root.appendingPathComponent("store"), embedding: embedding)
+        let workspace = try await store.createWorkspace(named: "Handbook")
+        _ = try await store.addDocuments(from: files, to: workspace.id)
+        await store.waitForIndexing(of: workspace.id)
+
+        let statuses = try await store.indexStatus(of: workspace.id)
+        #expect(statuses.count == files.count)
+        #expect(statuses.values.allSatisfy { !$0.isIndexing && $0.total == 1 })
+        #expect(statuses.values.allSatisfy { $0.isWordsOnly == !hasModel })
+    }
+
+    @Test("restarts a reading pass that never ran")
+    func resumesIndexing() async throws {
+        let root = try makeTempDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let files = try write(handbook, in: root)
+        let storeURL = root.appendingPathComponent("store")
+        let first = LocalDocumentWorkspaceStore(rootURL: storeURL, embedding: ConceptEmbedding(), indexesInBackground: false)
+        let workspace = try await first.createWorkspace(named: "Handbook")
+        _ = try await first.addDocuments(from: files, to: workspace.id)
+
+        let reopened = LocalDocumentWorkspaceStore(rootURL: storeURL, embedding: ConceptEmbedding())
+        #expect(try await reopened.indexStatus(of: workspace.id).values.allSatisfy(\.isIndexing))
+        await reopened.waitForIndexing(of: workspace.id)
+        #expect(try await reopened.indexStatus(of: workspace.id).values.allSatisfy { !$0.isIndexing && $0.byMeaning == 1 })
+    }
+
     @Test("keeps the passage holding the query's words ahead of one close in meaning")
     func exactWordsStayFirst() async throws {
         let root = try makeTempDirectory()

@@ -13,6 +13,12 @@ actor FakeChatEngine: ChatEngine {
     /// Answers requests made beside the chat, such as a summary. They fail without one.
     private let sideReply: String?
     private(set) var sidePrompts: [String] = []
+    private var beforeReply: (@Sendable () async -> Void)?
+
+    /// Runs while a reply is being asked for, as the user acting during a generation would.
+    func setBeforeReply(_ action: @escaping @Sendable () async -> Void) {
+        beforeReply = action
+    }
 
     init(replies: [String] = [], sideReply: String? = nil) {
         self.replies = replies
@@ -53,10 +59,13 @@ actor FakeChatEngine: ChatEngine {
     ) throws -> AsyncThrowingStream<LocalChatEngineUpdate, Error> {
         prompts.append(prompt)
         let reply = replies.isEmpty ? "Done" : replies.removeFirst()
-        return AsyncThrowingStream { continuation in
-            continuation.yield(.text(reply))
-            continuation.yield(.finished(.stop))
-            continuation.finish()
+        return AsyncThrowingStream { [beforeReply] continuation in
+            Task {
+                await beforeReply?()
+                continuation.yield(.text(reply))
+                continuation.yield(.finished(.stop))
+                continuation.finish()
+            }
         }
     }
 

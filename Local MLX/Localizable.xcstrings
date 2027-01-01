@@ -2931,6 +2931,16 @@
         }
       }
     },
+    "%lld more" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld de plus"
+          }
+        }
+      }
+    },
     "%lld of %lld" : {
       "localizations" : {
         "ar" : {
@@ -3122,6 +3132,7 @@
       }
     },
     "%lld sections" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -6202,6 +6213,16 @@
         }
       }
     },
+    "Add Files…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter des fichiers…"
+          }
+        }
+      }
+    },
     "Add MCP Server" : {
       "localizations" : {
         "ar" : {
@@ -6301,6 +6322,7 @@
       }
     },
     "Add PDF, text, Markdown, CSV, or image files. On-device Vision OCR extracts text from images." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -9428,6 +9450,7 @@
       }
     },
     "Applied to chats in this project that have no skills of their own." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -9469,6 +9492,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "应用于本项目中没有自身技能的对话。"
+          }
+        }
+      }
+    },
+    "Applied to chats in this project that have no skills of their own. Project settings stay on this device." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appliquées aux conversations de ce projet qui n’ont pas de compétences propres. Les réglages du projet restent sur cet appareil."
           }
         }
       }
@@ -10024,6 +10057,16 @@
         }
       }
     },
+    "Ask" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demander"
+          }
+        }
+      }
+    },
     "Ask %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -10073,6 +10116,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "询问 %@"
+          }
+        }
+      }
+    },
+    "Ask a question about these documents" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posez une question sur ces documents"
           }
         }
       }
@@ -14470,6 +14523,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "聊天会写入名为“Local MLX”的子文件夹，例如 Obsidian 库中的文件夹。再次导出会替换这些文件。"
+          }
+        }
+      }
+    },
+    "Chats in this project read and add to the same memory as your other chats." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les conversations de ce projet lisent et enrichissent la même mémoire que vos autres conversations."
+          }
+        }
+      }
+    },
+    "Chats in this project use only the facts they save here. These stay on this device: on your other devices, the same chats use the shared memory." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les conversations de ce projet n’utilisent que les informations qu’elles enregistrent ici. Celles-ci restent sur cet appareil : sur vos autres appareils, ces mêmes conversations utilisent la mémoire partagée."
           }
         }
       }
@@ -25139,6 +25212,16 @@
         }
       }
     },
+    "Drop files here, or add them. PDF, text, Markdown, CSV and images are read on this device." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déposez des fichiers ici, ou ajoutez-les. Les PDF, textes, fichiers Markdown, CSV et images sont lus sur cet appareil."
+          }
+        }
+      }
+    },
     "Duplicate" : {
       "localizations" : {
         "ar" : {
@@ -29112,6 +29195,26 @@
         }
       }
     },
+    "Facts kept by projects are removed too." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les informations conservées par les projets sont aussi supprimées."
+          }
+        }
+      }
+    },
+    "Facts remembered" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Informations retenues"
+          }
+        }
+      }
+    },
     "Failed to load" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -30600,6 +30703,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "查找问题并提出最小修复方案"
+          }
+        }
+      }
+    },
+    "Find Passages" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trouver les passages"
           }
         }
       }
@@ -37320,6 +37433,16 @@
         }
       }
     },
+    "Indexing passages: %lld of %lld" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indexation des passages : %lld sur %lld"
+          }
+        }
+      }
+    },
     "Inference engine" : {
       "localizations" : {
         "ar" : {
@@ -38646,6 +38769,7 @@
       }
     },
     "Its chats are kept. The project's instruction, skills and workspace are removed." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -38687,6 +38811,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "对话会保留。项目的指令、技能和文档空间会被删除。"
+          }
+        }
+      }
+    },
+    "Its chats are kept. The project's instruction, skills, workspace choice and memory are removed." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ses conversations sont conservées. La consigne, les compétences, le choix d’espace documentaire et la mémoire du projet sont supprimés."
           }
         }
       }
@@ -41958,6 +42092,16 @@
         }
       }
     },
+    "Loading…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chargement…"
+          }
+        }
+      }
+    },
     "Local API" : {
       "localizations" : {
         "ar" : {
@@ -42057,6 +42201,7 @@
       }
     },
     "Local BM25 keyword search with optional on-device Apple NaturalLanguage semantic reranking when available." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -51488,6 +51633,16 @@
         }
       }
     },
+    "No passage in these documents matches your question. Try other words." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun passage de ces documents ne correspond à votre question. Essayez d’autres mots."
+          }
+        }
+      }
+    },
     "No precautions against system overload" : {
       "localizations" : {
         "ar" : {
@@ -51781,6 +51936,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "未在此文件中检测到语音。"
+          }
+        }
+      }
+    },
+    "No text to search" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun texte à rechercher"
           }
         }
       }
@@ -55249,6 +55414,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "PDF、Office 文件和图片中的文字在本设备上读取，然后在文档工作区中搜索。"
+          }
+        }
+      }
+    },
+    "PDF, text, Markdown, CSV and images are read on this device." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les PDF, textes, fichiers Markdown, CSV et images sont lus sur cet appareil."
           }
         }
       }
@@ -59662,6 +59837,16 @@
         }
       }
     },
+    "Reading…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lecture…"
+          }
+        }
+      }
+    },
     "Reads and changes a Git repository. Terminal asks for its folder." : {
       "localizations" : {
         "ar" : {
@@ -59995,6 +60180,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "准备同步"
+          }
+        }
+      }
+    },
+    "Ready, partly searched by words only" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prêt, recherche par mots seuls sur une partie"
+          }
+        }
+      }
+    },
+    "Ready, searched by words only" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prêt, recherche par mots seuls"
           }
         }
       }
@@ -66709,6 +66914,7 @@
       }
     },
     "Search Passages" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -67095,6 +67301,7 @@
       }
     },
     "Search this workspace" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -67280,6 +67487,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "搜索了“%@”"
+          }
+        }
+      }
+    },
+    "Searched while a chat of this project is open. Added files are saved right away." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consultés tant qu’une conversation de ce projet est ouverte. Les fichiers ajoutés sont enregistrés immédiatement."
           }
         }
       }
@@ -69431,6 +69648,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "分享回复"
+          }
+        }
+      }
+    },
+    "Shared with all chats" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partagées avec toutes les conversations"
           }
         }
       }
@@ -82327,6 +82554,16 @@
         }
       }
     },
+    "This project only" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce projet uniquement"
+          }
+        }
+      }
+    },
     "This removes %@ and its saved text extracts. Original files are not changed." : {
       "localizations" : {
         "ar" : {
@@ -88180,6 +88417,7 @@
       }
     },
     "Use Sources in Chat" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -88422,6 +88660,7 @@
       }
     },
     "Used while a chat of this project is open. Project settings stay on this device." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {

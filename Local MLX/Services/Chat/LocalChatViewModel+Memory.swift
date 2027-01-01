@@ -19,18 +19,37 @@ extension LocalChatViewModel {
             return
         }
         do {
-            memories = try await memoryStore.entries()
+            memories = try await memoryStore(forProject: pendingProjectName).entries()
         } catch {
+            // Never keep the facts of another chat: this one may not be allowed to see them.
+            memories = []
             StoreDiagnostics.recordFailure(error, during: "Loading memories")
         }
     }
 
-    func captureMemory(from message: String) async {
+    /// The memory a chat of this project reads and writes: the project's own, or the shared one.
+    func memoryStore(forProject project: String?) async throws -> LocalMemoryStore {
+        guard let project, projectSetupStore.setup(for: project).usesOwnMemory else { return memoryStore }
+        return try await memoryStore.store(forProject: project)
+    }
+
+    /// The open chat's project when it keeps its own memory; nil when the chat uses the shared one.
+    var ownMemoryProject: String? {
+        guard let project = pendingProjectName, projectSetupStore.setup(for: project).usesOwnMemory else { return nil }
+        return project
+    }
+
+    /// - Parameter project: `ownMemoryProject` as it was when the message was sent.
+    func captureMemory(from message: String, ownMemoryProject project: String?) async {
         guard MemoryPreferenceKeys.isOn(MemoryPreferenceKeys.enabled) else { return }
         let usesModel = MemoryPreferenceKeys.isOn(MemoryPreferenceKeys.autoCapture)
         guard let fact = await MemoryExtractor.fact(from: message, usesModel: usesModel) else { return }
+        // Deleted or switched to shared memory since: the fact must not follow the project there.
+        if let project, !projectSetupStore.setup(for: project).usesOwnMemory { return }
         do {
-            if let entry = try await memoryStore.remember(fact) {
+            let store = try await memoryStore(forProject: project)
+            if let entry = try await store.remember(fact) {
+                rememberedIn[entry.id] = store
                 await refreshMemories()
                 newlyRemembered = entry
             }
@@ -43,15 +62,17 @@ extension LocalChatViewModel {
     /// Saves a message the user asked to keep.
     func remember(_ text: String) async {
         do {
-            let known = try await memoryStore.entries().map(\.text)
-            guard let entry = try await memoryStore.remember(text) else {
+            let store = try await memoryStore(forProject: pendingProjectName)
+            let known = try await store.entries().map(\.text)
+            guard let entry = try await store.remember(text) else {
                 await refreshMemories()
                 // Nothing to report when the text completed a fact already kept.
-                if try await memoryStore.entries().map(\.text) == known {
+                if try await store.entries().map(\.text) == known {
                     reportError(localizedString("This was not added: it is already remembered or looks like a secret."))
                 }
                 return
             }
+            rememberedIn[entry.id] = store
             await refreshMemories()
             newlyRemembered = entry
         } catch {
@@ -62,7 +83,8 @@ extension LocalChatViewModel {
 
     func forgetMemory(id: UUID) async {
         do {
-            try await memoryStore.delete(id: id)
+            // The chat may have been left since the fact was saved, so undo where it was written.
+            try await (rememberedIn[id] ?? memoryStore).delete(id: id)
             await refreshMemories()
         } catch {
             reportError(error.localizedDescription)
