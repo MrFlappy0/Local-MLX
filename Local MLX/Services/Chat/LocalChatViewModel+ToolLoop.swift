@@ -25,11 +25,10 @@ extension LocalChatViewModel {
             else { return }
             let written = String(reply.content.dropFirst(reply.content.hasPrefix(parsedPrefix) ? parsedPrefix.count : 0))
 
-            if let workspaceID = activeToolWorkspaceID,
-               let workspaceName = activeToolWorkspaceName,
+            if let workspace = callableWorkspace,
                let request = LocalToolCallParser.parse(written) {
                 let retrieved = (try? await documentStore.retrievedAttachments(
-                    in: workspaceID,
+                    in: workspace.id,
                     query: request.query,
                     maximumResults: 4
                 )) ?? []
@@ -43,7 +42,7 @@ extension LocalChatViewModel {
                 try await streamFollowUp(
                     LocalToolCallParser.toolResultPrompt(
                         originalUserPrompt: userPrompt,
-                        workspaceName: workspaceName,
+                        workspaceName: workspace.name,
                         query: request.query,
                         attachments: retrieved
                     ),

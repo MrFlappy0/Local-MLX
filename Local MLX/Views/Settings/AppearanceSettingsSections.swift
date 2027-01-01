@@ -4,26 +4,29 @@ import SwiftUI
 struct AppearanceSettingsSections: View {
     @AppStorage(LocalMLXPreferenceKeys.appearance) private var appearance = "system"
     @AppStorage(LocalMLXPreferenceKeys.interfaceLanguage) private var interfaceLanguage = "en"
+    @AppStorage(AgentProfile.storageKey) private var profileData: Data?
     @State private var isAvatarStudioPresented = false
+    @State private var isProfilePresented = false
 
     var body: some View {
         Group {
-            Section("Avatar") {
-                Button {
+            Section("Assistant") {
+                row("Customize Avatar…") {
                     isAvatarStudioPresented = true
-                } label: {
-                    HStack(spacing: LocalMLXTheme.Spacing.md) {
-                        LocalMLXAvatar(size: 44)
-                        Text("Customize Avatar…")
-                        Spacer()
-                        Image(systemName: "chevron.forward")
-                            .font(.footnote.weight(.semibold))
-                            .foregroundStyle(LocalMLXTheme.Ink.tertiary)
-                    }
-                    .contentShape(.rect)
+                } icon: {
+                    LocalMLXAvatar(size: 44)
                 }
-                .buttonStyle(.plain)
                 .sheet(isPresented: $isAvatarStudioPresented) { AvatarStudioSheet() }
+
+                row("Assistant Profile…", detail: AgentProfile(data: profileData).name) {
+                    isProfilePresented = true
+                } icon: {
+                    Image(systemName: "person.text.rectangle")
+                        .font(.title2)
+                        .foregroundStyle(LocalMLXTheme.Ink.tertiary)
+                        .frame(width: 44)
+                }
+                .sheet(isPresented: $isProfilePresented) { AgentProfileSheet() }
             }
 
             Section("Appearance & Language") {
@@ -53,5 +56,29 @@ struct AppearanceSettingsSections: View {
                 }
             }
         }
+    }
+
+    private func row(
+        _ title: LocalizedStringKey,
+        detail: String = "",
+        action: @escaping () -> Void,
+        @ViewBuilder icon: () -> some View
+    ) -> some View {
+        Button(action: action) {
+            HStack(spacing: LocalMLXTheme.Spacing.md) {
+                icon().accessibilityHidden(true)
+                Text(title)
+                Spacer()
+                Text(verbatim: detail)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                Image(systemName: "chevron.forward")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(LocalMLXTheme.Ink.tertiary)
+                    .accessibilityHidden(true)
+            }
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
     }
 }
