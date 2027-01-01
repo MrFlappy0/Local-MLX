@@ -327,7 +327,7 @@ struct ContentView: View {
                         attachments: attachments,
                         query: query,
                         // A busy chat could not be left: the question waits in its composer.
-                        sends: chatViewModel.messages.isEmpty
+                        sends: chatViewModel.messages.isEmpty && !chatViewModel.isBusy
                     )
                 }
             }

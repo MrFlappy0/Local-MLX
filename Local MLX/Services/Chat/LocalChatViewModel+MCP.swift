@@ -141,6 +141,7 @@ extension LocalChatViewModel {
         await finishTurn(
             conversationID: approval.conversationID,
             newPrompt: nil,
+            ownMemoryProject: nil,
             generatedCharacters: reply?.content.count ?? 0,
             tokensPerSecond: reply?.generationMetrics?.tokensPerSecond
         )

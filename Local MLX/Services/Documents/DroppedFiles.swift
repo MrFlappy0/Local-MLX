@@ -30,8 +30,13 @@ enum DroppedFiles {
             let root = folder ?? FileManager.default.temporaryDirectory
                 .appending(path: "dropped-\(UUID().uuidString)", directoryHint: .isDirectory)
             folder = root
-            // One folder per item keeps two files with the same name apart.
-            urls.append(try await copy(provider, into: root.appending(path: "\(offset)", directoryHint: .isDirectory)))
+            do {
+                // One folder per item keeps two files with the same name apart.
+                urls.append(try await copy(provider, into: root.appending(path: "\(offset)", directoryHint: .isDirectory)))
+            } catch {
+                Loaded(urls: [], temporaryFolder: root).removeCopies()
+                throw error
+            }
         }
         return Loaded(urls: urls, temporaryFolder: folder)
     }

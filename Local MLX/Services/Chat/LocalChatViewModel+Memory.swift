@@ -33,11 +33,19 @@ extension LocalChatViewModel {
         return try await memoryStore.store(forProject: project)
     }
 
-    /// - Parameter project: the project of the chat the message was sent in.
-    func captureMemory(from message: String, project: String?) async {
+    /// The open chat's project when it keeps its own memory; nil when the chat uses the shared one.
+    var ownMemoryProject: String? {
+        guard let project = pendingProjectName, projectSetupStore.setup(for: project).usesOwnMemory else { return nil }
+        return project
+    }
+
+    /// - Parameter project: `ownMemoryProject` as it was when the message was sent.
+    func captureMemory(from message: String, ownMemoryProject project: String?) async {
         guard MemoryPreferenceKeys.isOn(MemoryPreferenceKeys.enabled) else { return }
         let usesModel = MemoryPreferenceKeys.isOn(MemoryPreferenceKeys.autoCapture)
         guard let fact = await MemoryExtractor.fact(from: message, usesModel: usesModel) else { return }
+        // Deleted or switched to shared memory since: the fact must not follow the project there.
+        if let project, !projectSetupStore.setup(for: project).usesOwnMemory { return }
         do {
             let store = try await memoryStore(forProject: project)
             if let entry = try await store.remember(fact) {

@@ -394,11 +394,15 @@ struct DocumentWorkspaceView: View {
         guard !isWorking, !isLoading, !providers.isEmpty,
               selectedWorkspaceID != nil || workspaces.isEmpty
         else { return false }
-        Task { await importDropped(providers) }
+        // Both are set now: the selection can change, or a second drop arrive, while the items are read.
+        let target = selectedWorkspaceID
+        isWorking = true
+        Task { await importDropped(providers, into: target) }
         return true
     }
 
-    private func importDropped(_ providers: [NSItemProvider]) async {
+    private func importDropped(_ providers: [NSItemProvider], into target: UUID?) async {
+        defer { isWorking = false }
         let loaded: DroppedFiles.Loaded
         do {
             loaded = try await DroppedFiles.load(providers)
@@ -407,10 +411,10 @@ struct DocumentWorkspaceView: View {
             return
         }
         defer { loaded.removeCopies() }
-        if selectedWorkspaceID == nil {
+        if target == nil {
             await createWorkspace(named: localizedString("Documents", locale: locale))
         }
-        guard let workspaceID = selectedWorkspaceID else { return }
+        guard let workspaceID = target ?? selectedWorkspaceID else { return }
         await importFiles(loaded.urls, into: workspaceID)
     }
 

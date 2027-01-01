@@ -9,8 +9,9 @@ struct ProjectMemoryTests {
         .appending(path: "ProjectMemoryTests-\(UUID().uuidString)")
     private let suite = "ProjectMemoryTests.\(UUID().uuidString)"
 
-    private func makeViewModel() throws -> LocalChatViewModel {
+    private func makeViewModel(engine: FakeChatEngine = FakeChatEngine()) throws -> LocalChatViewModel {
         let viewModel = LocalChatViewModel(
+            engine: engine,
             conversationStore: LocalConversationStore(rootURL: directory.appending(path: "history")),
             dependencies: .isolated(in: directory)
         )
@@ -73,6 +74,39 @@ struct ProjectMemoryTests {
 
         await viewModel.newConversation()
         await viewModel.forgetMemory(id: entry.id)
+        let project = try await viewModel.memoryStore.store(forProject: "Thesis")
+        #expect(try await project.entries().isEmpty)
+    }
+
+    @Test("a chat left while it is answered keeps its fact in the project")
+    func keepsProjectFactWhenChatIsLeft() async throws {
+        defer { cleanUp() }
+        let engine = FakeChatEngine()
+        let viewModel = try makeViewModel(engine: engine)
+        viewModel.projectSetupStore.setSetup(ProjectSetup(usesOwnMemory: true), for: "Thesis")
+        await viewModel.load(modelID: UUID(), name: "Scripted", directoryURL: directory)
+        await viewModel.newConversation(inProject: "Thesis")
+        // Leaving a chat clears its project before the reply has ended.
+        await engine.setBeforeReply { @MainActor in viewModel.pendingProjectName = nil }
+        await viewModel.send("Remember that the thesis is about tides")
+
+        // The fact is saved after the turn, by a task of its own.
+        let project = try await viewModel.memoryStore.store(forProject: "Thesis")
+        for _ in 0..<250 {
+            if try await !project.entries().isEmpty { break }
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        #expect(try await project.entries().count == 1)
+        #expect(try await viewModel.memoryStore.entries().isEmpty)
+    }
+
+    @Test("a fact from a project that no longer keeps its own memory is dropped, not shared")
+    func dropsFactOfDeletedProject() async throws {
+        defer { cleanUp() }
+        let viewModel = try makeViewModel()
+        // Deleting a project clears its setup while the fact is still being looked for.
+        await viewModel.captureMemory(from: "Remember that the thesis is about tides", ownMemoryProject: "Thesis")
+        #expect(try await viewModel.memoryStore.entries().isEmpty)
         let project = try await viewModel.memoryStore.store(forProject: "Thesis")
         #expect(try await project.entries().isEmpty)
     }

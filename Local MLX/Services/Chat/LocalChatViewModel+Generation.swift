@@ -250,6 +250,8 @@ extension LocalChatViewModel {
         contextTokenCount = nil
         pendingMCPApproval = nil
 
+        // Fixed now: the chat can be moved, left or deleted while it is answered.
+        let memoryProject = ownMemoryProject
         let activeConversationID = conversationID
         let assistantMessageID = UUID()
         messages.append(
@@ -356,6 +358,7 @@ extension LocalChatViewModel {
         await finishTurn(
             conversationID: activeConversationID,
             newPrompt: rollbackMessages == nil ? userMessage.content : nil,
+            ownMemoryProject: memoryProject,
             generatedCharacters: finalChars,
             tokensPerSecond: finalTPS
         )
@@ -499,12 +502,12 @@ extension LocalChatViewModel {
     func finishTurn(
         conversationID activeConversationID: UUID,
         newPrompt: String?,
+        ownMemoryProject: String?,
         generatedCharacters: Int,
         tokensPerSecond: Double?
     ) async {
         // Read before suspending: the chat may have been left by the time this turn ends.
         let isPrivate = isPrivateChat
-        let memoryProject = pendingProjectName
         _ = await saveCurrentConversationIfNeeded(isFinalSave: true)
         finishGeneration()
         // The task runs on its own so generation is never held back.
@@ -512,7 +515,7 @@ extension LocalChatViewModel {
             Task { [weak self] in
                 await self?.applyAutomaticTitle(to: activeConversationID)
                 await self?.exportConversationIfRequested(id: activeConversationID)
-                await self?.captureMemory(from: newPrompt, project: memoryProject)
+                await self?.captureMemory(from: newPrompt, ownMemoryProject: ownMemoryProject)
             }
         }
         await refreshMemorySnapshot()

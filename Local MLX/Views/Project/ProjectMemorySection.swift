@@ -41,6 +41,8 @@ struct ProjectMemorySection: View {
                         Spacer(minLength: LocalMLXTheme.Spacing.xs)
                         Button("Forget", systemImage: "trash") { factToForget = fact }
                             .labelStyle(.iconOnly)
+                            // Without the fact, every button of the list reads the same.
+                            .accessibilityValue(Text(verbatim: fact.text))
                             .buttonStyle(.borderless)
                             .localMLXTouchTarget()
                     }
