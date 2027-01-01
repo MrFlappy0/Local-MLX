@@ -64,7 +64,8 @@ final class ResponseSpeechCoordinator {
             markdown: markdownText,
             fallbackLanguageCode: SpokenLanguage.current.language.languageCode?.identifier ?? "en"
         )
-        guard !segments.isEmpty else { return }
+        // Playing would end a meeting recording.
+        guard !segments.isEmpty, !MeetingRecorder.shared.isActive else { return }
         onWillSpeak?()
 
         #if os(iOS)
@@ -133,6 +134,7 @@ final class ResponseSpeechCoordinator {
     /// Lets other apps' audio come back to full volume.
     private func releaseAudioSession() {
         #if os(iOS)
+        guard !MeetingRecorder.shared.isActive else { return }
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
         #endif
     }

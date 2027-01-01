@@ -99,6 +99,13 @@ extension ContentView {
             show(.models)
         }
         .sidebarListRow(isCompact: isCompact)
+        VoiceStudioSidebarRow(
+            isRecording: MeetingRecorder.shared.isActive,
+            isSelected: coordinator.selectedSection == .voiceStudio
+        ) {
+            show(.voiceStudio)
+        }
+        .sidebarListRow(isCompact: isCompact)
         sidebarRow("History", symbol: "clock.arrow.circlepath", isSelected: coordinator.selectedSection == .history) {
             show(.history)
         }

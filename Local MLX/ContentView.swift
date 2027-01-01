@@ -331,6 +331,8 @@ struct ContentView: View {
                     )
                 }
             }
+        case .voiceStudio:
+            VoiceStudioView()
         case .skills:
             SkillsCenterView(chatViewModel: chatViewModel)
         case .history:
