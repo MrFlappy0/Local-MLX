@@ -106,6 +106,16 @@ This Mac has 16 GB. ... 8.8 GB      [ Download 4.6 GB ]
 Recommended / Families / Models     verdict, facts, about, technical, files
 ```
 
+## Project documents (app v2, lot 5)
+| | Decision |
+| --- | --- |
+| Intention | Someone with a few files, who wants an answer from them without wondering whether they were read. Verb: drop, then ask. Impression: calm, precise. |
+| Focal point | The question field, above the files. |
+| Signature | Each file says how much of it is searchable, with the 4 pt line while it is being indexed. |
+| Refused | A separate search panel explaining BM25: one field, Ask and Find. A spinner over the whole screen during an import: one row per file being read. A second screen for project files: the project sheet adds them in place. |
+
+Variants: A, one column (question, matches, documents). B, files on the left and answers on the right. A is kept: B repeats the chat and does not fit an iPhone.
+
 ## Implementation batches
 Batches 1 to 9 are done. Batches 4 and 5 were the packages in `../chat-sidebar-packages.md`, which also orders the others.
 

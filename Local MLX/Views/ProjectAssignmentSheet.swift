@@ -1,14 +1,14 @@
 import SwiftUI
 
 /// Sheet that assigns a conversation to a project and edits what the project keeps:
-/// instruction, default skills and document workspace.
+/// instruction, documents, memory and default skills.
 /// Saving is delegated to `onSave`, dismissal to `onCancel`.
 struct ProjectAssignmentSheet: View {
     var target = ProjectSheetTarget.create
     let projects: [String]
     let skills: [LocalSkill]
-    /// Nil while the workspaces are being read.
-    let workspaces: [DocumentWorkspace]?
+    let documentStore: LocalDocumentWorkspaceStore
+    let memoryStore: LocalMemoryStore
     @Binding var projectDraft: String
     @Binding var instructionDraft: String
     @Binding var setupDraft: ProjectSetup
@@ -39,12 +39,24 @@ struct ProjectAssignmentSheet: View {
                 Section {
                     TextField("Project instruction", text: $instructionDraft, axis: .vertical)
                         .lineLimit(3...8)
+                        // The section header already names it; a Mac form would repeat it.
+                        .labelsHidden()
                         .accessibilityLabel("Project instruction")
                 } header: {
                     Text("Project Instruction")
                 } footer: {
                     Text("Applied to chats in this project that have no instruction of their own.")
                 }
+                ProjectDocumentsSection(
+                    store: documentStore,
+                    projectName: projectName,
+                    workspaceID: $setupDraft.workspaceID
+                )
+                ProjectMemorySection(
+                    store: memoryStore,
+                    projectName: projectName,
+                    usesOwnMemory: $setupDraft.usesOwnMemory
+                )
                 if !skills.isEmpty {
                     Section {
                         ForEach(skills) { skill in
@@ -53,14 +65,7 @@ struct ProjectAssignmentSheet: View {
                     } header: {
                         Text("Project Skills")
                     } footer: {
-                        Text("Applied to chats in this project that have no skills of their own.")
-                    }
-                }
-                if let workspaces {
-                    Section {
-                        workspacePicker(workspaces)
-                    } footer: {
-                        Text("Used while a chat of this project is open. Project settings stay on this device.")
+                        Text("Applied to chats in this project that have no skills of their own. Project settings stay on this device.")
                     }
                 }
             }
@@ -105,23 +110,15 @@ struct ProjectAssignmentSheet: View {
         if case .edit = target { true } else { false }
     }
 
+    private var projectName: String {
+        projectDraft.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
     private var title: String.LocalizationValue {
         switch target {
         case .assign: "Assign Project"
         case .create: "New Project"
         case .edit: "Project Settings"
-        }
-    }
-
-    private func workspacePicker(_ workspaces: [DocumentWorkspace]) -> some View {
-        Picker("Document Workspace", selection: $setupDraft.workspaceID) {
-            Text("Off").tag(Optional<UUID>.none)
-            ForEach(workspaces) { workspace in
-                Text(workspace.name).tag(Optional(workspace.id))
-            }
-            if let missing = setupDraft.workspaceID, !workspaces.contains(where: { $0.id == missing }) {
-                Text("Unavailable workspace").tag(Optional(missing))
-            }
         }
     }
 
@@ -145,57 +142,44 @@ struct ProjectAssignmentSheet: View {
     }
 }
 
-#Preview("Assign Project") {
-    @Previewable @State var project = "Thèse"
-    @Previewable @State var instruction = "Réponds en français, avec des références."
-    @Previewable @State var setup = ProjectSetup()
-    ProjectAssignmentSheet(
-        target: .create,
-        projects: ["Thèse", "Voyage"],
-        skills: Array(LocalSkillBuiltIns.all.prefix(3)),
-        workspaces: [DocumentWorkspace(name: "Articles")],
-        projectDraft: $project,
-        instructionDraft: $instruction,
-        setupDraft: $setup,
-        onCancel: {},
-        onSave: { _, _, _ in }
+private struct ProjectSheetPreview: View {
+    @State var project: String
+    @State var instruction: String
+    @State var setup: ProjectSetup
+    private let dependencies = AppDependencies.isolated(
+        in: FileManager.default.temporaryDirectory.appending(path: "ProjectSheetPreview")
     )
-    .frame(width: 420, height: 600)
+
+    var body: some View {
+        ProjectAssignmentSheet(
+            target: .create,
+            projects: ["Thèse", "Voyage"],
+            skills: Array(LocalSkillBuiltIns.all.prefix(3)),
+            documentStore: dependencies.documentStore,
+            memoryStore: dependencies.memoryStore,
+            projectDraft: $project,
+            instructionDraft: $instruction,
+            setupDraft: $setup,
+            onCancel: {},
+            onSave: { _, _, _ in }
+        )
+    }
 }
 
-#Preview("Assign Project, empty") {
-    @Previewable @State var project = ""
-    @Previewable @State var instruction = ""
-    @Previewable @State var setup = ProjectSetup()
-    ProjectAssignmentSheet(
-        target: .create,
-        projects: [],
-        skills: [],
-        workspaces: [],
-        projectDraft: $project,
-        instructionDraft: $instruction,
-        setupDraft: $setup,
-        onCancel: {},
-        onSave: { _, _, _ in }
+#Preview("Project settings") {
+    ProjectSheetPreview(
+        project: "Thèse",
+        instruction: "Réponds en français, avec des références.",
+        setup: ProjectSetup(usesOwnMemory: true)
     )
-    .frame(width: 420, height: 360)
+    #if os(macOS)
+    .frame(width: 420, height: 720)
+    #endif
 }
 
-#Preview("Assign Project, dark") {
-    @Previewable @State var project = "Thèse"
-    @Previewable @State var instruction = "Réponds en français, avec des références."
-    @Previewable @State var setup = ProjectSetup(workspaceID: UUID())
-    ProjectAssignmentSheet(
-        target: .create,
-        projects: ["Thèse", "Voyage"],
-        skills: Array(LocalSkillBuiltIns.all.prefix(3)),
-        workspaces: [],
-        projectDraft: $project,
-        instructionDraft: $instruction,
-        setupDraft: $setup,
-        onCancel: {},
-        onSave: { _, _, _ in }
-    )
-    .frame(width: 420, height: 600)
-    .preferredColorScheme(.dark)
+#Preview("Project settings, new") {
+    ProjectSheetPreview(project: "", instruction: "", setup: ProjectSetup())
+        #if os(macOS)
+        .frame(width: 420, height: 720)
+        #endif
 }

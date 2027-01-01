@@ -27,7 +27,6 @@ struct ContentView: View {
     @State var projectDraft = ""
     @State var projectInstructionDraft = ""
     @State var projectSetupDraft = ProjectSetup()
-    @State var projectWorkspaces: [DocumentWorkspace]?
     @State var conversationToDelete: ConversationSummary?
 
     init(coordinator: AppCoordinator) {
@@ -110,7 +109,8 @@ struct ContentView: View {
                 target: target,
                 projects: availableProjects,
                 skills: chatViewModel.installedSkills.filter(\.isEnabled),
-                workspaces: projectWorkspaces,
+                documentStore: chatViewModel.documentStore,
+                memoryStore: chatViewModel.memoryStore,
                 projectDraft: $projectDraft,
                 instructionDraft: $projectInstructionDraft,
                 setupDraft: $projectSetupDraft,
@@ -119,9 +119,6 @@ struct ContentView: View {
                     saveProject(name, instruction: instruction, setup: setup, for: target)
                 }
             )
-            .task {
-                projectWorkspaces = (try? await chatViewModel.documentStore.workspaces()) ?? []
-            }
             #if os(macOS)
             .frame(minWidth: 420, minHeight: 480)
             #endif
@@ -145,7 +142,7 @@ struct ContentView: View {
                 projectToDelete = nil
             }
         } message: {
-            Text("Its chats are kept. The project's instruction, skills and workspace are removed.")
+            Text("Its chats are kept. The project's instruction, skills, workspace choice and memory are removed.")
         }
         .confirmationDialog(
             "Delete this conversation?",
@@ -324,8 +321,15 @@ struct ContentView: View {
             .modifier(MainScreenChrome(section: $coordinator.selectedSection))
         case .documents:
             DocumentWorkspaceView { attachments, query in
-                coordinator.documentHandoff = ChatWorkspaceHandoff(attachments: attachments, query: query)
-                coordinator.selectedSection = .chat
+                Task {
+                    await coordinator.startNewConversation()
+                    coordinator.documentHandoff = ChatWorkspaceHandoff(
+                        attachments: attachments,
+                        query: query,
+                        // A busy chat could not be left: the question waits in its composer.
+                        sends: chatViewModel.messages.isEmpty && !chatViewModel.isBusy
+                    )
+                }
             }
         case .voiceStudio:
             VoiceStudioView()

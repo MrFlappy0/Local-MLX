@@ -120,7 +120,7 @@ extension LocalDocumentWorkspaceStore {
 
     /// The words and vectors of a workspace, rebuilt after each change. Vectors are keyed by the
     /// passage's text, so unchanged documents are not read again.
-    private func searchIndex(for workspace: DocumentWorkspace) -> CachedSearchIndex {
+    func searchIndex(for workspace: DocumentWorkspace) -> CachedSearchIndex {
         if let cached = searchIndexCache[workspace.id], cached.updatedAt == workspace.updatedAt {
             return cached
         }
@@ -229,8 +229,11 @@ extension LocalDocumentWorkspaceStore {
     /// Reads the passages of a workspace ahead of the next search, replacing any earlier pass.
     func scheduleIndexing(of workspaceID: UUID) {
         indexingTasks[workspaceID]?.cancel()
+        runningIndexing.insert(workspaceID)
         indexingTasks[workspaceID] = Task(priority: .utility) {
             await indexRemainingPassages(of: workspaceID)
+            // A cancelled pass was replaced: the flag belongs to its successor.
+            if !Task.isCancelled { runningIndexing.remove(workspaceID) }
         }
     }
 

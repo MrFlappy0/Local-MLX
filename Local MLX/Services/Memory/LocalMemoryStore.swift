@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 
 /// One durable fact about the user, kept on the device and, if allowed, in their iCloud Drive.
@@ -69,6 +70,9 @@ actor LocalMemoryStore {
 
     private let injectedFileURL: URL?
     private let fileManager = FileManager.default
+    /// One store per project, so two writers never share a file.
+    private var projectStores: [String: LocalMemoryStore] = [:]
+    private static let projectsFolderName = "project-memory"
 
     init(fileURL: URL? = nil) {
         injectedFileURL = fileURL?.standardizedFileURL
@@ -87,6 +91,31 @@ actor LocalMemoryStore {
             StoreDiagnostics.recordFailure(error, during: "Reading memory")
             return MemoryDocument()
         }
+    }
+
+    /// The facts kept by one project only. They stay on this device, outside iCloud sync.
+    func store(forProject name: String) throws -> LocalMemoryStore {
+        let folder = try projectFolder(name)
+        if let store = projectStores[folder.lastPathComponent] { return store }
+        let store = LocalMemoryStore(fileURL: folder.appendingPathComponent("memory.json"))
+        projectStores[folder.lastPathComponent] = store
+        return store
+    }
+
+    func forgetProject(_ name: String) throws {
+        let folder = try projectFolder(name)
+        guard fileManager.fileExists(atPath: folder.path) else { return }
+        try fileManager.removeItem(at: folder)
+    }
+
+    /// Hashed: a project name may hold characters a file name cannot.
+    private func projectFolder(_ name: String) throws -> URL {
+        let key = SHA256.hash(data: Data(name.trimmingCharacters(in: .whitespacesAndNewlines).utf8))
+            .map { String(format: "%02x", $0) }
+            .joined()
+        return try fileURL().deletingLastPathComponent()
+            .appendingPathComponent(Self.projectsFolderName, isDirectory: true)
+            .appendingPathComponent(key, isDirectory: true)
     }
 
     func entries() throws -> [MemoryEntry] {
@@ -174,7 +203,7 @@ actor LocalMemoryStore {
         // Set-aside damaged files still hold personal facts.
         let folder = try fileURL().deletingLastPathComponent()
         for file in try fileManager.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
-        where file.lastPathComponent.hasPrefix("memory.damaged-") {
+        where file.lastPathComponent.hasPrefix("memory.damaged-") || file.lastPathComponent == Self.projectsFolderName {
             try fileManager.removeItem(at: file)
         }
     }

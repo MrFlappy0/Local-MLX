@@ -53,6 +53,7 @@ actor LocalDocumentWorkspaceStore {
     private let extractor: LocalDocumentExtractor
     var searchIndexCache: [UUID: CachedSearchIndex] = [:]
     var indexingTasks: [UUID: Task<Void, Never>] = [:]
+    var runningIndexing: Set<UUID> = []
     let embedding: any DocumentEmbedding
     let indexesInBackground: Bool
 
@@ -213,6 +214,7 @@ actor LocalDocumentWorkspaceStore {
         }
         searchIndexCache.removeValue(forKey: id)
         indexingTasks.removeValue(forKey: id)?.cancel()
+        runningIndexing.remove(id)
     }
 
     func readWorkspace(id: UUID) throws -> DocumentWorkspace {

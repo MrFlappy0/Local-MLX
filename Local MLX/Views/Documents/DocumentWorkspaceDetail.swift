@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// One workspace: header, passage search, matches and its documents.
+/// One workspace: header, question, matches and its documents.
 struct DocumentWorkspaceDetail: View {
     let workspace: DocumentWorkspace
     @Binding var searchText: String
@@ -10,15 +10,21 @@ struct DocumentWorkspaceDetail: View {
     let isSearching: Bool
     let noticeTone: LocalMLXNoticeTone
     let noticeMessage: String?
+    let indexStatus: [UUID: DocumentIndexStatus]
+    /// Names of the files being read into this workspace.
+    let readingFileNames: [String]
+    let askTitle: LocalizedStringKey
     let onDismissNotice: () -> Void
     let onRename: () -> Void
     let onAddFiles: () -> Void
     let onSearch: () -> Void
-    let onUseInChat: (() -> Void)?
+    let onAsk: (() -> Void)?
     let onRemoveDocument: (DocumentWorkspaceDocument) -> Void
 
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.locale) private var locale
+
+    private var hasDocuments: Bool { !workspace.documents.isEmpty }
 
     private var trimmedQuery: String {
         searchText.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -37,8 +43,16 @@ struct DocumentWorkspaceDetail: View {
                     )
                 }
 
-                searchPanel
-                searchResultsPanel
+                if hasDocuments {
+                    DocumentQuestionPanel(
+                        question: $searchText,
+                        askTitle: onAsk == nil ? nil : askTitle,
+                        isBusy: isWorking || isSearching,
+                        onAsk: { onAsk?() },
+                        onFind: onSearch
+                    )
+                    searchResultsPanel
+                }
                 documentsPanel
             }
             .padding(.horizontal, horizontalSizeClass == .compact ? LocalMLXTheme.Spacing.lg : LocalMLXTheme.Spacing.xl)
@@ -80,60 +94,16 @@ struct DocumentWorkspaceDetail: View {
         }
     }
 
-    private var searchPanel: some View {
-        VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.md) {
-            LocalMLXSectionHeader(
-                "Search Passages",
-                subtitle: "Local BM25 keyword search with optional on-device Apple NaturalLanguage semantic reranking when available."
-            )
-
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 10) {
-                    searchField
-                        .frame(minWidth: 220)
-                    searchButton
-                }
-                VStack(alignment: .trailing, spacing: 8) {
-                    searchField
-                    searchButton
-                }
-            }
-
-            if isSearching {
-                ProgressView("Searching passages…")
-                    .controlSize(.small)
-            }
-        }
-    }
-
-    private var searchField: some View {
-        TextField("Search this workspace", text: $searchText)
-            .textFieldStyle(.plain)
-            .padding(.horizontal, 12)
-            #if os(iOS)
-            .frame(minHeight: 44)
-            #else
-            .padding(.vertical, 7)
-            #endif
-            .background(LocalMLXTheme.subtleFill, in: Capsule())
-            .onSubmit(onSearch)
-            .disabled(isWorking || isSearching)
-    }
-
-    private var searchButton: some View {
-        Button("Search", action: onSearch)
-            .localMLXProminentButton()
-            .disabled(trimmedQuery.isEmpty || isWorking || isSearching)
-    }
-
     private var documentsPanel: some View {
         VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.md) {
             LocalMLXSectionHeader(
                 "Documents",
-                subtitle: "Add PDF, text, Markdown, CSV, or image files. On-device Vision OCR extracts text from images."
+                subtitle: horizontalSizeClass == .compact
+                    ? "PDF, text, Markdown, CSV and images are read on this device."
+                    : "Drop files here, or add them. PDF, text, Markdown, CSV and images are read on this device."
             )
 
-            if workspace.documents.isEmpty {
+            if !hasDocuments && readingFileNames.isEmpty {
                 LocalMLXEmptyState(
                     title: "No Documents Yet",
                     message: "Add supported files above to index their contents locally."
@@ -147,7 +117,12 @@ struct DocumentWorkspaceDetail: View {
             } else {
                 VStack(spacing: 0) {
                     ForEach(workspace.documents) { document in
-                        documentRow(document)
+                        DocumentRow(document: document, status: indexStatus[document.id]) {
+                            onRemoveDocument(document)
+                        }
+                    }
+                    ForEach(Array(readingFileNames.enumerated()), id: \.offset) { _, name in
+                        DocumentReadingRow(fileName: name)
                     }
                 }
                 .padding(.horizontal, 14)
@@ -160,16 +135,7 @@ struct DocumentWorkspaceDetail: View {
     private var searchResultsPanel: some View {
         if !searchResults.isEmpty {
             VStack(alignment: .leading, spacing: LocalMLXTheme.Spacing.md) {
-                LocalMLXSectionHeader("Matching Passages") {
-                    if let onUseInChat {
-                        Button("Use Sources in Chat", action: onUseInChat)
-                            .localMLXProminentButton()
-                            #if os(macOS)
-                            .controlSize(.small)
-                            #endif
-                            .disabled(isWorking || isSearching)
-                    }
-                }
+                LocalMLXSectionHeader("Matching Passages")
 
                 VStack(spacing: 0) {
                     ForEach(searchResults) { hit in
@@ -187,53 +153,6 @@ struct DocumentWorkspaceDetail: View {
             )
             .frame(minHeight: 130)
             .frame(maxWidth: .infinity)
-        }
-    }
-
-    private func documentRow(_ document: DocumentWorkspaceDocument) -> some View {
-        HStack(spacing: 12) {
-            Image(systemName: document.format.symbolName)
-                .foregroundStyle(LocalMLXTheme.accent)
-                .frame(width: 38, height: 38)
-                .background(LocalMLXTheme.accentWash, in: RoundedRectangle(cornerRadius: LocalMLXTheme.Radius.control, style: .continuous))
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(document.fileName)
-                    .font(.subheadline.weight(.semibold))
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-                LocalMLXFlowLayout(spacing: 8, lineSpacing: 4) {
-                    Text(document.format.rawValue.uppercased())
-                    Text("Added \(document.addedAt, format: .dateTime.month().day().year())")
-                    Text("\(document.segments.count) sections")
-                    if document.isTruncated {
-                        Label("Text extraction reached its local limit", systemImage: "exclamationmark.triangle.fill")
-                            .foregroundStyle(LocalMLXTheme.warningTint)
-                    }
-                }
-                .font(.caption)
-                .foregroundStyle(.secondary)
-            }
-            Spacer()
-            Button(role: .destructive) {
-                onRemoveDocument(document)
-            } label: {
-                Image(systemName: "trash")
-                    #if os(iOS)
-                    .frame(width: 44, height: 44)
-                    #else
-                    .frame(width: 26, height: 26)
-                    #endif
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.borderless)
-            .help("Remove extracted text from this workspace")
-            .accessibilityLabel("Remove \(document.fileName)")
-        }
-        .padding(.vertical, 10)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay(alignment: .bottom) {
-            LocalMLXTheme.hairline.frame(height: 1)
         }
     }
 
