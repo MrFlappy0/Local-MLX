@@ -25,6 +25,7 @@ struct IOSRootView<DetailContent: View, SidebarContent: View>: View {
         switch coordinator.selectedSection {
         case .compare: .compare
         case .history: .history
+        case .voiceStudio: .voiceStudio
         default: .chat
         }
     }
@@ -53,6 +54,8 @@ struct IOSRootView<DetailContent: View, SidebarContent: View>: View {
             case .background:
                 coordinator.speechInput.cancelListening()
                 coordinator.comparison.cancel()
+                // The audio background mode is for recording: reading aloud stops with the screen.
+                if !MeetingRecorder.shared.isActive { ResponseSpeechCoordinator.shared.stop() }
                 // Asks for the few seconds needed to stop cleanly.
                 let assertion = BackgroundAssertion("Background transition")
                 Task {

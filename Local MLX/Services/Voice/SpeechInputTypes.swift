@@ -20,6 +20,7 @@ nonisolated enum OnDeviceSpeechInputError: LocalizedError, Equatable, Sendable {
     case speechPermissionDenied
     case speechPermissionRestricted
     case microphonePermissionDenied
+    case recordingInProgress
     case recognizerUnavailable
     case onDeviceRecognitionUnavailable(String)
     case noAudioInput
@@ -34,6 +35,8 @@ nonisolated enum OnDeviceSpeechInputError: LocalizedError, Equatable, Sendable {
             localizedString("Speech recognition is restricted on this device.")
         case .microphonePermissionDenied:
             localizedString("Microphone permission is off. Allow it in System Settings to dictate.")
+        case .recordingInProgress:
+            localizedString("A meeting is being recorded. Stop it to use dictation.")
         case .recognizerUnavailable:
             localizedString("Speech recognition is temporarily unavailable. Try again later.")
         case .onDeviceRecognitionUnavailable(let locale):

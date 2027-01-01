@@ -25,6 +25,7 @@ enum AppSection: Hashable {
     case compare
     case models
     case documents
+    case voiceStudio
     case skills
     case history
     case settings
@@ -34,7 +35,7 @@ enum AppSection: Hashable {
     /// Sections shown inside the settings shell, where the sidebar lists settings instead of chats.
     var isSettingsArea: Bool {
         switch self {
-        case .chat, .compare, .history: false
+        case .chat, .compare, .history, .voiceStudio: false
         case .discover, .models, .documents, .skills, .settings, .settingsGeneration, .settingsLocalAPI: true
         }
     }

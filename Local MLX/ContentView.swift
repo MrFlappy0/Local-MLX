@@ -327,6 +327,8 @@ struct ContentView: View {
                 coordinator.documentHandoff = ChatWorkspaceHandoff(attachments: attachments, query: query)
                 coordinator.selectedSection = .chat
             }
+        case .voiceStudio:
+            VoiceStudioView()
         case .skills:
             SkillsCenterView(chatViewModel: chatViewModel)
         case .history:

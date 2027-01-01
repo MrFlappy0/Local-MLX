@@ -72,6 +72,11 @@ struct LocalMLXCommands: Commands {
             }
             .keyboardShortcut("7", modifiers: .command)
 
+            Button(title("Voice Studio")) {
+                coordinator.selectedSection = .voiceStudio
+            }
+            .keyboardShortcut("8", modifiers: .command)
+
             Divider()
 
             Button(title("Toggle Inspector")) {

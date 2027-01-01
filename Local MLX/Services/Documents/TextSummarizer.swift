@@ -9,6 +9,7 @@ nonisolated struct TextSummarizer: Sendable {
 
     let respond: @Sendable (String) async throws -> String
     var pieceLength = maximumPieceLength
+    var pieceInstruction = "List the key points of this part of a document."
 
     /// Uses Apple's on-device model, which needs no download.
     static var onDevice: TextSummarizer {
@@ -31,7 +32,7 @@ nonisolated struct TextSummarizer: Sendable {
             var notes: [String] = []
             for piece in Self.pieces(of: current, maximumLength: pieceLength) {
                 try Task.checkCancellation()
-                notes.append(try await respond("List the key points of this part of a document.\n\n\(piece)"))
+                notes.append(try await respond("\(pieceInstruction)\n\n\(piece)"))
             }
             let condensed = notes.joined(separator: "\n\n")
             guard condensed.count < current.count else {

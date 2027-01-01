@@ -337,7 +337,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Local MLX uses the microphone while you dictate a message or talk with the model."
+            "value" : "Local MLX uses the microphone while you dictate a message, talk with the model or record a meeting."
           }
         },
         "es" : {
@@ -349,7 +349,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Local MLX utilise le microphone pendant la dictée d’un message ou une conversation avec le modèle."
+            "value" : "Local MLX utilise le microphone pendant la dictée d’un message, une conversation avec le modèle ou l’enregistrement d’une réunion."
           }
         },
         "hi" : {
