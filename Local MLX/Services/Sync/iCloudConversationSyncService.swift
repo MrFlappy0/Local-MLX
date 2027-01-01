@@ -49,7 +49,10 @@ actor iCloudConversationSyncService {
         encoder.outputFormatting = prettyPrinted ? [.prettyPrinted, .sortedKeys] : [.sortedKeys]
         encoder.dateEncodingStrategy = .custom { date, encoder in
             var container = encoder.singleValueContainer()
-            let formatted = Date.ISO8601FormatStyle(includingFractionalSeconds: true).format(date)
+            // Rounded, not truncated: a date read back must write the same text, or files are
+            // rewritten forever.
+            let formatted = Date.ISO8601FormatStyle(includingFractionalSeconds: true)
+                .format(date.addingTimeInterval(0.0005))
             try container.encode(formatted)
         }
         return encoder

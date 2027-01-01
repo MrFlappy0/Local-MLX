@@ -137,7 +137,10 @@ struct MemorySettingsPage: View {
         }
         .confirmationDialog("Forget everything?", isPresented: $confirmsDeletingAll) {
             Button("Forget Everything", role: .destructive) {
-                change { try await store.deleteAll() }
+                let defaults = UserDefaults.standard
+                let memorySynced = defaults.bool(forKey: ICloudSyncPreferenceKeys.enabled)
+                    && defaults.bool(forKey: ICloudSyncPreferenceKeys.memory)
+                change { try await store.deleteAll(memorySynced: memorySynced) }
             }
         } message: {
             Text("Facts kept by projects are removed too.")

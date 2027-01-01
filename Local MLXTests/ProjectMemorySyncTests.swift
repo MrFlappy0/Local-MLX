@@ -183,7 +183,7 @@ struct ProjectMemorySyncTests {
         defer { cleanUp() }
         let (a, b) = try await pair()
         try await b.addProjectFact("The defence is in June")
-        try await a.memory.deleteAll()
+        try await a.memory.deleteAll(memorySynced: true)
         try await a.sync()
         try await b.sync()
         try await a.sync()
@@ -197,6 +197,62 @@ struct ProjectMemorySyncTests {
         try await b.sync()
         try await a.sync()
         #expect(try await a.projectFacts() == ["The jury has four members"])
+    }
+
+    @Test("Forget Everything without memory sync spares the facts this device never saw")
+    func forgetEverythingWithoutSync() async throws {
+        defer { cleanUp() }
+        let (a, b) = try await pair()
+        try await b.addProjectFact("The defence is in June")
+        try await a.memory.deleteAll()
+        try await a.sync()
+        try await b.sync()
+        try await a.sync()
+
+        #expect(try await a.projectFacts() == ["The defence is in June"])
+        #expect(try await b.projectFacts() == ["The defence is in June"])
+        #expect(!remoteText("project-facts.json").contains("tides"))
+    }
+
+    @Test("a fact deleted before its project went back to shared is removed everywhere")
+    func deletionSurvivesBackToShared() async throws {
+        defer { cleanUp() }
+        let (a, b) = try await pair()
+        let store = try await a.memory.store(forProject: "Thesis")
+        try await store.delete(id: try #require(try await store.entries().first).id)
+        a.setOwnMemory(false)
+        try await a.sync()
+        try await b.sync()
+
+        #expect(try await b.projectFacts().isEmpty)
+        #expect(!remoteText("project-facts.json").contains("tides"))
+    }
+
+    @Test("two synced devices stop rewriting what iCloud holds")
+    func settles() async throws {
+        defer { cleanUp() }
+        let (a, b) = (try device("a"), try device("b"))
+        // Truncated to milliseconds, this date loses one more each time it is read and written.
+        a.setOwnMemory(true, at: Date(timeIntervalSince1970: 1_700_000_000.0024002))
+        try await a.saveChat()
+        try await a.sync()
+        try await b.sync()
+        try await a.sync()
+
+        let files = try #require(FileManager.default.enumerator(at: remote, includingPropertiesForKeys: nil))
+            .compactMap { $0 as? URL }
+            .filter { $0.pathExtension == "json" }
+        let past = Date(timeIntervalSince1970: 0)
+        for file in files {
+            try FileManager.default.setAttributes([.modificationDate: past], ofItemAtPath: file.path)
+        }
+        try await b.sync()
+        try await a.sync()
+
+        let rewritten = try files.filter {
+            try FileManager.default.attributesOfItem(atPath: $0.path)[.modificationDate] as? Date != past
+        }
+        #expect(rewritten.map(\.lastPathComponent) == [])
     }
 
     @Test("settings and facts saved by an earlier version are still read and sent")

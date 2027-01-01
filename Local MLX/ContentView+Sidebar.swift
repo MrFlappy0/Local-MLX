@@ -147,6 +147,8 @@ extension ContentView {
         if case .assign(let conversation) = target {
             Task {
                 await chatViewModel.assignProject(trimmed, instruction: instruction, setup: setup, for: conversation)
+                // The chat was sent before the project's settings were saved: send its memory choice.
+                await coordinator.sync.syncIfEnabled()
             }
         } else if !trimmed.isEmpty {
             ProjectInstructionStore().setInstruction(instruction, for: trimmed)

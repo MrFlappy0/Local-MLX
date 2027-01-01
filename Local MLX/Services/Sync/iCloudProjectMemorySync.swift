@@ -94,12 +94,12 @@ extension iCloudConversationSyncService {
             var incoming = remote.projects[project] ?? MemoryDocument()
             incoming.forgottenAt = [incoming.forgottenAt, forgotEverythingAt, choices[project]?.forgottenAt]
                 .compactMap(\.self).max()
-            // Only a project's own store ever receives these facts.
-            let facts = if choices[project]?.usesOwnMemory == true {
-                try await store.store(forProject: project).merge(incoming)
-            } else {
-                incoming.merged(with: MemoryDocument())
-            }
+            // Only a project's own store ever receives these facts. A project back to shared
+            // trades deletions only.
+            let own = choices[project]?.usesOwnMemory == true
+            let update = own ? incoming : MemoryDocument(deleted: incoming.deleted, forgottenAt: incoming.forgottenAt)
+            let kept = try await store.store(forProject: project).merge(update)
+            let facts = own ? kept : incoming.merged(with: MemoryDocument(deleted: kept.deleted))
             if !facts.entries.isEmpty || !facts.deleted.isEmpty {
                 result.projects[project] = facts
             }

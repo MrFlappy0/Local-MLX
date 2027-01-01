@@ -205,19 +205,27 @@ actor LocalMemoryStore {
         try save(document)
     }
 
-    func deleteAll() throws {
+    /// Each fact known here is marked deleted, so that no device brings it back.
+    ///
+    /// - Parameter memorySynced: also forget, on the other devices, the facts never received here.
+    func deleteAll(memorySynced: Bool = false) async throws {
         var document = try document()
         for entry in document.entries {
             document.deleted[entry.id.uuidString] = .now
         }
         document.entries = []
-        document.forgottenAt = .now
+        if memorySynced { document.forgottenAt = .now }
         try save(document)
         // Set-aside damaged files still hold personal facts.
         let folder = try fileURL().deletingLastPathComponent()
         for file in try fileManager.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
-        where file.lastPathComponent.hasPrefix("memory.damaged-") || file.lastPathComponent == Self.projectsFolderName {
+        where file.lastPathComponent.hasPrefix("memory.damaged-") {
             try fileManager.removeItem(at: file)
+        }
+        let projects = folder.appendingPathComponent(Self.projectsFolderName, isDirectory: true)
+        guard fileManager.fileExists(atPath: projects.path) else { return }
+        for project in try fileManager.contentsOfDirectory(at: projects, includingPropertiesForKeys: nil) {
+            try await store(inFolder: project).deleteAll(memorySynced: memorySynced)
         }
     }
 
