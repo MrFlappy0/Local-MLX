@@ -14,6 +14,8 @@ struct ChatComposerContextBar: View {
 
     @AppStorage(WebSearchConfiguration.providerKey) private var webSearchProvider = WebSearchProvider.duckDuckGo
     @AppStorage(WebSearchConfiguration.automaticKey) private var automaticWebSearch = false
+    /// Read so the web notice follows a profile changed while the chat is on screen.
+    @AppStorage(AgentProfile.storageKey) private var savedProfile: Data?
 
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.locale) private var locale
@@ -82,7 +84,8 @@ struct ChatComposerContextBar: View {
                     Label("Your message is sent to the web", systemImage: "globe")
                         .modifier(ReadoutNotice())
                         .help("Search the web before answering. Your message is sent to \(webSearchProvider.recipient).")
-                } else if automaticWebSearch, viewModel.offersWebSearchTool {
+                } else if automaticWebSearch, AgentProfile(data: savedProfile).allows(.webSearch),
+                          viewModel.offersWebSearchTool {
                     Label("The model may search the web", systemImage: "globe")
                         .modifier(ReadoutNotice())
                         .help("The model sends search words to \(webSearchProvider.recipient) when it needs to.")

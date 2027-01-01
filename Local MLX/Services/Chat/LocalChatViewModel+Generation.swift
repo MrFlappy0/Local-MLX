@@ -364,7 +364,16 @@ extension LocalChatViewModel {
     /// The model is offered the search tool when the user allows it and nothing else decides:
     /// the globe searches every time, and a private chat only searches when asked to.
     var offersWebSearchTool: Bool {
-        automaticWebSearch() && !isWebSearchEnabled && !isPrivateChat && !isAppleModelLoaded
+        automaticWebSearch() && agentProfile().allows(.webSearch)
+            && !isWebSearchEnabled && !isPrivateChat && !isAppleModelLoaded
+    }
+
+    /// The open workspace, when the assistant may read it on its own.
+    var callableWorkspace: (id: UUID, name: String)? {
+        guard agentProfile().allows(.documents), let id = activeToolWorkspaceID,
+              let name = activeToolWorkspaceName
+        else { return nil }
+        return (id, name)
     }
 
     /// Searches the web for a prompt that has no results yet, and keeps them with it.
@@ -538,7 +547,7 @@ extension LocalChatViewModel {
     /// Conversation instructions followed by the addenda of the active skills and tools.
     private func effectiveInstruction(for settings: GenerationSettings, message: String) -> String {
         memoriesUsed = isPrivateChat ? [] : MemoryRanker.select(memories, for: message)
-        var sections = [currentSystemInstruction, skillContextBudget().addendumText]
+        var sections = [agentProfile().addendum, currentSystemInstruction, skillContextBudget().addendumText]
         if repliesAreSpoken {
             sections.append(SpokenReplyStyle.instruction)
         }
@@ -546,8 +555,8 @@ extension LocalChatViewModel {
         if offersWebSearchTool {
             sections.append(LocalToolCallParser.webSearchSystemPrompt())
         }
-        if let workspaceName = activeToolWorkspaceName, activeToolWorkspaceID != nil {
-            sections.append(LocalToolCallParser.toolSystemPrompt(workspaceName: workspaceName))
+        if let workspace = callableWorkspace {
+            sections.append(LocalToolCallParser.toolSystemPrompt(workspaceName: workspace.name))
         }
         let tools = callableTools
         if !tools.isEmpty {

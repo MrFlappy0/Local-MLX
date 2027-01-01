@@ -29,12 +29,15 @@ nonisolated struct AvatarStyle: Codable, Equatable, Sendable {
         }
     }
 
-    nonisolated enum HeadShape: String, Codable, CaseIterable, Sendable { case soft, round, square }
-    nonisolated enum Eyes: String, Codable, CaseIterable, Sendable { case pill, round, square, happy }
-    nonisolated enum Mouth: String, Codable, CaseIterable, Sendable { case line, smile, none }
-    nonisolated enum Antenna: String, Codable, CaseIterable, Sendable { case single, double, bolt, none }
-    nonisolated enum Ears: String, Codable, CaseIterable, Sendable { case capsule, round, cat, none }
-    nonisolated enum Accessory: String, Codable, CaseIterable, Sendable { case none, glasses, headphones, crown, bowTie }
+    nonisolated enum HeadShape: String, Codable, CaseIterable, Sendable { case soft, round, square, dome, hexagon }
+    nonisolated enum Eyes: String, Codable, CaseIterable, Sendable { case pill, round, square, happy, ring, heart, wink }
+    nonisolated enum Mouth: String, Codable, CaseIterable, Sendable { case line, smile, grin, open, cat, none }
+    nonisolated enum Antenna: String, Codable, CaseIterable, Sendable { case single, double, bolt, loop, sprout, none }
+    nonisolated enum Ears: String, Codable, CaseIterable, Sendable { case capsule, round, cat, fins, bars, none }
+    nonisolated enum Cheeks: String, Codable, CaseIterable, Sendable { case none, blush, freckles }
+    nonisolated enum Accessory: String, Codable, CaseIterable, Sendable {
+        case none, glasses, sunglasses, monocle, headphones, cap, crown, halo, flower, bowTie
+    }
 
     var top: Paint
     var bottom: Paint
@@ -45,6 +48,7 @@ nonisolated struct AvatarStyle: Codable, Equatable, Sendable {
     var mouth = Mouth.line
     var antenna = Antenna.single
     var ears = Ears.capsule
+    var cheeks = Cheeks.none
     var accessory = Accessory.none
 
     /// The app's own colours, also used for the app icon.
@@ -64,7 +68,11 @@ nonisolated struct AvatarStyle: Codable, Equatable, Sendable {
         AvatarStyle(top: Paint(0.98, 0.80, 0.30), bottom: Paint(0.95, 0.52, 0.12), glow: Paint(1.0, 0.95, 0.70), visor: Paint(0.17, 0.10, 0.03)),
         AvatarStyle(top: Paint(0.95, 0.60, 0.82), bottom: Paint(0.62, 0.38, 0.92), glow: Paint(1.0, 0.80, 0.95), visor: Paint(0.15, 0.07, 0.19)),
         AvatarStyle(top: Paint(0.55, 0.58, 0.66), bottom: Paint(0.22, 0.24, 0.32), glow: Paint(0.60, 0.95, 1.0), visor: Paint(0.05, 0.06, 0.09)),
-        AvatarStyle(top: Paint(0.97, 0.97, 0.99), bottom: Paint(0.72, 0.76, 0.86), glow: Paint(0.35, 0.90, 1.0), visor: Paint(0.10, 0.12, 0.20))
+        AvatarStyle(top: Paint(0.97, 0.97, 0.99), bottom: Paint(0.72, 0.76, 0.86), glow: Paint(0.35, 0.90, 1.0), visor: Paint(0.10, 0.12, 0.20)),
+        AvatarStyle(top: Paint(1.0, 0.45, 0.45), bottom: Paint(0.70, 0.08, 0.20), glow: Paint(1.0, 0.78, 0.72), visor: Paint(0.16, 0.04, 0.06)),
+        AvatarStyle(top: Paint(0.34, 0.34, 0.40), bottom: Paint(0.10, 0.10, 0.12), glow: Paint(1.0, 0.82, 0.35), visor: Paint(0.04, 0.04, 0.05)),
+        AvatarStyle(top: Paint(0.78, 0.72, 1.0), bottom: Paint(0.45, 0.82, 0.74), glow: Paint(0.85, 1.0, 0.90), visor: Paint(0.10, 0.09, 0.20)),
+        AvatarStyle(top: Paint(0.10, 0.55, 0.70), bottom: Paint(0.04, 0.18, 0.40), glow: Paint(0.45, 1.0, 0.95), visor: Paint(0.02, 0.07, 0.13))
     ]
 
     func recoloured(like palette: AvatarStyle) -> AvatarStyle {
@@ -84,6 +92,7 @@ nonisolated struct AvatarStyle: Codable, Equatable, Sendable {
         style.mouth = Mouth.allCases.randomElement(using: &generator) ?? .line
         style.antenna = Antenna.allCases.randomElement(using: &generator) ?? .single
         style.ears = Ears.allCases.randomElement(using: &generator) ?? .capsule
+        style.cheeks = Cheeks.allCases.randomElement(using: &generator) ?? .none
         style.accessory = Accessory.allCases.randomElement(using: &generator) ?? .none
         return style
     }
@@ -106,6 +115,26 @@ nonisolated struct AvatarStyle: Codable, Equatable, Sendable {
     }
 
     var data: Data? { try? JSONEncoder().encode(self) }
+
+    /// A look saved by an earlier version lacks the newer choices, and one saved by a later
+    /// version may name a choice this one cannot draw: only that choice falls back.
+    init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        func read<Value: Decodable>(_ key: CodingKeys, or fallback: Value) -> Value {
+            (try? values.decode(Value.self, forKey: key)) ?? fallback
+        }
+        top = read(.top, or: Self.standard.top)
+        bottom = read(.bottom, or: Self.standard.bottom)
+        glow = read(.glow, or: Self.standard.glow)
+        visor = read(.visor, or: Self.standard.visor)
+        head = read(.head, or: .soft)
+        eyes = read(.eyes, or: .pill)
+        mouth = read(.mouth, or: .line)
+        antenna = read(.antenna, or: .single)
+        ears = read(.ears, or: .capsule)
+        cheeks = read(.cheeks, or: .none)
+        accessory = read(.accessory, or: .none)
+    }
 
     private init(top: Paint, bottom: Paint, glow: Paint, visor: Paint) {
         self.top = top
