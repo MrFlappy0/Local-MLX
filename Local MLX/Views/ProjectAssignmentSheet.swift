@@ -65,7 +65,7 @@ struct ProjectAssignmentSheet: View {
                     } header: {
                         Text("Project Skills")
                     } footer: {
-                        Text("Applied to chats in this project that have no skills of their own. Project settings stay on this device.")
+                        Text("Applied to chats in this project that have no skills of their own. Instruction, documents and skills stay on this device.")
                     }
                 }
             }
@@ -80,7 +80,7 @@ struct ProjectAssignmentSheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
-                        onSave(projectDraft, instructionDraft, setupDraft)
+                        onSave(projectDraft, instructionDraft, savedSetup)
                     }
                     // Saving a chat with no name takes it out of its project; a new project needs one.
                     .disabled(!isAssigning && projectDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
@@ -112,6 +112,17 @@ struct ProjectAssignmentSheet: View {
 
     private var projectName: String {
         projectDraft.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// iCloud may have given the project its own memory while the sheet was open:
+    /// an untouched choice must not turn it back off.
+    private var savedSetup: ProjectSetup {
+        var setup = setupDraft
+        if setup.usesOwnMemory == loadedSetup?.usesOwnMemory,
+           ProjectSetupStore().setup(for: projectName).usesOwnMemory {
+            setup.usesOwnMemory = true
+        }
+        return setup
     }
 
     private var title: String.LocalizationValue {

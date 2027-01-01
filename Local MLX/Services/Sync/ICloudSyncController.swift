@@ -116,10 +116,12 @@ final class ICloudSyncController {
                     await chatViewModel.refreshSkills()
                 }
             }
-            if defaults.bool(forKey: ICloudSyncPreferenceKeys.memory) {
+            let syncsMemory = defaults.bool(forKey: ICloudSyncPreferenceKeys.memory)
+            if syncsMemory {
                 try await service.syncMemories(with: dependencies.memoryStore)
-                await chatViewModel.refreshMemories()
             }
+            try await service.syncProjectMemory(with: dependencies.memoryStore, includingFacts: syncsMemory)
+            await chatViewModel.refreshMemories()
             if defaults.bool(forKey: ICloudSyncPreferenceKeys.preferences) {
                 try await syncPreferences()
             }

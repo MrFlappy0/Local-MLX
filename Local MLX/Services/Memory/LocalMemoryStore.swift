@@ -39,17 +39,26 @@ nonisolated struct MemoryDocument: Codable, Equatable, Sendable {
     var entries: [MemoryEntry] = []
     /// Deletion dates by entry ID, so a removed memory doesn't come back from another device.
     var deleted: [String: Date] = [:]
+    /// When everything was last forgotten: facts saved before it are gone everywhere.
+    var forgottenAt: Date?
 
-    /// Newest edit wins, and a deletion wins over any older edit.
+    /// iCloud files keep milliseconds, so "forget everything" covers its whole millisecond.
+    static func isForgotten(_ date: Date, at forgottenAt: Date) -> Bool {
+        date.timeIntervalSince(forgottenAt) < 0.001
+    }
+
+    /// Newest edit wins, and a deletion wins over any older edit or a later "forget everything".
     func merged(with other: MemoryDocument) -> MemoryDocument {
         let tombstones = deleted.merging(other.deleted) { max($0, $1) }
         let byID = Dictionary((entries + other.entries).map { ($0.id, $0) }) { a, b in
             a.updatedAt >= b.updatedAt ? a : b
         }
+        let forgotten = [forgottenAt, other.forgottenAt].compactMap(\.self).max()
         let kept = byID.values
             .filter { entry in tombstones[entry.id.uuidString].map { $0 < entry.updatedAt } ?? true }
+            .filter { entry in forgotten.map { !Self.isForgotten(entry.updatedAt, at: $0) } ?? true }
             .sorted { ($0.updatedAt, $0.id.uuidString) > ($1.updatedAt, $1.id.uuidString) }
-        return MemoryDocument(entries: kept, deleted: tombstones)
+        return MemoryDocument(entries: kept, deleted: tombstones, forgottenAt: forgotten)
     }
 }
 
@@ -93,9 +102,12 @@ actor LocalMemoryStore {
         }
     }
 
-    /// The facts kept by one project only. They stay on this device, outside iCloud sync.
+    /// The facts kept by one project only.
     func store(forProject name: String) throws -> LocalMemoryStore {
-        let folder = try projectFolder(name)
+        try store(inFolder: projectFolder(name))
+    }
+
+    private func store(inFolder folder: URL) -> LocalMemoryStore {
         if let store = projectStores[folder.lastPathComponent] { return store }
         let store = LocalMemoryStore(fileURL: folder.appendingPathComponent("memory.json"))
         projectStores[folder.lastPathComponent] = store
@@ -199,6 +211,7 @@ actor LocalMemoryStore {
             document.deleted[entry.id.uuidString] = .now
         }
         document.entries = []
+        document.forgottenAt = .now
         try save(document)
         // Set-aside damaged files still hold personal facts.
         let folder = try fileURL().deletingLastPathComponent()
@@ -209,11 +222,36 @@ actor LocalMemoryStore {
     }
 
     /// Merges the iCloud copy and returns what both sides should now hold.
-    func merge(_ remote: MemoryDocument) throws -> MemoryDocument {
+    func merge(_ remote: MemoryDocument) async throws -> MemoryDocument {
         let local = try document()
         let merged = local.merged(with: remote)
         if merged != local { try save(merged) }
+        // "Forget Everything" on another device reaches the project facts kept here too.
+        // The file loses precision, so the same date read back is not a later one.
+        if let date = merged.forgottenAt,
+           local.forgottenAt.map({ date.timeIntervalSince($0) > 0.001 }) ?? true {
+            try await forgetProjectFacts(before: date)
+        }
         return merged
+    }
+
+    /// Drops the facts saved up to `date`, and writes nothing when there are none.
+    func forget(before date: Date) async throws {
+        guard try document().entries.contains(where: { MemoryDocument.isForgotten($0.updatedAt, at: date) }) else { return }
+        _ = try await merge(MemoryDocument(forgottenAt: date))
+    }
+
+    private func forgetProjectFacts(before date: Date) async throws {
+        let projects = try fileURL().deletingLastPathComponent()
+            .appendingPathComponent(Self.projectsFolderName, isDirectory: true)
+        guard fileManager.fileExists(atPath: projects.path) else { return }
+        for folder in try fileManager.contentsOfDirectory(at: projects, includingPropertiesForKeys: nil) {
+            try await store(inFolder: folder).forget(before: date)
+            for file in try fileManager.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
+            where file.lastPathComponent.hasPrefix("memory.damaged-") {
+                try fileManager.removeItem(at: file)
+            }
+        }
     }
 
     private func save(_ document: MemoryDocument) throws {

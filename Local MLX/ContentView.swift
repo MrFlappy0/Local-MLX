@@ -104,7 +104,8 @@ struct ContentView: View {
             #endif
             .presentationDetents([.height(220)])
         }
-        .sheet(item: $projectSheet) { target in
+        // The sheet changes the memory choice and forgets project facts: send both at once.
+        .sheet(item: $projectSheet, onDismiss: { Task { await coordinator.sync.syncIfEnabled() } }) { target in
             ProjectAssignmentSheet(
                 target: target,
                 projects: availableProjects,

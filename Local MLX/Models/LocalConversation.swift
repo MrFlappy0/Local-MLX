@@ -16,6 +16,9 @@ nonisolated struct LocalConversation: Codable, Equatable, Identifiable, Sendable
     var activeSkillIDs: [UUID]?
     var syncConflictOriginalID: UUID?
     var messages: [ChatMessage]
+    /// Set in iCloud files only, and removed before a chat is saved here: since when its project
+    /// has kept its own memory, so that it is known no later than the chat itself.
+    var ownMemorySince: Date?
 
     var pinned: Bool {
         isPinned == true

@@ -10,9 +10,11 @@ actor iCloudConversationSyncService {
     private static let preferencesFileName = "preferences.json"
     private let injectedRemoteDirectory: URL?
     private let fileManager = FileManager.default
+    let projects: ProjectSetupStore
 
-    init(remoteDirectory: URL? = nil) {
+    init(remoteDirectory: URL? = nil, projects: ProjectSetupStore = ProjectSetupStore()) {
         self.injectedRemoteDirectory = remoteDirectory?.standardizedFileURL
+        self.projects = projects
     }
 
     func availability() -> iCloudSyncAvailability {
@@ -79,10 +81,12 @@ actor iCloudConversationSyncService {
         let tombstones = try readTombstones(in: remoteDir)
         let rawRemoteConversations = try readRemoteConversations(in: remoteDir)
         let existingRemoteIDs = Set(rawRemoteConversations.map(\.id))
-        let remoteConversations = rawRemoteConversations.filter { conv in
+        let liveConversations = rawRemoteConversations.filter { conv in
             guard let deletedAt = tombstones[conv.id] else { return true }
             return conv.updatedAt > deletedAt
         }
+        // Before any chat is saved here, so that none is answered with the shared memory by mistake.
+        let remoteConversations = liveConversations.map(adoptingMemoryChoice)
 
         let localConversations = try await localStore.load().conversations
         var deletedCount = 0
@@ -129,6 +133,15 @@ actor iCloudConversationSyncService {
         }
 
         var uploadedCount = 0
+        let uploadedIDs = Set((mergeResult.toUploadToRemote + mergeResult.conflictCopies).map(\.id))
+        for conversation in liveConversations where !uploadedIDs.contains(conversation.id) {
+            if let deletedAt = latestTombstones[conversation.id], conversation.updatedAt <= deletedAt {
+                continue
+            }
+            if lacksMemoryMark(conversation) {
+                try await writeRemoteConversation(conversation, into: remoteDir)
+            }
+        }
         for conversation in mergeResult.toUploadToRemote {
             if let deletedAt = latestTombstones[conversation.id], conversation.updatedAt <= deletedAt {
                 continue
@@ -352,7 +365,7 @@ actor iCloudConversationSyncService {
         throw iCloudSyncError.remoteMetadataUnreadable
     }
 
-    private func requireRemoteDirectory() throws -> URL {
+    func requireRemoteDirectory() throws -> URL {
         if let injectedRemoteDirectory {
             return injectedRemoteDirectory
         }
@@ -439,7 +452,7 @@ actor iCloudConversationSyncService {
     private func writeRemoteConversation(_ conversation: LocalConversation, into directory: URL) async throws {
         let targetURL = directory.appendingPathComponent("\(conversation.id.uuidString).json")
         let encoder = Self.makeEncoder()
-        let data = try encoder.encode(conversation)
+        let data = try encoder.encode(markingMemoryChoice(conversation))
         try await coordinatedWriteWithRetry(data, to: targetURL)
     }
 
@@ -470,7 +483,7 @@ actor iCloudConversationSyncService {
         }
     }
 
-    private func coordinatedReadData(at url: URL) throws -> Data? {
+    func coordinatedReadData(at url: URL) throws -> Data? {
         try checkPlaceholderIfPresent(for: url)
         guard fileManager.fileExists(atPath: url.path) else {
             return nil
@@ -498,7 +511,7 @@ actor iCloudConversationSyncService {
         }
     }
 
-    private func coordinatedWriteWithRetry(_ data: Data, to url: URL, maxAttempts: Int = 3) async throws {
+    func coordinatedWriteWithRetry(_ data: Data, to url: URL, maxAttempts: Int = 3) async throws {
         var lastError: Error?
         for attempt in 0..<maxAttempts {
             do {
