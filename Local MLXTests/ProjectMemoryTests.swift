@@ -111,6 +111,18 @@ struct ProjectMemoryTests {
         #expect(try await project.entries().isEmpty)
     }
 
+    @Test("a fact from a chat whose project got its own memory mid-reply is dropped, not shared")
+    func dropsFactOfProjectTurnedOwn() async throws {
+        defer { cleanUp() }
+        let viewModel = try makeViewModel()
+        // Sent while the project shared the memory; iCloud or the settings changed that since.
+        viewModel.projectSetupStore.setSetup(ProjectSetup(usesOwnMemory: true), for: "Thesis")
+        await viewModel.captureMemory(
+            from: "Remember that the thesis is about tides", ownMemoryProject: nil, chatProject: "Thesis"
+        )
+        #expect(try await viewModel.memoryStore.entries().isEmpty)
+    }
+
     @Test("deleting a project or forgetting everything erases project facts")
     func erasesProjectFacts() async throws {
         defer { cleanUp() }

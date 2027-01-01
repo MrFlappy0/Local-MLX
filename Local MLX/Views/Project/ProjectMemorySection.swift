@@ -56,7 +56,7 @@ struct ProjectMemorySection: View {
             Text("Memory")
         } footer: {
             Text(usesOwnMemory
-                ? "Chats in this project use only the facts they save here. These stay on this device: on your other devices, the same chats use the shared memory."
+                ? "Chats in this project use only the facts they save here. With iCloud sync, your other devices follow this choice, and also receive these facts when Memory is synced."
                 : "Chats in this project read and add to the same memory as your other chats.")
         }
     }

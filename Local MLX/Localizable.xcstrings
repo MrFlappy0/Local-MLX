@@ -9506,12 +9506,12 @@
         }
       }
     },
-    "Applied to chats in this project that have no skills of their own. Project settings stay on this device." : {
+    "Applied to chats in this project that have no skills of their own. Instruction, documents and skills stay on this device." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Appliquées aux conversations de ce projet qui n’ont pas de compétences propres. Les réglages du projet restent sur cet appareil."
+            "value" : "Appliquées aux conversations de ce projet qui n’ont pas de compétences propres. L’instruction, les documents et les compétences restent sur cet appareil."
           }
         }
       }
@@ -14547,12 +14547,12 @@
         }
       }
     },
-    "Chats in this project use only the facts they save here. These stay on this device: on your other devices, the same chats use the shared memory." : {
+    "Chats in this project use only the facts they save here. With iCloud sync, your other devices follow this choice, and also receive these facts when Memory is synced." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les conversations de ce projet n’utilisent que les informations qu’elles enregistrent ici. Celles-ci restent sur cet appareil : sur vos autres appareils, ces mêmes conversations utilisent la mémoire partagée."
+            "value" : "Les conversations de ce projet n’utilisent que les informations qu’elles enregistrent ici. Avec la synchronisation iCloud, vos autres appareils suivent ce choix et reçoivent aussi ces informations lorsque la mémoire est synchronisée."
           }
         }
       }

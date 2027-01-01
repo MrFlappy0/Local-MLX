@@ -252,6 +252,7 @@ extension LocalChatViewModel {
 
         // Fixed now: the chat can be moved, left or deleted while it is answered.
         let memoryProject = ownMemoryProject
+        let chatProject = pendingProjectName
         let activeConversationID = conversationID
         let assistantMessageID = UUID()
         messages.append(
@@ -359,6 +360,7 @@ extension LocalChatViewModel {
             conversationID: activeConversationID,
             newPrompt: rollbackMessages == nil ? userMessage.content : nil,
             ownMemoryProject: memoryProject,
+            chatProject: chatProject,
             generatedCharacters: finalChars,
             tokensPerSecond: finalTPS
         )
@@ -512,6 +514,7 @@ extension LocalChatViewModel {
         conversationID activeConversationID: UUID,
         newPrompt: String?,
         ownMemoryProject: String?,
+        chatProject: String? = nil,
         generatedCharacters: Int,
         tokensPerSecond: Double?
     ) async {
@@ -524,7 +527,9 @@ extension LocalChatViewModel {
             Task { [weak self] in
                 await self?.applyAutomaticTitle(to: activeConversationID)
                 await self?.exportConversationIfRequested(id: activeConversationID)
-                await self?.captureMemory(from: newPrompt, ownMemoryProject: ownMemoryProject)
+                await self?.captureMemory(
+                    from: newPrompt, ownMemoryProject: ownMemoryProject, chatProject: chatProject
+                )
             }
         }
         await refreshMemorySnapshot()

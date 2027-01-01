@@ -147,6 +147,8 @@ extension ContentView {
         if case .assign(let conversation) = target {
             Task {
                 await chatViewModel.assignProject(trimmed, instruction: instruction, setup: setup, for: conversation)
+                // The chat was sent before the project's settings were saved: send its memory choice.
+                await coordinator.sync.syncIfEnabled()
             }
         } else if !trimmed.isEmpty {
             ProjectInstructionStore().setInstruction(instruction, for: trimmed)
@@ -164,7 +166,7 @@ extension ContentView {
         createdProjectNames = createdProjects.filter { $0 != project }.joined(separator: "\n")
         expandedProjects.remove(project)
         ProjectInstructionStore().setInstruction("", for: project)
-        ProjectSetupStore().setSetup(ProjectSetup(), for: project)
+        ProjectSetupStore().forget(project)
         Task {
             do {
                 try await chatViewModel.memoryStore.forgetProject(project)
@@ -172,6 +174,7 @@ extension ContentView {
                 StoreDiagnostics.recordFailure(error, during: "Removing project memory")
                 chatViewModel.reportError(error.localizedDescription)
             }
+            await coordinator.sync.syncIfEnabled()
         }
         let members = chatViewModel.recentConversations.filter { $0.normalizedProjectName == project }
         Task {
